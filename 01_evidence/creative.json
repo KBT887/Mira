@@ -1,0 +1,961 @@
+[
+  {
+    "id": "atn22-bmTPU",
+    "title": "Paula Scher: Great design is serious (not solemn)",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "4:53",
+        "when": "The first typeface that comes to mind is the clean default everyone is using this year.",
+        "do": "Name that default, then look for letterforms in older print, signs or objects tied to the subject. Expect extra work on legibility and licensing in return for a voice of its own.",
+        "check": "Set the same headline in the default and the found face. The found face must say something about the subject that the default does not, and still read at the smallest size used."
+      },
+      {
+        "topic": "spatial",
+        "at": "12:21",
+        "when": "The job is in a medium or place where you do not know the usual conventions.",
+        "do": "Before copying the conventions, watch where people already look, walk and wait, and place information there, even on a floor or around a corner. Then check safety and access rules, which inexperience does not excuse.",
+        "check": "For each unusual placement, point to the observed behaviour that justifies it and the rule check that permits it."
+      },
+      {
+        "topic": "critique",
+        "at": "20:25",
+        "when": "A layout or type treatment that worked on the last project turns up again in this one.",
+        "do": "Treat the repeat as a warning. Keep the reasoning that made it work, drop the visible device, and solve again from this subject. Within one client's identity, consistency is still wanted, as with a single voice across every ticket and ad.",
+        "check": "Put this work beside the last two projects with names hidden. Shared composition must be explained by the briefs, not by habit."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "The type specimens, posters, integrated theatre signage and map paintings match Scher's search for unusual lettering, experiments with sightlines and concern about repeating successful work. Hold 1. The 1:08 passage introduces an essay. The craft risks of invention are discussed at 2:59."
+    }
+  },
+  {
+    "id": "9FINeHt-4kA",
+    "title": "Paula Scher: Ephemeral or Indelible? At CreativeMornings",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "12:05",
+        "when": "A poster, sign or wall graphic has only been judged as a small image on a monitor.",
+        "do": "Tile a full-size print, or at least one full-size section, and view it from the real distance. This costs time before fabrication but exposes density and scale faults a thumbnail hides.",
+        "check": "Record the viewing distance and what was read first from there. It must match the intended first read."
+      },
+      {
+        "topic": "imagery",
+        "at": "16:51",
+        "when": "Many unrelated pictures must share a space, and viewers do not know the background to each one.",
+        "do": "Organise them around one large form people understand at once, such as a hand, and leave room for people to respond to it. Individual pictures lose prominence so the group can carry a feeling.",
+        "check": "Show it briefly to someone without context. They should name the central form and a feeling before listing separate pictures."
+      },
+      {
+        "topic": "handoff",
+        "at": "14:24",
+        "when": "An identity guide will be carried out by people you do not control, or a print idea is moving to screen or architecture.",
+        "do": "Decide what must survive in each medium and what may change, instead of trusting one rulebook to hold. Assume the guide can be dropped, and put the identity in a behaviour people can repeat.",
+        "check": "Mark each rule as fixed, adaptable or medium-only, then test one adaptation made without the original designer's help."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Full-size print proofs, adapting map paintings to buildings and delegating identities support testing at scale and across media. The raised hand unites protest graphics in the lobby. Hold 2. At 8:17 a subway poster was defaced. Reusing the seasonal campaign for digital work comes at 10:08."
+    }
+  },
+  {
+    "id": "3gL5iq4MHBU",
+    "title": "How Paula Scher learnt to illustrate with type | D&AD Talks",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "0:33",
+        "when": "Type is sitting in a corner as a label while a picture does all the expressive work.",
+        "do": "Try a version where the letters are the picture: use their scale, weight, direction and crop to act out the message. Keep supporting text plain so the expressive words have contrast.",
+        "check": "Remove the image. The lettering alone should still convey the subject or mood, and the words should still be readable."
+      },
+      {
+        "topic": "copy",
+        "at": "2:42",
+        "when": "You must explain a type choice to someone who does not work in design.",
+        "do": "Show the two options on the real item and describe a difference they can see, such as small feet on the letters, then its effect on the reader. Leave out classification terms even though that loses precision.",
+        "check": "Ask the person to say back the difference and why it matters without using a font name."
+      },
+      {
+        "topic": "strategy",
+        "at": "1:22",
+        "when": "A piece feels muddled and it is unclear whether the problem is concept, structure or picture.",
+        "do": "Review it in three separate passes: direction for the overall idea, design for the organising system, illustration for emotional image. Fix the weakest role first rather than adjusting everything.",
+        "check": "Write one finding per role. The next revision should change the role that failed and leave the others stable."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Scher describes making letters carry an image, distinguishes three creative roles and explains how a packaging comparison made serif details accessible. Vertical and diagonal type in the theatre work illustrates the first point. The three passes are an application of the roles."
+    }
+  },
+  {
+    "id": "V8gjDsW3lsY",
+    "title": "Design Thinking is Bullsh*t | Natasha Jen | Pentagram",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "6:47",
+        "when": "Your research folder holds process diagrams, notes and brainstorm output but few real examples.",
+        "do": "Collect photographs, built precedents, history and comparable cases, and note what each proves. Use workshops only to organise that evidence, since a room mostly returns what it already believes.",
+        "check": "Trace each main design decision to an outside source. Decisions supported only by a team note go back to research."
+      },
+      {
+        "topic": "ux",
+        "at": "15:27",
+        "when": "The proposed fix is a cheerful graphic laid over an experience that is frightening, dark or cramped.",
+        "do": "List what actually causes the distress, such as light, space, noise or waiting, and change the largest cause you can reach. If only surface work is possible, say so and do not claim the experience is solved.",
+        "check": "Mentally remove the decoration. At least one named cause of distress should still be reduced."
+      },
+      {
+        "topic": "critique",
+        "at": "19:03",
+        "when": "Someone defends clumsy work by saying it functions and beauty is extra.",
+        "do": "Judge proportion, type, clarity and delight as part of the job, and give precise faults rather than calling it ugly. Do not let refinement outrank a usability failure.",
+        "check": "Each visual fault names its effect on understanding, trust or pleasure, plus an exact change to try."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "The diagram comparisons, scanner room and crowded graphics match the critique of insular research, decorative fixes and poor hierarchy. Hold 2. The passage at 11:23 concerns benefits and unintended consequences. The vocabulary critique starts at 12:32 and the constraint list follows at 14:34."
+    }
+  },
+  {
+    "id": "d4jsdeUGGuY",
+    "title": "A Creative Perspective | Natasha Jen",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "branding",
+        "at": "0:28",
+        "when": "A client asks for branding but talks only about a logo, or expects each strategy word to become a symbol.",
+        "do": "Separate business questions, such as market, position and voice, from the visual system. Let strategy guide the overall feeling without turning every bullet into an icon.",
+        "check": "Sort each request into business or visual. No symbol should exist merely because a strategy slide used that word."
+      },
+      {
+        "topic": "strategy",
+        "at": "1:56",
+        "when": "Visual work is on hold until a strategy document is finished.",
+        "do": "Run positioning research and loose visual tests side by side, then edit them against each other. Some sketches will be wasted, but they expose vague strategy early.",
+        "check": "Show at least one strategy statement changed by a sketch and one sketch dropped because of research."
+      },
+      {
+        "topic": "layout",
+        "at": "3:19",
+        "when": "Logo, type, color and photos each look good alone but have not been used together.",
+        "do": "State the intended feeling, then combine the ingredients in real layouts and judge tension by eye. If the result is off, swap or rebalance an ingredient instead of polishing each one in isolation.",
+        "check": "Remove or replace one ingredient at a time. Every one kept should make the intended feeling weaker when it is gone."
+      },
+      {
+        "topic": "handoff",
+        "at": "6:31",
+        "when": "A style guide or token set is requested before any real page exists.",
+        "do": "Give provisional values for exploration, test them in several layouts, and write the final guide from what survived. This delays certainty but avoids enforcing untested rules.",
+        "check": "Every rule in the guide points to a finished layout where it was tried. Rules with no example are marked provisional."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Jen distinguishes business positioning from visual decisions, explores both in parallel and compares balancing visual elements to adjusting a dish before recording its recipe. The sheet shows an interview throughout, so the process evidence comes from speech."
+    }
+  },
+  {
+    "id": "j4ZeXp0QXdE",
+    "title": "Live from 99U Conference with Natasha Jen | Adobe Creative Cloud",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "spatial",
+        "at": "16:16",
+        "when": "A physical or exhibition project has very little money.",
+        "do": "Find one graphic action that cheap material can perform across the whole space, such as lines made in tape or large condensed type. Spend on scale and precision rather than many finishes.",
+        "check": "Price the main action first. The idea should remain clear when every secondary finish is removed."
+      },
+      {
+        "topic": "branding",
+        "at": "34:23",
+        "when": "A product has a real trade, place or material history but its identity uses generic category cues.",
+        "do": "Look at how the goods were packed, marked and moved, then turn one feature into lettering, a mark or color blocks that scale across products. Check cultural meaning before borrowing it.",
+        "check": "Show the source object beside the derived rule, then apply the rule to three product variants without inventing new decoration."
+      },
+      {
+        "topic": "critique",
+        "at": "40:38",
+        "when": "A case study or identity is ready to present.",
+        "do": "Open with a plain sentence about the problem, inspect alignment and kerning on the smallest item, and photograph physical pieces with care. Then remove added patterns if the mark already carries the identity.",
+        "check": "A new reader can state the problem from the opening. Compare versions with and without the pattern, and keep it only if it does a named job."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "The exhibition uses tape to divide displays. Tea packaging takes its stencil from shipping crates. The portfolio review covers alignment, restrained patterns and photography. Hold 1. Jen explicitly couples generation with rigorous editing at 25:16-26:08, contrary to suspending judgment until later."
+    }
+  },
+  {
+    "id": "kfKq4SoJYLw",
+    "title": "We Used to Own the Future: Eddie Opara, Pentagram, at Common Matters #11 in New York",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "6:38",
+        "when": "A brief asks for something unique while requiring it to match audience data and category norms.",
+        "do": "Show the contradiction and decide which conventions help people use the thing and which only make it look like rivals. Keep the first group and deliberately challenge one from the second.",
+        "check": "Each norm is marked keep or break with a reason. The client can see where distinctiveness will be bought and what risk it carries."
+      },
+      {
+        "topic": "research",
+        "at": "7:48",
+        "when": "Most references came from the same feeds, saved boards or trend lists.",
+        "do": "Set those aside and gather from outside the recommendation loop: history, books, places and the subject's own archive. Expect slower searching and less instant agreement.",
+        "check": "Record how each reference was found. The leading idea should stand with every feed-recommended item removed."
+      },
+      {
+        "topic": "critique",
+        "at": "10:54",
+        "when": "A mood board is being used as the argument for a direction.",
+        "do": "Write a short essay saying what you think, why it suits this culture and moment, and what it opposes. Use images afterward as evidence, because a board alone shows preference.",
+        "check": "Someone reading only the text can disagree with a specific claim. If they can only call it nice, it has no point of view."
+      },
+      {
+        "topic": "strategy",
+        "at": "2:37",
+        "when": "A persuasive commission is moving ahead without anyone asking who gains from it.",
+        "do": "Name whom the work serves, what behaviour it encourages and who may be harmed. Design is not neutral, so raise a serious conflict before craft makes it more effective.",
+        "check": "The project note names the beneficiary, the encouraged action and one possible harm, with a decision about that harm."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Opara's paired columns expose contradictory brief requirements. He covers algorithmic convergence, the value of explaining a point of view in writing and the social responsibilities raised by Garland's manifesto. The slides show both the manifesto and the conflicting demands."
+    }
+  },
+  {
+    "id": "9gVcpn4hcso",
+    "title": "A Conversation With Designer Dieter Rams at ArtCenter College of Design",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "37:41",
+        "when": "An everyday tool shows all controls and status at the same strength all the time.",
+        "do": "Remove what the task does not need, then let the rest stay quiet until it becomes relevant. Do not hide a critical action or warning merely to look calm.",
+        "check": "In the resting state little competes for attention. When the task begins, the needed control is found without a search."
+      },
+      {
+        "topic": "copy",
+        "at": "38:48",
+        "when": "Styling, a render or a headline makes the product seem more capable than it is.",
+        "do": "Match visual and verbal promises to what works today, and label anything planned. The page may look less impressive, but it will not create a false expectation.",
+        "check": "Pair every implied capability with a working demonstration. Remove or relabel any claim without one."
+      },
+      {
+        "topic": "testing",
+        "at": "45:27",
+        "when": "A decision is being approved from a beautiful still image.",
+        "do": "Think the structure through in a sketch, then build a full-size or working version with the people who will engineer it. Let the prototype overrule the render, even if the attractive view is lost.",
+        "check": "Try the main action on the prototype at real size and list what changed from the render."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "The panel discussion covers reducing distraction, representing capability honestly and using physical models in decisions. The sheet shows speakers only. Hold 4. At 22:25 Rams describes executive support. Self-correction is addressed at 46:00-47:39."
+    }
+  },
+  {
+    "id": "ADWphL-UOxA",
+    "title": "Milton Glaser | Archive | D-Crit Open House 2012",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "3:20",
+        "when": "The design meets its functional goal but leaves no impression.",
+        "do": "Keep the purpose fixed and ask what form could make the encounter beautiful as well. Shape the useful parts themselves rather than adding an ornamental layer.",
+        "check": "Compare the plain and developed versions on the same task. The second must perform as well and leave viewers with a specific image or feeling."
+      },
+      {
+        "topic": "imagery",
+        "at": "5:06",
+        "when": "A drawing or picture is accurate but mechanical and holds no surprise.",
+        "do": "Let a recognisable form emerge from very simple means, so the viewer enjoys the moment of seeing it. Leave out explanatory detail while keeping enough to recognise.",
+        "check": "Show it unlabelled. Viewers should reach the subject themselves, and the picture should lose something when extra detail is added."
+      },
+      {
+        "topic": "critique",
+        "at": "11:49",
+        "when": "You can now make a certain effect without thinking.",
+        "do": "Choose deliberately between moving on because there is nothing left to learn and slowing down because the craft still needs patience. Do not mistake impatience for reinvention.",
+        "check": "Name what this use will teach you or improve. If the answer is only speed, try a different method on the next concept."
+      },
+      {
+        "topic": "strategy",
+        "at": "1:01",
+        "when": "A client wants skilled persuasion for something harmful, or you are pleasing a request you do not believe in.",
+        "do": "Judge the consequence before the execution, and tell the client the concern plainly. Professional polish does not remove responsibility, though declining or narrowing the work may cost the job.",
+        "check": "State the effect on the person being persuaded in one honest sentence. Resolve any harm you would not say openly before design continues."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Glaser connects purposeful work to beauty, recalls a bird appearing through pencil marks on a bag and contrasts two painters' approaches to practice. The introduction raises the ethics of promoting harmful goods. The sheet shows the presentation and speaker."
+    }
+  },
+  {
+    "id": "sypWzCeI63E",
+    "title": "DLD NYC 14 - Why Beauty Matters (Stefan Sagmeister)",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "13:17",
+        "when": "Beauty is about to be cut as a cost with no practical role.",
+        "do": "Argue for care as something that changes how people treat and use a place, and name the behaviour you expect. Treat the talk's High Line crime and investment story as an example, not proof of a universal effect.",
+        "check": "Set one observable behaviour to compare before and after, such as staying longer or keeping the space clean, and note other possible causes."
+      },
+      {
+        "topic": "critique",
+        "at": "11:47",
+        "when": "A review has become an argument about simple versus decorated.",
+        "do": "Ask where the work shows thought and where it does not. Improve neglected proportions, joins or details in either style instead of removing or adding ornament by rule.",
+        "check": "Point to the least considered part and explain its next revision without using the words minimal, clean, rich or busy."
+      },
+      {
+        "topic": "testing",
+        "at": "10:00",
+        "when": "Small shifts in a composition seem too subjective to settle.",
+        "do": "Make close variants that change only proportion or placement and ask people to compare them blind. Use the result as evidence for this composition, not as a law of taste.",
+        "check": "Hide which version is yours, vary the order and record choices with reasons. A near-even split means the change is not settling the matter."
+      },
+      {
+        "topic": "copy",
+        "at": "2:10",
+        "when": "A caption tells people that a place or product is attractive, elegant or welcoming.",
+        "do": "Remove the praise and make the form or photograph demonstrate it. Use the freed words for facts the image cannot carry.",
+        "check": "Without the caption, viewers can choose the intended quality from several unprompted descriptions of their own."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "The High Line account links care to public use but supplies no causal test. Glassware, two closely related grid compositions and a hotel caption support comparing details and testing whether the intended quality reads visually."
+    }
+  },
+  {
+    "id": "eZp-H9g_jeY",
+    "title": "Stefan Sagmeister: Happiness by design",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "imagery",
+        "at": "6:37",
+        "when": "The plan for expressing joy or trust is a photo of someone smiling.",
+        "do": "Design something that could cause the feeling in the viewer rather than a picture of another person having it. This is harder to predict, so define which level of feeling you want, from comfort to delight.",
+        "check": "Ask viewers what they felt, separately from what the image showed. A correct label with no reaction is only depiction."
+      },
+      {
+        "topic": "interaction",
+        "at": "8:09",
+        "when": "A familiar notice, form or message is ignored because people know its pattern too well.",
+        "do": "Keep the recognisable frame and change one expected part so a second look is rewarded. Never play with real safety, payment or error information where confusion has a cost.",
+        "check": "The first glance identifies the format and the second reveals the twist, while the real instruction remains clear."
+      },
+      {
+        "topic": "ux",
+        "at": "10:53",
+        "when": "You want people to take part rather than only view a campaign.",
+        "do": "Offer a clear empty frame with one easy action, as with blank speech bubbles, and let their contribution complete it. Plan for unwanted input because openness gives up control.",
+        "check": "A newcomer knows what to add without instructions, and the piece still works when empty or filled with something unexpected."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "The emotion scale, altered notices and speech balloons support the difference between showing a feeling, provoking it and inviting participation. Hold 4. Leaving the studio is supported at 12:55, but the separate theory about abstraction appears at 5:35 and the combined interpretation test is unsubstantiated there."
+    }
+  },
+  {
+    "id": "MNuOmTQdFjA",
+    "title": "Stefan Sagmeister: The power of time off",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "branding",
+        "at": "9:51",
+        "when": "An identity must represent a varied programme but every item is being forced into one static template.",
+        "do": "Take a stable shape from the subject and let color or view respond to each event, performer or image. Fix the shape and the response rule, since too many moving parts will destroy recognition.",
+        "check": "Apply it to three very different subjects. People should group them as one family and still tell the events apart."
+      },
+      {
+        "topic": "critique",
+        "at": "0:12",
+        "when": "The same clever device is appearing in jobs that have nothing to do with each other.",
+        "do": "Pause production and explore away from client work before choosing the next form. The gap costs output now but interrupts copying yourself.",
+        "check": "Describe the device and ask whether this subject required it. If it could move to the previous job unchanged, replace it."
+      },
+      {
+        "topic": "strategy",
+        "at": "8:22",
+        "when": "Time has been set aside for exploration but is filling with small reactive tasks.",
+        "do": "Rank the questions you want to explore and give the top ones fixed time. Keep outcomes open while keeping the schedule firm.",
+        "check": "At the end, compare time spent with the ranking and show what each session taught, including failed tests."
+      },
+      {
+        "topic": "spatial",
+        "at": "12:48",
+        "when": "A public message could be more than a printed slogan.",
+        "do": "Choose a material whose ageing, fragility or quantity acts out the idea, such as fruit that changes color or thousands of coins. Accept and plan for decay, theft or cleanup.",
+        "check": "Explain what the material adds that ink could not, and show how the piece reads at the start, midway and after it changes."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Sagmeister describes the studio pause, loss of focus without a schedule and a concert hall identity whose facets take colors from portraits. The plaza lettering and account of changing fruit ripeness support planning how materials alter a message."
+    }
+  },
+  {
+    "id": "YG_Ipmux2cM",
+    "title": "Jessica Walsh - Like Knows Like",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "imagery",
+        "at": "2:43",
+        "when": "A bold campaign has a literal image that is understood and forgotten at once.",
+        "do": "Combine familiar things in one dreamlike relation that expresses the tension in the message. Limit it to one impossible move so it reads as intent rather than random oddness.",
+        "check": "Viewers can describe both the strange relation and the message it points to. If they recall only weirdness, simplify the link."
+      },
+      {
+        "topic": "color",
+        "at": "frames",
+        "when": "A high-energy concept is weakened by cautious colors and type floating over a photo.",
+        "do": "Stage the subject against one saturated field, or paint or build the words into the scene. Limit the number of strong colors and check legibility because intensity can swallow type.",
+        "check": "In a small preview the subject and words separate clearly from the field, and lighting or surface shows that the type belongs in the scene."
+      },
+      {
+        "topic": "strategy",
+        "at": "3:36",
+        "when": "All recent work has been shaped by client limits and your range is shrinking.",
+        "do": "Set up a personal project with a clear rule and real emotional risk, and move between formats. Carry over what it teaches rather than pasting its style into the next client job.",
+        "check": "Name one method or insight from the experiment and show how a client solution uses it for its own reason."
+      },
+      {
+        "topic": "critique",
+        "at": "1:38",
+        "when": "You need a real judgement of your work but are waiting for feedback to arrive.",
+        "do": "Ask someone whose standards you respect for candid advice on a specific question. Request criticism, not approval or a job, and be ready to change something.",
+        "check": "The request names the uncertainty, and the notes afterward contain at least one concrete change or a reason for keeping the choice."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Walsh discusses surreal influences, an independent relationship experiment and seeking advice on her portfolio. The painted lettering across a face and the blue studio backdrop directly support the visual lesson."
+    }
+  },
+  {
+    "id": "3xGa-krRYmU",
+    "title": "Design in 7, 2024 | Allan Peters",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "2:42",
+        "when": "You are considering an identity for a town, venue or local business.",
+        "do": "Study the mark on its real landmarks and signs before drawing. Decide what misrepresents the place and what residents may value, since an outsider's eyesore can be a local memory.",
+        "check": "Use dated photos of the current mark in place and note a specific failure for each, plus one element worth keeping."
+      },
+      {
+        "topic": "branding",
+        "at": "3:45",
+        "when": "A civic or multi-department client asks for a single logo.",
+        "do": "Plan the wider family early: departments, wayfinding, badges, newsletters and rules. Keep the central mark simple enough to share its structure without making every department identical.",
+        "check": "Draft a street sign, a service badge and a newsletter cover together. Each must identify both the parent place and its own role."
+      },
+      {
+        "topic": "testing",
+        "at": "4:16",
+        "when": "A community identity looks successful in the presentation room.",
+        "do": "Put it on things residents would hold, wear or gather around and look for voluntary use. Treat pride as the goal, while remembering that one enthusiastic fan is not broad acceptance.",
+        "check": "Ask varied residents which item they would choose to use and why, and log objections beside support."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "The tower before and after, municipal signs, badges, banner and newsletter document the wider identity and local response. Hold 3. The outreach anecdote concerns soliciting an assignment."
+    }
+  },
+  {
+    "id": "AHPqtaLF5TI",
+    "title": "How to Create Logos That Last with Allan Peters",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "logo",
+        "at": "34:36",
+        "when": "A logo project has a broad brief and several people who can veto the result.",
+        "do": "Agree on a short list of drawable nouns with all decision-makers, sketch many combinations, then develop about fifteen black-and-white marks. Label the subjects in each so the group reviews ideas, not color or mockups.",
+        "check": "Every mark traces to agreed nouns, and the final decision-maker took part in choosing them before drawing began."
+      },
+      {
+        "topic": "logo",
+        "at": "19:41",
+        "when": "A mark is recognisable but carries strokes or effects that may not survive small or physical use.",
+        "do": "Remove parts until recognition breaks, then restore only the last needed one. Finish it in one color before adding gradients, giving up charming detail that fails in engraving or reversal.",
+        "check": "Test the solid mark tiny, reversed and as a cut or embossed shape. Removing any remaining part should harm recognition."
+      },
+      {
+        "topic": "branding",
+        "at": "26:54",
+        "when": "A client asks for a bigger logo because the page does not feel like the brand.",
+        "do": "Take measurements from the mark, such as ring widths, gaps and corners, and use a few in type details, patterns and frames. Avoid repeating the whole mark everywhere.",
+        "check": "Hide the logo. A viewer should still match the page to the mark, and each borrowed ratio should be measurable."
+      },
+      {
+        "topic": "critique",
+        "at": "41:50",
+        "when": "A group is about to choose among logo options and the boss usually speaks first.",
+        "do": "Present every option live, collect three written favourites from each person, then hear the most senior person last. Start with strengths, but still record serious risks before approval.",
+        "check": "Written picks exist before discussion, and the final notes show both reasons for the choice and unresolved objections."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "The interview details monochrome exploration, client selection of concrete subjects, reducing a mark to its limit, extending ring geometry and recording three preferences before hearing the senior voice. The sheet shows the speakers and subtitled comments."
+    }
+  },
+  {
+    "id": "WfpuygzSZ2I",
+    "title": "Aaron Draplin, \"Tall Tales from a Large Man\"",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "22:44",
+        "when": "A heritage or trade brand is being built from trend images of old things.",
+        "do": "Photograph real tools, packets and signs from that world and study their joins, single-color shapes and aged colors. Borrow the solution, not the wear or another maker's mark.",
+        "check": "Each feature has a source photo and a practical reason. The design still works with all fake ageing removed."
+      },
+      {
+        "topic": "logo",
+        "at": "24:37",
+        "when": "A mark must work on a distant sign and as a small profile image.",
+        "do": "Design from those two extremes inward and simplify whatever fails at either one. If one drawing cannot serve both, make a planned small version with the same main shape.",
+        "check": "View it at simulated roadside distance and at actual avatar size. People should identify the same shape in both."
+      },
+      {
+        "topic": "handoff",
+        "at": "12:20",
+        "when": "You are changing a logo file after feedback.",
+        "do": "Duplicate the current version beside the new one instead of saving over it. The board gets messy, so label the turning points and reasons.",
+        "check": "You can recover the strongest earlier version and explain the change between any two neighbours."
+      },
+      {
+        "topic": "strategy",
+        "at": "14:05",
+        "when": "A small business needs help with little money, or the first few obvious ideas seem enough.",
+        "do": "Explore past the obvious in volume, then choose what gives the most use across the cart, van and packaging. Quantity should widen the search, not become a wall of options for the client.",
+        "check": "Group the explorations by idea, not by minor variation, and show the chosen one doing several jobs the business already has."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Draplin photographs old objects and connects their single-color marks to large signs and tiny icons. The crowded artboard supports keeping earlier versions. The hot dog identity appears on bottles, packaging and a vehicle."
+    }
+  },
+  {
+    "id": "wj5v5__DmKY",
+    "title": "Talking Logo Design with Aaron Draplin [Logo Geek Podcast]",
+    "basis": "limited",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "3:23",
+        "when": "A discovery form comes back with one-word answers or stock phrases.",
+        "do": "Replace it with a relaxed conversation about how the business started, what happens there and what annoys the owner. Follow the stories and take notes, then confirm facts such as scope and dates in writing.",
+        "check": "The notes contain at least one story or detail that a competitor could not have supplied."
+      },
+      {
+        "topic": "strategy",
+        "at": "6:40",
+        "when": "You are starting a mark in a category with familiar symbols and colors.",
+        "do": "Lay out the rivals and choose which repeated motifs, colors or tones to refuse. Oppose the category only where people can still tell what the business is.",
+        "check": "Place the mark among rivals at equal size. It should be easy to pick out without causing viewers to guess the wrong kind of business."
+      },
+      {
+        "topic": "logo",
+        "at": "11:06",
+        "when": "Logo proofs look strong on a large white artboard.",
+        "do": "Show each candidate on light, on dark, at phone-scroll size and in one real use before discussing merchandise. Start from the tiny encounter because it is far more common than a business card.",
+        "check": "The same size and background sequence is used for every candidate, and failures are fixed or the candidate is dropped."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Only podcast artwork and a waveform are visible. The discussion supports conversational discovery, contrasting category motifs and testing small social placements. Hold 4. At 12:20 the host introduces large presentations. The limited set of directions with variations is discussed at 15:53 as a time estimate."
+    }
+  },
+  {
+    "id": "gSCGgSs0cpM",
+    "title": "Design the Logo. Sell the Logo. Chase the Dream. | Adobe",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "logo",
+        "at": "18:19",
+        "when": "The client story contains two important ideas and the sketches show them side by side.",
+        "do": "Search their outlines, initials and empty spaces for one shape that can hold both. Drop the overlap if it needs a long explanation or damages the main read.",
+        "check": "The mark works as one clear shape first. The second meaning can be found later and is not needed for identification."
+      },
+      {
+        "topic": "research",
+        "at": "37:10",
+        "when": "A client keeps describing the logo with adjectives such as bold or friendly.",
+        "do": "Turn the conversation into nouns, then show a sheet of simple icon choices to expose different meanings. Use the sheet to agree on subjects, not to approve finished artwork.",
+        "check": "Everyone can point to the same few drawable subjects, including which form of a symbol they mean."
+      },
+      {
+        "topic": "typography",
+        "at": "8:54",
+        "when": "Words must follow a curve inside a badge.",
+        "do": "Draw or adjust each letter for the curve instead of bending a line of type with a warp effect. Allow the time, or choose a straight layout if the lettering cannot be done well.",
+        "check": "Inspect stems, widths and gaps around the arc. No letter should look stretched, pinched or tilted by the software."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "The dealership mark combines a star and bird, the icon grids clarify drawable subjects, and Peters describes lettering badges by hand. Hold 4. The section deals with promoting work through social reels and engagement, with no comparable account of client review."
+    }
+  },
+  {
+    "id": "cI-WKouWue0",
+    "title": "The Front Lines of Cutthroat Contemporary Graphic Design with Aaron Draplin",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "9:39",
+        "when": "A symbol is nearly approved and only the project team has seen it.",
+        "do": "Show it without explanation to outsiders and ask what it looks like, including anything rude or unfortunate. Do this before polishing, because one unavoidable bad reading can end the mark.",
+        "check": "Log unprompted readings from several people. Any repeated harmful reading requires a redraw, not a better explanation."
+      },
+      {
+        "topic": "strategy",
+        "at": "25:50",
+        "when": "A client rejects a direction for music or another personal subject.",
+        "do": "Return to the person's work and situation, listen for the mood you missed, and change the source material rather than recoloring the old idea. Save strong leftovers for a secondary use only if they fit.",
+        "check": "State what the rejection taught you about the subject. The new direction uses different evidence, and any reused piece has a role the client accepts."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 2,
+      "note": "An unintended reading ended one logo. A rejected album concept led to collage and an isolated falling figure. Hold 2. At 33:08 the subject is merchandise. The hardware specimen and later discussion show geometry but offer little evidence for coarse production. Hold 4. At 39:15 he discusses a stamp dedication. Print proof checks appear at 42:44."
+    }
+  },
+  {
+    "id": "23mlH8Ioycw",
+    "title": "Michael Bierut: Let's Talk About Clients",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "37:58",
+        "when": "You have the client's copy and are about to choose a page layout.",
+        "do": "Read all of it and mark where the subject, mood or argument turns. Let those turns create the sections and pacing, even when that breaks a convenient template.",
+        "check": "Match every major layout change to a turn in the content. Changes with no match are removed or justified."
+      },
+      {
+        "topic": "handoff",
+        "at": "11:08",
+        "when": "You are preparing to present finished work to its owner.",
+        "do": "Open with what their audience can now do and how that helps their goal. Bring in type and color later, only where they explain that result.",
+        "check": "The first minute contains the owner's goal and no design terms. Each later craft point links back to it."
+      },
+      {
+        "topic": "strategy",
+        "at": "23:35",
+        "when": "A client asks for a replacement identity, site or feature.",
+        "do": "Ask what is wrong with the present one and test whether a smaller fix would solve it. Recommend less work when it is enough, even though the project becomes less exciting.",
+        "check": "List what fails, what works and what would happen if nothing changed. The proposed scope addresses only the failures."
+      },
+      {
+        "topic": "critique",
+        "at": "24:36",
+        "when": "The brief is wide open, or you are not sure the current answer is right.",
+        "do": "Invent no certainty. Set one real problem and limit, mark assumptions, and show the unresolved part with a clear next test.",
+        "check": "The owner can tell what is known, assumed and undecided, and which single answer would move the work forward."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Bierut describes pacing a book around shifts in the text, avoiding design jargon, challenging replacement requests and sharing uncertainty with trusted clients. The lecture slides emphasize trust and collaboration."
+    }
+  },
+  {
+    "id": "48x0psjq6Uk",
+    "title": "How to Narrow Down Your Design Ideas (Building A Brand, Ep. 4)",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "4:22",
+        "when": "A direction needs repeated repairs and each fix creates another problem.",
+        "do": "Check whether the look was picked before the idea. If it was, stop patching and return to the idea, saving only parts that still serve it.",
+        "check": "Describe the idea without mentioning style. If you cannot, restart the direction instead of approving another fix."
+      },
+      {
+        "topic": "critique",
+        "at": "15:33",
+        "when": "Feedback says an image, material or typeface feels wrong.",
+        "do": "Name the exact replacement and why it suits the brand better, such as pale sanded wood instead of dark rough boards. Review rough work often so these swaps happen before finishing.",
+        "check": "Another designer could make the change from the note alone and explain the expected effect."
+      },
+      {
+        "topic": "layout",
+        "at": "8:59",
+        "when": "Individual parts have been refined for a while but the board or page still feels off.",
+        "do": "Step back or shrink it and judge weight, gaps and reading path before touching another detail. Move or remove a strong part if it pulls the whole to one side.",
+        "check": "In a small blurred view, note the heaviest area and eye path. They should match the intended order."
+      },
+      {
+        "topic": "strategy",
+        "at": "19:10",
+        "when": "Several options are ready for a client and some would be chosen for the same reason.",
+        "do": "Merge or cut overlaps, then state which option you like and which best serves the client's aim. Do not combine pieces of every option unless they support one idea.",
+        "check": "Give each option a different one-line reason to choose it, and tie the recommendation to the client's aim rather than your taste."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "The team restarts after a premature styling choice, compares wood grain, checks contrast across entire boards and questions overlapping options. The sheet shows the packaging boards, material samples and group review."
+    }
+  },
+  {
+    "id": "ApRrkjpReQU",
+    "title": "Marty Neumeier: Minding the Brand Gap and Beyond",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "16:15",
+        "when": "Two or three brand or package options need a decision.",
+        "do": "Make them look finished and place them among real rivals in the normal setting. Ask what people saw first, why, and what it is for, instead of which they like.",
+        "check": "Compare answers by option. The winner is noticed for the intended reason and its purpose is understood; preference is recorded separately if at all."
+      },
+      {
+        "topic": "typography",
+        "at": "20:02",
+        "when": "Two options differ mainly by typeface and the team treats them as different ideas.",
+        "do": "Test whether ordinary viewers notice. If they do not, change message, size, shape or image before spending more time on the font contest.",
+        "check": "After a brief look at both, ask what changed. If viewers miss the difference, count them as one option."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 2,
+      "note": "Shelf testing and a package comparison in which viewers missed very different typefaces support both tests. Hold 3. The car explanation at 40:25 is hypothetical and the speaker treats its basis as incidental. Hold 4. The Beetle advertisement is a sales tactic built around admitting a drawback."
+    }
+  },
+  {
+    "id": "HUx-bmZQsS8",
+    "title": "Paula Scher: Living, Breathing Brand Identities",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "branding",
+        "at": "14:35",
+        "when": "You need a central idea for a client whose subject has a strong character.",
+        "do": "Ask how they define the subject in their own words and turn the structure of that answer into a visual rule, as with one letter breaking a regular row for syncopation.",
+        "check": "Put the client's definition beside the rule. The connection should be clear without a second metaphor."
+      },
+      {
+        "topic": "branding",
+        "at": "12:36",
+        "when": "An identity must stay recognisable while changing across many uses and makers.",
+        "do": "Reduce it to one simple rule that allows many drawings, and choose a rule the client's own team can carry out. A subtle system may look better but fail when its designer leaves.",
+        "check": "Have someone else make the next item from the rule alone, then place it with four unlike pieces and look for a shared identity."
+      },
+      {
+        "topic": "research",
+        "at": "31:28",
+        "when": "The client has buildings, signs or objects with a visible character of their own.",
+        "do": "Photograph them before inventing a motif and look for a repeated shape that can become the identity. Take a structural feature rather than tracing a facade as an illustration.",
+        "check": "The source feature can be marked on a photo, and the identity still works for people who have never seen the building."
+      },
+      {
+        "topic": "critique",
+        "at": "34:12",
+        "when": "The client says the work is boring, or asks for change without saying what prompted it.",
+        "do": "Ask why change is needed now, then push the basic element, such as the letters or grid, instead of adding decoration. Take dislike seriously and do not assume time will prove you right.",
+        "check": "State the cause behind the request in one line. With all decoration hidden, the revised structure is visibly different from the rejected one."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "The jazz lettering reflects a musician's account of syncopation. A redraw exercise tests recognition. The New School examples show horizontal bars adapted from the building and letterforms changed after client criticism."
+    }
+  },
+  {
+    "id": "tgDjT6G5VZo",
+    "title": "Brand Strategy For Designers, How to Get Started (Part 1)",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "9:52",
+        "when": "A client meeting is full of industry terms and you cannot say what the company does.",
+        "do": "Stop and ask for a simple explanation before designing. Looking uninformed for a moment is cheaper than building on a guess.",
+        "check": "Repeat the service in plain words and have the client confirm it. Someone outside the industry should understand the same sentence."
+      },
+      {
+        "topic": "strategy",
+        "at": "11:16",
+        "when": "The audience is known only by job title.",
+        "do": "Work out how that person's day goes wrong, who blames them and what success would change. Build the identity around making that person the hero, not around the vendor's features.",
+        "check": "The leading idea names one difficult moment and what improves. A user in that role confirms the situation is real."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "The workshop addresses unexplained jargon and the overlooked pressures on IT staff. The slides show the audience insight and resulting campaign. Hold 3. The altered letter is framed as a way to sell the idea, with no evidence of the proposed provenance test."
+    }
+  },
+  {
+    "id": "TqczYbFPWnk",
+    "title": "What Is Brand Strategy And How To Do It (Step 1)",
+    "basis": "excluded",
+    "reason": "Skipped in the study: a sales coaching demo about marketing numbers that ends in a paid-group advert, with nothing on finding or choosing a design idea.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded. The coaching call concerns lead generation, pricing and conversion. The sheet shows the call, coaching prompts and a membership page."
+    }
+  },
+  {
+    "id": "WQWOA5GgJGg",
+    "title": "Pentagram: The Evolution of Design (Michael Bierut and Natasha Jen)",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "4:14",
+        "when": "The request already prescribes the answer, such as a new website in a named style.",
+        "do": "Ask what hurts and since when, then decide whether the requested item treats it. List anything you would leave out, even if that reduces the job.",
+        "check": "The problem statement contains no deliverable or style name. Every proposed item removes a stated symptom."
+      },
+      {
+        "topic": "handoff",
+        "at": "12:08",
+        "when": "You are presenting an idea that the client will need to extend.",
+        "do": "Show a clear rule and one unfinished opportunity so they can begin adding uses of their own. Stay honest about who originated what, and keep the core rule firm.",
+        "check": "After the presentation the client can suggest a new use that fits the rule without being given an example to copy."
+      },
+      {
+        "topic": "critique",
+        "at": "9:51",
+        "when": "You and close collaborators have started agreeing about a design too easily.",
+        "do": "Ask someone with a different outlook to respond before hearing your reasoning. Look for a new reading of the problem, not a vote on the finish.",
+        "check": "Write down their first interpretation before explaining. Note one assumption it challenges and whether you changed or kept it."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "The speakers describe diagnosing the client's difficulty, giving clients room to extend a concept and seeking colleagues' contrasting judgments. The interview frames include environmental typography."
+    }
+  },
+  {
+    "id": "zLgdqbZ0nKU",
+    "title": "Live with Paula Scher at OFFF 2022",
+    "basis": "excluded",
+    "reason": "Skipped in the study: a general conference chat with no design work shown and only one craft remark, too thin to support a lesson.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded. The conference conversation covers career development. The sheet shows the speakers and event cards, with no worked example to evaluate."
+    }
+  }
+]

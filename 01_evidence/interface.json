@@ -1,0 +1,933 @@
+[
+  {
+    "id": "gJuOMPiixUA",
+    "title": "A graphic designer shows the power of a few letters",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "1:27",
+        "when": "Designing a hero centerpiece built from a single word, acronym, or brief phrase that must land immediately",
+        "do": "Treat letterforms as physical objects occupying deliberate space with commercial-grade precision and one decisive scale-and-color juxtaposition, trading decorative ornament and explanatory captions for direct visual force.",
+        "check": "Hide any supporting subhead or caption and verify the focal typography still commands attention and communicates its tone on sight."
+      },
+      {
+        "topic": "strategy",
+        "at": "2:01",
+        "when": "A campaign or brand focal piece needs memorable tension instead of predictable corporate phrasing",
+        "do": "Combine tight, formal commercial craft with an unexpected or quiet human expression blown up to monumental scale so the contrast creates immediate impact rather than literal explanation.",
+        "check": "Confirm the focal element creates unmistakable contrast between understated subject matter and bold formal scale without needing extra copy to explain the point."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Clean captions and gallery frames showing Bierut beside Ed Ruscha's large blue-and-yellow three-letter canvas support both lessons: treating spare letterforms as physical objects executed with commercial-art precision at 1:27 (1) and contrasting an understated involuntary human exclamation with monumental formal scale at 2:01 (2)."
+    }
+  },
+  {
+    "id": "UsXYxezOUMU",
+    "title": "Paula Scher, inside Pentagram's Work: Identity, Typography and Where AI Fits",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "2:28",
+        "when": "Building an identity or UI template system that non-designers or rotating internal teams will populate daily",
+        "do": "Lock aspect ratios, palettes, grid geometry, and binary alignment choices (such as flush-left or extended only), sacrificing layout flexibility so everyday execution stays crisp and mistake-proof.",
+        "check": "Populate the template with three varied real-world entries and confirm none break grid alignment, proportion, or hierarchy without overriding locked rules."
+      },
+      {
+        "topic": "copy",
+        "at": "14:05",
+        "when": "Converting dense bureaucratic, policy, or enterprise documents into scannable web pages",
+        "do": "Edit bloated prose into strict template length caps with shortened titles, clear department icons, and concise summaries, trading exhaustive wall-of-text detail on the main view for immediate comprehension and action.",
+        "check": "Inspect every summary card and confirm titles and paragraphs fit within hard line caps with no buried conclusions or cramped text blocks."
+      },
+      {
+        "topic": "imagery",
+        "at": "15:34",
+        "when": "Scaling a bespoke brand illustration style with generative AI tools",
+        "do": "Create original handmade visual references first and iterate prompts to match that exact craft language, rejecting clean generic stock-AI polish even when clients ask for safer uniformity.",
+        "check": "Place generated assets next to the handmade seed artwork and verify they share the same brushwork, palette, and character rather than reading as default AI imagery."
+      },
+      {
+        "topic": "handoff",
+        "at": "5:57",
+        "when": "Persuading skeptical stakeholders such as architects or executives to adopt a custom identity or typeface",
+        "do": "Prototype typography directly onto the client's real artifacts or architectural drawings and share short motion studies showing how flexible elements behave, rather than presenting abstract static rules.",
+        "check": "Confirm the presentation applies the identity directly to real client surfaces and includes motion demonstrating how the system adapts across formats."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions and Hatch Conference slide frames verify all four lessons: locked ticket-based aspect ratios, grids, and binary width alignments for client teams starting at 2:28 and 8:06 (1); editing bloated federal reports into capped summary templates with shortened titles and agency icons around 14:05 and 18:30 (2); seeding generative illustration prompts with handmade painted artwork instead of generic AI output at 15:34 (3); and placing custom stencil type onto Herzog and de Meuron architectural drawings alongside motion studies at 5:57 (4)."
+    }
+  },
+  {
+    "id": "SzowsNmviXE",
+    "title": "Lessons From Two Creative Icons: Harry Pearce & Michael Bierut",
+    "basis": "limited",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "23:39",
+        "when": "Redesigning an established brand, heritage product, or culturally familiar category",
+        "do": "Audit and distill the visual cues, rituals, and associations the audience already recognizes instead of treating the brief as an ego-driven blank slate, trading total reinvention for deeper resonance and trust.",
+        "check": "Identify at least three existing category or brand cues refined in the redesign and verify returning users still recognize the product immediately."
+      },
+      {
+        "topic": "strategy",
+        "at": "20:27",
+        "when": "Optimizing an interface or service where bare functional efficiency threatens to strip out human character",
+        "do": "Preserve cultural flavor, shared ritual, and quiet joy alongside sincere clarity rather than reducing the experience to sterile utility, accepting restrained expressive detail where it deepens connection.",
+        "check": "Have unfamiliar reviewers describe the finished experience and verify they note clarity and warmth rather than cold mechanical efficiency."
+      },
+      {
+        "topic": "critique",
+        "at": "39:34",
+        "when": "Reviewing a launch candidate after most design energy went into the flagship hero screen",
+        "do": "Apply the same craft, clarity, and real-world awareness to unglamorous operational views—forms, tables, settings, navigation, and microcopy—instead of polishing only the showcase moment.",
+        "check": "Walk through secondary operational screens (forms, empty states, account panels) and verify their typography, spacing, and clarity match the hero standard."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Studio podcast frames show a three-person conversation without slides, while clean captions accurately support all three lessons: honoring familiar visual cues and shared audience ownership in heritage distillation work at 23:39 (1); preserving cultural flavor, ritual, and joy over sterile nutrient-tub functionalism at 20:27 (2); and applying equal care to tedious operational work rather than focusing solely on the showcase moment at 39:34 (3)."
+    }
+  },
+  {
+    "id": "MJmqGdcuh7w",
+    "title": "Michael Bierut: Five lessons on graphic design",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "frames",
+        "when": "Starting a design engagement from an initial client brief before exploring aesthetics",
+        "do": "Interrogate your first assumptions about the assignment by verifying the real end users, age group, and physical or digital context first, trading fast initial styling for accurate problem framing.",
+        "check": "Confirm the discovery notes explicitly document the real audience and operating setting before any visual direction is drawn."
+      },
+      {
+        "topic": "logo",
+        "at": "frames",
+        "when": "A new initiative suffers from a forgettable institutional title or generic circular acronym badge",
+        "do": "Solve weak positioning with sharper naming and one decisive typographic hook (such as a single meaningful glyph substitution) instead of decorating a weak acronym inside a standard circle badge.",
+        "check": "Inspect the wordmark in monochrome at small scale and verify its conceptual twist reads cleanly without needing a surrounding container shape."
+      },
+      {
+        "topic": "spatial",
+        "at": "frames",
+        "when": "Rolling out an identity across real architecture, signage, and multiple local sites managed by partners",
+        "do": "Validate typography directly on elevations, doors, and documentary photography of people using the space, and build adaptable rules that local teams can extend without breaking cohesion, trading rigid control for broad ownership.",
+        "check": "Confirm the identity holds up across real architectural and environmental photos and includes clear extension rules a local partner can apply independently."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Captions are corrupt (repetition 0.773), so verification relies strictly on Design Indaba contact-sheet slides, which substantiate all three lessons: contrasting an initial grand adult-room assumption slide against elementary school rooms full of children to show reframing audience and context first (1); replacing a generic circular acronym badge with a renamed wordmark using an exclamation-point glyph substitution (2); and validating signage across architectural elevations, school doors, and site-specific partner extensions under a slide on sharing control (3)."
+    }
+  },
+  {
+    "id": "Doy5MrgslF0",
+    "title": "Life Lessons from the Field — Paula Scher",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "frames",
+        "when": "Setting visual direction across contrasting domains such as cultural events versus technical or enterprise software",
+        "do": "Modulate visual temperature deliberately between raw, layered, tactile typographic energy and quiet, grid-driven minimalism rather than defaulting to one safe house style across every niche.",
+        "check": "Compare directions built for two different niches and verify their visual density, texture, and typographic contrast match each domain's audience instead of sharing one template."
+      },
+      {
+        "topic": "typography",
+        "at": "frames",
+        "when": "Designing display lettering for dark interiors, textured surfaces, or visually noisy environments",
+        "do": "Shape scale, contrast, and tactile materiality around the actual surface and lighting conditions rather than evaluating type only on a clean white artboard.",
+        "check": "Preview the display typography inside its real surface and ambient lighting context and confirm unmistakable legibility and material coherence."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Captions are corrupt (repetition 0.8), so verification relies strictly on contact-sheet frames, which visibly support both lessons: contrasting dense layered theater posters and hand-painted maps against minimalist grid slides and flat software branding from the 2000s (1), and tailoring dimensional and supergraphic lettering to ribbed metal, dark cinema lobbies, and multi-level stairwells (2)."
+    }
+  },
+  {
+    "id": "wLb9g_8r-mE",
+    "title": "A conversation with Jony Ive",
+    "basis": "limited",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "15:19",
+        "when": "Simplifying a crowded interface without drifting into sterile, empty templates",
+        "do": "Bring order to chaos to express the product's core purpose while weaving in subtle human warmth and optimism, avoiding soulless decluttering that confuses emptiness with simplicity.",
+        "check": "Verify every removed element sharpened task comprehension while remaining copy, spacing, and visual tone still feel inviting rather than cold."
+      },
+      {
+        "topic": "critique",
+        "at": "38:07",
+        "when": "Finalizing a release under schedule pressure when hidden interiors or secondary states feel tempting to cut",
+        "do": "Finish unseen details—empty states, loading states, focus rings, transitions, and secondary drawers—to the same standard as the hero view, trading short-term speed for palpable user trust.",
+        "check": "Audit edge states, nested panels, and keyboard focus paths and confirm zero raw defaults, misaligned seams, or neglected microcopy remain."
+      },
+      {
+        "topic": "ux",
+        "at": "36:12",
+        "when": "Reviewing a visually polished screen that still creates hesitation or friction during actual use",
+        "do": "Treat functional failure as visual ugliness and redesign the interaction rather than defending aesthetics in isolation or letting easily measured schedule metrics crowd out coherence and delight.",
+        "check": "Observe a user completing the core task and verify effortless flow before approving visual polish."
+      },
+      {
+        "topic": "branding",
+        "at": "46:18",
+        "when": "Choosing an aesthetic grammar for a brief whose context differs from prior projects",
+        "do": "Let the problem and audience dictate the visual register and keep helpful conventions intact, trading attention-seeking novelty for work that is measurably better suited to its context.",
+        "check": "Verify every deliberate break from convention improves clarity or emotional fit rather than existing solely to look different."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Stage interview frames contain only two-shots and close-ups, while clean captions verify all four lessons: distinguishing essence-driven order and human warmth from sterile decluttering at 15:19 (1); finishing unseen product and software interiors like the back of a cabinet drawer because users sense care at 38:07 (2); treating non-working design as ugly regardless of appearance while resisting metric-only blind spots at 36:12 and 19:58 (3); and letting project context dictate aesthetic register rather than breaking conventions merely to look different at 46:18 and 9:51 (4)."
+    }
+  },
+  {
+    "id": "7cKbPLzNYws",
+    "title": "A Conversation with Sam and Jony",
+    "basis": "limited",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "4:35",
+        "when": "Designing an interface for a new technology where legacy UI conventions may no longer fit",
+        "do": "Study historical design precedents deeply before questioning each assumption from first principles, avoiding both lazy cloning of decades-old chrome and arrogant disregard for solved ergonomics.",
+        "check": "Document which inherited patterns were retained versus replaced and confirm each decision rests on user behavior rather than habit."
+      },
+      {
+        "topic": "ux",
+        "at": "13:01",
+        "when": "Refining a complex feature whose interface risks flaunting technical cleverness",
+        "do": "Absorb hard complexity privately during exploration and filter drafts ruthlessly until the shipped interface feels quiet, obvious, and inevitable, cutting any flourish that begs for applause.",
+        "check": "Test whether first-time users immediately predict how to proceed without explanation or noticing distracting UI stunts."
+      },
+      {
+        "topic": "strategy",
+        "at": "17:32",
+        "when": "Fast product momentum generates a flood of tempting side widgets, modes, or alerts",
+        "do": "Put on blinders to finish one focused capability cleanly and judge every proposed addition by whether it leaves the user calmer and less overwhelmed, trading feature breadth for mental peace.",
+        "check": "Audit the viewport for competing prompts, badges, or modes and confirm every remaining element reduces friction without adding anxiety."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "DevDay stage frames show only the two speakers, while clean captions verify all three lessons: researching historical design deeply while questioning legacy assumptions from first principles at 4:35 and 12:03 (1); absorbing hard technical complexity privately so the finished solution feels quiet and obvious rather than boastful at 13:01 (2); and narrowing focus amidst rapid product momentum while judging tools by whether they leave people calmer and less anxious at 17:32 and 26:59 (3)."
+    }
+  },
+  {
+    "id": "HLXDxx06_EM",
+    "title": "Jony Ive Discusses Redesigning the Christie's Rostrum",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "1:13",
+        "when": "Redesigning a product or tool touched by multiple roles beyond the primary audience",
+        "do": "Map every stakeholder across the lifecycle—operators, setup staff, active performers, and viewers—so secondary workflows receive the same ergonomic rigor as the flagship view.",
+        "check": "Confirm the design accounts for setup, maintenance, and secondary-role workflows alongside the primary spotlight screen."
+      },
+      {
+        "topic": "interaction",
+        "at": "5:33",
+        "when": "Packing adjustable controls or multi-part mechanics into a prominent focal interface",
+        "do": "Resolve intricate internal complexity into one calm, unified silhouette while engineering rock-solid tactile ergonomics, clean stowable states, and zero wobble in interactive transitions.",
+        "check": "Test every expandable panel, adjustable control, and transition state to confirm crisp alignment and stable feedback with no exposed structural clutter."
+      },
+      {
+        "topic": "ux",
+        "at": "2:50",
+        "when": "Choosing visual styling or engineering approaches for a real medium with physical or technical constraints",
+        "do": "Respect how the medium genuinely behaves—typographic metrics, responsive breakpoints, contrast, and native ergonomics—combining proven heritage with modern tools instead of forcing brittle veneers.",
+        "check": "Inspect the shipped UI across target viewports and confirm no decorative override degrades scrolling, legibility, or native interaction stability."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean captions and workshop frames showing Chippendale joinery, 3D CAD assemblies, and stowable rostrum hardware verify all three lessons: mapping every stakeholder role including porters, auctioneers, and audience near 1:13–1:45 (1); resolving hundreds of internal timber parts and stowable stairs into one stable silhouette at 5:33–7:35 (2); and respecting real material behavior by pairing heritage craft with modern modeling tools at 2:50–4:59 (3)."
+    }
+  },
+  {
+    "id": "-mlAdcQZZAM",
+    "title": "Dieter Rams' 10 principles of good design",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "1:05",
+        "when": "Designing a functional product interface tempted by decorative camouflage or hype framing",
+        "do": "Display real functionality cleanly, unobtrusively, and honestly without faux ornament or inflated claims so the form itself explains how the tool works.",
+        "check": "Remove decorative frames, fake textures, and hype badges and verify every control remains self-explanatory on first inspection."
+      },
+      {
+        "topic": "critique",
+        "at": "3:18",
+        "when": "Auditing a visual system for craft precision and multi-year longevity",
+        "do": "Reject short-lived fashion trends and verify every alignment, edge, label, and spacing interval down to the last detail so nothing feels arbitrary or disposable.",
+        "check": "Check grid edges, stroke weights, padding tokens, and labels across screens to confirm zero arbitrary one-off values or trend-bound gimmicks."
+      },
+      {
+        "topic": "layout",
+        "at": "4:07",
+        "when": "A layout feels loud or sensational despite serving a straightforward task",
+        "do": "Pare back every non-essential visual layer until only the quiet, harmonious arrangement of essential functions remains, trading visual drama for lasting clarity.",
+        "check": "Confirm removing any surviving element from the view would break user comprehension or eliminate a necessary capability."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean captions and frames showing Braun hardware alongside open book spreads of Rams's principles support all three lessons: displaying product function honestly and unobtrusively without decorative furniture camouflage at 1:05 (1); rejecting throwaway trends with thoroughness down to the last detail at 3:18 (2); and paring away sensational clutter toward quiet minimal arrangement at 2:46 and 4:07 (3)."
+    }
+  },
+  {
+    "id": "KNC8PlWPkas",
+    "title": "Dieter Rams: Interview about furniture design",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "frames",
+        "when": "Designing UI cards or modules that appear both alone and repeated across dense lists or real small viewports",
+        "do": "Build lean modular components on a consistent structural grammar so each unit scales cleanly solo or tiled in rows while preserving generous breathing room, rejecting oversized showcase sprawl.",
+        "check": "Render the component alone and tiled in a grid across standard laptop and mobile viewports to confirm balanced whitespace and zero crowding."
+      },
+      {
+        "topic": "strategy",
+        "at": "frames",
+        "when": "Choosing container treatments and layout structures where legacy habits push bulky boxes",
+        "do": "Select the lightest component structure justified by functional logic rather than repeating heavy legacy containers out of tradition, trading familiar bulk for spatial efficiency.",
+        "check": "Verify container padding, borders, and chrome keep primary content cleanly visible without forcing unnecessary scrolling on standard screens."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Saved transcript file is corrupt (repetition 0.673), so verification relies strictly on contact-sheet frames, where archival Vitsoe shelving and T-leg chair photos plus burned-in English subtitles directly verify both lessons: modular units usable solo or in rows on small floor plans without overloading interiors like oversized magazine sofas (1), and choosing light metal-and-T-leg functional structures over bulky traditional walnut cabinets and heavy armchairs (2)."
+    }
+  },
+  {
+    "id": "QkhrGUSf2ok",
+    "title": "Dieter Rams: Less and More Interview",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "color",
+        "at": "3:38",
+        "when": "Assigning accent colors across a functional interface or control panel",
+        "do": "Keep surfaces calm and neutral and reserve vivid accent color strictly for controls that signal meaning, state, or primary action, never flooding whole everyday containers in loud color.",
+        "check": "Squint at the interface and confirm neutral backgrounds dominate while every vivid accent maps cleanly to an action, active state, or alert."
+      },
+      {
+        "topic": "ux",
+        "at": "4:08",
+        "when": "Prioritizing design effort between flashy showcase moments and routine everyday tools",
+        "do": "Focus on making unspectacular daily interactions clearer and more self-explanatory in close collaboration with engineers so the interface assists the user instead of dominating their attention.",
+        "check": "Confirm core daily tasks execute with minimal visual noise and zero showpiece effects competing with primary controls."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Clean captions and hardware close-ups showing calm gray Braun surfaces punctuated by single red control accents verify both lessons: keeping everyday surfaces neutral while reserving vivid color for meaningful push-buttons at 3:38–4:08 (1), and collaborating with engineers on unspectacular, self-explanatory daily usability that helps rather than dominates people at 1:45, 4:08, and 6:15 (2)."
+    }
+  },
+  {
+    "id": "uhMKHXLBZrc",
+    "title": "Massimo Vignelli and his 1972 NY Subway map",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "0:00",
+        "when": "Designing complex navigation diagrams, transit maps, or multi-layer information visualizations",
+        "do": "Map domain concepts to a strict one-to-one visual encoding on a clean 45/90-degree schematic grid (such as one color per route and one dot per stop), trading literal geographic precision for instant topological retrieval.",
+        "check": "Verify every visual mark corresponds to a single legend rule with zero competing micro-layers fragmenting readability."
+      },
+      {
+        "topic": "layout",
+        "at": "1:24",
+        "when": "Deciding how much real-world background context to include inside a schematic diagram or map",
+        "do": "Commit completely to either a neutral schematic canvas or literal geographic accuracy—never half-mix stylized geographic shapes that mislead users into expecting true physical scale.",
+        "check": "Test whether viewers misread schematic proportions as literal distances and remove any background shape that triggers a false mental model."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "Clean captions and close-ups of Vignelli holding the 1972 New York Subway pocket map support one-color-per-line and one-dot-per-stop schematic encoding on a 45/90-degree grid at 0:00 (1) and avoiding half-stylized geographic shapes that confuse schematic distance mental models at 1:24 (2). Hold 3: although Vignelli contrasts visual and verbal people at 2:11 and notes a downtown enlargement on the reverse side at 3:37, neither speech nor frames mention pairing maps with text indexes, effortless text labels, or legends to serve verbal readers."
+    }
+  },
+  {
+    "id": "rCEF3ezhlfo",
+    "title": "7 Rules for Creating Gorgeous UI — Erik Kennedy",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "7:22",
+        "when": "Laying out a new screen before choosing brand colors or visual polish",
+        "do": "Build hierarchy, generous breathing room (roughly double cramped HTML defaults), and strict alignment in black, white, and gray first so every element shares at least one axis before adding color.",
+        "check": "Switch the mockup to grayscale with grid lines visible and verify unmistakable hierarchy and zero unaligned orphan elements."
+      },
+      {
+        "topic": "imagery",
+        "at": "29:04",
+        "when": "Placing headlines or captions over dynamic, bright, or user-uploaded photography",
+        "do": "Never place raw colored text directly over variable images; use a Floor Fade bottom gradient (0% to 20–50% dark opacity plus a subtle 1px text-shadow), a full dark/tinted scrim, a translucent dark box, or frosted blur.",
+        "check": "Test the overlay over both a bright sky photo and a busy high-contrast image and confirm strong contrast across every letter."
+      },
+      {
+        "topic": "typography",
+        "at": "20:46",
+        "when": "Styling mid-page metrics, metadata, and secondary group labels between the page H1 and footer",
+        "do": "Reserve full high-contrast emphasis for page headers and low-contrast treatment for footers while balancing mid-page pairings—such as large lighter-weight numbers paired with small bold uppercase muted labels that stay invisible until sought.",
+        "check": "Scan the page and verify primary values pop first while secondary labels recede quietly until directly looked for."
+      },
+      {
+        "topic": "color",
+        "at": "35:26",
+        "when": "Tuning button depth states, elevation shadows, and dark neutral palettes",
+        "do": "Follow overhead sky lighting (lit tops, downward shadows that widen with higher elevation, and darker hover/pressed states), adjust hues in HSL/HSB rather than RGB, and avoid harsh pure #000000 black.",
+        "check": "Inspect default, hover, active, and elevated states to verify consistent downward shadow direction, darkened press feedback, and softened dark neutrals."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions and Google talk slides verify all four lessons: aligning every element along shared axes with generous spacing over HTML defaults and designing in grayscale first at 7:22–13:38 and 39:43 (1); using scrims, translucent boxes, blur, or a bottom dark gradient with a 1px text shadow instead of raw colored text over dynamic photos at 29:04–34:54 (2); balancing full-contrast headers and muted footers against thin large stats and quiet tracked uppercase labels at 20:46–28:06 (3); and modeling overhead lighting on button shadows and press states while working in HSL/HSB and avoiding pure black at 35:26–44:57 (4)."
+    }
+  },
+  {
+    "id": "N4Dz28mgHpo",
+    "title": "Massimo & Lella Vignelli: Timeless Design, Typography & Creative Discipline",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "frames",
+        "when": "Unifying a brand or product across print, packaging, spatial wayfinding, and digital screens",
+        "do": "Apply one disciplined modular grid, consistent margin rhythm, and pure geometric primitives across every touchpoint, trading decorative software effects for cross-medium longevity.",
+        "check": "Lay three distinct screens or brand artifacts side by side and verify shared column rhythm, margin structure, and restrained geometric grammar."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 1,
+      "heldCount": 1,
+      "note": "Captions are corrupt (repetition 0.636), so verification relies strictly on contact-sheet frames. Keep 1: slides clearly display consistent modular grids, margin rhythm, and pure geometric primitives across Knoll and KPF print spreads, packaging bags, cylindrical/pyramidal tableware, and exhibition architecture. Hold 2: the single Our Bodoni specimen thumbnail contains illegible blurred sub-columns and provides no visible proof of matching x-heights or stem proportions between a display serif and a utility sans-serif."
+    }
+  },
+  {
+    "id": "schuTm9iuuA",
+    "title": "Big Think Interview With Massimo Vignelli",
+    "basis": "excluded",
+    "reason": "Held in verification: Captions are corrupt looping hallucinations (repetition 0.641) and all 24 contact-sheet panels show only talking-head close-ups of Vignelli against a plain white backdrop with zero",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 3,
+      "note": "Captions are corrupt looping hallucinations (repetition 0.641) and all 24 contact-sheet panels show only talking-head close-ups of Vignelli against a plain white backdrop with zero type specimens, layouts, or software screens. Hold 1, 2, and 3 because none can be verified from visible frame evidence."
+    }
+  },
+  {
+    "id": "jQrVYaAUW4k",
+    "title": "Massimo Vignelli — In Studio With",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "frames",
+        "when": "Exploring structure for a new interface before committing to high-fidelity software layouts",
+        "do": "Sketch core layout hierarchy and proportions directly on paper with a pencil first, keeping early structural thinking free from software presets and visual clutter.",
+        "check": "Verify low-fidelity hand sketches define clear content order and spatial hierarchy before high-fidelity digital execution begins."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 1,
+      "heldCount": 1,
+      "note": "Captions are corrupt non-English hallucinations (repetition 0.443), so only visible frames count. Hold 1: studio interior and Broadway street shots alone do not visibly establish UI selectivity rules for complexity versus complication. Keep 2: multiple frames show Vignelli sketching by hand with a pencil on white paper at an uncluttered desk beside a closed laptop, visibly supporting paper-first structural sketching before opening software."
+    }
+  },
+  {
+    "id": "PK_PICNTgAg",
+    "title": "Brad Frost: Is Atomic Design Dead?",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "handoff",
+        "at": "frames",
+        "when": "Maintaining a multi-channel UI across web apps, native apps, and marketing sites",
+        "do": "Operate a centralized design system hub—shared tokens, pattern library, and documentation—feeding both design tools and production code in a continuous product feedback loop across fluid viewports rather than static page silos.",
+        "check": "Verify core UI components pull from shared tokens across design and code and adapt cleanly from narrow mobile widths to wide desktops."
+      },
+      {
+        "topic": "accessibility",
+        "at": "frames",
+        "when": "Building reusable base inputs and foundational UI primitives",
+        "do": "Bake semantic types, explicit labels, helper notes, focus rings, and error states directly into every atomic primitive by default instead of patching accessibility on finished screens.",
+        "check": "Test every base form primitive with keyboard navigation and invalid submissions to verify accessible labels, focus styling, and error messages work automatically."
+      },
+      {
+        "topic": "testing",
+        "at": "frames",
+        "when": "Reviewing UI components and dynamic templates before release",
+        "do": "Validate layouts with real variable-length content, actual photography, and safe missing-data fallbacks instead of lorem ipsum or fragile bindings that render raw undefined strings to users.",
+        "check": "Load templates with real copy and null/empty fields and verify zero layout breakage or raw placeholder strings appear."
+      },
+      {
+        "topic": "ux",
+        "at": "frames",
+        "when": "Designing conversion modals, growth prompts, or AI-assisted workflows",
+        "do": "Keep human judgment governing tokens, taste, and ethics over AI boilerplate, and ban manipulative confirmshaming modals or guilt-inducing dismiss links even if they raise short-term clicks.",
+        "check": "Audit every modal and opt-in prompt to confirm neutral, respectful dismiss copy with zero coercive phrasing."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Captions are corrupt (repetition 0.801), but legible Hatch Conference slides on the contact sheet directly substantiate all four lessons: node diagrams of a central design system hub with tokens, pattern library, and docs in a bidirectional product loop across multi-size screens (1); WebAIM error stats plus a w3c-text-field code and UI demo baking in email type, label, helper note, and red error state (2); an inbox screenshot riddled with raw undefined placeholders contrasted against a real-content mountain page template (3); and a coercive confirmshaming Facebook modal paired with an AI-to-human-to-website judgment diagram (4)."
+    }
+  },
+  {
+    "id": "7Z9rrryIOC4",
+    "title": "Steve Schoger: Refactoring UI (CSS Day 2019)",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "frames",
+        "when": "Formatting prices, totals, or aligned numeric metrics inside tables and comparison lists",
+        "do": "Enable tabular numerals (font-variant-numeric: tabular-nums) and right-align numeric columns so decimal points and digit widths align vertically for effortless scanning.",
+        "check": "Inspect multi-row price or metric columns and confirm every decimal point and digit aligns straight down the column."
+      },
+      {
+        "topic": "color",
+        "at": "frames",
+        "when": "Combining hero photography, neutral grays, and secondary subtitles with a bold primary brand color",
+        "do": "Reduce dynamic range on busy hero photos with a dark brand-tinted multiply layer, shift colored-background subtitle hues slightly toward the brighter neighbor for perceived brightness, and tint neutral grays to match the primary color temperature.",
+        "check": "Verify white hero headlines stay crisp over bright photo areas and neutral UI grays visibly harmonize with the primary palette temperature."
+      },
+      {
+        "topic": "layout",
+        "at": "frames",
+        "when": "Refactoring multi-field search forms, heavy bordered tables, and button-cluttered card grids",
+        "do": "Size search inputs to expected content on a single desktop row, apply a multi-step negative-spread elevation shadow scale to floating cards, strip heavy cell borders, and replace repetitive solid row buttons with soft secondary actions or clickable cards.",
+        "check": "Confirm only the hero primary CTA carries loud accent weight while data tables and equal-height cards scan cleanly without boxed grid noise."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Captions are corrupt (repetition 0.781), but CSS Day slide frames visibly confirm all three lessons: a right-aligned proportional versus tabular numerals price list annotated with tnum CSS (1); ocean hero photo darkening via navy multiply fill, a perceived-brightness slide applied to colored subtitles, and temperature-tinted gray palette strips (2); and single-row content-sized flight search inputs, a five-step shadow scale highlighting -12px negative spread, borderless tables with soft row buttons, and clean equal-height deal cards (3)."
+    }
+  },
+  {
+    "id": "BMHUKij1yUE",
+    "title": "Refactoring UI: Resolute — Steve Schoger",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "0:53",
+        "when": "Designing data-entry forms inside wide internal dashboards or admin tools",
+        "do": "Constrain forms to a centered ~960px max width using a 1/3 section-label and helper-note column beside 2/3 inputs, spacing input groups by roughly half the input height (such as 24px below 40px inputs) and anchoring floating right-aligned actions with one subtle full-width hairline divider.",
+        "check": "Open the form on a wide desktop monitor and confirm inputs keep sensible length affordances, labels visually bind to their own fields, and action bars feel grounded without extra outer boxes."
+      },
+      {
+        "topic": "interaction",
+        "at": "4:09",
+        "when": "Displaying single-row status flags or tasks that users complete or archive rather than permanently delete",
+        "do": "Replace decorative pill tags with misleading X icons using honest checkboxes, bold colored text, and small severity dots, placing table expansion controls inside a left-aligned subtle gray footer bar.",
+        "check": "Verify no archive or completion action uses an X delete glyph and every control accurately signals its backend effect."
+      },
+      {
+        "topic": "ux",
+        "at": "8:54",
+        "when": "Laying out a sidebar or activity panel where reading existing notes matters more than creating new ones",
+        "do": "Collapse the note composer behind an inline progressive-disclosure trigger (+ Add Note) and lift historical notes onto a crisp white card at the top of the column.",
+        "check": "Confirm existing history is immediately readable above the fold on load while opening the composer requires just one click."
+      },
+      {
+        "topic": "typography",
+        "at": "13:47",
+        "when": "Tuning typography, icons, and font loading in a daily-use internal application",
+        "do": "Lighten heavy bold weights on large page titles where size already establishes hierarchy, standardize on one lighter-weight rounded icon family matching brand tone, and use the native system font stack for instant load and crisp UI legibility.",
+        "check": "Verify internal app screens load zero unnecessary marketing webfonts, use one consistent icon family, and let dynamic status badges stand out cleanly beside titles."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions and Sketch screencast frames of the Resolute dashboard refactor verify all four lessons: 960px max-width two-column 1/3-to-2/3 form structure with half-input-height group spacing and full-width button divider at 0:53–3:10 and 8:26 (1); replacing misleading X-icon status pills with checkboxes, red severity dots, and a gray table-expansion footer at 4:09–5:33 (2); lifting past notes onto a top white card while collapsing note creation behind an inline Add Note trigger at 8:54–9:44 (3); and lightening large title weight alongside status pills, lighter rounded Heroicons, and zero-latency system fonts at 11:35–15:44 (4)."
+    }
+  },
+  {
+    "id": "EjEYTRD-W-M",
+    "title": "The Little Details of UI Design — Steve Schoger",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "color",
+        "at": "4:49",
+        "when": "Building neutral grays, text color tiers, and icon colors in HSL/HSB",
+        "do": "Tint grays subtly toward your palette's cool or warm temperature (increasing saturation near light and dark ends), cap text at three distinct shades, and make solid icons slightly lighter than adjacent text so their larger surface area stays visually balanced.",
+        "check": "Inspect icon-and-label rows at 100% scale to confirm icons do not look heavier than text and verify only three gray text tokens are used."
+      },
+      {
+        "topic": "layout",
+        "at": "29:25",
+        "when": "Structuring feeds, cards, and sidebars that feel boxed-in by too many divider lines",
+        "do": "Replace inner container borders with strict alignment (such as aligning body text and stats flush under usernames), generous whitespace, a ~2% darker off-white canvas behind white cards, and soft downward-offset shadows (~8% opacity).",
+        "check": "Remove repetitive list borders and confirm clear grouping holds through vertical alignment, spacing, and subtle background contrast alone."
+      },
+      {
+        "topic": "interaction",
+        "at": "30:55",
+        "when": "Prioritizing multiple buttons on one screen (primary, secondary, tertiary, and destructive actions)",
+        "do": "Use one bold brand-colored primary button, soft or outlined secondary buttons, and plain text links for tertiary actions instead of semantic color rainbows, holding loud red danger buttons for the confirmation modal.",
+        "check": "Count high-contrast solid buttons on the page and confirm at most one primary CTA exists while destructive actions stay quiet until the confirmation step."
+      },
+      {
+        "topic": "typography",
+        "at": "15:21",
+        "when": "Styling type scales, metadata labels, feed links, and uppercase section headings",
+        "do": "Stick to a constrained nonlinear type scale, de-emphasize field labels so data values jump out, style feed links in clean dark bold instead of blue link soup, and add slight positive letter-spacing to small muted uppercase headings.",
+        "check": "Verify primary values carry stronger contrast than labels and all small uppercase headings have readable positive tracking."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions and feed-redesign screencast frames verify all four lessons: HSL/HSB temperature-saturated grays, three text hierarchy shades, and lightened solid icons at 4:49, 9:55, 26:51, and 40:30 (1); replacing card and sidebar borders with username-aligned content, generous spacing, a ~2% off-white canvas, and 8% downward shadows at 24:57, 29:25, and 38:15 (2); replacing semantic button rainbows with one primary CTA, soft/outlined secondaries, tertiary links, and modal-only red danger buttons at 30:55–32:20 (3); and using a constrained nonlinear type scale, de-emphasized labels, dark bold feed links, and tracked muted uppercase headings at 15:21, 26:27, and 39:48 (4)."
+    }
+  },
+  {
+    "id": "VfRE0ah3NxE",
+    "title": "Practical Solutions to Common UI Design Problems — Steve Schoger",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "18:55",
+        "when": "Setting margins and padding on a fresh layout or tightening a cramped developer screen",
+        "do": "Start with deliberately excessive whitespace and dial it back incrementally until elements group naturally, rather than nudging a cramped layout out until it barely passes.",
+        "check": "Confirm outer section spacing clearly exceeds inner element gaps so groups breathe cleanly without feeling crowded."
+      },
+      {
+        "topic": "color",
+        "at": "14:00",
+        "when": "Setting secondary text, gradients, or button labels over saturated brand backgrounds",
+        "do": "Use hand-picked hue-matched tints rotated up to 30 degrees toward the brighter neighbor (such as cyan on blue) instead of neutral gray or low-opacity white, and invert labels on bright yellow or green buttons to deep hue-saturated dark ink.",
+        "check": "Inspect colored banners and bright CTAs for vibrant, WCAG-passing text contrast with zero muddy gray tinting."
+      },
+      {
+        "topic": "layout",
+        "at": "27:15",
+        "when": "Defining Z-axis depth across cards, dropdowns, panels, and modals",
+        "do": "Combine a tight dark ambient shadow with a softer vertically offset direct-light shadow using negative spread, fading the ambient layer as elevation rises while keeping closer surfaces lighter than the off-white canvas.",
+        "check": "Compare cards, dropdowns, and modals side by side to confirm higher tiers cast wider, softer downward shadows over subtly darker lower layers."
+      },
+      {
+        "topic": "ux",
+        "at": "31:20",
+        "when": "Polishing data tables, photography card grids, and form controls for production",
+        "do": "Use subtle zebra striping, small bold uppercase muted headers, right-aligned tabular numbers, consolidated unsortable columns, and soft secondary row pills in tables; lock card photos to uniform cover cropping, drop redundant obvious labels (like Price or Website), remove redundant buttons inside clickable cards, and style custom checkboxes and select arrows.",
+        "check": "Audit tables and card grids for uniform photo aspect ratios, zero obvious redundant labels, zero repetitive loud row buttons, and zero default browser form widgets."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions and flight-booking redesign frames verify all four lessons: starting with excessive whitespace and dialing back gradually at 18:55–19:30 (1); rotating secondary text hues up to 30 degrees toward brighter neighbors on colored backgrounds and using dark hue-saturated brown ink on bright yellow buttons at 14:00–18:09 and 24:45–25:45 (2); pairing tight ambient and soft negative-spread direct-light shadows across elevation tiers over an off-white canvas at 27:15–30:35 (3); and applying right-aligned tabular numbers, zebra striping, muted uppercase headers, consolidated columns, soft row pills, cover-cropped card photos without redundant labels or buttons, and custom form inputs at 22:48 and 31:20–38:05 (4)."
+    }
+  },
+  {
+    "id": "-2vzMH8iqsg",
+    "title": "My top 8 ADVANCED UI design tips — Erik Kennedy",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "0:53",
+        "when": "Art-directing hero display typography so a landing page rises above flat commodity defaults",
+        "do": "Match typeface geometry to brand adjectives (such as angular digital serifs blending technical and editorial cues), pair display serifs with an uppercase companion sans and em dashes, tighten large display tracking (-1% to -2%) and leading (~100% checking descender clearance), loosen uppercase labels (+3–4%), and tighten spacing between closely related elements.",
+        "check": "Verify hero display lines have zero descender collisions, tighter tracking than body copy, looser uppercase label tracking, and tighter spacing within related groups than between sections."
+      },
+      {
+        "topic": "color",
+        "at": "7:40",
+        "when": "Elevating a tidy-but-forgettable flat hero background without adding clutter",
+        "do": "Build layered luminous color depth using techniques that one-click templates skip—such as large blurred color shapes blended via lighten, screen, or color dodge—trading extra tuning time for unmistakable atmosphere.",
+        "check": "Inspect the hero background at full desktop resolution and confirm smooth luminous transitions with zero flat stock-gradient harshness or muddy midtones."
+      },
+      {
+        "topic": "interaction",
+        "at": "9:55",
+        "when": "Crafting tactile frosted glass inputs, brushed metallic buttons, or etched hairline dividers",
+        "do": "Use fill opacity (~20%) plus backdrop blur rather than layer opacity, match pill radius to horizontal padding (height / 2), add crisp 0-blur white inner-shadow sheens on both top and bottom glass edges, and place a subtly masked texture directly behind frosted controls so refraction visibly works.",
+        "check": "Inspect frosted inputs against their background to verify crisp full-opacity input text and clearly visible refracted detail behind the blurred fill."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean captions and Figma workshop frames verify all three lessons: matching angular digital serif geometry to brand traits with an uppercase sans companion, em dashes, -1% display tracking, ~100% leading with descender clearance, +3–4% uppercase tracking, and relatedness spacing at 0:53–7:20 (1); blurring primary color ovals with lighten, screen, and color-dodge blend modes for luminous hero depth at 7:40–9:30 (2); and building frosted glass inputs with 20% fill opacity, backdrop blur, height/2 pill padding, top and bottom 0-blur inner sheens, metallic buttons, indented dividers, and a gradient-masked background illustration for visible refraction at 9:58–16:45 (3)."
+    }
+  },
+  {
+    "id": "OdS7fOS7bTk",
+    "title": "UI Tutorial: Redesigning the Wodify app",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "1:22",
+        "when": "Designing multi-step mobile creation, logging, or checkout flows",
+        "do": "Assign one clear decision per screen, prune redundant branching choices, hide bottom tab navigation and alert bells during entry flows, and auto-focus search fields with recently used items listed directly underneath so tapping replaces typing.",
+        "check": "Step through the mobile flow and confirm each screen asks one focused question with zero bottom-nav chrome and fewer total taps."
+      },
+      {
+        "topic": "ios",
+        "at": "1:55",
+        "when": "Setting mobile touch geometry, option pickers, and numeric inputs",
+        "do": "Enforce 16px outer gutters and >=44px full-width tap targets, replace narrow dropdowns with immediately visible full-width choice buttons whenever six or fewer options exist, open numeric keyboards for numeric fields, and scale the user's proudest metric large and bold.",
+        "check": "Test every control on a phone viewport to verify >=44px button height, zero dropdowns for short option sets, and automatic numeric keypad focus on numeric inputs."
+      },
+      {
+        "topic": "color",
+        "at": "5:15",
+        "when": "Styling dark-mode section headers, dividers, custom icons, and full-width bright CTAs",
+        "do": "Balance dark-surface group headers with heavier weight yet smaller size and lower opacity, separate rows with ~20% white hairline rules, match custom icon stroke geometry to the headline font, and slightly desaturate large full-width red CTAs so high pixel volume does not sear the eye.",
+        "check": "Inspect dark-mode screens at normal mobile brightness and verify group labels stay quiet, custom icons match headline stroke style, and large CTAs read comfortably without glare."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean captions and Sketch mobile redesign frames verify all three lessons: limiting mobile entry flows to one decision per screen, cutting redundant location steps, hiding bottom nav chrome, and auto-focusing search above recent lifts at 1:22–2:30 and 4:38–5:10 (1); enforcing 16px side gutters and >=44px full-width tap targets, replacing short dropdowns with visible choice buttons, opening numeric keypads, and scaling the weight metric large and bold at 1:55–2:15, 3:50–4:30, and 6:15–7:00 (2); and pairing muted bolder dark-mode list headers with 20% white dividers, headline-matched custom icon strokes, and slightly desaturated full-width red CTAs at 3:25, 5:15, and 6:45 (3)."
+    }
+  },
+  {
+    "id": "pCil7YNhNCU",
+    "title": "Config 2025: Crafting quality that endures (Karri Saarinen, Linear)",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "2:59",
+        "when": "Judging a design direction where short-term conversion experiments pull against craft and judgment",
+        "do": "Ask whether the experience feels right to you and real customers before optimizing for conversion metrics, refusing excuses that quality cannot be measured or does not scale.",
+        "check": "Verify design sign-off includes direct qualitative critique and customer reaction alongside metric tracking before shipping."
+      },
+      {
+        "topic": "handoff",
+        "at": "16:00",
+        "when": "Moving work from rough prototypes to general release across design and engineering",
+        "do": "Keep rough MVPs internal or in limited beta, iterate together in small teams with no throw-over-the-wall handoffs, and fix bugs as product defects immediately (within days) rather than shipping known flaws publicly.",
+        "check": "Confirm public releases ship with zero known defects and any rough exploration is explicitly marked internal or draft."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "Captions are corrupt phonetic Indonesian and looping phrases (repetition 0.631), so only visible Config stage slides count. Keep 1: legible slides state that metrics replaced purpose and testing replaced judgment, frame quality as pursuing what feels right, prioritize intuition and customers over data, and contrast craft against mass-quantity output. Keep 2: a numbered principles slide explicitly lists small teams using judgment, no handoffs while iterating together, internal-only MVPs with enforced release standards, and a 7-day zero-bugs policy. Hold 3: no visible slide mentions extending craft across marketing, onboarding, documentation, and support touchpoints."
+    }
+  },
+  {
+    "id": "U9X2tgPYcNk",
+    "title": "Vercel's Glenn Hitchcock & John Pham: Design engineering deep dive",
+    "basis": "excluded",
+    "reason": "Held in verification: Captions are corrupt looping hallucinations (repetition 0.777) and the contact sheet shows only podcast webcam views plus one Framer sponsor insert, with zero slides or demos for b",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 3,
+      "note": "Captions are corrupt looping hallucinations (repetition 0.777) and the contact sheet shows only podcast webcam views plus one Framer sponsor insert, with zero slides or demos for browser easing playgrounds, component-library boundaries, or SVG and accessibility sign-off checks. Hold 1, 2, and 3 for lack of visible evidence."
+    }
+  },
+  {
+    "id": "rYkwZMyd0wo",
+    "title": "Julius Tarng: Dissolving the line between design and engineering",
+    "basis": "excluded",
+    "reason": "Held in verification: Captions are corrupt looping hallucinations (repetition 0.776) and all 24 contact-sheet panels show only podcast webcam talking heads with zero prototypes, UI screens, or technical",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 3,
+      "note": "Captions are corrupt looping hallucinations (repetition 0.776) and all 24 contact-sheet panels show only podcast webcam talking heads with zero prototypes, UI screens, or technical mood boards. Hold 1, 2, and 3 for lack of visible evidence."
+    }
+  },
+  {
+    "id": "BqpmgPNuLLk",
+    "title": "Brad Frost on Design Systems (From Business to Buttons 2021)",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "handoff",
+        "at": "21:09",
+        "when": "Defining brand tokens and component guidance across multiple platforms and design tools",
+        "do": "Author platform-agnostic design tokens that transform automatically into production code and back into design files, and ship every coded part with clear usage instructions rather than calling a standalone Figma kit a design system.",
+        "check": "Update a single named token and confirm the change propagates cleanly into coded UI outputs alongside written usage guidance."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 1,
+      "heldCount": 1,
+      "note": "Captions are corrupt (repetition 0.774), so only visible slides count. Hold 1: timestamp 30:18 falls in split-screen Q&A talking heads, and no slide substantiates claims about three-page site scope, diagnosing organizational pain first, or neutral component naming. Keep 2: visible slides around the token section explicitly diagram design tokens as an implementation-agnostic source of truth feeding multiple platforms, pair parallel UI libraries with coded component libraries, and list UX and development guidelines alongside design-tool UI kits."
+    }
+  },
+  {
+    "id": "4PUikr2dA8U",
+    "title": "Work Hard and Play Harder — Locomotive",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "7:11",
+        "when": "Starting an ambitious interactive site or experience with a bold, technically risky visual centerpiece",
+        "do": "Prototype and test the riskiest idea directly in raw code before locking linear content, design, and build phases, adapting the process to what the live material reveals instead of sketching endlessly before testing.",
+        "check": "Confirm the boldest visual or interactive mechanic runs in live code and survives validation before full page production begins."
+      },
+      {
+        "topic": "handoff",
+        "at": "9:24",
+        "when": "Presenting work-in-progress concepts or interactive pages to clients for review",
+        "do": "Show designs in context on the real target device rather than as floating abstract artboards, with design, development, motion, and copy working together from early stages.",
+        "check": "Confirm client presentations run live on the intended viewport or device context rather than relying solely on static exported slides."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Clean captions and Awwwards stage slides verify both lessons: pausing before linear content-design-build phases to prototype and test cutting-edge ideas directly in live code at 7:11–8:20 (1), and presenting work in context on the target device with designers, developers, motion designers, and copywriters collaborating early at 8:35–10:30 (2)."
+    }
+  },
+  {
+    "id": "kzqwsQwlRWw",
+    "title": "On Creativity — Claudio Guglieri",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "25:30",
+        "when": "Gathering inspiration before concepting a brand, campaign, or flagship interface",
+        "do": "Collect concrete market, competitor, and user facts first, then draw visual references from historical eras and unrelated industries instead of overfeeding on current peer-design feeds that produce derivative sameness.",
+        "check": "Verify the pre-design brief records specific competitor and user findings plus at least one visual reference from outside the client's category."
+      },
+      {
+        "topic": "strategy",
+        "at": "14:21",
+        "when": "Developing creative directions under deadline pressure when the first workable idea appears",
+        "do": "Write out obvious bad ideas first to clear them, explore multiple distinct directions, step back to digest, and test each surviving idea for brief appropriateness—discarding novel concepts that fail real-world fit.",
+        "check": "Confirm at least two genuinely distinct solutions were weighed against brief constraints and rejected concepts document why they missed fit."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Clean captions and Awwwards slides showing James Webb Young's five-step sequence and creativity conditions verify both lessons: gathering concrete market, competitor, and user insights first while drawing visual references from distant history and outside industries rather than peer design feeds at 18:30–21:55 and 25:30–26:40 (1), and clearing bad ideas onto paper first, exploring beyond single-solution myths, stepping back for unconscious digestion, and testing surviving ideas against brief reality at 9:32, 14:21, and 27:12–29:15 (2)."
+    }
+  },
+  {
+    "id": "2M6dJ2Uynhg",
+    "title": "Design Systems with Brad Frost (The State of the Web)",
+    "basis": "limited",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "11:32",
+        "when": "Consolidating an existing site or product suite with fragmented recurring UI patterns",
+        "do": "Run a cross-disciplinary interface inventory so every discipline names and audits duplicate widgets (such as multiple date pickers forcing users to relearn), documenting where each pattern works and its gotchas rather than enforcing consistency for its own sake.",
+        "check": "Confirm duplicate widgets solving the same user task are consolidated or explicitly justified, with usage boundaries and pitfalls documented."
+      },
+      {
+        "topic": "testing",
+        "at": "22:37",
+        "when": "Approving a coded token-driven component for reuse across production pages",
+        "do": "Test every component inside real pages rather than isolated sandboxes, verifying empty states, maximum-length text, long-word translations, and real photography behind overlaid text (fixing contrast inside the component via built-in overlay variants).",
+        "check": "Render the component in a live page with zero content, extreme string lengths, long-word copy, and a bright real photo behind any text overlay, confirming clean layout and contrast."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Studio interview frames show only the two speakers, while clean captions verify both lessons: running a cross-disciplinary interface inventory to consolidate duplicate widgets like rival date pickers, align shared names, and document pattern gotchas at 10:05–13:32 (1), and testing components inside real pages across empty states, maximum text lengths, German/RTL translations, and bright campaign photos requiring built-in hero overlay variants at 22:06–25:50 (2)."
+    }
+  }
+]

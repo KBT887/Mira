@@ -1,0 +1,842 @@
+[
+  {
+    "id": "cDY2p1CTkPo",
+    "title": "I Redesigned the ENTIRE Steam UI from Scratch",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "2:31",
+        "when": "Consolidating sprawling navigation menus across multiple sections of an existing product",
+        "do": "Inventory every existing route and map each to a concrete user job before regrouping or deleting duplicates, trading slower cleanup for zero lost rare workflows",
+        "check": "Trace low-frequency tasks such as redeeming a gift card through the proposed navigation and confirm each resolves in one clear path"
+      },
+      {
+        "topic": "ux",
+        "at": "10:15",
+        "when": "Designing review or feedback lists for products that receive updates or version changes",
+        "do": "Offer filters tied to releases or major patches instead of relying on raw date ranges alone, trading extra metadata for immediate relevance",
+        "check": "Filter reviews after a recent update and verify shoppers can separate post-patch feedback from outdated reports without checking release calendars"
+      },
+      {
+        "topic": "interaction",
+        "at": "13:33",
+        "when": "Styling hover-expanding cards or live queue rows whose status updates in real time",
+        "do": "Keep action controls and active queue items anchored in place during hover transitions and status changes instead of letting rows jump between sections under the pointer",
+        "check": "Click controls while hover states animate and while multiple queued items finish simultaneously, verifying no target shifts away from the cursor"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Clean captions (0.0 repetition). Frames show the Steam redesign, tangled menu map, color tokens, library cards, and unified download queue. L1 (2:31), L3 (10:15), and L4 (13:33) are backed by transcript discussions of mapping six duplicate menu regions, missing post-patch review filters, and downloads shifting between sections. Held L2: while withholding direct add-to-cart buttons on complex items is stated at 8:56, the stopping-cue and anti-infinite-scroll clause conflicts with 5:42 where infinite recommendation scrolling after the footer is praised."
+    }
+  },
+  {
+    "id": "ERFeOgqk324",
+    "title": "I Redesigned VLC After 25 Years",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "6:28",
+        "when": "Placing adjustment dialogs such as audio or subtitle synchronization controls over active media",
+        "do": "Keep the live viewport unobstructed while the user tweaks values instead of centering an opaque modal over the picture",
+        "check": "Adjust timing during active playback and confirm the viewer can judge the fix immediately without closing or dragging the control panel"
+      },
+      {
+        "topic": "ux",
+        "at": "13:58",
+        "when": "Handling multi-episode continuity and timed resume prompts in a player",
+        "do": "Place brief resume prompts inside the viewer's usual attention area near playback controls, and persist show-level choices such as subtitle timing and formatting across episodes",
+        "check": "Reopen a paused video to verify the prompt is noticed before timing out, then start episode two to confirm subtitle preferences carry over"
+      },
+      {
+        "topic": "strategy",
+        "at": "16:28",
+        "when": "Restructuring a legacy settings screen accumulated over years of releases",
+        "do": "List every existing preference in one pass to merge duplicates and reconcile conflicting names for identical behaviors before organizing simple versus advanced groups",
+        "check": "Audit the final settings tree to confirm each underlying behavior appears under one consistent label with zero redundant toggles"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Clean captions (0.0 repetition). Frames show VLC cone menus, subtitle sync dialog over playback, side-panel sliders, and simple versus advanced settings. L2 (6:28) matches moving obstructive sync modals into a sidebar, L3 (13:58) matches the brief resume prompt placed far from playback controls plus per-show subtitle presets at 7:20, and L4 (16:28) matches auditing duplicate and inconsistently named legacy settings. Held L1: queue versus playlist separation is at 2:33, but warning against a media-library home screen for single-file launches is unbacked and runs counter to the library homepage added at 13:21."
+    }
+  },
+  {
+    "id": "OUM6XmhViN4",
+    "title": "I Redesigned the ENTIRE YouTube UI from Scratch",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "4:41",
+        "when": "Designing algorithmic feeds where occasional outlier clicks can distort future recommendations",
+        "do": "Surface the active topics steering the feed inline and let users mute or add topics directly in context instead of burying tuning inside account history",
+        "check": "Watch an off-topic item and verify a user can inspect and reverse its influence on the feed without leaving the feed screen"
+      },
+      {
+        "topic": "interaction",
+        "at": "10:07",
+        "when": "Designing mobile playback overlays and interruption-handling queues such as Watch Later",
+        "do": "Give dismissal targets and quick-deferral controls the same one-handed reach and tap-target size as entry controls, and make clearing watched items equally fast",
+        "check": "Complete a one-handed phone test covering opening, deferring, dismissing the miniplayer, and removing a finished item from the saved queue"
+      },
+      {
+        "topic": "interaction",
+        "at": "17:02",
+        "when": "Building filter popups where users typically combine multiple criteria",
+        "do": "Keep the filter panel open across consecutive selections rather than closing after each click, trading an explicit close step for faster multi-filter narrowing",
+        "check": "Apply three sequential filters in one pass and verify the menu stays open until the user dismisses it or clicks outside"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Clean captions (0.0 repetition). Frames show YouTube topic-tag feed controls, threaded comments, live chat, mobile miniplayer, and library menus. L1 (4:41) backs inline topic tags and muting controls, L3 (10:07) backs preserving a full-size mobile miniplayer close hitbox alongside earlier Watch Later deferral and removal reminders, and L4 (17:02) backs keeping multi-criteria search filters open and accessible. Held L2: covering unloaded replies in comment search is at 7:41, but the moderation pile-on warning reverses 6:58 where public comment dislikes are requested without discussing moderation risks."
+    }
+  },
+  {
+    "id": "suhEIUapSJQ",
+    "title": "I Redesigned the ENTIRE Spotify UI from Scratch",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "0:52",
+        "when": "Designing a mixed-media catalogue containing distinct types such as albums, playlists, and podcasts",
+        "do": "Differentiate item types through structural layout, metadata, and visible labels rather than relying on cover artwork to carry type recognition",
+        "check": "Hide all artwork in a catalogue view and verify a reader can still distinguish albums, playlists, and podcasts at a glance"
+      },
+      {
+        "topic": "ux",
+        "at": "8:56",
+        "when": "Designing bookmarking, liking, and multi-source playback queues in a media library",
+        "do": "Keep tentative save-for-later intent separate from explicit endorsement, and retain group boundaries inside combined queues so users can move or remove a whole batch at once",
+        "check": "Queue two distinct playlists and test reordering or clearing one entire group while verifying a user can bookmark a preview without marking it a favorite"
+      },
+      {
+        "topic": "interaction",
+        "at": "11:15",
+        "when": "Adding secondary mobile panels such as lyrics or multi-action gestures on a compact player bar",
+        "do": "Keep both entry and exit within a natural one-handed thumb zone, and pair any hidden multi-action gesture with a discoverable visible control",
+        "check": "Prototype the full round trip into and out of the secondary panel one-handed, and ask a first-time user to trigger every miniplayer action without hints"
+      },
+      {
+        "topic": "ux",
+        "at": "15:54",
+        "when": "Writing empty-state instructions for folders, collections, or drag-and-drop containers",
+        "do": "Keep every referenced source item or creation control visible and reachable from the empty view instead of telling users to drag items that disappeared off screen",
+        "check": "Create a brand-new empty folder and follow the on-screen prompt verbatim to verify the action can be completed without switching views first"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions (0.0 repetition). Frames show Spotify typography, browse tiles, artist views, mobile lyrics and player bars, and queue action icons. L1 (0:52) backs distinguishing albums, playlists, podcasts, and audiobooks without relying on artwork; L2 combines Save-for-later separation from likes (8:56) with playlist-level queue group controls (12:22); L3 (11:15) backs thumb-zone lyrics and menu controls plus visible icons alongside the miniplayer gesture note at 9:46; L4 (15:54) backs keeping playlists visible instead of prompting drag-and-drop inside an empty folder view."
+    }
+  },
+  {
+    "id": "GFTDR8_q63M",
+    "title": "$500 vs $5,000 vs $50,000 Websites (With Examples)",
+    "basis": "excluded",
+    "reason": "Course-pitch showcase comparing unmatched clients and scopes across price tiers with garbled names and no defensible basis for design decisions.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded source confirmed. Clean captions (0.0 repetition). Frames show a Flux Academy talking-head host comparing unrelated sites across $500, $5,000, and $50,000 tiers alongside a Fiverr Wix listing and agency portfolio screens. Unmatched clients, scopes, and pricing-pitch framing leave no defensible basis for design lessons."
+    }
+  },
+  {
+    "id": "iNseBcTOJ58",
+    "title": "Website Redesign good-to-great",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "copy",
+        "at": "1:41",
+        "when": "Writing navigation, hero, and media call-to-action labels on a marketing page",
+        "do": "Use consistent labels whenever separate buttons point to the same destination, and when a standard icon like play already signals format, spend adjacent words explaining what the visitor will learn",
+        "check": "Click every CTA on the page to confirm identical destinations share aligned wording and icon-paired links state a specific takeaway"
+      },
+      {
+        "topic": "logo",
+        "at": "7:26",
+        "when": "Assembling a partner or client logo strip with mixed tall and wide marks",
+        "do": "Size approved logo assets optically against one another rather than forcing identical bounding-box heights or widths that make compact marks look tiny and wide marks dominate",
+        "check": "Inspect the full strip side by side at squint distance to confirm even visual weight across tall, square, and horizontal marks"
+      },
+      {
+        "topic": "copy",
+        "at": "8:40",
+        "when": "Presenting multiple performance metrics or case-study results in one comparison block",
+        "do": "Normalize metrics into one comparable format only after verifying the underlying baselines and units with the client, trading decorative variety for honest scannability",
+        "check": "Compare every displayed statistic against client-verified baseline figures and confirm consistent unit formatting across the row"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Clean captions (0.0 repetition). Frames show SEO Work before/after hero layouts, a blue Peak Website Performance hero card with a stock climber illustration, partner logo strip, and three metric cards (+42%, -30%, +270%). L1 blends same-destination CTA note (1:41) with replacing redundant watch-video text beside a play icon (6:39); L2 (7:26) matches optical logo balancing across tall and wide marks; L3 (8:40) matches converting a multiple into consistent percentages (baseline verification is an added practical guardrail). Held L4 (notes): directly contradicts the video (5:24-5:44) and contact sheet, where the speaker adds and praises a stock mountain climber metaphor."
+    }
+  },
+  {
+    "id": "JCaz2hdofTg",
+    "title": "Before & After: Small Business Websites Redesigned (Episode 2)",
+    "basis": "limited",
+    "lessons": [
+      {
+        "topic": "copy",
+        "at": "0:34",
+        "when": "Drafting the hero headline directly beneath a visible brand masthead on a storefront",
+        "do": "Spend the headline on a concrete, memorable product claim—such as specific scent, craft, or use—rather than repeating the brand name or settling for generic mood language",
+        "check": "Read the masthead and headline together and verify the second line conveys a specific differentiator a shopper can recall afterward"
+      },
+      {
+        "topic": "imagery",
+        "at": "1:04",
+        "when": "Positioning a physical consumer product as premium in the opening viewport",
+        "do": "Show crisp, well-lit photography where container material, finish, and label details substantiate the price claim instead of cluttered or flat group shots",
+        "check": "Inspect the hero at phone width with an outside reviewer and confirm they can judge container quality and read the label clearly"
+      },
+      {
+        "topic": "imagery",
+        "at": "3:30",
+        "when": "Launching a product hero before a professional photo shoot is possible for simple-geometry goods",
+        "do": "Use a 3D stand-in render only when geometry is simple enough to match the real item accurately, reproducing actual label artwork, finish, size, and proportions and disclosing the render",
+        "check": "Place the render beside a photo of the physical product and verify dimensions, surface finish, and label alignment match with clear disclosure"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean captions (0.0 repetition, limited basis). Frames show the Loomcore Candles before shot (flat low-res jar group under repeated brand name) and dark black-and-gold after hero with 3D cylinder candle renders. L1 (0:34) matches avoiding repeating the brand name as the headline, L2 (1:04) matches poor product photography undermining a premium price claim, and L3 (3:30) matches using Adobe Dimension cylinder renders with real label textures for simple product geometry (explicit render disclosure is an added ethical safeguard)."
+    }
+  },
+  {
+    "id": "TcsdAddJSoo",
+    "title": "Design Review: Legal Firm Website",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "4:04",
+        "when": "Building top-level navigation dropdowns where a parent section holds only one destination",
+        "do": "Eliminate single-item flyouts by linking directly from the top bar, and test text contrast across default, hover, focus, and selected states",
+        "check": "Hover and tab through every navigation item to confirm zero single-option dropdowns and legible contrast in all interactive states"
+      },
+      {
+        "topic": "ux",
+        "at": "10:54",
+        "when": "Designing contact or intake forms where users jump back and forth to edit answers",
+        "do": "Keep field labels anchored in a fixed, readable spot while typing instead of shifting labels sideways on input, trading minimal height for steady comprehension",
+        "check": "Fill out every field, tab back across completed inputs, and confirm each prompt stays stationary and clear without crowding entered text"
+      },
+      {
+        "topic": "ux",
+        "at": "11:44",
+        "when": "Linking to downloadable PDFs such as client intake packets",
+        "do": "Give the file a plain, task-oriented filename and state directly beside the link what the document is for and when the client needs to complete it",
+        "check": "Inspect the link label, surrounding microcopy, and downloaded filename to confirm a first-time visitor knows its exact purpose before opening it"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Clean captions (0.0 repetition). Frames show Page Legal pages, senior couple hero, blue intake form, template PDF icon and intake document, and wide team paragraphs. L2 (4:04) matches the single-item Individuals dropdown and dark low-contrast hover states, L3 (10:54) matches labels drifting rightward during input instead of staying top-left, and L4 (11:44) matches replacing the meaningless template PDF filename with clear client intake labeling. Held L1: audience-photo mismatch is at 1:33, but rejecting rigid word-count rules contradicts 14:34 where an eleven-word line-length rule is explicitly advocated."
+    }
+  },
+  {
+    "id": "S6-q5BheEYU",
+    "title": "Refactoring UI: Bad About",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "0:25",
+        "when": "Redesigning a dense, repeated card or feed row that feels cramped across a long list",
+        "do": "Extract one worst-case real row with a long title and full controls to solve hierarchy in isolation, then place it back into a full list because cleaner wrapping often shortens total page height even with added padding",
+        "check": "Compare how many real rows fit in one viewport and how cleanly titles wrap before and after re-inserting the revised component into the list"
+      },
+      {
+        "topic": "color",
+        "at": "7:47",
+        "when": "An approved brand accent hue yields poor contrast for primary button labels",
+        "do": "Test a lighter tint of the brand hue paired with dark ink instead of abandoning brand color or shipping illegible white text on a mid-tone fill",
+        "check": "Measure contrast for both label-on-button and button-against-background to confirm passing legibility while retaining the approved hue"
+      },
+      {
+        "topic": "strategy",
+        "at": "10:47",
+        "when": "Assigning primary button styles across parent browse pages and child detail pages",
+        "do": "Compare what each screen asks the same visitor to accomplish and promote the screen-specific goal—such as creating a topic on browse versus adding a post inside a topic",
+        "check": "Place parent and child screens side by side and verify each emphasizes one distinct primary action aligned to that view's task"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Clean captions (0.005 repetition). Frames show the Bad About iPhone X topic page, an isolated post card mockup, 12-column grid overlay, light orange-yellow button, and sidebar navigation. L1 (0:25) matches isolating one post to redesign, and shorter overall height from wider wrapping is stated around 5:24; L2 (7:47) matches shifting orange to a lighter tint with dark warm text for contrast; L4 (10:47) matches differentiating browse versus topic primary actions. Held L3: section counts beside hidden posts are at 9:29, but discouraging letter-spaced uppercase labels contradicts explicit recommendations to use them at 3:39 and 8:14."
+    }
+  },
+  {
+    "id": "DBhSfROq3wU",
+    "title": "AI Interfaces Of The Future | Design Review",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "16:50",
+        "when": "Presenting AI-extracted tables or zoomable multi-step workflow canvases",
+        "do": "Put measurement units directly inside table cells with one-click provenance links to the exact source, and render readable step titles at wide canvas zoom while reserving dense settings for closer views",
+        "check": "Read numeric cells without hovering to confirm units and direct source access, and zoom a workflow map out to verify step names stay legible"
+      },
+      {
+        "topic": "interaction",
+        "at": "23:55",
+        "when": "Enabling iterative AI revisions on generated layouts or keyboard-driven suggested replies",
+        "do": "Let users select a specific region to revise so previously approved layout choices survive untouched, and guard fixed-position shortcut keys whenever a text input holds focus",
+        "check": "Run a regional revision and diff unaffected sections for zero regressions, then type shortcut keys inside a focused text field to confirm no reply misfires"
+      },
+      {
+        "topic": "strategy",
+        "at": "32:58",
+        "when": "Designing generative workflows whose final output takes a long time to render",
+        "do": "Deliver the fastest partial preview—such as audio before finished video—that answers the next creative question, and label clearly which dimensions are final enough to evaluate",
+        "check": "Time the gap from prompt to first actionable preview and verify the interface states explicitly what the user can judge before waiting for the full render"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Clean captions (0.001 repetition). Frames show two hosts reviewing a voice tool, Gumloop workflow canvas, tabular extraction with source popovers, Polymat UI, an on-screen slide favoring incremental revisions, and a blurred video preview. L2 combines missing cell units and inline sources (16:50) with zoom-dependent canvas fidelity (11:03); L3 combines module-level incremental revision (23:55) with single-letter hotkey conflicts during text input (29:41); L4 (32:58) matches blurred video plus fast audio preview before a 12-minute render. Held L1: barge-in failure is verified at 3:47, but identity disclosure and human escalation are unsupported and absent from the transcript, which instead praises human-like realism."
+    }
+  },
+  {
+    "id": "dGcqqA3Sl-o",
+    "title": "Design foundations from idea to interface (WWDC25)",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "4:01",
+        "when": "Translating a fresh product concept into an initial screen architecture",
+        "do": "List every product capability without filtering, walk through real usage to explicitly mark cuts, renames, and groupings, then verify orientation, actions, and exits on a grey-box draft before styling",
+        "check": "Review the annotated feature list alongside the unstyled wireframe and confirm a reviewer can answer where they are, what they can do, and where they can go"
+      },
+      {
+        "topic": "ios",
+        "at": "5:55",
+        "when": "Deciding which controls belong in a persistent tab bar versus inside an individual view",
+        "do": "Reserve tab bars strictly for switching destinations and place creation or modification actions inside the section whose content they affect",
+        "check": "Audit every tab bar item to confirm each navigates to a top-level destination while add or edit triggers sit beside the items they change"
+      },
+      {
+        "topic": "layout",
+        "at": "10:19",
+        "when": "Choosing between grid and list layouts and establishing bold hero or header anchors",
+        "do": "Select container geometry from real item counts and longest actual text rather than sparse demo data, then stress-test primary anchors against longer copy, translation, and enlarged type",
+        "check": "Swap in worst-case item counts, long localized strings, and large dynamic type sizes and confirm zero awkward empty tracks or clipped labels"
+      },
+      {
+        "topic": "critique",
+        "at": "15:40",
+        "when": "Auditing a heavily simplified screen that has become stripped down and sterile",
+        "do": "Check where cuts erased visual bearings or character, and restore identity through subject-grounded imagery under one consistent rule set rather than arbitrary decorative palettes",
+        "check": "Compare the simplified screen before and after adding rule-bound subject imagery to verify scannability improves and every color choice ties to the subject"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions (0.0 repetition). Frames show Apple designer slides, tab bar reduced from five to three items, Records list versus grid mockups, poster-style typography check, and Apple Design Resources templates. L1 (4:01) backs listing all capabilities before cutting and renaming, L2 (5:55) backs keeping tabs strictly for navigation rather than creation actions, L3 (10:19) backs picking list geometry over sparse grids that clip longer text (Dynamic Type noted at 15:12; translation check is a minor corollary), and L4 (15:40) backs scrims for legibility plus cohesive imagery and color rules after over-simplification (16:09)."
+    }
+  },
+  {
+    "id": "DS2ildqCrB0",
+    "title": "Get to know the new design system (WWDC25)",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ios",
+        "at": "3:21",
+        "when": "Nesting rounded cards, buttons, or sheets inside rounded containers or near curved device edges",
+        "do": "Make nested corners concentric by setting inner corner radius equal to outer radius minus the padding between them",
+        "check": "Inspect every card-in-card and edge-adjacent control at 200% zoom to confirm uniform optical gap around the full corner arc"
+      },
+      {
+        "topic": "layout",
+        "at": "8:42",
+        "when": "Separating groups of content or controls on a busy screen",
+        "do": "Create hierarchy through spacing and alignment first, adding background fills or borders only when layout grouping alone fails to separate sections",
+        "check": "Temporarily remove secondary card borders and fills and keep only those whose removal makes item grouping ambiguous"
+      },
+      {
+        "topic": "ios",
+        "at": "10:00",
+        "when": "Allocating actions across persistent navigation chrome and individual content screens",
+        "do": "Classify every control explicitly as app-wide or screen-local so actions tied to one piece of content sit with that content instead of crowding persistent bars",
+        "check": "Review each control in persistent chrome and confirm it remains valid and useful from every top-level destination"
+      },
+      {
+        "topic": "critique",
+        "at": "11:25",
+        "when": "Evaluating blurs, scroll-edge fades, translucent glass surfaces, and unlabeled icons",
+        "do": "Keep surface effects only where floating controls need legibility over scrolling content—never importing platform-specific glass onto unrelated client websites—and label any icon a newcomer could misread",
+        "check": "State the functional legibility job of every blur or fade (deleting any without one) and ask a first-time user to name each unlabeled symbol"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions (0.0 repetition). Frames show concentric radius geometry diagram, rounded bezels, floating pill toolbar over flowers, map sheet, the slide stating scroll edge effects are not decorative, and menu anatomy. L1 (3:21) backs subtracting padding for concentric nested corners, L2 (8:42) backs expressing bar hierarchy via layout and grouping over extra borders/fills, L3 (10:00) backs keeping screen-local actions out of persistent tab bars, and L4 (11:25) backs functional-only scroll edge effects plus labeling ambiguous icons (15:39; non-Apple client-site caveat is added scoping)."
+    }
+  },
+  {
+    "id": "QeHm8rm6gjU",
+    "title": "Design for spatial user interfaces (WWDC23)",
+    "basis": "excluded",
+    "reason": "Platform-specific headset guidelines tutorial with limited transfer outside spatial hardware projects; revisit only if designing for that device.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded source confirmed. Clean captions (0.001 repetition). Frames show Apple VisionOS spatial UI talk with floating glass windows in room backgrounds and headset icons. Hardware-specific spatial guidelines transfer poorly to standard web and mobile client work."
+    }
+  },
+  {
+    "id": "Xa9L2yx_QH8",
+    "title": "Principles of great design (WWDC26)",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "0:36",
+        "when": "Scoping features for a new product or interface release",
+        "do": "Treat every feature as a recurring cost against user time, attention, and trust, and explicitly record what was left out and why",
+        "check": "Include a short exclusions list in the design brief showing at least three deliberate cuts and the focus each preserves"
+      },
+      {
+        "topic": "ux",
+        "at": "6:38",
+        "when": "Designing custom icons, visual metaphors, and interactive controls",
+        "do": "Calibrate metaphors between overly literal and overly abstract, and apply familiar conventions to controls without extending them so far that the overall page looks generic",
+        "check": "Ask someone unfamiliar with the project what each custom control will do while verifying the overall composition remains distinct to the brand"
+      },
+      {
+        "topic": "ux",
+        "at": "11:26",
+        "when": "Deciding whether to remove explanatory context or secondary details to make a screen look cleaner",
+        "do": "Distinguish genuine simplicity from stark minimalism by keeping or adding decision-critical context rather than hiding cues users need to act confidently",
+        "check": "Watch a user make the screen's main decision and verify they do not have to guess or open another view to find missing prerequisites"
+      },
+      {
+        "topic": "branding",
+        "at": "16:05",
+        "when": "Defining the emotional character of a digital product before visual polish",
+        "do": "Commit to one intended feeling up front in the design thesis and identify concrete touchpoints that deliver it instead of tacking decorative delight on at the end",
+        "check": "Point to specific layout, copy, or interaction moments in the design that directly evoke the named feeling without relying on celebratory gimmicks"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions (0.0 repetition). Frames show two Apple presenters, messaging/egg metaphor slides, a Literal-to-Abstract slider, concise UI callouts, icon bar, and a principles list ending on Delight. L1 (0:36) backs framing features as costs to time, attention, and trust; L2 (6:38) backs calibrating metaphors between literal and abstract (with an added brand-distinctiveness safeguard); L3 (11:26) backs separating simplicity from bare minimalism that hides functionality; L4 (16:05) backs embedding target emotion throughout design choices instead of tacking on decorative flourishes."
+    }
+  },
+  {
+    "id": "lGmPCutgI2o",
+    "title": "How To Design Brand Identity Stylescapes",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "3:03",
+        "when": "Moving a brand or redesign project from brief toward finished interface screens",
+        "do": "Align on direction first with wide stylescape boards mixing type, color, imagery, and UI fragments across distinct intensity levels (mild, medium, bold), and record client likes and dislikes without defending choices",
+        "check": "Present distinct direction boards before full comps and log verbatim client reactions to guide selection before drawing production screens"
+      },
+      {
+        "topic": "branding",
+        "at": "14:38",
+        "when": "Translating brand positioning notes into visual research terms and color palettes",
+        "do": "Replace abstract adjectives like modern or quality with concrete, photographable words, and draw color from real visual references instead of typing mood words into random palette generators",
+        "check": "Audit the brand word list so every term evokes a searchable visual scene and trace every palette swatch back to real subject material"
+      },
+      {
+        "topic": "layout",
+        "at": "23:40",
+        "when": "Composing direction boards, editorial sections, or multi-tile visual layouts",
+        "do": "Mix small, medium, and large elements deliberately to create scale contrast instead of spacing every block at an even, dead rhythm",
+        "check": "Run a squint test on the board or section and confirm one unmistakable size hierarchy from dominant anchor down to supporting detail"
+      },
+      {
+        "topic": "branding",
+        "at": "26:32",
+        "when": "Shaping a memorable brand direction that avoids safe, literal clichés",
+        "do": "Combine two explicit borrowed visual moves, cut every element that does not reinforce them, and push at least one territory beyond the literal business name beside a calmer alternative",
+        "check": "Name the two core visual moves in one sentence and verify the presented options include both an ambitious stretch direction and a grounded contrast"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions (0.0 repetition). Frames show The Futur stylescape workshop, Love/Hate worksheet, attribute columns, Trojan Storage stylescape, small-to-large yellow circle rhythm diagram, and Chicken Bistro boards. L1 (3:03) backs scaffolding from brief to stylescapes across mild/medium/spicy intensity levels before comps while listening without defending choices; L2 (14:38) backs concrete visual words over abstract terms (random-generator contrast is added phrasing); L3 (23:40) backs deliberate small, medium, and large scale contrast; L4 (26:32) backs combining two borrowed visual moves and trimming off-concept clutter."
+    }
+  },
+  {
+    "id": "qyjQ3qtvjBw",
+    "title": "How to Come up With Ideas Using References",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "1:50",
+        "when": "Starting visual exploration for a new creative brief",
+        "do": "Boil the brief down to a handful of core words capturing meaning and central tension before opening any reference gallery",
+        "check": "Write the core thematic tension in under ten words and verify every subsequent reference search stems from those terms"
+      },
+      {
+        "topic": "research",
+        "at": "4:12",
+        "when": "Gathering visual inspiration that avoids reproducing industry clichés",
+        "do": "Search far outside UI—including architecture, sculpture, and painting—without premature filtering, then sort saved references into named piles by shared visual trait so distinct concepts emerge",
+        "check": "Verify exploration folders include non-UI domains and produce three clearly named visual-trait clusters before sketching directions"
+      },
+      {
+        "topic": "strategy",
+        "at": "5:49",
+        "when": "Selecting which collected references should inform an actual design concept",
+        "do": "Keep a reference only if you can state in one sentence how its visual mechanic serves the brief's story, borrowing how the device works rather than copying its image or layout",
+        "check": "Attach a one-sentence structural rationale to each kept reference and confirm the resulting design shares zero copied composition or artwork"
+      },
+      {
+        "topic": "handoff",
+        "at": "9:29",
+        "when": "Preparing a concept pitch deck or direction presentation for stakeholders",
+        "do": "Prune each concept board down to the strongest few images that directly prove the idea, accompanied by brief plain-language notes",
+        "check": "Review each slide to confirm every remaining image reinforces the slide's title and each note can be read in a single glance"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions (0.001 repetition). Frames show keyword slides (Duality, Truth, Distortion), Pinterest/Designspiration grids, distorted portrait reference, and clean concept slides with brief notes. L1 (1:50) backs condensing the brief into core keywords before gathering imagery, L2 (4:12) backs searching outside UI across painting, sculpture, and architecture without premature filtering, L3 (5:49) backs tying each kept reference mechanic to the story concept (puzzle tiles, distortion), and L4 (9:29) backs pruning pitch decks to strongest visuals with short plain notes."
+    }
+  },
+  {
+    "id": "SdCzIDmfDAA",
+    "title": "The Secret To \"Great\" Design Is Simpler Than You Think",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "critique",
+        "at": "1:00",
+        "when": "Evaluating a promising new design direction before committing build effort",
+        "do": "Try to disprove the idea immediately by writing the strongest argument for why it fails before drawing full screens",
+        "check": "Confirm each proposed direction carries a written steelman objection and a concrete adjustment addressing it prior to production"
+      },
+      {
+        "topic": "critique",
+        "at": "3:46",
+        "when": "Reviewing visual polish or giving design feedback with subjective words like elegant or clean",
+        "do": "Replace undefined taste adjectives with concrete, observable attributes someone can point to directly on the canvas",
+        "check": "Scan critique notes and remove any evaluative adjective that is not tied to a measurable spacing, type, contrast, or layout trait"
+      },
+      {
+        "topic": "strategy",
+        "at": "5:48",
+        "when": "Setting clear quality criteria before designing for a specific brand or brief",
+        "do": "Define five explicit bipolar attribute sliders up front and critique the finished design against those pre-committed positions",
+        "check": "Compare the completed interface against all five pre-set sliders and flag any dimension that drifted away from its target end"
+      },
+      {
+        "topic": "research",
+        "at": "6:40",
+        "when": "Interpreting ambiguous client words like epic or clean on a brief with limited back-and-forth",
+        "do": "Show two sharply contrasting visual examples alongside explicit stated assumptions rather than grinding the client through an exhaustive questionnaire",
+        "check": "Verify ambiguous brief words are paired with contrasting visual anchors so the stakeholder can pick a direction in one reply"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions (0.001 repetition). Frames show Chris Do interview and whiteboard talk including the slide warning against leaving a client without asking needed clarifying questions. L1 (1:00) backs immediately trying to disprove an idea, L2 (3:46) backs replacing undefined taste words like elegant with shared definitions, L3 (5:48) backs setting five explicit criteria and using attribute sliders, and L4 (6:40) backs clarifying vague brief words rather than assuming meaning (showing two contrasting examples is a practical synthesized tactic)."
+    }
+  },
+  {
+    "id": "9eHEOAn2FOA",
+    "title": "My Top 5 Techniques for Web Animation",
+    "basis": "excluded",
+    "reason": "Basic technique survey advocating smooth-scrolling hijacks for effect alone with garbled library names and little strategic guidance.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded source confirmed. Clean captions (0.0 repetition). Frames show a talking-head video displaying MDN Intersection Observer docs, a Text Splitting title card, and a pink Flowing type clip. Surface-level animation technique list with little strategic rationale."
+    }
+  },
+  {
+    "id": "AlbaTTqIpLA",
+    "title": "Supercharge Your Skills with Creative Coding on the Web Platform",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "1:12",
+        "when": "Conventional interface controls feel stale during early ideation",
+        "do": "Rotate, rescale, or repurpose one ordinary native control in a disposable sketch to uncover fresh mechanics, while rejecting playful gimmicks like bouncing error labels in live forms where clear recovery instructions matter most",
+        "check": "Document what the sketch revealed and verify any promoted interaction improves task clarity rather than distracting during error recovery"
+      },
+      {
+        "topic": "accessibility",
+        "at": "21:46",
+        "when": "Animating stateful disclosures such as drawers, accordions, or popovers",
+        "do": "Drive visual motion directly from the same semantic expanded state exposed to assistive technology so appearance and accessible state stay locked in sync",
+        "check": "Toggle the control via keyboard and screen reader and confirm visual state and ARIA attributes always match without separate flags"
+      },
+      {
+        "topic": "accessibility",
+        "at": "24:46",
+        "when": "Building interactive photographic tours, hotspots, or spatial detail callouts",
+        "do": "Make every point of interest directly focusable and selectable by keyboard in addition to pointer and touch input",
+        "check": "Navigate the entire visual tour using only the keyboard and verify focus visibly moves through each hotspot in logical order"
+      },
+      {
+        "topic": "motion",
+        "at": "36:43",
+        "when": "Adding memorable micro-delight or playful craft to a user journey",
+        "do": "Place optional surprises after the user finishes the core task rather than inserting friction along the active conversion or completion path",
+        "check": "Walk through the primary task flow to verify zero playful delays before completion while confirming the post-completion reward remains optional"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions (0.001 repetition). Frames show Jhey Tompkins conference slides with rotated range audio visualizer, code editors, semantic markup slide, checkbox hack replacement, and zoomable image demo. L1 (1:12) backs playful repurposing of native range controls for exploration alongside warning against bouncing error labels at 17:35; L2 (21:46) backs driving drawer animation directly from aria-expanded state; L3 (24:46) backs keyboard-navigable zoom points without heavy JS state classes; L4 (36:43) backs adding optional memorable touches after a core flow completes."
+    }
+  },
+  {
+    "id": "kcrVdM_PyCY",
+    "title": "Design in Motion",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "branding",
+        "at": "6:08",
+        "when": "Creating a motion-led visual identity that must also ship across static print and web touchpoints",
+        "do": "Feed real subject material such as sound or footage into the generative motion system, and validate that individual paused frames stand strongly on paper",
+        "check": "Export representative still frames to monochrome and print layouts and confirm the identity reads unmistakably without animation"
+      },
+      {
+        "topic": "typography",
+        "at": "9:41",
+        "when": "Animating headlines or display labels that expand and contract across narrow and wide slots",
+        "do": "Use a variable typeface with drawn width masters instead of mechanically stretching outlines, inspecting glyph shapes at both extremes before animating between them",
+        "check": "Pause the animation at its narrowest and widest states and inspect stem weights and counters for distortion"
+      },
+      {
+        "topic": "strategy",
+        "at": "18:53",
+        "when": "An ambitious generative or custom-tech visual direction stalls against schedule or quality limits",
+        "do": "Pivot quickly to one minimal, testable kinetic relationship that captures the brief—such as a steady anchor word paired with a stretching companion—before producing full asset sets",
+        "check": "Test the single motion relationship on two core placements to confirm it carries the brand story before scaling production"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Clean captions (0.0 repetition). Frames show Studio Dumbar stage talk with print collateral, audio-reactive visuals, condensed/extended variable type, 80-screen DEMO takeover, and Imagine The Universe / 200 Speakers lockups. L1 (6:08) backs audio/footage-driven systems whose stills translate to print program books (7:43), L2 (9:41) backs drawn variable width masters over mechanical stretching, and L4 (18:53-20:34) backs pivoting from an unworkable ML dataset to a fixed anchor word paired with an extending companion. Held L3: the moving-grid concept is at 13:48, but keeping booking forms, confirmations, and navigation still is absent and conflicts with 14:43 where menus and listings also move."
+    }
+  },
+  {
+    "id": "Npu68jiGG94",
+    "title": "How to Build Meaningful Animations",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "motion",
+        "at": "4:00",
+        "when": "Tuning micro-interaction timing for buttons and controls on a branded interface",
+        "do": "Hold the static artwork constant while comparing distinct acceleration curves to choose whether the motion communicates crisp precision or friendly warmth",
+        "check": "Show two timing variants of the identical button side by side to a reviewer and confirm the chosen curve matches the target brand tone"
+      },
+      {
+        "topic": "motion",
+        "at": "7:24",
+        "when": "Designing custom cursors, scroll cues, audio toggles, and loading states",
+        "do": "Derive interactive details from one shared subject motif so controls feel unified while serving distinct jobs, reserving playful loaders for showcase experiences rather than slow forms that require clear status updates",
+        "check": "Inspect all custom controls side by side for thematic coherence and verify any slow form submission displays concrete progress status"
+      },
+      {
+        "topic": "critique",
+        "at": "9:18",
+        "when": "Establishing a coherent motion language across a multi-section site",
+        "do": "Test one core motion behavior across three element types such as titles, imagery, and transitions, keeping only purposeful uses and cutting favorite outlier effects that break the system",
+        "check": "Compare candidate interactions side by side and remove any rollover or shader effect whose movement contradicts the shared motion rules"
+      },
+      {
+        "topic": "interaction",
+        "at": "12:41",
+        "when": "Signaling that additional content sits off screen in a carousel, drawer, or gallery",
+        "do": "Cue the next item with subtle motion originating from the exact direction it occupies rather than relying on static arrows or instructional copy alone",
+        "check": "Observe an uncoached user encountering the section and verify they discover and open the off-screen content on their own"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions (0.0 repetition). Frames show Awwwards talk slides comparing identical buttons, Coco-inspired skull/music motif UI, tile cards, and directional scroll cue examples. L1 (4:00) backs comparing different easing curves on identical button artwork, L2 (7:24) backs deriving cursor, loader, and toggle details from one shared motif (avoiding playful loaders on slow forms is an added scoping guardrail), L3 (9:18) backs testing one stacking concept across titles, images, and transitions while cutting an unfitting WebGL rollover trap (11:13-11:44), and L4 (12:41) backs directional motion cues revealing off-screen content."
+    }
+  },
+  {
+    "id": "u8YujK0jTSM",
+    "title": "How Difficult Are These Web Animations?! (TIER LIST)",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "motion",
+        "at": "3:42",
+        "when": "Layering pixel shaders or animated surface textures behind or beside interface copy",
+        "do": "Pair expressive visual effects with restrained surrounding typography and dial back shader intensity whenever viewers notice the texture before reading the message",
+        "check": "Run a five-second glance test with real headlines over the live shader and confirm viewers report the message before the visual effect"
+      },
+      {
+        "topic": "layout",
+        "at": "5:39",
+        "when": "Building sticky or overlapping scroll card stacks",
+        "do": "Test the entire scroll sequence inside short viewports rather than only tall desktop monitors so the final card never gets clipped beneath overlapping headers or previous cards",
+        "check": "Scroll from top to bottom at a short laptop viewport height and verify the final item clears all overlaps with its full content readable"
+      },
+      {
+        "topic": "spatial",
+        "at": "8:05",
+        "when": "Synchronizing 3D or WebGL elements with scrolling DOM targets",
+        "do": "Handle live viewport resizes cleanly mid-transition so 3D objects keep landing on their page targets without a refresh, and judge 3D complexity by user comprehension rather than build difficulty",
+        "check": "Resize the browser window halfway through the scroll sequence and verify the 3D element still aligns accurately with its target without reloading"
+      },
+      {
+        "topic": "motion",
+        "at": "10:34",
+        "when": "Weighing video-backed 3D sequences or bespoke page transitions against production cost",
+        "do": "Compare a rendered sequence against a crisp still image on real mobile hardware before committing, and invest in a custom page transition only when its motion motif also earns its place elsewhere on the site",
+        "check": "Test frame smoothness and load time on a mid-range phone and verify any proposed page transition echoes a purposeful in-page interaction"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean captions (0.006 repetition). Frames show a tier-list board evaluating real sites with shader overlays, sticky stacked cards, scroll-linked 3D vehicles, and WebGL transitions. L1 (3:42) backs pairing pixel shaders with restrained simple typography, L2 (5:39) backs checking sticky card stacks on short viewport heights so the final card clears overlaps, L3 (8:05) backs recalculating scroll-linked 3D positions on live viewport resize, and L4 (10:34-12:03) backs weighing scroll video sequences against mobile Safari low-battery blocking and load weight (matching custom page transitions to an in-page motif is an added scoping constraint)."
+    }
+  },
+  {
+    "id": "UmzFk68Bwdk",
+    "title": "Incredible scroll-based animations with CSS-only",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "motion",
+        "at": "1:41",
+        "when": "Designing scroll-linked progress bars or distance indicators on long pages",
+        "do": "Use linear easing so indicator travel matches actual scroll position directly, and omit reading progress bars altogether unless knowing remaining distance helps the visitor make a decision",
+        "check": "Scroll evenly through the page to confirm 1:1 linear tracking, and verify a clear reader decision justifies keeping the bar visible"
+      },
+      {
+        "topic": "accessibility",
+        "at": "12:30",
+        "when": "Triggering horizontal movement or parallax shifts from vertical scrolling",
+        "do": "Design an explicit reduced-motion fallback where horizontal tracks and motion reveals flatten cleanly without hiding media or scrambling narrative flow",
+        "check": "Enable prefers-reduced-motion in the OS or browser and verify every image renders visibly and the reading order stays intact"
+      },
+      {
+        "topic": "testing",
+        "at": "29:27",
+        "when": "Implementing CSS scroll-driven entrance animations on hero imagery or key content",
+        "do": "Guard opacity and entrance transforms behind feature support queries so browsers lacking scroll-timeline support never trap hero elements in an invisible starting state",
+        "check": "Disable or spoof lack of CSS scroll-timeline support and confirm the plain page immediately displays the hero image and text"
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean captions (0.003 repetition). Frames show Kevin Powell code editor and dark demo site with green top scroll bar, horizontal image track, prefers-reduced-motion media query in CSS, and hero fade-out. L1 (1:41) backs linear easing for scroll-linked progress bars (omitting unnecessary bars is an added judgment call), L2 (12:30) backs wrapping horizontal scroll-linked motion inside prefers-reduced-motion: no-preference for vestibular safety, and L3 (29:27-30:52) backs guarding forwards opacity-zero hero animations inside @supports (animation-timeline: view())."
+    }
+  },
+  {
+    "id": "WmvpJ4KX30s",
+    "title": "I Rebuilt 3 Awwwards Page Transitions using Nextjs and Framer Motion (Page Router)",
+    "basis": "excluded",
+    "reason": "Step-by-step code recreation of existing transitions that treats transitions as inherent creativity without design rationale, with garbled names.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded source confirmed. Clean captions (0.015 repetition). Frames show VS Code recreation demos of arch/curve SVG page transitions, red flash transitions, and easing grids. Code-cloning tutorial lacks design critique or strategic rationale."
+    }
+  },
+  {
+    "id": "y_2_w-r9TYY",
+    "title": "Figma deep dive: Generative shader effects | Config 2026",
+    "basis": "excluded",
+    "reason": "Product launch demo showcasing unreleased shader tools with varying speaker spellings and no evidence of design critique or production survival.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded source confirmed. Clean captions (0.0 repetition). Frames show a Figma Config 2026 stage launch demo of generative shader tools, code windows, and visual demos. Unreleased product showcase without design critique or production evaluation."
+    }
+  }
+]
