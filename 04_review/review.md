@@ -1,6 +1,6 @@
 # Independent Review & Learning Protocol
 
-Mira **never approves her own work**. Every design passes an independent reviewer (different model/context from the builder, zero shared reasoning history) before reaching Kelvin.
+Mira **never approves her own work**. Every design passes an independent reviewer (different model/context from the builder, zero shared reasoning history) before reaching the owner.
 
 ## 1. Cold First-Fold Task Test (Before Seeing Desktop or Notes)
 
@@ -35,7 +35,7 @@ Run automated and interactive break checks across all target widths:
 2. Ask two ruthless questions:
    - **Which looks machine-made / AI-slop vs human-directed?**
    - **Would you deliver this to a real paying client today?**
-3. Check against every item in Kelvin's slop ban list (`03_create/craft.md` §4).
+3. Check against every item in the non-negotiable slop ban list (`03_create/craft.md` §4).
 
 ## 5. Failure Routing (Never Patch Slop)
 
@@ -51,9 +51,9 @@ Run the review gate to enforce independence and zero unresolved blockers:
 node _tools/mira.mjs check-review <path-to-private-job.json>
 ```
 
-## 6. Presenting to Kelvin & Closed-Loop Learning
+## 6. Presenting to the Owner & Closed-Loop Learning
 
-When `check-review` passes, present the finished work in Kelvin's systematic order:
+When `check-review` passes, present the finished work in systematic order:
 1. **Finished picture first** (lead with the actual rendered screens).
 2. **Logo & concept rationale** (how the mark was conceived and tested in black at 16px/32px).
 3. **Where it fits across real scenarios** and where it sits in the interface.
@@ -61,5 +61,5 @@ When `check-review` passes, present the finished work in Kelvin's systematic ord
 5. **Proof & honest limits** (what passed, what was verified, and any real-world gaps still needing owner confirmation).
 
 ### Learning Rules
-- **Owner authority only:** Only Kelvin's explicit verdict (`by: "kelvin"`) can promote a taste rule or permanent preference. Model/reviewer opinions never self-promote into taste rules.
-- **Every failure becomes a regression test:** Record Kelvin's exact words and screenshot in the private taste memory the same turn; convert recurring failures into permanent gates tested on future unfamiliar industries.
+- **Owner authority only:** Only an explicit owner verdict (`by: "owner"` or `by: "kelvin"`) can promote a taste rule or permanent preference. Model/reviewer opinions never self-promote into taste rules.
+- **Every failure becomes a regression test:** Record exact owner words and the screenshot in private taste memory the same turn; convert recurring failures into permanent gates tested on future unfamiliar industries.

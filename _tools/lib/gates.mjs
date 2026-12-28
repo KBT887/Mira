@@ -12,7 +12,7 @@ import { loadAllEvidence } from './evidence.mjs';
 const PLACE_INDUSTRIES = new Set(['place', 'hospitality', 'retail']);
 const TOOL_INDUSTRIES = new Set(['trade', 'mobile-ios', 'mobile-android', 'mobile', 'saas']);
 
-const KELVIN_BANNED_FLAGS = [
+const NON_NEGOTIABLE_BANNED_FLAGS = [
   'tracked_caps_eyebrows',
   'decorative_section_numbers',
   'empty_status_pills',
@@ -226,11 +226,11 @@ export function checkCreation(job, { evidenceDir } = {}) {
     failures.push('prefers-reduced-motion behavior must be explicitly tested.');
   }
 
-  // 6. Kelvin non-negotiable slop bans
+  // 6. Non-negotiable slop bans
   const flags = c.slopFlags || {};
-  for (const ban of KELVIN_BANNED_FLAGS) {
+  for (const ban of NON_NEGOTIABLE_BANNED_FLAGS) {
     if (flags[ban] === true) {
-      failures.push(`Triggered Kelvin slop ban: ${ban} — restart direction, do not patch.`);
+      failures.push(`Triggered non-negotiable slop ban: ${ban} — restart direction, do not patch.`);
     }
   }
 
@@ -284,11 +284,12 @@ export function checkReview(job, { evidenceDir } = {}) {
     failures.push(`${openBlockers.length} unresolved critical/blocking review finding(s) remain.`);
   }
 
-  // 5. Preference promotion guard: ONLY Kelvin can promote a taste rule
+  // 5. Preference promotion guard: ONLY explicit owner verdict can promote a taste rule
   const promotions = Array.isArray(r.promotedPreferences) ? r.promotedPreferences : [];
   for (let i = 0; i < promotions.length; i++) {
-    if (String(promotions[i].by || '').toLowerCase() !== 'kelvin') {
-      failures.push(`review.promotedPreferences[${i}] rejected: only explicit owner verdict (by: "kelvin") can promote a taste preference.`);
+    const actor = String(promotions[i].by || '').toLowerCase();
+    if (actor !== 'owner' && actor !== 'kelvin') {
+      failures.push(`review.promotedPreferences[${i}] rejected: only explicit owner verdict (by: "owner") can promote a taste preference.`);
     }
   }
 

@@ -5,6 +5,8 @@ import path from 'node:path';
 import { REPO_ROOT, EVIDENCE_DIR, validateEvidence, loadAllEvidence } from './lib/evidence.mjs';
 import { selectLessons, inferIndustry } from './lib/select.mjs';
 import { checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
+import { listCards, routeCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
+import { execFileSync } from 'node:child_process';
 
 function sampleValidLessonIds(count = 3) {
   const { videos } = loadAllEvidence(EVIDENCE_DIR);
@@ -193,8 +195,51 @@ test('Review gate RED->GREEN: blocks self-approval, unresolved blockers, and non
   badPromote.review.promotedPreferences = [{ by: 'quinn', rule: 'Always use serif' }];
   assert.equal(checkReview(badPromote).ok, false);
 
-  // Break 3: Kelvin explicitly promotes a preference -> allowed
+  // Break 3: explicit owner promotion -> allowed (accepts both 'owner' and 'kelvin')
+  const ownerPromote = structuredClone(good);
+  ownerPromote.review.promotedPreferences = [{ by: 'owner', rule: 'Show real entrance and room first' }];
+  assert.equal(checkReview(ownerPromote).ok, true);
   const kelvinPromote = structuredClone(good);
   kelvinPromote.review.promotedPreferences = [{ by: 'kelvin', rule: 'Show real entrance and room first' }];
   assert.equal(checkReview(kelvinPromote).ok, true);
+});
+
+test('Portable Playbook Cards & SKILL.md exist, stay compact, and route cleanly across disciplines', () => {
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, 'SKILL.md')), 'Missing drop-in SKILL.md');
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, 'cards/CONTEXT.md')), 'Missing cards/CONTEXT.md');
+  const cards = listCards();
+  assert.equal(cards.length, 13, `Expected 13 portable cards (core + 01..09, 11..13), got ${cards.length}`);
+  for (const c of cards) {
+    assert.ok(c.chars > 200 && c.chars <= 3500, `Card ${c.id} out of compact range: ${c.chars} chars`);
+  }
+
+  assert.ok(routeCards('Create a minimal geometric logo and brand identity').some((c) => c.id === '12'));
+  assert.ok(routeCards('Build an iOS SwiftUI budgeting app with Dynamic Type').some((c) => c.id === '03'));
+  assert.ok(routeCards('Three.js interactive WebGL spatial studio showcase').some((c) => c.id === '01'));
+  assert.ok(routeCards('Redesign a boutique vinyl listening bar in Windsor').some((c) => c.id === '13'));
+  assert.ok(routeCards('Outside the box Awwwards creative agency portfolio').some((c) => c.id === '07'));
+});
+
+test('Portable brief builder & CLI work end-to-end for any LLM prompt (UI, creativity, mobile, place, tool)', () => {
+  const uiBrief = buildPortableBrief({ brief: 'Design an outside-the-box creative SaaS dashboard UI with crisp micro-interactions' });
+  assert.equal(uiBrief.routedCards.length, 2);
+  assert.ok(uiBrief.lessonIds.length >= 6);
+  assert.ok(uiBrief.markdown.includes('# Mira Creative Brief'));
+  assert.ok(uiBrief.markdown.includes('check-direction'));
+  assert.ok(uiBrief.markdown.length < 18000, `Brief should stay context-lean (got ${uiBrief.markdown.length} chars)`);
+
+  const placeJob = createJobTemplate({ brief: 'Design a local bakery website on Ottawa St' });
+  assert.equal(placeJob.industry, 'hospitality');
+  assert.ok(placeJob.direction.placeCheck, 'Place brief must scaffold placeCheck');
+  assert.equal(placeJob.direction.appliedLessons.length, 3);
+
+  const toolJob = createJobTemplate({ brief: 'Mobile app for solo plumber field estimates offline' });
+  assert.equal(toolJob.industry, 'trade');
+  assert.ok(toolJob.direction.toolCheck, 'Tool brief must scaffold toolCheck');
+
+  const cliOut = execFileSync(process.execPath, [path.join(REPO_ROOT, '_tools/mira.mjs'), 'brief', 'Design an iOS budgeting app', '--json'], { encoding: 'utf8' });
+  const parsed = JSON.parse(cliOut);
+  assert.equal(parsed.industry, 'mobile-ios');
+  assert.ok(parsed.routedCards.includes('03'));
+  assert.ok(parsed.lessonIds.length >= 6);
 });
