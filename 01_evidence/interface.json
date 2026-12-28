@@ -421,8 +421,8 @@
         "topic": "typography",
         "at": "20:46",
         "when": "Styling mid-page metrics, metadata, and secondary group labels between the page H1 and footer",
-        "do": "Reserve full high-contrast emphasis for page headers and low-contrast treatment for footers while balancing mid-page pairings—such as large lighter-weight numbers paired with small bold uppercase muted labels that stay invisible until sought.",
-        "check": "Scan the page and verify primary values pop first while secondary labels recede quietly until directly looked for."
+        "do": "Give page headings the strongest emphasis. Pair large, lighter numbers with smaller, heavier labels so the values lead.",
+        "check": "Read the values first, then check that the labels still make the units and categories clear."
       },
       {
         "topic": "color",
@@ -437,7 +437,7 @@
       "frames": true,
       "keptCount": 4,
       "heldCount": 0,
-      "note": "Clean captions and Google talk slides verify all four lessons: aligning every element along shared axes with generous spacing over HTML defaults and designing in grayscale first at 7:22–13:38 and 39:43 (1); using scrims, translucent boxes, blur, or a bottom dark gradient with a 1px text shadow instead of raw colored text over dynamic photos at 29:04–34:54 (2); balancing full-contrast headers and muted footers against thin large stats and quiet tracked uppercase labels at 20:46–28:06 (3); and modeling overhead lighting on button shadows and press states while working in HSL/HSB and avoiding pure black at 35:26–44:57 (4)."
+      "note": "Clean captions and Google talk slides verify all four lessons: aligning every element along shared axes with generous spacing over HTML defaults and designing in grayscale first at 7:22–13:38 and 39:43 (1); using scrims, translucent boxes, blur, or a bottom dark gradient with a 1px text shadow instead of raw colored text over dynamic photos at 29:04–34:54 (2); balancing full-contrast headers and muted footers against thin large stats and quiet tracked uppercase labels at 20:46–28:06 (3); and modeling overhead lighting on button shadows and press states while working in HSL/HSB and avoiding pure black at 35:26–44:57 (4). Editorial scope: the uppercase label or heading treatment is excluded from active guidance."
     }
   },
   {
@@ -644,9 +644,9 @@
       {
         "topic": "typography",
         "at": "15:21",
-        "when": "Styling type scales, metadata labels, feed links, and uppercase section headings",
-        "do": "Stick to a constrained nonlinear type scale, de-emphasize field labels so data values jump out, style feed links in clean dark bold instead of blue link soup, and add slight positive letter-spacing to small muted uppercase headings.",
-        "check": "Verify primary values carry stronger contrast than labels and all small uppercase headings have readable positive tracking."
+        "when": "Choosing type sizes and emphasis for values, field labels and links in a feed",
+        "do": "Choose sizes from a small nonlinear scale. Give field values more emphasis than their labels and distinguish feed links with weight.",
+        "check": "Verify that primary values stand out and readers can still identify labels and links."
       }
     ],
     "verified": {
@@ -654,7 +654,7 @@
       "frames": true,
       "keptCount": 4,
       "heldCount": 0,
-      "note": "Clean captions and feed-redesign screencast frames verify all four lessons: HSL/HSB temperature-saturated grays, three text hierarchy shades, and lightened solid icons at 4:49, 9:55, 26:51, and 40:30 (1); replacing card and sidebar borders with username-aligned content, generous spacing, a ~2% off-white canvas, and 8% downward shadows at 24:57, 29:25, and 38:15 (2); replacing semantic button rainbows with one primary CTA, soft/outlined secondaries, tertiary links, and modal-only red danger buttons at 30:55–32:20 (3); and using a constrained nonlinear type scale, de-emphasized labels, dark bold feed links, and tracked muted uppercase headings at 15:21, 26:27, and 39:48 (4)."
+      "note": "Clean captions and feed-redesign screencast frames verify all four lessons: HSL/HSB temperature-saturated grays, three text hierarchy shades, and lightened solid icons at 4:49, 9:55, 26:51, and 40:30 (1); replacing card and sidebar borders with username-aligned content, generous spacing, a ~2% off-white canvas, and 8% downward shadows at 24:57, 29:25, and 38:15 (2); replacing semantic button rainbows with one primary CTA, soft/outlined secondaries, tertiary links, and modal-only red danger buttons at 30:55–32:20 (3); and using a constrained nonlinear type scale, de-emphasized labels, dark bold feed links, and tracked muted uppercase headings at 15:21, 26:27, and 39:48 (4). Editorial scope: the uppercase label or heading treatment is excluded from active guidance."
     }
   },
   {
@@ -687,7 +687,7 @@
         "topic": "ux",
         "at": "31:20",
         "when": "Polishing data tables, photography card grids, and form controls for production",
-        "do": "Use subtle zebra striping, small bold uppercase muted headers, right-aligned tabular numbers, consolidated unsortable columns, and soft secondary row pills in tables; lock card photos to uniform cover cropping, drop redundant obvious labels (like Price or Website), remove redundant buttons inside clickable cards, and style custom checkboxes and select arrows.",
+        "do": "Use subtle zebra striping, right-aligned tabular numbers, consolidated unsortable columns, and soft secondary row pills in tables; lock card photos to uniform cover cropping, drop redundant obvious labels (like Price or Website), remove redundant buttons inside clickable cards, and style custom checkboxes and select arrows.",
         "check": "Audit tables and card grids for uniform photo aspect ratios, zero obvious redundant labels, zero repetitive loud row buttons, and zero default browser form widgets."
       }
     ],
@@ -696,7 +696,7 @@
       "frames": true,
       "keptCount": 4,
       "heldCount": 0,
-      "note": "Clean captions and flight-booking redesign frames verify all four lessons: starting with excessive whitespace and dialing back gradually at 18:55–19:30 (1); rotating secondary text hues up to 30 degrees toward brighter neighbors on colored backgrounds and using dark hue-saturated brown ink on bright yellow buttons at 14:00–18:09 and 24:45–25:45 (2); pairing tight ambient and soft negative-spread direct-light shadows across elevation tiers over an off-white canvas at 27:15–30:35 (3); and applying right-aligned tabular numbers, zebra striping, muted uppercase headers, consolidated columns, soft row pills, cover-cropped card photos without redundant labels or buttons, and custom form inputs at 22:48 and 31:20–38:05 (4)."
+      "note": "Clean captions and flight-booking redesign frames verify all four lessons: starting with excessive whitespace and dialing back gradually at 18:55–19:30 (1); rotating secondary text hues up to 30 degrees toward brighter neighbors on colored backgrounds and using dark hue-saturated brown ink on bright yellow buttons at 14:00–18:09 and 24:45–25:45 (2); pairing tight ambient and soft negative-spread direct-light shadows across elevation tiers over an off-white canvas at 27:15–30:35 (3); and applying right-aligned tabular numbers, zebra striping, muted uppercase headers, consolidated columns, soft row pills, cover-cropped card photos without redundant labels or buttons, and custom form inputs at 22:48 and 31:20–38:05 (4). Editorial scope: the uppercase label or heading treatment is excluded from active guidance."
     }
   },
   {
@@ -707,9 +707,9 @@
       {
         "topic": "typography",
         "at": "0:53",
-        "when": "Art-directing hero display typography so a landing page rises above flat commodity defaults",
-        "do": "Match typeface geometry to brand adjectives (such as angular digital serifs blending technical and editorial cues), pair display serifs with an uppercase companion sans and em dashes, tighten large display tracking (-1% to -2%) and leading (~100% checking descender clearance), loosen uppercase labels (+3–4%), and tighten spacing between closely related elements.",
-        "check": "Verify hero display lines have zero descender collisions, tighter tracking than body copy, looser uppercase label tracking, and tighter spacing within related groups than between sections."
+        "when": "Choosing and spacing a display face for a landing page",
+        "do": "Compare letter shapes with the traits of the brand. Try tighter spacing on a large display serif and group related lines while allowing room for descenders.",
+        "check": "Check that descenders clear the next line and that gaps within each group are smaller than the gaps between groups."
       },
       {
         "topic": "color",
@@ -731,7 +731,7 @@
       "frames": true,
       "keptCount": 3,
       "heldCount": 0,
-      "note": "Clean captions and Figma workshop frames verify all three lessons: matching angular digital serif geometry to brand traits with an uppercase sans companion, em dashes, -1% display tracking, ~100% leading with descender clearance, +3–4% uppercase tracking, and relatedness spacing at 0:53–7:20 (1); blurring primary color ovals with lighten, screen, and color-dodge blend modes for luminous hero depth at 7:40–9:30 (2); and building frosted glass inputs with 20% fill opacity, backdrop blur, height/2 pill padding, top and bottom 0-blur inner sheens, metallic buttons, indented dividers, and a gradient-masked background illustration for visible refraction at 9:58–16:45 (3)."
+      "note": "Clean captions and Figma workshop frames verify all three lessons: matching angular digital serif geometry to brand traits with an uppercase sans companion, em dashes, -1% display tracking, ~100% leading with descender clearance, +3–4% uppercase tracking, and relatedness spacing at 0:53–7:20 (1); blurring primary color ovals with lighten, screen, and color-dodge blend modes for luminous hero depth at 7:40–9:30 (2); and building frosted glass inputs with 20% fill opacity, backdrop blur, height/2 pill padding, top and bottom 0-blur inner sheens, metallic buttons, indented dividers, and a gradient-masked background illustration for visible refraction at 9:58–16:45 (3). Editorial scope: the uppercase label or heading treatment is excluded from active guidance."
     }
   },
   {

@@ -1,6 +1,6 @@
 # Creation Craft — From Verified Direction to Buildable Screens
 
-Enter this stage ONLY after `node _tools/mira.mjs check-direction <job.json>` passes with zero blocking gaps.
+Enter this stage ONLY after `node _tools/mira.mjs check-direction <job.json>` passes with zero blocking gaps (or after `Light`/`Tweak` triage scope is locked).
 
 ## 1. Logo & Identity First (When Creating or Refreshing a Brand)
 
@@ -11,13 +11,22 @@ Existing brands keep their established marks unless a rebrand is requested. For 
 4. **Stress-test across real scenarios:** Ship an inline `currentColor` SVG lockup family (primary horizontal, stacked, compact/icon) verified on dark, light, phone screen, and at least one real-world object/signage scenario.
 5. **Derive the visual system from the mark & photography:** Palette, typography, grid rhythm, and motion verb flow naturally from the mark and verified world photography — never bolted on afterward.
 
-## 2. Three Truly Distinct Directions (Colour-Stripped Skeleton Test)
+## 2. Safeguard 4 — Challenge Your Own Creative Direction (Three Distinct Roughs)
 
-Before building the final site or app:
-1. Produce **three rough first screens in separate, isolated contexts** with genuinely different organizing ideas, visual worlds, and reading paths.
-2. Strip color, custom fonts, and photography (grayscale structural skeleton check).
-   - **Hard rule:** If two roughs share the same layout skeleton, they are ONE direction — kill one and redraw from a different structural thesis.
-3. Compare against the Stage 0 customer job and past designs (never repeat the same skeleton twice in a row). Combine elements from two directions ONLY when one unifying idea makes both clearer.
+For `Heavy` triage builds, produce **three rough first screens in separate, isolated contexts** before building the final site or app. Directions must diverge on **5 Behavioural Divergence Axes** *(from `Owl-Listener/designer-skills`)* — not just paint:
+1. **Sequence:** Order in which information, proof, and action appear.
+2. **Unit of interaction:** Full-item focus, side-by-side comparison, step-by-step flow, or live canvas.
+3. **Division of labour:** What the page/system auto-fills or calculates vs. what the user configures.
+4. **Entry point:** Door/place first, direct tool/search first, live sample first, or narrative problem first.
+5. **Commitment point:** Where the user commits (browse -> reserve, test -> save, configure -> checkout).
+
+Strip color, custom fonts, and photography for the **grayscale structural skeleton check**:
+- **Hard rule:** Two concepts with the same user steps in the same order or the same layout skeleton are **ONE direction** — kill one and redraw from a different structural and behavioural thesis.
+- **Mandatory self-challenge (`weakness` per rough):** Every one of the 3 rough directions MUST record its own concrete **`weakness`** (how it breaks down, hides critical proof, slows a rushed visitor, or introduces friction). Never present three roughs as equally flawless.
+- **Mandatory selection & subtraction pass:** The winning choice MUST record both:
+  - `whyItWinsAgainstObjectives` — specifically how it outperforms the other two against Safeguard 1's objectives and Safeguard 2's domain research, AND
+  - **`whatWasRemoved`** — an explicit **subtraction pass** naming everything cut out (redundant cards, vanity widgets, decorative chrome, extra steps) so the chosen screen stays focused.
+- Compare against past designs (never repeat the same skeleton twice in a row). Combine elements only when one unifying idea makes both clearer.
 
 ## 3. Universal UI, Typography, Color & Media Craft
 
@@ -33,6 +42,7 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 - Match typeface skeleton (Dynamic / Rational / Geometric) to the niche's world — never default to generic monocultures (`Inter + Roboto`, `Poppins + Montserrat`).
 - Blend multiple fonts like a **map legend** (Hoefler): every voice owns one clear functional job (display/editorial, body/UI, tabular numerals/meta), unified either by shared skeleton or deliberate high contrast with optical x-height matching (`size-adjust` / `+-1-2px`).
 - Enforce legibility minimums: `>= 16px` mobile body & inputs (prevents iOS auto-zoom), `45-75ch` desktop measure, body line-height `1.45-1.6`, display `1.0-1.15`, `font-variant-numeric: tabular-nums` on times/prices/tables, open-aperture check (`esca`, `Il1`, `0O`, `dbqp`).
+- **Normal-case micro labels:** Keep group/meta labels normal-case or clean structural tags at `0` tracking — never spaced-out uppercase eyebrows.
 
 ### Color, Contrast & Real Photography
 - Use OKLCH/HCT 60-30-10 discipline derived from verified subject photography and physical materials; dark-mode surfaces lighten as elevation rises.
@@ -45,20 +55,48 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 - **Every interactive state real and tested:** hover, focus, active, loading (fixed button width, delayed spinner), empty, error (human fixable message), done, and Undo/confirm on destructive actions. Respect `prefers-reduced-motion`.
 - **Platform fidelity:** Native iOS (bottom-third Tab Bar 3–5 items, Safe Areas, detent sheets, Dynamic Type, springs); Native Android (Material 3 Expressive Spatial vs Effects springs, HCT `surfaceContainerLowest..Highest`, predictive back); Three.js/WebGL ONLY when interactive 3D/shader state earns the GPU budget (`dpr <= 2`, HDR IBL, tone mapping, clean `.dispose()`, zero WebGL on ordinary editorial/SaaS pages).
 
-## 4. Non-Negotiable Slop Bans (Owner Rules)
+## 4. Per-Project `DESIGN.md` & 3-Tier OKLCH Token Handoff
+
+Never leave a project with only throwaway `job.json` notes. Before handing off to Dev or finishing `03_create/`:
+- Prepare [the project palette](../_tools/TOKENS.md). The first command includes tokens. Use the second alone for color-only work.
+- Emit a durable **`DESIGN.md`** and **3-tier OKLCH DTCG token files** (`tokens.css` + `tokens.json` covering primitive, semantic, and component layers with `omitted:` reasons and `@components/*.html` references where applicable):
+  ```bash
+  node _tools/mira.mjs emit-design-md ../project/palette.json --out ../project
+  node _tools/mira.mjs build-tokens ../project/palette.json --out ../project
+  ```
+- Future turns and downstream engineers must consume `DESIGN.md` and `tokens.css` / `tokens.json` so later screens never drift back into AI slop.
+
+## 5. Scoped Post-Build Steering Modes *(from `pbakaus/impeccable`)*
+
+When refining an already-built screen, pick one surgical steering mode rather than mutating unrelated sections:
+1. **`bolder`** — *"Scope is sovereign"*: amplify ONLY the designated focal moment; never touch neighboring sections or invent unapproved color/font/radius tokens.
+2. **`quieter`** — Dial back chrome noise without collapsing into flat grey: step heavy weights down, trim saturation slightly, tighten motion travel, and replace `#888` grey on color with a darker hue shade.
+3. **`distill`** — Subtractive edit: remove nested cards, card wrappers around plain prose, redundant badges, modal detours where inline edits work, and dead CSS variants.
+4. **`polish`** — Strict 5-tier defect triage without changing direction:
+   1. Broken/blocked tasks & data loss
+   2. Missing interactive/error/empty states
+   3. Flow, hierarchy, or token drift
+   4. Visual alignment, spacing, and motion polish
+   5. Dead code and CSS cleanup
+
+## 6. Non-Negotiable Slop Bans (Owner Rules & 2nd-Gen Tells)
 
 Never ship:
-- Small spaced-out uppercase eyebrows above headings (`letter-spacing: 0.1em+` slop).
+- Small spaced-out uppercase eyebrows above headings (`letter-spacing > 0.03em`).
 - Decorative `01 / 02 / 03` section numbers, empty status pills/badges, or pulsing dots.
-- Default 3-column icon-card grids, purple/indigo AI gradients, gratuitous glassmorphism/glow.
-- Flat single-color hero block + giant headline + thin-line list template.
-- Random colors/props disconnected from the subject's world, or fake marketing buzzwords.
-- File paths, code identifiers, or internal agent jargon on customer-facing screens.
+- One-sided colored accent stripes on rounded cards (`side-tab`), default 3-column icon-card grids, purple/indigo/cyan AI gradients, or gratuitous glassmorphism/glow.
+- Flat single-color hero block + giant headline + thin-line list template, OR the **2026 "white card + tinted icon tile + Inter"** SaaS default, OR `#F4F1EA` + `#D97757` cream/terracotta defaults.
+- **2nd-gen AI copy & punctuation tells:** `'A · B · C'` middle-dot strings, `'WORD — fragment'` headlines, `'→'` appended to CTAs, `LABEL // YEAR` headers, default LLM persona/brand cast (`Priya`, `Marcus`, `Kestrel`, `Halcyon`, `Lumen`), invented artisanal specifics (`"Batch No. 047"`, fake uptime/latency cards), or self-virtue filler (`"honest"`, `"quietly"`, `"intentional"`).
+- Random colors/props disconnected from the subject's world, file paths, code identifiers, or internal agent jargon on customer-facing screens.
 
-## 5. Handoff & Creation Gate
+## 7. Handoff & Creation Gate
 
-Record all build artifacts, viewport screenshots (`320`, `390-first`, `390`, `1440-first`, `1440`, `1440-stripped`), verified contrast ratios, interaction states, and buildable Dev handoff tokens in `job.json`, then run:
+Record all build artifacts, viewport screenshots (`320`, `390-first`, `390`, `1440-first`, `1440`, `1440-stripped`), verified contrast ratios, interaction states, `whyItWinsAgainstObjectives`, `whatWasRemoved`, and `DESIGN.md` / token paths in `job.json`, then run verification and the creation gate:
 ```bash
+node _tools/mira.mjs lint-copy ../project/dist
+node _tools/mira.mjs verify ../project/dist --browser --receipt ../proof.json
 node _tools/mira.mjs check-creation <path-to-private-job.json>
 ```
-Pass `check-creation` before handing off to `04_review/`.
+Pass `verify` and `check-creation` before handing off to `04_review/`.
+
+For a web build, record absolute paths in `creation.receiptPath` (the receipt outside the target) and `creation.targetFiles` (the local build). Set `creation.slopFlags.verified` only after inspecting the results.

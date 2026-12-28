@@ -10,22 +10,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT } from './evidence.mjs';
 import { selectLessons, inferIndustry } from './select.mjs';
+import { classifyBrief, routeCardIds, assessBriefClarity } from './routing.cjs';
+import { getResearchProfile, getRequiredResearchFields } from './research-profiles.mjs';
 
 export const CARDS_DIR = path.join(REPO_ROOT, 'cards');
-
-const CARD_ROUTES = [
-  { id: '13', label: 'Niche & Competitor Due Diligence', re: /\b(bar|restaurant|cafe|bakery|shop|store|salon|barber|clinic|gym|hotel|venue|local|client|competitor|niche|research|photo|photography|real place|maps)\b/i },
-  { id: '12', label: 'Logo Concept & Direction Thinking', re: /\b(logo|mark|wordmark|monogram|emblem|brand identity|rebrand|favicon|naming)\b/i },
-  { id: '11', label: 'Niche Font Selection & Multi-Font Blending', re: /\b(font|typeface|typography|serif|sans|pairing|blend|type scale|kerning|headline)\b/i },
-  { id: '01', label: 'Three.js, WebGL & Spatial Craft', re: /\b(three\.?js|webgl|3d|shader|glsl|canvas|spatial|globe|r3f)\b/i },
-  { id: '03', label: 'iOS App Craft & Apple HIG', re: /\b(ios|iphone|ipad|swiftui|apple|hig|tab bar|detent|dynamic type|testflight)\b/i },
-  { id: '04', label: 'Android App Craft & Material 3', re: /\b(android|material 3|material you|kotlin|compose|hct|pixel)\b/i },
-  { id: '02', label: 'Buttons, Micro-Interactions & Motion Physics', re: /\b(button|micro-?interaction|motion|animation|spring|hover|transition|modal|popover|drawer|loading|spinner)\b/i },
-  { id: '07', label: 'Awwwards & Outside-the-Box Art Direction', re: /\b(awwwards|award|editorial|portfolio|agency|outside the box|art direction|hero|landing page|showcase|creative)\b/i },
-  { id: '08', label: 'Logo-to-System Walkthrough', re: /\b(brand system|walkthrough|scenarios|lockup|guidelines|brand sheet)\b/i },
-  { id: '06', label: 'UX Laws & Must-Haves', re: /\b(ux|usability|checkout|booking|form|onboarding|signup|flow|navigation|accessibility|wcag|keyboard|plumber|contractor|field)\b/i },
-  { id: '05', label: 'Universal UI Must-Haves', re: /\b(ui|dashboard|table|card|contrast|spacing|hierarchy|dark mode|light mode|screen|layout|redesign)\b/i },
-];
 
 export function listCards(cardsDir = CARDS_DIR) {
   if (!fs.existsSync(cardsDir)) return [];
@@ -41,28 +29,15 @@ export function listCards(cardsDir = CARDS_DIR) {
     });
 }
 
-export function routeCards(brief, { maxCards = 2, cardsDir = CARDS_DIR } = {}) {
-  const text = String(brief || '');
-  const picked = [];
-  for (const r of CARD_ROUTES) {
-    if (r.re.test(text)) {
-      const p = path.join(cardsDir, `${r.id}.md`);
-      if (fs.existsSync(p)) {
-        picked.push({ id: r.id, label: r.label, content: fs.readFileSync(p, 'utf8').trim() });
-      }
-      if (picked.length >= maxCards) break;
-    }
+export function routeCards(brief, { cardsDir = CARDS_DIR, ...options } = {}) {
+  const cards = [];
+  for (const id of routeCardIds(brief, options)) {
+    const file = path.join(cardsDir, id + '.md');
+    if (!fs.existsSync(file)) continue;
+    const content = fs.readFileSync(file, 'utf8').trim();
+    cards.push({ id, content, label: content.split(/\r?\n/)[0].replace(/^#+\s*(Card \d+: )?/, '') });
   }
-  for (const fallbackId of ['13', '05', '06']) {
-    if (picked.length >= maxCards) break;
-    if (picked.some((c) => c.id === fallbackId)) continue;
-    const p = path.join(cardsDir, `${fallbackId}.md`);
-    if (fs.existsSync(p)) {
-      const meta = CARD_ROUTES.find((r) => r.id === fallbackId) || { label: `Card ${fallbackId}` };
-      picked.push({ id: fallbackId, label: meta.label, content: fs.readFileSync(p, 'utf8').trim() });
-    }
-  }
-  return picked.slice(0, maxCards);
+  return cards;
 }
 
 export function buildPortableBrief({
@@ -75,27 +50,52 @@ export function buildPortableBrief({
   evidenceDir,
   cardsDir = CARDS_DIR,
 } = {}) {
-  const resolvedIndustry = industry || inferIndustry(brief);
+  const clarity = assessBriefClarity(brief);
+  const resolvedIndustry = industry || clarity.industry || inferIndustry(brief);
+  const profile = getResearchProfile(resolvedIndustry);
   const corePath = path.join(cardsDir, 'core.md');
   const core = fs.existsSync(corePath) ? fs.readFileSync(corePath, 'utf8').trim() : '';
-  const cards = routeCards(brief, { maxCards, cardsDir });
-  const selected = selectLessons({
-    brief,
-    stage,
-    industry: resolvedIndustry,
-    topics,
-    limit: lessonLimit,
-    evidenceDir,
-  });
+  const plan = classifyBrief(brief, resolvedIndustry);
+  const cards = routeCards(brief, { maxCards, cardsDir, stage, industry: resolvedIndustry });
+  const selected = clarity.clear
+    ? selectLessons({
+      brief,
+      stage,
+      industry: resolvedIndustry,
+      topics,
+      limit: lessonLimit,
+      evidenceDir,
+    })
+    : { count: 0, lessons: [], industry: resolvedIndustry, stage };
 
   const md = [];
   md.push(`# Mira Creative Brief`);
   md.push('');
+  md.push('- **Scope:** ' + plan.scope + ' / **Surface:** ' + plan.mode);
+  if (plan.steering.length) md.push('- **Steering:** ' + plan.steering.join(', ') + '. Preserve unrelated layout and behavior.');
   md.push(`- **Prompt:** ${brief || '(unspecified)'}`);
-  md.push(`- **Inferred industry:** \`${resolvedIndustry}\``);
+  md.push(`- **Inferred industry:** \`${resolvedIndustry}\` (${profile.label})`);
+  md.push(`- **Brief clarity:** ${clarity.clear ? 'clear' : 'AMBIGUOUS — STOP AND CLARIFY'}`);
   md.push(`- **Stage:** \`${stage}\``);
   md.push(`- **Routed cards:** ${cards.map((c) => `\`cards/${c.id}.md\` (${c.label})`).join(', ')}`);
-  md.push(`- **Verified lessons matched:** ${selected.count} (from 853 independently audited lessons across 287 videos)`);
+  md.push(`- **Verified lessons matched:** ${selected.count}`);
+  md.push('');
+  if (!clarity.clear) {
+    md.push('---');
+    md.push('## STOP: Clarify Before Designing');
+    md.push('');
+    md.push(`**Why:** ${clarity.reason}`);
+    md.push('Answer all 6 Understanding Questions (`direction.understanding`) before picking lessons or drawing:');
+    clarity.missingQuestions.forEach((q, idx) => md.push(`${idx + 1}. ${q}`));
+    md.push('');
+  }
+  md.push('---');
+  md.push(`## Domain Research Checklist (\`${profile.id}\`)`);
+  md.push('');
+  md.push(profile.summary);
+  for (const item of profile.checklist) {
+    md.push(`- [ ] ${item}`);
+  }
   md.push('');
   if (core) {
     md.push('---');
@@ -112,6 +112,12 @@ export function buildPortableBrief({
   md.push('---');
   md.push('## Verified Master Lessons for This Brief');
   md.push('');
+  if (!clarity.clear) {
+    md.push('> **Withheld until clarified (Safeguard 1):** Zero lessons selected because the brief is ambiguous. Answer the 6 Understanding Questions above first, then re-run `mira.mjs brief` with the clarified prompt.');
+  } else {
+    md.push('> **Relevance check (Safeguard 3):** Every kept lesson in `direction.appliedLessons` must record specific `whyItApplies` (>=15 chars, no boilerplate), `choice`, `rejected`, and `test`. Log skipped lessons in `direction.discardedLessons`.');
+  }
+  md.push('');
   for (const l of selected.lessons) {
     md.push(`- **\`${l.lessonId}\`** ([${l.title}](${l.url}) @ \`${l.at}\` | \`${l.topic}\`):`);
     md.push(`  - **When:** ${l.when}`);
@@ -120,7 +126,9 @@ export function buildPortableBrief({
   }
   md.push('');
   md.push('---');
-  md.push('## Required Gates Before Finishing');
+  md.push('## Direction Challenge & Required Gates Before Finishing');
+  md.push('- **Direction Challenge (Safeguard 4):** Every rough in `creation.roughs` must state a concrete `weakness`, and `creation.directionChallenge` must record `chosenRough`, `whyItWinsAgainstObjectives`, and `whatWasRemoved`.');
+  md.push('- **Verification (Safeguard 5):** Confirm `review.interactiveControlsVerified` and `review.visualConsistencyChecked` before passing.');
   md.push('1. `node _tools/mira.mjs check-direction <private-job.json>`');
   md.push('2. `node _tools/mira.mjs check-creation <private-job.json>`');
   md.push('3. `node _tools/mira.mjs check-review <private-job.json>`');
@@ -129,6 +137,9 @@ export function buildPortableBrief({
     brief,
     stage,
     industry: resolvedIndustry,
+    clarity,
+    researchProfile: profile.id,
+    ...plan,
     routedCards: cards.map((c) => c.id),
     lessonIds: selected.lessons.map((l) => l.lessonId),
     markdown: md.join('\n'),
@@ -137,21 +148,39 @@ export function buildPortableBrief({
 
 export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {}) {
   const resolvedIndustry = industry || inferIndustry(brief);
-  const selected = selectLessons({ brief, stage: 'direction', industry: resolvedIndustry, limit: 3, evidenceDir });
+  const plan = classifyBrief(brief, resolvedIndustry);
+  const heavy = plan.scope === 'heavy';
+  const light = plan.scope === 'light';
+  const limit = heavy ? 3 : light ? 2 : 1;
+  const selected = selectLessons({ brief, stage: 'direction', industry: resolvedIndustry, limit, evidenceDir });
   const isPlace = ['place', 'hospitality', 'retail'].includes(resolvedIndustry);
   const isTool = ['trade', 'mobile-ios', 'mobile-android', 'mobile', 'saas'].includes(resolvedIndustry);
+  const isDomainCheck = ['finance', 'apparel', 'editorial', 'brand'].includes(resolvedIndustry);
+  const isUnfamiliar = resolvedIndustry === 'unfamiliar';
 
   return {
     industry: resolvedIndustry,
+    ...plan,
     brief: brief || 'Describe the real assignment here',
     direction: {
+      ...((heavy || light) ? {
+        understanding: {
+          whatIsCreated: '',
+          audience: '',
+          currentProblem: '',
+          targetOutcome: '',
+          missingInfo: '',
+          successCriteria: '',
+        },
+      } : {}),
       peopleProblem: '',
       nextDecision: '',
-      sources: [
-        { url: '', observedAt: new Date().toISOString().slice(0, 10), observation: '', status: 'verified' },
-        { url: '', observedAt: new Date().toISOString().slice(0, 10), observation: '', status: 'verified' },
-      ],
-      ...(isPlace ? {
+      sources: Array.from({ length: limit - 1 }, () => ({
+        url: '', observedAt: '', observation: '', status: 'unverified',
+      })),
+      ...(plan.scope === 'tweak' ? { defectScope: '' } : {}),
+      ...(light ? { existingSystemAudit: '' } : {}),
+      ...(heavy && isPlace ? {
         placeCheck: {
           mapsChecked: false,
           satelliteChecked: false,
@@ -163,48 +192,65 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
           offeringsAndHoursVerified: false,
         },
       } : {}),
-      ...(isTool ? {
+      ...(heavy && isTool ? {
         toolCheck: {
           realComplaints: [],
           interruptionRecoveryPlan: '',
           unverifiedAutomationPromised: false,
         },
       } : {}),
-      competitors: [
-        { name: '', barObserved: '', gapToBeat: '' },
-        { name: '', barObserved: '', gapToBeat: '' },
-        { name: '', barObserved: '', gapToBeat: '' },
-        { name: '', barObserved: '', gapToBeat: '' },
-        { name: '', barObserved: '', gapToBeat: '' },
-      ],
-      thesis: '',
-      swapTestPassed: false,
-      paletteOrigin: '',
+      ...(heavy && isDomainCheck ? {
+        domainCheck: Object.fromEntries(getRequiredResearchFields(resolvedIndustry).map((k) => [k, ''])),
+      } : {}),
+      ...((heavy || light) && isUnfamiliar ? {
+        unfamiliarResearch: {
+          domainBrief: '',
+          primarySourcesChecked: [],
+          conventionsLearned: [],
+          trapsAvoided: [],
+        },
+      } : {}),
+      ...(heavy ? {
+        competitors: Array.from({ length: 5 }, () => ({ name: '', barObserved: '', gapToBeat: '' })),
+        thesis: '',
+        swapTestPassed: false,
+        paletteOrigin: '',
+      } : {}),
       appliedLessons: selected.lessons.map((l) => ({
         lessonId: l.lessonId,
+        whyItApplies: '',
         choice: '',
         rejected: '',
         test: l.check,
       })),
+      discardedLessons: [],
     },
     creation: {
       author: 'mira',
       isNewBrand: resolvedIndustry === 'brand',
-      roughs: [
-        { name: 'A', skeleton: '', greySkeletonChecked: false },
-        { name: 'B', skeleton: '', greySkeletonChecked: false },
-        { name: 'C', skeleton: '', greySkeletonChecked: false },
-      ],
+      ...(heavy ? {
+        roughs: ['A', 'B', 'C'].map(name => ({
+          name, skeleton: '', greySkeletonChecked: false, sequence: '', unitOfInteraction: '',
+          divisionOfLabour: '', entryPoint: '', commitmentPoint: '', weakness: '',
+        })),
+        directionChallenge: {
+          chosenRough: '',
+          whyItWinsAgainstObjectives: '',
+          whatWasRemoved: [],
+        },
+      } : {}),
+      receiptPath: '',
+      targetFiles: '',
       viewports: {
-        '320': { checked: false, horizontalOverflowPx: 0 },
-        '390': { checked: false, horizontalOverflowPx: 0 },
-        '1440': { checked: false, horizontalOverflowPx: 0 },
+        '320': { checked: false, horizontalOverflowPx: null },
+        '390': { checked: false, horizontalOverflowPx: null },
+        '1440': { checked: false, horizontalOverflowPx: null },
       },
-      contrast: { minTextRatio: 0, minUiRatio: 0 },
+      contrast: { minTextRatio: null, minUiRatio: null },
       typography: { families: [] },
       interactiveStates: { hover: false, focus: false, loading: false, empty: false, error: false, done: false },
       reducedMotionChecked: false,
-      slopFlags: {},
+      slopFlags: null,
     },
     review: {
       reviewer: '',
@@ -213,6 +259,8 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
       purposeUnderstood: '',
       nextActionObvious: '',
       factsVerifiedAgainstSources: false,
+      interactiveControlsVerified: false,
+      visualConsistencyChecked: false,
       blindBenchmarkDone: false,
       looksMachineMade: false,
       findings: [],

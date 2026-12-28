@@ -838,5 +838,82 @@
       "heldCount": 0,
       "note": "Excluded source confirmed. Clean captions (0.0 repetition). Frames show a Figma Config 2026 stage launch demo of generative shader tools, code windows, and visual demos. Unreleased product showcase without design critique or production evaluation."
     }
+  },
+  {
+    "id": "xS4GpdIQUEo",
+    "title": "Material You in Compose apps",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "android",
+        "at": "1:56",
+        "when": "A Compose surface changes color with the theme.",
+        "do": "Pair the container with its matching content role, such as primary and onPrimary, so the label changes with its background.",
+        "check": "Compare enabled and error labels in light and dark schemes and measure contrast on the actual fills."
+      },
+      {
+        "topic": "android",
+        "at": "2:08",
+        "when": "A screen has a headline, item names and supporting text.",
+        "do": "Assign type roles by reading priority, reserving display text for the one thing worth the space.",
+        "check": "Increase the Android font scale and confirm the item name still leads and its supporting text wraps without hiding the action."
+      },
+      {
+        "topic": "android",
+        "at": "2:57",
+        "when": "An Android theme can use wallpaper colors.",
+        "do": "Use dynamic light and dark schemes when enabled on Android 12 or later and supply intentional light and dark palettes everywhere else.",
+        "check": "Compare both modes with dynamic color on, off and unavailable. Check that errors remain distinguishable from primary actions."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Visual review of 28 samples and three close-ups. Slides pair primary and onPrimary, show display, title and body roles, and branch between dynamic schemes and custom fallbacks. Android documentation confirms the platform version. No transcript or audio used."
+    }
+  },
+  {
+    "id": "xPUZENis4gc",
+    "title": "Building UI with the Material 3 adaptive library",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "android",
+        "at": "2:06",
+        "when": "Top-level destinations must work on narrow and wide Android windows.",
+        "do": "Use available window space to choose a bottom bar or side rail and preserve the destination order as navigation moves.",
+        "check": "Resize with a secondary destination open. Confirm that the same section stays selected and its content remains in view."
+      },
+      {
+        "topic": "android",
+        "at": "5:55",
+        "when": "People move between a list and an item, as in an inbox.",
+        "do": "Give the selected item the narrow window and place the list beside it when both panes can support reading.",
+        "check": "Open a message, widen the window, then narrow it. Confirm the message survives and Back restores the list position."
+      },
+      {
+        "topic": "android",
+        "at": "13:11",
+        "when": "A wide view could fit a third pane.",
+        "do": "Add a supporting pane only for context needed alongside the main task. Decide which pane yields space first.",
+        "check": "Compare one, two and three panes with real content. Remove the extra pane if it repeats details or squeezes the primary action."
+      },
+      {
+        "topic": "android",
+        "at": "15:28",
+        "when": "The Android app can run in a resizable window.",
+        "do": "Exercise shallow windows as well as narrow ones. Let content scroll before fixed controls consume the workspace.",
+        "check": "Drag the lower window edge upward during a task. Verify the selected item, primary action and way back all remain reachable."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Visual review of 48 samples with close-ups. The phone bar and wide rail, inbox panes, optional third pane and shallow window are visible. The state and reachability checks are design tests to run, not observed outcomes. No transcript or audio used."
+    }
   }
 ]

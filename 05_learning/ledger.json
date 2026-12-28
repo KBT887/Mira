@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "L-01",
+      "title": "Venue authenticity and real-place proof",
+      "date": "2026-12-28",
+      "correction": "A local venue website design lacked real storefront, interior, and menu due diligence, substituting generic atmosphere for verifiable physical facts.",
+      "rootCause": "Direction relied on generic hospitality assumptions and stock imagery instead of inspecting primary location and owner sources.",
+      "principle": "Verify Maps, satellite view, Street View date and current tenant, entrance, interior, offerings, and hours against primary owner sources; separate verified facts from fiction before designing.",
+      "implementation": [
+        "_tools/lib/gates.mjs",
+        "_tools/lib/research-profiles.mjs"
+      ],
+      "regressionTestId": "R-01",
+      "independentVerification": {
+        "verified": true,
+        "verifiedBy": "independent-review",
+        "verifiedAt": "2026-12-28"
+      },
+      "permanentLesson": "Place-based work must prove real entrance, room, offerings, current tenant, and conflict-checked hours from primary sources and never pass stock media off as place evidence."
+    },
+    {
+      "id": "L-02",
+      "title": "Unrelated commercial lessons on non-commercial guides",
+      "date": "2026-12-28",
+      "correction": "An astronomy and Moon field guide received unrelated rental-car and commercial pricing advice during lesson selection.",
+      "rootCause": "Unclassified and educational briefs defaulted to commercial saas routing without domain anti-contamination filtering.",
+      "principle": "Never force unknown, scientific, or educational domains into commercial software defaults; every selected lesson must earn relevance to the brief domain.",
+      "implementation": [
+        "_tools/lib/routing.cjs",
+        "_tools/lib/gates.mjs"
+      ],
+      "regressionTestId": "R-02",
+      "independentVerification": {
+        "verified": true,
+        "verifiedBy": "independent-review",
+        "verifiedAt": "2026-12-28"
+      },
+      "permanentLesson": "Routing must block cross-domain contamination so non-commercial and educational guides never inherit SaaS pricing or booking prescriptions."
+    },
+    {
+      "id": "L-03",
+      "title": "Invisible keyboard focus slipped past CSS width check",
+      "date": "2026-12-28",
+      "correction": "Controls with outline: none still reported a 3px outline width in style inspection without producing any visible focus change on screen.",
+      "rootCause": "Accessibility checks relied on computed CSS property reads instead of measuring rendered focus pixels.",
+      "principle": "Measure actual rendered focus pixel diff before and after keyboard focus rather than trusting declared CSS outline properties.",
+      "implementation": [
+        "_tools/lib/render.mjs",
+        "_tools/lib/verify.mjs"
+      ],
+      "regressionTestId": "R-03",
+      "independentVerification": {
+        "verified": true,
+        "verifiedBy": "independent-review",
+        "verifiedAt": "2026-12-28"
+      },
+      "permanentLesson": "Keyboard accessibility verification must detect actual rendered pixel changes on focus so hidden outlines cannot pass."
+    },
+    {
+      "id": "L-04",
+      "title": "Missing or static-only verification slipped past completion",
+      "date": "2026-12-28",
+      "correction": "Web designs could pass creation and review gates without real multi-viewport browser evidence.",
+      "rootCause": "Completion checks accepted honor-system JSON booleans without binding verification results to the exact target files.",
+      "principle": "Web completion requires a hash-bound multi-viewport and multi-scheme browser verification receipt covering the exact target files.",
+      "implementation": [
+        "_tools/lib/verify.mjs",
+        "_tools/lib/gates.mjs"
+      ],
+      "regressionTestId": "R-04",
+      "independentVerification": {
+        "verified": true,
+        "verifiedBy": "independent-review",
+        "verifiedAt": "2026-12-28"
+      },
+      "permanentLesson": "Never accept self-attested booleans for web QA; require a tamper-evident browser receipt bound to the target file hashes across schemes and viewports."
+    },
+    {
+      "id": "L-05",
+      "title": "Unfamiliar industries and ambiguous briefs forced into SaaS defaults",
+      "date": "2026-12-28",
+      "correction": "Unfamiliar niches and vague prompts were silently typed as saas instead of prompting domain discovery.",
+      "rootCause": "inferIndustry used a catch-all saas fallback whenever a brief did not match predefined keywords.",
+      "principle": "Detect unfamiliar industries and ambiguous briefs explicitly; require pre-design understanding and custom research before selecting lessons.",
+      "implementation": [
+        "_tools/lib/routing.cjs",
+        "_tools/lib/research-profiles.mjs",
+        "_tools/lib/gates.mjs"
+      ],
+      "regressionTestId": "R-05",
+      "independentVerification": {
+        "verified": true,
+        "verifiedBy": "independent-review",
+        "verifiedAt": "2026-12-28"
+      },
+      "permanentLesson": "Surface unfamiliar domains and ambiguous briefs explicitly and complete custom domain research before choosing lessons or layout directions."
+    },
+    {
+      "id": "L-06",
+      "title": "Self-confirmed slop and unchallenged directions",
+      "date": "2026-12-28",
+      "correction": "Designs passed automated checks while still reading like generic templates with repetitive copy tells or conflicting card guidance.",
+      "rootCause": "Creation and review lacked mandatory weakness challenges per rough, an explicit subtraction check, copy-tell scanning, and independent blind critique.",
+      "principle": "Heavy builds must challenge each rough's weakness, name what was removed, pass static, copy-tell, and pixel lint, and pass independent blind critique.",
+      "implementation": [
+        "_tools/lib/gates.mjs",
+        "_tools/lib/copy-tells.mjs",
+        "cards/core.md"
+      ],
+      "regressionTestId": "R-06",
+      "independentVerification": {
+        "verified": true,
+        "verifiedBy": "independent-review",
+        "verifiedAt": "2026-12-28"
+      },
+      "permanentLesson": "Every heavy build must record each rough's weakness, state what was subtracted, clear static plus copy-tell and rendered checks, and pass independent blind review."
+    }
+  ]
+}

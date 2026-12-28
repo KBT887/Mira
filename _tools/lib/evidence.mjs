@@ -67,6 +67,9 @@ export function validateEvidence(evidenceDir = EVIDENCE_DIR, { requireVerified =
   const errors = [];
   const warnings = [];
   const sources = loadSources(evidenceDir);
+  const policyPath = path.join(evidenceDir, 'data-provenance.json');
+  const { reviewAfterDays } = fs.existsSync(policyPath) ? readJson(policyPath) : {};
+  if (requireVerified && !reviewAfterDays) errors.push('Missing data-provenance.json review intervals');
   const sourceIds = new Set(Object.keys(sources));
   const collections = listCollections(sources);
   const seenIds = new Set();
@@ -144,9 +147,19 @@ export function validateEvidence(evidenceDir = EVIDENCE_DIR, { requireVerified =
       }
 
       if (v.verified) {
-        verifiedVideos++;
-        if (typeof v.verified !== 'object' || typeof v.verified.frames !== 'boolean' || typeof v.verified.note !== 'string') {
+        const { auditedAt, frames, note, keptCount, heldCount } = v.verified;
+        const date = Date.parse(auditedAt);
+        if (frames !== true || typeof note !== 'string' || !note.trim()
+            || keptCount !== v.lessons.length || !Number.isInteger(heldCount) || heldCount < 0
+            || !Number.isFinite(date) || new Date(date).toISOString().slice(0, 10) !== auditedAt) {
           errors.push(`${prefix}: invalid verified metadata object`);
+        } else {
+          verifiedVideos++;
+          if (v.basis !== 'excluded' && reviewAfterDays) {
+            const days = reviewAfterDays[v.basis];
+            if (!Number.isInteger(days) || days < 1) errors.push(`Invalid review interval for ${v.basis}`);
+            else if (Date.now() >= date + days * 86400000) warnings.push(`${prefix}: review due (audited ${auditedAt})`);
+          }
         }
       } else if (requireVerified) {
         errors.push(`${prefix}: missing independent verification audit metadata`);

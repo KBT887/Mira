@@ -1,6 +1,6 @@
 /**
  * Generates GitHub-browsable traceability index (01_evidence/INDEX.md)
- * so Kelvin can inspect every single one of the 287 videos, its verification status,
+ * so readers can inspect each video, its verification status,
  * kept vs held lesson counts, topic distribution, and direct YouTube links.
  */
 import fs from 'node:fs';
@@ -12,7 +12,7 @@ export function buildTraceIndex(evidenceDir = EVIDENCE_DIR) {
 
   let usable = 0;
   let excluded = 0;
-  let verifiedCount = 0;
+  const basisCounts = { both: 0, visual: 0, limited: 0 };
   let totalKept = 0;
   let totalHeld = 0;
   const byTopic = {};
@@ -34,7 +34,7 @@ export function buildTraceIndex(evidenceDir = EVIDENCE_DIR) {
       c.usable++;
     }
     if (v.verified) {
-      verifiedCount++;
+      if (v.basis !== 'excluded') basisCounts[v.basis]++;
       const held = Number(v.verified.heldCount || 0);
       totalHeld += held;
       c.held += held;
@@ -49,15 +49,17 @@ export function buildTraceIndex(evidenceDir = EVIDENCE_DIR) {
   const lines = [];
   lines.push('# Mira Evidence Traceability Index');
   lines.push('');
-  lines.push('Every active lesson in Mira traces back to a specific studied video, timestamp (or visual contact sheet), verification audit, and observable check. Unverified, corrupted, or unsupported claims are held out.');
+  lines.push('Each lesson links a decision and a check to an audited source. The basis describes the evidence available for the lesson. See the [Android study](android.md) for an example of visual review without captions.');
   lines.push('');
   lines.push('## Summary');
   lines.push('');
   lines.push('| Metric | Count |');
   lines.push('| --- | ---: |');
   lines.push(`| Total retained video records | ${videos.length} |`);
-  lines.push(`| Independently verified against captions & contact sheets | ${verifiedCount} |`);
   lines.push(`| Active teaching videos | ${usable} |`);
+  lines.push(`| Captions and frames | ${basisCounts.both} |`);
+  lines.push(`| Visual only | ${basisCounts.visual} |`);
+  lines.push(`| Limited evidence | ${basisCounts.limited} |`);
   lines.push(`| Excluded / unusable videos (0 active lessons) | ${excluded} |`);
   lines.push(`| Active verified lessons | ${totalKept} |`);
   lines.push(`| Weak / unsupported candidate lessons held out | ${totalHeld} |`);
@@ -79,7 +81,7 @@ export function buildTraceIndex(evidenceDir = EVIDENCE_DIR) {
     lines.push(`| ${topic} | ${count} |`);
   }
   lines.push('');
-  lines.push('## Full Video Ledger (All 287 Records)');
+  lines.push(`## Full Video Ledger (All ${videos.length} Records)`);
   lines.push('');
 
   for (const col of collections) {

@@ -1,16 +1,18 @@
 # Mira Evidence Traceability Index
 
-Every active lesson in Mira traces back to a specific studied video, timestamp (or visual contact sheet), verification audit, and observable check. Unverified, corrupted, or unsupported claims are held out.
+Each lesson links a decision and a check to an audited source. The basis describes the evidence available for the lesson. See the [Android study](android.md) for an example of visual review without captions.
 
 ## Summary
 
 | Metric | Count |
 | --- | ---: |
-| Total retained video records | 287 |
-| Independently verified against captions & contact sheets | 287 |
-| Active teaching videos | 263 |
+| Total retained video records | 289 |
+| Active teaching videos | 265 |
+| Captions and frames | 226 |
+| Visual only | 30 |
+| Limited evidence | 9 |
 | Excluded / unusable videos (0 active lessons) | 24 |
-| Active verified lessons | 853 |
+| Active verified lessons | 860 |
 | Weak / unsupported candidate lessons held out | 97 |
 
 ## Collections
@@ -22,7 +24,7 @@ Every active lesson in Mira traces back to a specific studied video, timestamp (
 | foundations | 19 | 19 | 0 | 51 | 11 | [foundations.json](foundations.json) |
 | identity | 22 | 21 | 1 | 75 | 5 | [identity.json](identity.json) |
 | interface | 30 | 27 | 3 | 73 | 14 | [interface.json](interface.json) |
-| platform | 25 | 20 | 5 | 70 | 8 | [platform.json](platform.json) |
+| platform | 27 | 22 | 5 | 77 | 8 | [platform.json](platform.json) |
 | product | 28 | 26 | 2 | 85 | 8 | [product.json](product.json) |
 | research | 27 | 27 | 0 | 71 | 15 | [research.json](research.json) |
 | strategy | 25 | 18 | 7 | 66 | 5 | [strategy.json](strategy.json) |
@@ -51,9 +53,9 @@ Every active lesson in Mira traces back to a specific studied video, timestamp (
 | motion | 23 |
 | spatial | 17 |
 | ios | 15 |
-| android | 1 |
+| android | 8 |
 
-## Full Video Ledger (All 287 Records)
+## Full Video Ledger (All 289 Records)
 
 ### creative (25 active, 2 excluded, 83 lessons)
 
@@ -204,7 +206,7 @@ Every active lesson in Mira traces back to a specific studied video, timestamp (
 | [kzqwsQwlRWw](https://www.youtube.com/watch?v=kzqwsQwlRWw) | On Creativity — Claudio Guglieri | awwwards. | both | 2 | verified + frames |
 | [2M6dJ2Uynhg](https://www.youtube.com/watch?v=2M6dJ2Uynhg) | Design Systems with Brad Frost (The State of the Web) | Chrome for Developers | limited | 2 | verified + frames |
 
-### platform (20 active, 5 excluded, 70 lessons)
+### platform (22 active, 5 excluded, 77 lessons)
 
 | ID | Title | Channel | Basis | Lessons | Audit |
 | --- | --- | --- | --- | ---: | --- |
@@ -233,6 +235,8 @@ Every active lesson in Mira traces back to a specific studied video, timestamp (
 | [UmzFk68Bwdk](https://www.youtube.com/watch?v=UmzFk68Bwdk) | Incredible scroll-based animations with CSS-only | Kevin Powell | both | 3 | verified + frames |
 | [WmvpJ4KX30s](https://www.youtube.com/watch?v=WmvpJ4KX30s) | I Rebuilt 3 Awwwards Page Transitions using Nextjs and Framer Motion (Pa | Olivier Larose | excluded | 0 | excluded (Step-by-step code recreation of existing transit) |
 | [y_2_w-r9TYY](https://www.youtube.com/watch?v=y_2_w-r9TYY) | Figma deep dive: Generative shader effects / Config 2026 | Figma | excluded | 0 | excluded (Product launch demo showcasing unreleased shader) |
+| [xS4GpdIQUEo](https://www.youtube.com/watch?v=xS4GpdIQUEo) | Material You in Compose apps | Android Developers | visual | 3 | verified + frames |
+| [xPUZENis4gc](https://www.youtube.com/watch?v=xPUZENis4gc) | Building UI with the Material 3 adaptive library | Android Developers | visual | 4 | verified + frames |
 
 ### product (26 active, 2 excluded, 85 lessons)
 

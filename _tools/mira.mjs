@@ -5,11 +5,17 @@
  * Usage:
  *   node _tools/mira.mjs brief "<prompt>" [--stage direction|create|review] [--industry <name>] [--json]
  *   node _tools/mira.mjs init-job "<prompt>" [--industry <name>] [--out <path-outside-repo.json>]
+ *   node _tools/mira.mjs verify <dir-or-url> [--browser] [--receipt <path>]
+ *   node _tools/mira.mjs verify-receipt <receipt.json> [target]
+ *   node _tools/mira.mjs lint-copy <target>
+ *   node _tools/mira.mjs build-tokens|emit-design-md <palette.json> --out <directory>
  *   node _tools/mira.mjs cards
  *   node _tools/mira.mjs select --brief "..." [--stage direction|create|review] [--industry hospitality] [--topics research,logo] [--limit 15]
  *   node _tools/mira.mjs check-direction <job.json>
  *   node _tools/mira.mjs check-creation <job.json>
  *   node _tools/mira.mjs check-review <job.json>
+ *   node _tools/mira.mjs check-learning [--strict-tests] [--ledger <path>]
+ *   node _tools/mira.mjs log-learning <entry.json> [--strict-tests] [--ledger <path>]
  *   node _tools/mira.mjs validate [--strict]
  *   node _tools/mira.mjs stats
  *   node _tools/mira.mjs trace
@@ -21,6 +27,10 @@ import { selectLessons } from './lib/select.mjs';
 import { checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
 import { writeTraceIndex } from './lib/trace.mjs';
 import { listCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
+import { validateLedger, appendLearningEntry, LEDGER_PATH } from './lib/learning-loop.mjs';
+
+import { verifyStatic, verifyTarget, verifyReceipt, writeReceipt } from './lib/verify.mjs';
+import { buildTokens, emitDesignMd } from './lib/tokens.mjs';
 
 function parseFlags(argv) {
   const flags = {};
@@ -30,7 +40,7 @@ function parseFlags(argv) {
     if (a.startsWith('--')) {
       const k = a.slice(2);
       const next = argv[i + 1];
-      if (!next || next.startsWith('--')) {
+      if (k === 'browser' || k === 'strict-tests' || !next || next.startsWith('--')) {
         flags[k] = true;
       } else {
         flags[k] = next;
@@ -47,14 +57,46 @@ const [cmd, ...rest] = process.argv.slice(2);
 const { flags, pos } = parseFlags(rest);
 
 if (!cmd || cmd === 'help' || cmd === '--help') {
-  console.log('Usage: node _tools/mira.mjs <brief|init-job|cards|select|check-direction|check-creation|check-review|validate|stats|trace> [options]');
+  console.log('Usage: node _tools/mira.mjs <brief|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|check-review|check-learning|log-learning|validate|stats|trace> [options]');
   process.exit(0);
 }
 
-if (cmd === 'cards') {
+if (['verify', 'verify-receipt', 'lint-copy', 'build-tokens', 'emit-design-md'].includes(cmd)) {
+  try {
+    const [input, target] = pos;
+    if (!input) throw new Error('Supply an input path or URL.');
+    let result;
+    if (cmd === 'verify') {
+      const required = !!flags.browser || process.env.MIRA_REQUIRE_BROWSER === '1';
+      result = await verifyTarget(input, { requireBrowser: required, skipBrowser: !required });
+      if (flags.receipt) {
+        const file = flags.receipt === true ? 'mira-receipt.json' : flags.receipt;
+        if (path.extname(file) !== '.json') throw new Error('Use a .json receipt path.');
+        writeReceipt(result, file);
+      }
+    } else if (cmd === 'verify-receipt') {
+      result = verifyReceipt(input, target);
+    } else if (cmd === 'lint-copy') {
+      const { copyFindings: findings } = verifyStatic(input);
+      result = { ok: !findings.some(f => f.severity === 'error'), findings };
+    } else {
+      const out = flags.out || flags['out-dir'];
+      if (typeof out !== 'string') throw new Error('Supply --out <directory>.');
+      const emit = cmd === 'build-tokens' ? buildTokens : emitDesignMd;
+      result = { ok: true, ...emit(readJson(input), out) };
+    }
+    console.log(JSON.stringify(result, null, 2));
+    process.exitCode = result.ok ? 0 : 1;
+  } catch (err) {
+    console.error(err.message);
+    process.exitCode = 2;
+  }
+} else if (cmd === 'cards') {
   console.log(JSON.stringify(listCards(), null, 2));
   process.exit(0);
 }
+
+if (process.exitCode !== undefined) process.exit(process.exitCode);
 
 if (cmd === 'brief') {
   const prompt = flags.brief || pos.join(' ');
@@ -117,6 +159,26 @@ if (cmd === 'check-direction' || cmd === 'check-creation' || cmd === 'check-revi
   const job = readJson(file);
   const fn = cmd === 'check-direction' ? checkDirection : cmd === 'check-creation' ? checkCreation : checkReview;
   const res = fn(job);
+  console.log(JSON.stringify(res, null, 2));
+  process.exit(res.ok ? 0 : 1);
+}
+
+if (cmd === 'check-learning') {
+  const ledgerFile = typeof flags.ledger === 'string' ? flags.ledger : (pos[0] || LEDGER_PATH);
+  const res = validateLedger(ledgerFile, { strictTests: Boolean(flags['strict-tests']) });
+  console.log(JSON.stringify(res, null, 2));
+  process.exit(res.ok ? 0 : 1);
+}
+
+if (cmd === 'log-learning') {
+  const file = pos[0];
+  if (!file || !fs.existsSync(file)) {
+    console.error(`Missing learning entry JSON file: ${file || '(none)'}`);
+    process.exit(2);
+  }
+  const ledgerFile = typeof flags.ledger === 'string' ? flags.ledger : LEDGER_PATH;
+  const entry = readJson(file);
+  const res = appendLearningEntry(entry, ledgerFile, { strictTests: Boolean(flags['strict-tests']) });
   console.log(JSON.stringify(res, null, 2));
   process.exit(res.ok ? 0 : 1);
 }

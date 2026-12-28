@@ -8,9 +8,31 @@
  * off as real place evidence, repeat the same skeleton, or approve her own work.
  */
 import { loadAllEvidence } from './evidence.mjs';
+import { verifyReceipt } from './verify.mjs';
+import { getRequiredResearchFields } from './research-profiles.mjs';
 
 const PLACE_INDUSTRIES = new Set(['place', 'hospitality', 'retail']);
 const TOOL_INDUSTRIES = new Set(['trade', 'mobile-ios', 'mobile-android', 'mobile', 'saas']);
+const DOMAIN_CHECK_INDUSTRIES = new Set(['finance', 'apparel', 'editorial', 'brand', 'ecommerce']);
+const VALID_TRIAGES = new Set(['heavy', 'light', 'tweak']);
+const NON_WEB_INDUSTRIES = new Set(['mobile-ios', 'mobile-android', 'mobile', 'brand']);
+
+const UNDERSTANDING_FIELDS = [
+  'whatIsCreated',
+  'audience',
+  'currentProblem',
+  'targetOutcome',
+  'missingInfo',
+  'successCriteria',
+];
+
+const GENERIC_WHY_PATTERNS = [
+  /^(it'?s\s+)?(a\s+)?good\s+(practice|rule|idea|principle)\.?$/i,
+  /^always\s+(useful|good|helpful|applies|important|relevant)\.?$/i,
+  /^(a\s+)?(standard|general|common|basic|best)\s+(rule|practice|guideline|principle)\.?$/i,
+  /^applies\s+to\s+(all|every|most)\s+(designs?|sites?|apps?|projects?|pages?)\.?$/i,
+  /^(just\s+)?(best\s+practice|good\s+design|makes?\s+it\s+better|improves?\s+(the\s+)?(ux|ui|design))\.?$/i,
+];
 
 const NON_NEGOTIABLE_BANNED_FLAGS = [
   'tracked_caps_eyebrows',
@@ -37,16 +59,282 @@ function validLessonIdSet(evidenceDir) {
   return ids;
 }
 
+function resolveTriage(job) {
+  const raw = job?.scope ?? job?.triage ?? job?.direction?.triage ?? 'heavy';
+  return String(raw).trim().toLowerCase();
+}
+
+function validateSources(sources, minRequired, failures) {
+  if (sources.length < minRequired) {
+    failures.push(`At least ${minRequired} dated primary source${minRequired === 1 ? ' is' : 's are'} required in direction.sources.`);
+  }
+  for (let i = 0; i < sources.length; i++) {
+    const s = sources[i];
+    if (!s || typeof s !== 'object') {
+      failures.push(`direction.sources[${i}] must be an object.`);
+      continue;
+    }
+    if (!s.url && !s.file) failures.push(`direction.sources[${i}] missing url or file link.`);
+    if (!s.observedAt) failures.push(`direction.sources[${i}] missing observedAt date.`);
+    if (!s.observation || String(s.observation).trim().length < 10) {
+      failures.push(`direction.sources[${i}] missing concrete observation.`);
+    }
+    if (!['given', 'verified', 'assumed'].includes(s.status)) {
+      failures.push(`direction.sources[${i}] status must be "given", "verified", or "assumed".`);
+    }
+  }
+}
+
+function isGenericWhy(text) {
+  const cleaned = String(text || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (GENERIC_WHY_PATTERNS.some((re) => re.test(cleaned))) return true;
+  if (cleaned.length < 35 && /\b(good practice|always useful|standard rule|best practice|general rule|makes it better)\b/i.test(cleaned)) {
+    return true;
+  }
+  return false;
+}
+
+function validateUnderstanding(u, failures) {
+  if (!u || typeof u !== 'object' || Array.isArray(u)) {
+    failures.push('Safeguard 1: Missing direction.understanding object (all 6 fields required on heavy and light jobs before designing).');
+    return;
+  }
+  for (const key of UNDERSTANDING_FIELDS) {
+    const val = u[key];
+    if (key === 'missingInfo') {
+      const okStr = typeof val === 'string' && val.trim().length >= 8;
+      const okArr = Array.isArray(val)
+        && val.length >= 1
+        && val.every((item) => typeof item === 'string' && item.trim().length >= 4)
+        && val.join(' ').trim().length >= 8;
+      if (!okStr && !okArr) {
+        failures.push('Safeguard 1: direction.understanding.missingInfo must be a concrete string (>=8 chars, e.g. "none — all verified") or non-empty list of missing facts.');
+      }
+      continue;
+    }
+    if (typeof val !== 'string' || val.trim().length < 8) {
+      failures.push(`Safeguard 1: direction.understanding.${key} must be a concrete non-empty string (>=8 chars).`);
+    }
+  }
+}
+
+function validateUnfamiliarResearch(u, failures) {
+  if (!u || typeof u !== 'object' || Array.isArray(u)) {
+    failures.push('Safeguard 2: Unfamiliar industry requires direction.unfamiliarResearch (domainBrief, primarySourcesChecked >=2, conventionsLearned >=1, trapsAvoided >=1).');
+    return;
+  }
+  if (typeof u.domainBrief !== 'string' || u.domainBrief.trim().length < 20) {
+    failures.push('Safeguard 2: direction.unfamiliarResearch.domainBrief must concretely describe the domain (>=20 chars).');
+  }
+  const sourcesChecked = Array.isArray(u.primarySourcesChecked)
+    ? u.primarySourcesChecked.filter((s) => (typeof s === 'string' ? s.trim().length >= 6 : Boolean(s && typeof s === 'object' && Object.keys(s).length > 0)))
+    : [];
+  if (sourcesChecked.length < 2) {
+    failures.push('Safeguard 2: direction.unfamiliarResearch.primarySourcesChecked requires at least 2 concrete primary sources.');
+  }
+  const conventions = Array.isArray(u.conventionsLearned)
+    ? u.conventionsLearned.filter((c) => typeof c === 'string' && c.trim().length >= 8)
+    : [];
+  if (conventions.length < 1) {
+    failures.push('Safeguard 2: direction.unfamiliarResearch.conventionsLearned requires at least 1 concrete domain convention (>=8 chars).');
+  }
+  const traps = Array.isArray(u.trapsAvoided)
+    ? u.trapsAvoided.filter((t) => typeof t === 'string' && t.trim().length >= 8)
+    : [];
+  if (traps.length < 1) {
+    failures.push('Safeguard 2: direction.unfamiliarResearch.trapsAvoided requires at least 1 concrete trap/wrong-default avoided (>=8 chars).');
+  }
+}
+
+function validateDomainCheck(industry, dc, failures) {
+  const requiredKeys = getRequiredResearchFields(industry);
+  if (!dc || typeof dc !== 'object' || Array.isArray(dc)) {
+    failures.push(`Safeguard 2: Industry "${industry}" requires direction.domainCheck covering: ${requiredKeys.join(', ')}.`);
+    return;
+  }
+  for (const key of requiredKeys) {
+    const val = dc[key];
+    const ok = (typeof val === 'string' && val.trim().length >= 8)
+      || (Array.isArray(val) && val.length >= 1 && val.every((x) => (typeof x === 'string' ? x.trim().length >= 4 : Boolean(x))))
+      || val === true;
+    if (!ok) {
+      failures.push(`Safeguard 2: direction.domainCheck.${key} is required for "${industry}" (concrete finding >=8 chars, non-empty list, or true).`);
+    }
+  }
+}
+
+function validateAppliedLessons(applied, minRequired, evidenceDir, failures) {
+  if (applied.length < minRequired) {
+    failures.push(`At least ${minRequired} verified master lesson${minRequired === 1 ? '' : 's'} from 01_evidence/ must be applied in direction.appliedLessons.`);
+    return;
+  }
+  const validIds = validLessonIdSet(evidenceDir);
+  const seenLessonIds = new Set();
+  for (let i = 0; i < applied.length; i++) {
+    const a = applied[i];
+    if (!a || typeof a !== 'object') {
+      failures.push(`direction.appliedLessons[${i}] must be an object.`);
+      continue;
+    }
+    if (!validIds.has(a.lessonId)) {
+      failures.push(`direction.appliedLessons[${i}].lessonId "${a.lessonId}" is not an active verified lesson in 01_evidence/.`);
+    } else if (seenLessonIds.has(a.lessonId)) {
+      failures.push(`Safeguard 3: direction.appliedLessons[${i}].lessonId "${a.lessonId}" is duplicated; each applied lesson must be distinct.`);
+    } else {
+      seenLessonIds.add(a.lessonId);
+    }
+    const choiceStr = typeof a.choice === 'string' ? a.choice.trim() : '';
+    const rejectedStr = typeof a.rejected === 'string' ? a.rejected.trim() : '';
+    const testStr = typeof a.test === 'string' ? a.test.trim() : '';
+    if (choiceStr.length < 3 || rejectedStr.length < 3 || testStr.length < 3) {
+      failures.push(`direction.appliedLessons[${i}] must record concrete string choice, rejected alternative, and observable test (not booleans or empty values).`);
+    }
+    const why = typeof a.whyItApplies === 'string' ? a.whyItApplies.trim() : '';
+    if (why.length < 15) {
+      failures.push(`Safeguard 3: direction.appliedLessons[${i}].whyItApplies must concretely explain why this lesson applies to this brief (>=15 chars).`);
+    } else if (choiceStr && why.toLowerCase() === choiceStr.toLowerCase()) {
+      failures.push(`Safeguard 3: direction.appliedLessons[${i}].whyItApplies must be distinct from choice.`);
+    } else if (isGenericWhy(why)) {
+      failures.push(`Safeguard 3: direction.appliedLessons[${i}].whyItApplies cannot be generic boilerplate ("good practice", "always useful", "standard rule").`);
+    }
+  }
+}
+
+function validatePlaceCheck(p, failures) {
+  const pc = p || {};
+  if (!pc.mapsChecked) failures.push('Place-based brief requires Google Maps verification (placeCheck.mapsChecked = true).');
+  if (!pc.satelliteChecked) failures.push('Place-based brief requires satellite context check (placeCheck.satelliteChecked = true).');
+  if (!pc.streetViewDate || !pc.currentTenantConfirmed) {
+    failures.push('Place-based brief requires Street View capture date and current-tenant verification (reject stale pre-renovation views).');
+  }
+  if (!pc.entranceObserved && !pc.entranceGapDisclosed) {
+    failures.push('Place-based brief must verify the actual entrance OR explicitly disclose the missing entrance photo gap.');
+  }
+  if (!pc.interiorObserved && !pc.interiorGapDisclosed) {
+    failures.push('Place-based brief must verify the real interior/atmosphere OR explicitly disclose the gap.');
+  }
+  if (!pc.offeringsAndHoursVerified && !pc.conflictDisclosed) {
+    failures.push('Place-based brief must verify real offerings, prices, and hours against primary owner sources (or disclose conflicts).');
+  }
+}
+
+function hasExistingSystemAudit(audit) {
+  if (!audit) return false;
+  if (typeof audit === 'string') return audit.trim().length >= 20;
+  if (typeof audit === 'object') {
+    if (typeof audit.summary === 'string' && audit.summary.trim().length >= 20) return true;
+    if (typeof audit.notes === 'string' && audit.notes.trim().length >= 20) return true;
+    if (Array.isArray(audit.findings) && audit.findings.length >= 1) return true;
+    if (Array.isArray(audit.screens) && audit.screens.length >= 1) return true;
+  }
+  return false;
+}
+
+function hasDefectScope(scope) {
+  if (!scope) return false;
+  if (typeof scope === 'string') return scope.trim().length >= 10;
+  if (Array.isArray(scope)) return scope.length >= 1 && scope.every((item) => String(item || '').trim().length >= 3);
+  if (typeof scope === 'object') {
+    const desc = String(scope.defect || scope.description || scope.target || '').trim();
+    if (desc.length >= 10) return true;
+    if (Array.isArray(scope.files) && scope.files.length >= 1) return true;
+  }
+  return false;
+}
+
 export function checkDirection(job, { evidenceDir } = {}) {
   const failures = [];
   const warnings = [];
 
   if (!job || typeof job !== 'object') {
-    return { ok: false, stage: 'direction', failures: ['Job must be a valid JSON object'], warnings };
+    return { ok: false, stage: 'direction', triage: 'heavy', failures: ['Job must be a valid JSON object'], warnings };
+  }
+
+  const triage = resolveTriage(job);
+  if (!VALID_TRIAGES.has(triage)) {
+    failures.push(`Invalid job.triage "${triage}" (must be "heavy", "light", or "tweak").`);
+    return { ok: false, stage: 'direction', triage, failures, warnings };
   }
 
   const d = job.direction || {};
   const industry = String(job.industry || d.industry || '').toLowerCase();
+  const sources = Array.isArray(d.sources) ? d.sources : [];
+  const competitors = Array.isArray(d.competitors) ? d.competitors : [];
+  const applied = Array.isArray(d.appliedLessons) ? d.appliedLessons : [];
+
+  // Guardrails that apply across every triage level
+  if (d.placeCheck?.stockUsedAsPlaceProof === true) {
+    failures.push('Stock or AI imagery may NEVER be used as proof of a real storefront, entrance, or interior.');
+  }
+  if (d.toolCheck?.unverifiedAutomationPromised === true) {
+    failures.push('Unsupported automation (auto-charge, silent sync, background SMS) cannot be promised without verified capability.');
+  }
+
+  if (triage === 'tweak') {
+    const problemText = String(d.peopleProblem || d.problem || '').trim();
+    if (problemText.length < 20) {
+      failures.push('Tweak triage requires a concrete problem statement (direction.peopleProblem >=20 chars).');
+    }
+    if (!hasDefectScope(d.defectScope)) {
+      failures.push('Tweak triage requires an exact direction.defectScope describing the specific defect(s) and scope.');
+    }
+    if (sources.length > 0) {
+      validateSources(sources, 0, failures);
+    }
+    validateAppliedLessons(applied, 1, evidenceDir, failures);
+    return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
+  }
+
+  if (triage === 'light') {
+    // Safeguard 1: Understand before designing
+    validateUnderstanding(d.understanding, failures);
+
+    // 1. Problem & decision statement
+    if (!d.peopleProblem || String(d.peopleProblem).trim().length < 20) {
+      failures.push('Missing concrete peopleProblem statement (>=20 chars) explaining who struggles and what fails today.');
+    }
+    if (!d.nextDecision || String(d.nextDecision).trim().length < 10) {
+      failures.push('Missing nextDecision specifying the primary action screen one must make obvious.');
+    }
+
+    // 2. At least 1 dated primary source
+    validateSources(sources, 1, failures);
+
+    // Safeguard 2: Domain-adaptive research applies in light triage too (places, unfamiliar, and domain-check industries)
+    if (industry === 'unfamiliar') {
+      validateUnfamiliarResearch(d.unfamiliarResearch, failures);
+    }
+    if (PLACE_INDUSTRIES.has(industry)) {
+      validatePlaceCheck(d.placeCheck, failures);
+    }
+    if (DOMAIN_CHECK_INDUSTRIES.has(industry)) {
+      validateDomainCheck(industry, d.domainCheck, failures);
+    }
+
+    // 3. >=2 competitors OR an existing system audit
+    const audited = hasExistingSystemAudit(d.existingSystemAudit);
+    if (competitors.length < 2 && !audited) {
+      failures.push('Light triage requires >=2 benchmarked competitors in direction.competitors OR a concrete direction.existingSystemAudit.');
+    }
+    for (let i = 0; i < competitors.length; i++) {
+      const c = competitors[i];
+      if (!c.name || !c.barObserved || !c.gapToBeat) {
+        failures.push(`direction.competitors[${i}] must specify name, barObserved, and gapToBeat.`);
+      }
+    }
+
+    // 4. >=2 verified master lessons
+    validateAppliedLessons(applied, 2, evidenceDir, failures);
+
+    if (!d.thesis || String(d.thesis).trim().length < 20) {
+      warnings.push('No graphic thesis recorded in direction.thesis (optional in light triage when preserving an existing system).');
+    }
+    return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
+  }
+
+  // 'heavy' triage (default — full greenfield/redesign gate)
+  // Safeguard 1: Understand before designing
+  validateUnderstanding(d.understanding, failures);
 
   // 1. Understand & diagnose
   if (!d.peopleProblem || String(d.peopleProblem).trim().length < 20) {
@@ -57,42 +345,19 @@ export function checkDirection(job, { evidenceDir } = {}) {
   }
 
   // 2. Primary sources & evidence
-  const sources = Array.isArray(d.sources) ? d.sources : [];
-  if (sources.length < 2) {
-    failures.push('At least 2 dated primary sources are required in direction.sources.');
-  }
-  for (let i = 0; i < sources.length; i++) {
-    const s = sources[i];
-    if (!s.url && !s.file) failures.push(`direction.sources[${i}] missing url or file link.`);
-    if (!s.observedAt) failures.push(`direction.sources[${i}] missing observedAt date.`);
-    if (!s.observation || String(s.observation).trim().length < 10) {
-      failures.push(`direction.sources[${i}] missing concrete observation.`);
-    }
-    if (!['given', 'verified', 'assumed'].includes(s.status)) {
-      failures.push(`direction.sources[${i}] status must be "given", "verified", or "assumed".`);
-    }
+  validateSources(sources, 2, failures);
+
+  // 3. Industry-specific mandatory due diligence (Safeguard 2)
+  if (industry === 'unfamiliar') {
+    validateUnfamiliarResearch(d.unfamiliarResearch, failures);
   }
 
-  // 3. Industry-specific mandatory due diligence
+  if (DOMAIN_CHECK_INDUSTRIES.has(industry)) {
+    validateDomainCheck(industry, d.domainCheck, failures);
+  }
+
   if (PLACE_INDUSTRIES.has(industry)) {
-    const p = d.placeCheck || {};
-    if (!p.mapsChecked) failures.push('Place-based brief requires Google Maps verification (placeCheck.mapsChecked = true).');
-    if (!p.satelliteChecked) failures.push('Place-based brief requires satellite context check (placeCheck.satelliteChecked = true).');
-    if (!p.streetViewDate || !p.currentTenantConfirmed) {
-      failures.push('Place-based brief requires Street View capture date and current-tenant verification (reject stale pre-renovation views).');
-    }
-    if (p.stockUsedAsPlaceProof === true) {
-      failures.push('Stock or AI imagery may NEVER be used as proof of a real storefront, entrance, or interior.');
-    }
-    if (!p.entranceObserved && !p.entranceGapDisclosed) {
-      failures.push('Place-based brief must verify the actual entrance OR explicitly disclose the missing entrance photo gap.');
-    }
-    if (!p.interiorObserved && !p.interiorGapDisclosed) {
-      failures.push('Place-based brief must verify the real interior/atmosphere OR explicitly disclose the gap.');
-    }
-    if (!p.offeringsAndHoursVerified && !p.conflictDisclosed) {
-      failures.push('Place-based brief must verify real offerings, prices, and hours against primary owner sources (or disclose conflicts).');
-    }
+    validatePlaceCheck(d.placeCheck, failures);
   }
 
   if (TOOL_INDUSTRIES.has(industry)) {
@@ -104,17 +369,11 @@ export function checkDirection(job, { evidenceDir } = {}) {
     if (!t.interruptionRecoveryPlan || String(t.interruptionRecoveryPlan).trim().length < 15) {
       failures.push('Tool/app brief requires an explicit interruption/offline/retry recovery plan.');
     }
-    if (t.unverifiedAutomationPromised === true) {
-      failures.push('Unsupported automation (auto-charge, silent sync, background SMS) cannot be promised without verified capability.');
-    }
   }
 
   // 4. Competitor bar
-  const competitors = Array.isArray(d.competitors) ? d.competitors : [];
-  if (competitors.length < 3) {
-    failures.push('At least 3 real-world competitors must be benchmarked in direction.competitors (5 recommended).');
-  } else if (competitors.length < 5) {
-    warnings.push(`Only ${competitors.length} competitors benchmarked; 5 real competitors is the standard bar.`);
+  if (new Set(competitors.map(c => c?.name?.trim().toLowerCase()).filter(Boolean)).size < 5) {
+    failures.push('Heavy work requires five distinct real-world comparisons.');
   }
   for (let i = 0; i < competitors.length; i++) {
     const c = competitors[i];
@@ -135,29 +394,16 @@ export function checkDirection(job, { evidenceDir } = {}) {
   }
 
   // 6. Verified master lessons applied with traceable IDs
-  const applied = Array.isArray(d.appliedLessons) ? d.appliedLessons : [];
-  if (applied.length < 3) {
-    failures.push('At least 3 verified master lessons from 01_evidence/ must be applied in direction.appliedLessons.');
-  } else {
-    const validIds = validLessonIdSet(evidenceDir);
-    for (let i = 0; i < applied.length; i++) {
-      const a = applied[i];
-      if (!validIds.has(a.lessonId)) {
-        failures.push(`direction.appliedLessons[${i}].lessonId "${a.lessonId}" is not an active verified lesson in 01_evidence/.`);
-      }
-      if (!a.choice || !a.rejected || !a.test) {
-        failures.push(`direction.appliedLessons[${i}] must record choice, rejected alternative, and observable test.`);
-      }
-    }
-  }
+  validateAppliedLessons(applied, 3, evidenceDir, failures);
 
-  return { ok: failures.length === 0, stage: 'direction', failures, warnings };
+  return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
 }
 
 export function checkCreation(job, { evidenceDir } = {}) {
   const dirResult = checkDirection(job, { evidenceDir });
   const failures = [];
   const warnings = [...dirResult.warnings];
+  const triage = dirResult.triage || 'heavy';
 
   if (!dirResult.ok) {
     failures.push(`Direction gate must pass before creation (${dirResult.failures.length} direction failure(s)).`);
@@ -179,25 +425,68 @@ export function checkCreation(job, { evidenceDir } = {}) {
     }
   }
 
-  // 2. Three distinct rough directions + grey skeleton test
+  // 2. Three distinct rough directions + grey skeleton test for major redesigns
   const roughs = Array.isArray(c.roughs) ? c.roughs : [];
-  if (roughs.length < 3) {
-    failures.push('Creation requires 3 distinct rough first-screen directions built in separate contexts.');
-  } else {
-    const skeletons = new Set(roughs.map((r) => String(r.skeleton || '').trim().toLowerCase()).filter(Boolean));
-    if (skeletons.size < 3) {
-      failures.push('All 3 rough directions must have distinct colour-stripped structural skeletons (redraw any duplicates).');
+  if (triage === 'heavy') {
+    if (roughs.length < 3) {
+      failures.push('Creation requires 3 distinct rough first-screen directions built in separate contexts.');
+    } else {
+      const skeletons = new Set(roughs.map((r) => String(r.skeleton || '').trim().toLowerCase()).filter(Boolean));
+      if (skeletons.size < 3 || skeletons.size < roughs.length) {
+        failures.push('All rough directions must have distinct colour-stripped structural skeletons (redraw any duplicates).');
+      }
+      for (const axis of ['sequence', 'unitOfInteraction', 'divisionOfLabour', 'entryPoint', 'commitmentPoint']) {
+        const values = roughs.map(r => String(r[axis] || '').trim().toLowerCase());
+        if (values.includes('') || new Set(values).size < 3) {
+          failures.push(`Describe how the three directions differ in ${axis}.`);
+        }
+      }
+      if (roughs.some((r) => r.greySkeletonChecked !== true)) {
+        failures.push('Every rough direction must complete the colour-stripped grey skeleton comparison.');
+      }
+      // Safeguard 4: Every rough must state a concrete weakness challenging that direction
+      for (let i = 0; i < roughs.length; i++) {
+        const r = roughs[i];
+        if (typeof r?.weakness !== 'string' || r.weakness.trim().length < 10) {
+          failures.push(`Safeguard 4: creation.roughs[${i}] ("${r?.name || i}") must include a concrete weakness (>=10 chars) challenging that direction.`);
+        }
+      }
     }
-    if (roughs.some((r) => r.greySkeletonChecked !== true)) {
-      failures.push('Every rough direction must complete the colour-stripped grey skeleton comparison.');
+
+    // Safeguard 4: Explicit direction challenge & pruning log
+    const dc = c.directionChallenge;
+    if (!dc || typeof dc !== 'object' || Array.isArray(dc)) {
+      failures.push('Safeguard 4: Heavy creation requires creation.directionChallenge (chosenRough, whyItWinsAgainstObjectives, whatWasRemoved).');
+    } else {
+      const roughNames = new Set(roughs.map((r) => String(r?.name || '').trim()).filter(Boolean));
+      const chosen = String(dc.chosenRough || '').trim();
+      if (!chosen || !roughNames.has(chosen)) {
+        failures.push(`Safeguard 4: creation.directionChallenge.chosenRough ("${chosen || 'missing'}") must match one rough's name.`);
+      }
+      if (typeof dc.whyItWinsAgainstObjectives !== 'string' || dc.whyItWinsAgainstObjectives.trim().length < 15) {
+        failures.push('Safeguard 4: creation.directionChallenge.whyItWinsAgainstObjectives must concretely explain why the chosen rough wins (>=15 chars).');
+      }
+      const removed = Array.isArray(dc.whatWasRemoved)
+        ? dc.whatWasRemoved.filter((item) => typeof item === 'string' && item.trim().length >= 5)
+        : [];
+      if (removed.length < 1) {
+        failures.push('Safeguard 4: creation.directionChallenge.whatWasRemoved must list at least 1 concrete item removed or simplified (>=5 chars).');
+      }
     }
   }
 
-  // 3. Viewports designed separately & zero overflow
+  // 3. Viewports designed separately & measured zero overflow (no honor-system nulls)
   const vp = c.viewports || {};
   for (const w of ['320', '390', '1440']) {
     if (!vp[w] || vp[w].checked !== true) {
       failures.push(`Viewport ${w}px must be explicitly designed and verified.`);
+    } else if (
+      vp[w].horizontalOverflowPx === null
+      || vp[w].horizontalOverflowPx === undefined
+      || typeof vp[w].horizontalOverflowPx !== 'number'
+      || Number.isNaN(vp[w].horizontalOverflowPx)
+    ) {
+      failures.push(`Viewport ${w}px overflow not measured`);
     } else if (vp[w].horizontalOverflowPx > 0) {
       failures.push(`Viewport ${w}px has horizontal overflow (${vp[w].horizontalOverflowPx}px > 0).`);
     }
@@ -205,10 +494,10 @@ export function checkCreation(job, { evidenceDir } = {}) {
 
   // 4. Measured contrast (never rounded up)
   const contrast = c.contrast || {};
-  if (typeof contrast.minTextRatio !== 'number' || contrast.minTextRatio < 4.5) {
+  if (typeof contrast.minTextRatio !== 'number' || Number.isNaN(contrast.minTextRatio) || contrast.minTextRatio < 4.5) {
     failures.push(`Minimum body/small text contrast must be >= 4.5:1 (got ${contrast.minTextRatio}).`);
   }
-  if (typeof contrast.minUiRatio !== 'number' || contrast.minUiRatio < 3.0) {
+  if (typeof contrast.minUiRatio !== 'number' || Number.isNaN(contrast.minUiRatio) || contrast.minUiRatio < 3.0) {
     failures.push(`Minimum large-text/UI control contrast must be >= 3.0:1 (got ${contrast.minUiRatio}).`);
   }
 
@@ -226,11 +515,32 @@ export function checkCreation(job, { evidenceDir } = {}) {
     failures.push('prefers-reduced-motion behavior must be explicitly tested.');
   }
 
-  // 6. Non-negotiable slop bans
-  const flags = c.slopFlags || {};
-  for (const ban of NON_NEGOTIABLE_BANNED_FLAGS) {
-    if (flags[ban] === true) {
-      failures.push(`Triggered non-negotiable slop ban: ${ban} — restart direction, do not patch.`);
+  // 6. Non-negotiable slop bans (reject null/unverified slopFlags)
+  if (c.slopFlags === null || c.slopFlags === undefined || typeof c.slopFlags !== 'object' || Array.isArray(c.slopFlags)) {
+    failures.push('creation.slopFlags cannot be null or unverified; run verifyStatic/verifyTarget and record verified slop flags.');
+  } else {
+    if (c.slopFlags.verified !== true) {
+      failures.push('creation.slopFlags.verified must be true after inspection.');
+    }
+    for (const ban of NON_NEGOTIABLE_BANNED_FLAGS) {
+      if (c.slopFlags[ban] === true) {
+        failures.push(`Triggered non-negotiable slop ban: ${ban} — restart direction, do not patch.`);
+      }
+    }
+  }
+
+  // 7. A web result needs actual render evidence for the submitted target.
+  const industry = String(job?.industry || job?.direction?.industry || '').toLowerCase();
+  const web = !NON_WEB_INDUSTRIES.has(industry) || /\b(web|website|site|landing page|browser)\b/i.test(job?.brief);
+  if (web && !c.receiptPath) failures.push('Web creation requires creation.receiptPath from verify --browser.');
+  if (web && !c.targetFiles) failures.push('Web creation requires creation.targetFiles for the verified local target.');
+  if (c.receiptPath) {
+    const rc = verifyReceipt(c.receiptPath, c.targetFiles, { requireBrowser: web });
+    warnings.push(...rc.warnings);
+    if (!rc.ok) {
+      for (const f of rc.failures) {
+        failures.push(`Receipt check (${c.receiptPath}): ${f}`);
+      }
     }
   }
 
@@ -253,8 +563,8 @@ export function checkReview(job, { evidenceDir } = {}) {
   // 1. Strict independence: Mira never approves her own work
   if (!reviewer) {
     failures.push('Missing review.reviewer identifier.');
-  } else if (author && reviewer === author) {
-    failures.push(`Reviewer ("${reviewer}") cannot be the same author ("${author}"). Mira never approves her own work.`);
+  } else if (reviewer === 'mira' || (author && reviewer === author)) {
+    failures.push(`Reviewer ("${reviewer}") cannot approve Mira's work (author: "${author || 'unspecified'}"). Mira never approves her own work.`);
   }
 
   // 2. Cold 390-first task inspection
@@ -265,12 +575,22 @@ export function checkReview(job, { evidenceDir } = {}) {
     failures.push('Cold inspection must record firstThingSeen, purposeUnderstood, and nextActionObvious.');
   }
 
-  // 3. Factual & blind comparison checks
+  // 3. Factual, functional, visual & blind comparison checks
   if (r.factsVerifiedAgainstSources !== true) {
     failures.push('Every visible fact, price, hour, address, and image must be independently verified against primary sources.');
   }
+  if (r.interactiveControlsVerified !== true) {
+    failures.push('Safeguard 5: review.interactiveControlsVerified must be true (every interactive control exercised with real state changes, zero placebo controls).');
+  }
+  if (r.visualConsistencyChecked !== true) {
+    failures.push('Safeguard 5: review.visualConsistencyChecked must be true (type scale, spacing rhythm, imagery lighting, and states checked across viewports).');
+  }
   if (r.blindBenchmarkDone !== true) {
-    warnings.push('Blind comparison beside real published sites not recorded yet.');
+    if (resolveTriage(job) === 'heavy') {
+      failures.push('Safeguard 5: Heavy review requires blind benchmark comparison beside real published sites (review.blindBenchmarkDone = true).');
+    } else {
+      warnings.push('Blind comparison beside real published sites not recorded yet.');
+    }
   }
   if (r.looksMachineMade === true) {
     failures.push('Blind reviewer flagged design as machine-made/AI-slop — must restart at 03_create Step 2.');
@@ -288,7 +608,7 @@ export function checkReview(job, { evidenceDir } = {}) {
   const promotions = Array.isArray(r.promotedPreferences) ? r.promotedPreferences : [];
   for (let i = 0; i < promotions.length; i++) {
     const actor = String(promotions[i].by || '').toLowerCase();
-    if (actor !== 'owner' && actor !== 'kelvin') {
+    if (actor !== 'owner') {
       failures.push(`review.promotedPreferences[${i}] rejected: only explicit owner verdict (by: "owner") can promote a taste preference.`);
     }
   }

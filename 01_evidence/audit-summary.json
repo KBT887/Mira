@@ -47,12 +47,12 @@
       "heldLessons": 14
     },
     "platform": {
-      "videos": 25,
-      "activeVideos": 20,
+      "videos": 27,
+      "activeVideos": 22,
       "excludedVideos": 5,
-      "framesInspected": 25,
-      "candidateLessons": 78,
-      "keptLessons": 70,
+      "framesInspected": 27,
+      "candidateLessons": 85,
+      "keptLessons": 77,
       "heldLessons": 8
     },
     "product": {
@@ -102,12 +102,12 @@
     }
   },
   "totals": {
-    "videos": 287,
-    "activeVideos": 263,
+    "videos": 289,
+    "activeVideos": 265,
     "excludedVideos": 24,
-    "framesInspected": 287,
-    "candidateLessons": 950,
-    "keptLessons": 853,
+    "framesInspected": 289,
+    "candidateLessons": 957,
+    "keptLessons": 860,
     "heldLessons": 97
   }
 }
