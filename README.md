@@ -94,7 +94,7 @@ If Playwright lives somewhere else, set `MIRA_PLAYWRIGHT_PATH` to its `index.mjs
 - **A new design takes a while.** The full path wants five competitors, three roughs and an outside review.
 - **Its browser checks can be wrong.** They can miss a fault or flag something that is fine.
 
-Mira is at version 1.0.0 and is maintained by one person. Report problems in [Issues](https://github.com/KBT887/Mira/issues).
+Mira was first released in December 2026 and is maintained by one person. Report problems in [Issues](https://github.com/KBT887/Mira/issues).
 
 ## What's in the folder
 
