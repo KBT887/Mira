@@ -64,8 +64,8 @@ const BRAND = /\b(logo|rebrand|identity|wordmark|monogram|emblem|brand|favicon|n
 const LOGO = /\b(logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)\b/i;
 const KEPT_LOGO = /\b(?:keep|keeping|existing|current|our|their|same)\s+(?:\w+\s+)?(?:logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)\b/i;
 // "Redesign our logo" is new logo work. Only clear redo words count, and only when "logo" ends the phrase:
-// "update our logo" or "redesign our logo placement" keeps the mark.
-const REDO_LOGO = /(?<!\b(?:no|not|never|don['’]?t|without|avoid)\s+(?:want\s+to\s+|need\s+to\s+)?(?:a\s+)?)\b(?:redesign|redraw|refresh|replac|modernis|moderniz|rework)(?:e|ing)?\s+(?:of\s+)?(?:our|their|my|the|existing|current)\s+(?:(?!(?:keep|keeping|with|using|same|and|but)\b)\w+\s+){0,2}(?:logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)(?=\s*(?:$|[,.;:!?)]|(?:for|and|to|so|because|while|too)\b))/i;
+// "update our logo" or "redesign our logo placement" keeps the mark, and so does a "no" or "without" earlier in the clause.
+const REDO_LOGO = /(?<!\b(?:no|not|never|cannot|dont|\w+n['’]t|without|avoid|skip|instead of|rather than)\b[^.,;:!?]*)\b(?:redesign|redraw|refresh|replac|modernis|moderniz|rework)(?:e|ing)?\s+(?:of\s+)?(?:our|their|my|the|existing|current)\s+(?:(?!(?:keep|keeping|with|using|same|and|but)\b)\w+\s+){0,2}(?:logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)(?=\s*(?:$|[,.;:!?)]|(?:for|and|to|so|because|while|too)\b))/i;
 const STORE = /\b(store|shop|checkout|cart|ecommerce|e-commerce|catalog|merch)\b/i;
 const RESEARCH = /\b(stage 0|competitors?|niche|research|maps|due diligence)\b/i;
 const MODERN_REFS = /\b(mobbin|scrap(?:e|ing|ling)|firecrawl|ui librar(?:y|ies)|shadcn|react\s?bits|21st\.dev|bencho|design library|reference galler(?:y|ies)|benchmark(?:ing)?|modern reference)\b/i;
