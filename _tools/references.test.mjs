@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
@@ -182,4 +183,16 @@ test('R-08: open-ui interaction recordings and brand DESIGN.md library are searc
   const bare = buildModernReferencePack('Checkout flow', { openUiPath: '', designMdPath: path.join(root, 'nope') });
   assert.equal(bare.interactionReferences.configured, false);
   assert.equal(bare.brandDesignSystems.configured, false);
+});
+
+test('R-15 Error pages cannot count as benchmarks', { skip: !hasBrowser }, async t => {
+  const server = createServer((req, res) => {
+    res.writeHead(404, { 'Content-Type': 'text/html' });
+    res.end('<h1>Missing page</h1>');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const result = await benchmarkSites([`http://127.0.0.1:${server.address().port}/missing`]);
+  assert.equal(result.sites[0].status, 404);
+  assert.deepEqual([result.ok, result.succeeded, result.sites[0].ok], [false, 0, false]);
 });
