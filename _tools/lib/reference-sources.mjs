@@ -220,9 +220,13 @@ export function buildMobbinAndGalleryPlan(brief, { industry = '', mode = '' } = 
   const keywords = extractSearchTokens(brief, resolvedIndustry).slice(0, 4).join(' ');
   const mobileFirst = /\b(phone|mobile|ios|android|app|hand)\b/i.test(brief) || resolvedIndustry.startsWith('mobile');
 
+  const android = resolvedIndustry === 'mobile-android' || /\bandroid\b/i.test(brief);
+  const platform = android ? 'android' : mobileFirst ? 'ios' : 'web';
+  // The current Mobbin MCP accepts only ios and web. Keep Android as a manual search.
+  const tool = android ? null : 'mcp__mobbin__search_screens';
   const mobbinQueries = [
-    ...(mobileFirst ? [{ tool: 'mcp__mobbin__search_screens', platform: 'ios', query: `${keywords} dark` }] : []),
-    { tool: 'mcp__mobbin__search_screens', platform: mobileFirst ? 'ios' : 'web', query: keywords || resolvedIndustry },
+    ...(mobileFirst ? [{ tool, platform, query: `${keywords} dark` }] : []),
+    { tool, platform, query: keywords || resolvedIndustry },
     { tool: 'mcp__mobbin__search_screens', platform: 'web', query: `${resolvedIndustry} ${resolvedMode} interactive` },
   ];
 
@@ -230,7 +234,9 @@ export function buildMobbinAndGalleryPlan(brief, { industry = '', mode = '' } = 
     mobbinMcp: {
       preferredTools: ['mcp__mobbin__search_screens', 'mcp__mobbin__search_flows', 'mcp__mobbin__search_apps'],
       queries: mobbinQueries,
-      fallback: 'If Mobbin MCP is unavailable or unauthenticated in the active harness, delegate the lookup to a connected provider/session or inspect mobbin.com / refero.design / local design library directly.',
+      fallback: android
+        ? 'Search Android screens first on Mobbin or in the local design library. Use MCP only for supported platforms.'
+        : 'If Mobbin MCP is unavailable or unauthenticated in the active harness, delegate the lookup to a connected provider/session or inspect mobbin.com / refero.design / local design library directly.',
     },
     galleries: MODERN_GALLERIES[resolvedMode] || MODERN_GALLERIES.operate,
   };

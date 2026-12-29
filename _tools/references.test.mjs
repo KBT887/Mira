@@ -231,3 +231,11 @@ test('R-17 Keep short interaction terms and apply the pack limit to both librari
   assert.deepEqual([pack.interactionReferences.queryTokens.includes('3d'),
     pack.interactionReferences.entries.length, pack.brandDesignSystems.entries.length], [true, 1, 1]);
 });
+
+test('R-18 Android briefs prioritize Android reference searches', () => {
+  const platforms = (brief, industry) => buildModernReferencePack(brief, { industry })
+    .mobbinAndGalleries.mobbinMcp.queries.map(q => q.platform);
+  assert.deepEqual(platforms('Android bottom sheet picker'), ['android', 'android', 'web']);
+  assert.equal(platforms('Bottom sheet picker', 'mobile-android')[0], 'android');
+  assert.equal(platforms('iOS bottom sheet picker')[0], 'ios');
+});
