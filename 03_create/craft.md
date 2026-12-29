@@ -38,8 +38,10 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 - **Varied section rhythm:** Every section gets the layout its real content demands — never stack repeating identical card grids down the page.
 - **Design viewports separately:** Craft **320px** (reflow), **390px** (mobile-first primary), and **1440px** (desktop) deliberately — mobile is never a squished desktop page.
 
-### Niche Typography & Multi-Font Canvas Blending
+### Niche Typography, Contemporary Era & Multi-Font Canvas Blending
+- **Contemporary 2026 bar first:** Unless the brief explicitly asks for vintage, historical, or print-revival styling, anchor typography, surface depth, and control geometry in your live scraped niche leaders, Mobbin screens, and modern design library references — never slip into antique/Victorian serif-and-brass defaults from classic poster talks.
 - Match typeface skeleton (Dynamic / Rational / Geometric) to the niche's world — never default to generic monocultures (`Inter + Roboto`, `Poppins + Montserrat`).
+- Use stack-matched UI & motion libraries from `cards/14.md` (`shadcn`/`@react-bits`/`base-ui`/`motion`/`NumberFlow` on React; `transitions.dev`/vanilla `GSAP`/lean CSS-JS ports on plain HTML) rather than clunky hand-hacked widgets.
 - Blend multiple fonts like a **map legend** (Hoefler): every voice owns one clear functional job (display/editorial, body/UI, tabular numerals/meta), unified either by shared skeleton or deliberate high contrast with optical x-height matching (`size-adjust` / `+-1-2px`).
 - Enforce legibility minimums: `>= 16px` mobile body & inputs (prevents iOS auto-zoom), `45-75ch` desktop measure, body line-height `1.45-1.6`, display `1.0-1.15`, `font-variant-numeric: tabular-nums` on times/prices/tables, open-aperture check (`esca`, `Il1`, `0O`, `dbqp`).
 - **Normal-case micro labels:** Keep group/meta labels normal-case or clean structural tags at `0` tracking — never spaced-out uppercase eyebrows.

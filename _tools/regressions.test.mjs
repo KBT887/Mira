@@ -34,6 +34,20 @@ function heavyJob(brief = venue) {
   d.competitors = d.competitors.map((_, i) => ({
     name: 'Example ' + i, barObserved: 'Dated updates', gapToBeat: 'Source buried below the fold',
   }));
+  d.modernReferences = {
+    scrapedLeaders: [
+      { url: 'https://leader-1.example.test', typographyObserved: 'Neo-grotesk sans + tabular mono', whyItWorks: 'Surfaces real status above fold with single primary action.', whatNotToCopy: 'Do not copy brand assets or wording.' },
+      { url: 'https://leader-2.example.test', typographyObserved: 'Geometric sans display + body', whyItWorks: 'Fast mobile tap targets and crisp contrast on dark surface.', whatNotToCopy: 'Do not copy exact page layout.' },
+    ],
+    visualReferences: [
+      { source: 'local-design-library', titleOrQuery: 'modern minimal web', takeaway: 'Tight spatial grouping and zero decorative chrome.' },
+      { source: 'mobbin-mcp', titleOrQuery: 'ios live status bar', takeaway: 'High-contrast active state pill and direct date navigation.' },
+    ],
+    uiLibraries: [
+      { library: 'transitions.dev', stack: 'html', use: 'Lean CSS interaction transitions without adding React', licenseNote: 'Commercial use permitted' },
+    ],
+    aestheticEraCheck: 'Contemporary 2026 UI anchored in live scraped leaders and Mobbin references rather than antique defaults.',
+  };
   d.thesis = 'Pair the latest ' + fact + ' with a dated source above the fold.';
   d.paletteOrigin = marine ? 'Buoy hull and water' : 'Door paint and window decals';
   d.swapTestPassed = true;
@@ -238,20 +252,20 @@ test('Ledger integrity verifies every permanent regression in strict mode and re
   const result = validateLedger(undefined, { strictTests: true });
   assert.equal(result.ok, true, result.errors.join('\n'));
   assert.deepEqual(result.warnings, []);
-  assert.equal(result.count, 6);
+  assert.equal(result.count, 7);
   assert.deepEqual(result.entries.map(e => e.regressionTestId).sort(),
-    Array.from({ length: 6 }, (_, i) => 'R-0' + (i + 1)));
+    Array.from({ length: 7 }, (_, i) => 'R-0' + (i + 1)));
   assert.ok(result.entries.every(e => e.independentVerification.verified === true));
 
-  // Adversarial bypass check: a file containing only comments mentioning R-01..R-06 MUST FAIL strictTests
+  // Adversarial bypass check: a file containing only comments mentioning R-01..R-07 MUST FAIL strictTests
   const fakeRoot = mkdtempSync(join(tmpdir(), 'mira-ledger-comment-'));
   t.after(() => rmSync(fakeRoot, { recursive: true, force: true }));
   mkdirSync(join(fakeRoot, '_tools', 'lib'), { recursive: true });
   mkdirSync(join(fakeRoot, 'cards'), { recursive: true });
-  for (const rel of ['_tools/lib/gates.mjs', '_tools/lib/research-profiles.mjs', '_tools/lib/routing.cjs', '_tools/lib/render.mjs', '_tools/lib/verify.mjs', '_tools/lib/copy-tells.mjs', 'cards/core.md']) {
+  for (const rel of ['_tools/lib/gates.mjs', '_tools/lib/research-profiles.mjs', '_tools/lib/routing.cjs', '_tools/lib/render.mjs', '_tools/lib/verify.mjs', '_tools/lib/copy-tells.mjs', '_tools/lib/scrape-benchmark.mjs', '_tools/lib/reference-sources.mjs', 'cards/core.md', 'cards/14.md']) {
     writeFileSync(join(fakeRoot, rel), '// stub\n');
   }
-  writeFileSync(join(fakeRoot, '_tools', 'regressions.test.mjs'), '// R-01 R-02 R-03 R-04 R-05 R-06\n');
+  writeFileSync(join(fakeRoot, '_tools', 'regressions.test.mjs'), '// R-01 R-02 R-03 R-04 R-05 R-06 R-07\n');
   const spoofed = validateLedger(undefined, { repoRoot: fakeRoot, strictTests: true });
   assert.equal(spoofed.ok, false, 'Comment-only R-XX mentions must fail strict ledger check');
 });
@@ -309,4 +323,23 @@ test('Adversarial bypasses closed: S1 ambiguous zero lessons, S2-S4 strict check
     assert.equal(res.ok, false, 'Dead plain Save options button must fail verifyTarget');
     assert.ok(res.browser.findings.some(f => f.rule === 'placebo_control'), 'Must report placebo_control for dead Save options button');
   }
+});
+
+test('R-07: Safeguard 8 rejects heavy jobs built without scraped niche leaders, visual references, UI libraries, or contemporary era check', () => {
+  const good = heavyJob();
+  assert.equal(checkDirection(good).ok, true, JSON.stringify(checkDirection(good).failures));
+
+  const missingRefs = heavyJob();
+  delete missingRefs.direction.modernReferences;
+  const r1 = checkDirection(missingRefs);
+  assert.equal(r1.ok, false);
+  assert.ok(r1.failures.some(f => /Safeguard 8/.test(f)));
+
+  const tooFewScraped = heavyJob();
+  tooFewScraped.direction.modernReferences.scrapedLeaders.pop();
+  assert.equal(checkDirection(tooFewScraped).ok, false);
+
+  const missingEra = heavyJob();
+  missingEra.direction.modernReferences.aestheticEraCheck = 'ok';
+  assert.equal(checkDirection(missingEra).ok, false);
 });

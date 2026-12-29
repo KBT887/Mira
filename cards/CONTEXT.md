@@ -1,17 +1,17 @@
 # Playbook Cards
 
-Read [core.md](core.md) first, then load at most **1–2 domain cards** matched to your current stage and assignment (or run `node _tools/mira.mjs brief "<prompt>"` to route them). Never dump all 13 active cards into context at once.
+Read [core.md](core.md) first, then load at most **1–2 domain cards** matched to your current stage and assignment (or run `node _tools/mira.mjs brief "<prompt>"` to route them). Never dump all 14 active cards into context at once.
 
 **Before loading domain cards, triage in `core.md`:**
 - **Triage:** `Heavy` (full Stages 1–5) · `Light` (audit polish, keep working wiring) · `Tweak` (surgical fix).
 - **Surface Mode:** `Persuade` · `Operate` · `Read` · `Experience`.
 
 ## Stage Routing
-- **Direction (`02_direction/`):** Start with [13.md](13.md) (research & visual sourcing) or [12.md](12.md) (brand/logo direction).
-- **Create (`03_create/`):** Pick 1–2 craft cards for the medium ([01.md](01.md)–[08.md](08.md), [11.md](11.md), [12.md](12.md)).
+- **Direction (`02_direction/`):** Start with [13.md](13.md) (research & visual sourcing), [14.md](14.md) (live scraping, Mobbin, local design library & UI libraries), or [12.md](12.md) (brand/logo direction).
+- **Create (`03_create/`):** Pick 1–2 craft cards for the medium ([01.md](01.md)–[08.md](08.md), [11.md](11.md), [12.md](12.md), [14.md](14.md)).
 - **Review (`04_review/`):** Pair [core.md](core.md) with [05.md](05.md) (UI floor), [06.md](06.md) (UX/placebo checks), or [08.md](08.md) (presentation order).
 
-## 13 Active Portable Cards
+## 14 Active Portable Cards
 
 | Card | Domain | When to load |
 | --- | --- | --- |
@@ -28,3 +28,4 @@ Read [core.md](core.md) first, then load at most **1–2 domain cards** matched 
 | [11.md](11.md) | Niche font selection & multi-font blending | Pairing & blending typefaces across any niche |
 | [12.md](12.md) | Logo concept & direction thinking | Naming, noun lists, B&W 16px/32px mark creation |
 | [13.md](13.md) | Niche/competitor due diligence & sourcing | Mandatory Stage 0 research, real photography & Color-From-World |
+| [14.md](14.md) | Modern visual sourcing, live scraping, Mobbin & UI libraries | Scraping top niche sites, local library thumbs, Mobbin MCP & stack-matched UI libs |

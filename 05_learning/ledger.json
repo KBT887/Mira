@@ -116,6 +116,27 @@
         "verifiedAt": "2026-12-28"
       },
       "permanentLesson": "Every heavy build must record each rough's weakness, state what was subtracted, clear static plus copy-tell and rendered checks, and pass independent blind review."
+    },
+    {
+      "id": "L-07",
+      "title": "Modern visual benchmarking, live niche scraping, Mobbin and UI libraries",
+      "date": "2026-12-28",
+      "correction": "A showcase built from classic video lessons alone looked antique and unprofessional with dated typography and layout.",
+      "rootCause": "Direction and creation relied solely on archived talks without executable scraping of live niche leaders, visual reference inspection from Mobbin or local design libraries, or stack-matched modern UI libraries.",
+      "principle": "Heavy web and app builds must scrape live top niche sites for typography and layout anatomy, inspect contemporary visual references from Mobbin or curated design libraries, select stack-matched UI and motion libraries, and verify contemporary era alignment.",
+      "implementation": [
+        "cards/14.md",
+        "_tools/lib/scrape-benchmark.mjs",
+        "_tools/lib/reference-sources.mjs",
+        "_tools/lib/gates.mjs"
+      ],
+      "regressionTestId": "R-07",
+      "independentVerification": {
+        "verified": true,
+        "verifiedBy": "independent-review",
+        "verifiedAt": "2026-12-28"
+      },
+      "permanentLesson": "Never design contemporary web or mobile interfaces from classic talks alone; require live leader scraping, Mobbin or curated visual references, stack-matched UI libraries, and an era check before building."
     }
   ]
 }

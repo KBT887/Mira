@@ -80,6 +80,20 @@ function makePassingPlaceJob(t) {
         { name: 'Example D', barObserved: 'Editorial poise and room detail', gapToBeat: 'Manifesto buries practical visit info' },
         { name: 'Example E', barObserved: 'Authentic neighbourhood vinyl bar tone', gapToBeat: 'Punts nightly records to Instagram' },
       ],
+      modernReferences: {
+        scrapedLeaders: [
+          { url: 'https://leader-a.example.test', typographyObserved: 'Modern grotesque sans + tabular numerals', whyItWorks: 'Real room photo and tonight hours sit above fold with 1 primary action.', whatNotToCopy: 'Do not copy brand name or cocktail list.' },
+          { url: 'https://leader-b.example.test', typographyObserved: 'Crisp display sans paired with clean UI body', whyItWorks: 'Fast mobile sticky visit bar and real menu clarity.', whatNotToCopy: 'Do not copy exact grid or photography.' },
+        ],
+        visualReferences: [
+          { source: 'local-design-library', titleOrQuery: 'dark venue minimal', takeaway: 'Clean layered obsidian cards with crisp hairline borders.' },
+          { source: 'mobbin-mcp', titleOrQuery: 'ios hospitality booking sheet', takeaway: 'One-thumb bottom bar and unmistakable active time pills.' },
+        ],
+        uiLibraries: [
+          { library: 'transitions.dev + GSAP', stack: 'html', use: 'Subtle reveal and tactile focus transitions in plain CSS/JS', licenseNote: 'Commercial use permitted; no React added' },
+        ],
+        aestheticEraCheck: 'Contemporary 2026 hospitality UI with modern sans pairing and real photography; zero antique print defaults.',
+      },
       thesis: 'Walk from the street through the blue door straight into the red-lit vinyl room and drinks menu.',
       swapTestPassed: true,
       paletteOrigin: 'Sampled from actual entrance blue, yellow sign lettering, brick warmth, and black stone bar.',
@@ -270,7 +284,7 @@ test('Portable Playbook Cards & SKILL.md exist, stay compact, and route cleanly 
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'SKILL.md')), 'Missing drop-in SKILL.md');
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'cards/CONTEXT.md')), 'Missing cards/CONTEXT.md');
   const cards = listCards();
-  assert.deepEqual(cards.map(c => c.id), ['01','02','03','04','05','06','07','08','09','11','12','13','core']);
+  assert.deepEqual(cards.map(c => c.id), ['01','02','03','04','05','06','07','08','09','11','12','13','14','core']);
   assert.equal(routeCards('Master synthesis for design review')[0].id, '09');
   for (const c of cards) {
     assert.ok(c.chars > 200 && c.chars <= 3500, `Card ${c.id} out of compact range: ${c.chars} chars`);

@@ -4,6 +4,8 @@
  *
  * Usage:
  *   node _tools/mira.mjs brief "<prompt>" [--stage direction|create|review] [--industry <name>] [--json]
+ *   node _tools/mira.mjs references "<prompt>" [--industry <name>] [--stack html|react] [--library-db <path>] [--ui-catalog <path>] [--json]
+ *   node _tools/mira.mjs benchmark <url1> [url2 ...] [--out <dir>]
  *   node _tools/mira.mjs init-job "<prompt>" [--industry <name>] [--out <path-outside-repo.json>]
  *   node _tools/mira.mjs verify <dir-or-url> [--browser] [--receipt <path>]
  *   node _tools/mira.mjs verify-receipt <receipt.json> [target]
@@ -31,6 +33,8 @@ import { validateLedger, appendLearningEntry, LEDGER_PATH } from './lib/learning
 
 import { verifyStatic, verifyTarget, verifyReceipt, writeReceipt } from './lib/verify.mjs';
 import { buildTokens, emitDesignMd } from './lib/tokens.mjs';
+import { buildModernReferencePack } from './lib/reference-sources.mjs';
+import { benchmarkSites } from './lib/scrape-benchmark.mjs';
 
 function parseFlags(argv) {
   const flags = {};
@@ -57,8 +61,32 @@ const [cmd, ...rest] = process.argv.slice(2);
 const { flags, pos } = parseFlags(rest);
 
 if (!cmd || cmd === 'help' || cmd === '--help') {
-  console.log('Usage: node _tools/mira.mjs <brief|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|check-review|check-learning|log-learning|validate|stats|trace> [options]');
+  console.log('Usage: node _tools/mira.mjs <brief|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|check-review|check-learning|log-learning|validate|stats|trace> [options]');
   process.exit(0);
+}
+
+if (cmd === 'references') {
+  const prompt = flags.brief || pos.join(' ');
+  const pack = buildModernReferencePack(prompt, {
+    industry: flags.industry || '',
+    stack: flags.stack || 'html',
+    libraryDbPath: flags['library-db'] || process.env.MIRA_DESIGN_LIBRARY_DB || '',
+    uiCatalogPath: flags['ui-catalog'] || process.env.MIRA_UI_LIBRARIES_PATH || '',
+    limit: flags.limit ? Number(flags.limit) : 8,
+  });
+  console.log(JSON.stringify(pack, null, 2));
+  process.exit(0);
+}
+
+if (cmd === 'benchmark') {
+  if (!pos.length) {
+    console.error('Supply one or more live URLs: node _tools/mira.mjs benchmark <url1> [url2 ...] [--out <dir>]');
+    process.exit(2);
+  }
+  const outDir = typeof flags.out === 'string' ? flags.out : '';
+  const result = await benchmarkSites(pos, { outDir });
+  console.log(JSON.stringify(result, null, 2));
+  process.exit(result.ok ? 0 : 1);
 }
 
 if (['verify', 'verify-receipt', 'lint-copy', 'build-tokens', 'emit-design-md'].includes(cmd)) {

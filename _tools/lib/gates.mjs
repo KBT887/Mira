@@ -200,6 +200,47 @@ function validateAppliedLessons(applied, minRequired, evidenceDir, failures) {
   }
 }
 
+function validateModernReferences(mr, failures) {
+  if (!mr || typeof mr !== 'object' || Array.isArray(mr)) {
+    failures.push('Safeguard 8: Heavy work requires direction.modernReferences (scrapedLeaders >=2, visualReferences >=2, uiLibraries >=1, aestheticEraCheck).');
+    return;
+  }
+  const scraped = Array.isArray(mr.scrapedLeaders) ? mr.scrapedLeaders : [];
+  if (scraped.length < 2) {
+    failures.push('Safeguard 8: direction.modernReferences.scrapedLeaders requires >=2 live benchmarked niche leaders.');
+  }
+  for (let i = 0; i < scraped.length; i++) {
+    const s = scraped[i] || {};
+    if (!s.url || String(s.url).trim().length < 8) failures.push(`Safeguard 8: scrapedLeaders[${i}].url is required.`);
+    if (!s.typographyObserved || String(s.typographyObserved).trim().length < 8) failures.push(`Safeguard 8: scrapedLeaders[${i}].typographyObserved is required.`);
+    if (!s.whyItWorks || String(s.whyItWorks).trim().length < 12) failures.push(`Safeguard 8: scrapedLeaders[${i}].whyItWorks must explain why the site works (>=12 chars).`);
+    if (!s.whatNotToCopy || String(s.whatNotToCopy).trim().length < 8) failures.push(`Safeguard 8: scrapedLeaders[${i}].whatNotToCopy must state what not to copy.`);
+  }
+  const visuals = Array.isArray(mr.visualReferences) ? mr.visualReferences : [];
+  if (visuals.length < 2) {
+    failures.push('Safeguard 8: direction.modernReferences.visualReferences requires >=2 inspected visual references (local design library, Mobbin MCP, or modern galleries).');
+  }
+  for (let i = 0; i < visuals.length; i++) {
+    const v = visuals[i] || {};
+    if (!v.source || !v.titleOrQuery || !v.takeaway || String(v.takeaway).trim().length < 10) {
+      failures.push(`Safeguard 8: visualReferences[${i}] must record source, titleOrQuery, and concrete takeaway (>=10 chars).`);
+    }
+  }
+  const libs = Array.isArray(mr.uiLibraries) ? mr.uiLibraries : [];
+  if (libs.length < 1) {
+    failures.push('Safeguard 8: direction.modernReferences.uiLibraries requires >=1 stack-matched UI or motion library choice.');
+  }
+  for (let i = 0; i < libs.length; i++) {
+    const l = libs[i] || {};
+    if (!l.library || !l.stack || !l.use || !l.licenseNote) {
+      failures.push(`Safeguard 8: uiLibraries[${i}] must record library, stack, use, and licenseNote.`);
+    }
+  }
+  if (typeof mr.aestheticEraCheck !== 'string' || mr.aestheticEraCheck.trim().length < 15) {
+    failures.push('Safeguard 8: direction.modernReferences.aestheticEraCheck must confirm contemporary era alignment (>=15 chars).');
+  }
+}
+
 function validatePlaceCheck(p, failures) {
   const pc = p || {};
   if (!pc.mapsChecked) failures.push('Place-based brief requires Google Maps verification (placeCheck.mapsChecked = true).');
@@ -395,6 +436,9 @@ export function checkDirection(job, { evidenceDir } = {}) {
 
   // 6. Verified master lessons applied with traceable IDs
   validateAppliedLessons(applied, 3, evidenceDir, failures);
+
+  // 7. Safeguard 8: Live scraped niche leaders, visual references (Mobbin/library/galleries), UI libraries & contemporary era check
+  validateModernReferences(d.modernReferences, failures);
 
   return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
 }

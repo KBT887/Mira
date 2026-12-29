@@ -62,6 +62,7 @@ const FINANCE = /\b(bank|banking|fintech|wallet|budget|budgeting|payments?|ledge
 const APPAREL = /\b(clothing|apparel|fashion|streetwear|garments?|lookbook|sneakers?|footwear|outerwear|knitwear|denim|menswear|womenswear|atelier|hoodies?|t-?shirts?|ready-to-wear|couture)\b/i;
 const BRAND = /\b(logo|rebrand|identity|wordmark|monogram|emblem|brand|favicon|naming)\b/i;
 const RESEARCH = /\b(stage 0|competitors?|niche|research|maps|due diligence)\b/i;
+const MODERN_REFS = /\b(mobbin|scrap(?:e|ing|ling)|firecrawl|ui librar(?:y|ies)|shadcn|react\s?bits|21st\.dev|bencho|design library|reference galler(?:y|ies)|benchmark(?:ing)?|modern reference)\b/i;
 const GUIDE = /\b(field guide|reference guide|almanac|atlas|encyclopedia)\b/i;
 const EDITORIAL = /\b(astronomy|moon|lunar|star chart|constellations?|planets?|science|scientific|biology|botany|geology|ornithology|wildlife|ecology|magazine|editorial|journal|portfolio|museum|gallery|agency|article|docs|documentation|publication|newspaper|essay|handbook|manual|archive)\b/i;
 const SAAS = /\b(saas|dashboard|workspace|crm|erp|workflow|software|b2b|pricing|billing|subscription|analytics|admin panel|portal|kanban|project management|helpdesk|ticketing|onboarding|signup|sign-up|form|email field|input field|searchbar|navbar|sidebar|tabbar|toolbar|settings|data table|modal|popover|drawer|dropdown|ui component|web app|app tool|productivity tool|developer tool|devtool|api)\b/i;
@@ -164,6 +165,7 @@ function routeCardIds(brief, { stage = 'direction', industry, maxCards = 2 } = {
   const ios = IOS.test(b) || industry === 'mobile-ios';
   const android = ANDROID.test(b) || industry === 'mobile-android';
   const both = !ios && !android && (industry === 'mobile' || (MOBILE.test(b) && !WEB.test(b)));
+  if (MODERN_REFS.test(b)) add('14');
   if (research) add('13');
   if (/\b(master synthesis|master lessons|distillation)\b/.test(b)) add('09');
   if (/\b(critique|design review)\b/.test(b)) add('08');
