@@ -352,3 +352,15 @@ test('R-13 Private job output stays outside Mira and needs force to replace', t 
     assert.equal(fs.existsSync(path.join(dir, file)), false);
   }
 });
+
+test('R-22 Onboarding counts match the cards and documented safeguards', () => {
+  const count = listCards().length;
+  const method = fs.readFileSync(path.join(REPO_ROOT, '02_direction', 'method.md'), 'utf8');
+  const last = Math.max(...Array.from(method.matchAll(/Safeguard (\d+)/g), m => Number(m[1])));
+  for (const file of ['README.md', 'SKILL.md']) {
+    const text = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
+    assert.ok(text.includes(`${count} active`), file);
+    assert.ok(text.includes(`The ${last} Safeguards`), file);
+    assert.ok(text.includes(`\n${last}. **`), file);
+  }
+});
