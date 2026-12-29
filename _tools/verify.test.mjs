@@ -1,3 +1,4 @@
+import { artifacts, captureScreens } from './proof-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -44,10 +45,10 @@ function webJob() {
       }],
     },
     creation: {
-      viewports: Object.fromEntries([320,390,1440].map(w => [w, { checked: true, horizontalOverflowPx: 0 }])),
+      viewports: Object.fromEntries([320,390,768,1440].map(w => [w, { checked: true, horizontalOverflowPx: 0 }])),
       contrast: { minTextRatio: 21, minUiRatio: 21 },
       typography: { families: ['Georgia'] },
-      interactiveStates: { hover: true, focus: true, loading: true, empty: true, error: true, done: true },
+      interactiveStates: { hover: true, focus: true, loading: true, empty: true, error: true, retry: true, done: true },
       reducedMotionChecked: true, slopFlags: { verified: true },
     },
   };
@@ -64,8 +65,9 @@ test('web creation cannot pass on declarations or a static receipt alone', t => 
   assert.match(checkCreation(job).failures.join(), /browser/i);
 });
 
-test('a light native job honours generated scope and still needs a checked slop report', () => {
+test('a light native job honours generated scope and still needs a checked slop report', t => {
   const job = webJob();
+  Object.assign(job.creation, artifacts(t));
   delete job.triage;
   Object.assign(job, { industry: 'mobile-ios', scope: 'light' });
   Object.assign(job.direction, {
@@ -184,6 +186,8 @@ test('Chromium measures image pixels, OKLCH, focus, CSS stripping and both schem
   }
   const job = webJob();
   Object.assign(job.creation, { targetFiles: site, receiptPath: receipt });
+  Object.assign(job.creation, artifacts(t));
+  await captureScreens(index, job.creation.screenshots);
   writeReceipt(good, receipt);
   assert.deepEqual(checkCreation(job).failures, []);
   for (const change of [

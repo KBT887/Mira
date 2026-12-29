@@ -7,6 +7,8 @@
  * A failed gate blocks progression — Mira cannot skip research, pass stock photos
  * off as real place evidence, repeat the same skeleton, or approve her own work.
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import { loadAllEvidence } from './evidence.mjs';
 import { verifyReceipt } from './verify.mjs';
 import { getRequiredResearchFields } from './research-profiles.mjs';
@@ -443,6 +445,42 @@ export function checkDirection(job, { evidenceDir } = {}) {
   return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
 }
 
+function validateArtifacts(c, failures) {
+  const seen = new Set();
+  for (const theme of ['light', 'dark']) {
+    if (theme === 'dark' && c.darkModeSupported === false) continue;
+    for (const view of ['320', '390-first', '390', '1440-first', '1440', '1440-stripped']) {
+      const file = c.screenshots?.[theme]?.[view];
+      try {
+        if (!path.isAbsolute(file)) throw new Error();
+        const real = fs.realpathSync(file);
+        const png = fs.readFileSync(real);
+        if (seen.has(real) || png.length < 45 || png.toString('hex', 0, 8) !== '89504e470d0a1a0a' ||
+            png.readUInt32BE(16) !== parseInt(view, 10) || !png.readUInt32BE(20)) throw new Error();
+        seen.add(real);
+      } catch {
+        failures.push(`creation.screenshots.${theme}.${view} needs a distinct absolute PNG path at the recorded width.`);
+      }
+    }
+  }
+  for (const [key, name] of Object.entries({ designMdPath: 'DESIGN.md', tokensCssPath: 'tokens.css', tokensJsonPath: 'tokens.json' })) {
+    try {
+      if (!path.isAbsolute(c[key]) || path.basename(c[key]) !== name) throw new Error();
+      const text = fs.readFileSync(c[key], 'utf8').trim();
+      if (!text) throw new Error();
+      const tiers = ['primitive', 'semantic', 'component'];
+      if (name === 'tokens.css' && (!text.includes('oklch(') || tiers.some(t => !text.includes('--' + t + '-')))) throw new Error();
+      if (name === 'tokens.json') {
+        const tokens = JSON.parse(text);
+        if (tiers.some(t => !Object.keys(tokens[t]).length) ||
+            !Object.values(tokens.primitive).every(token => token.$value.colorSpace === 'oklch')) throw new Error();
+      }
+    } catch {
+      failures.push(`creation.${key} requires an absolute path to a valid ${name} handoff file.`);
+    }
+  }
+}
+
 export function checkCreation(job, { evidenceDir } = {}) {
   const dirResult = checkDirection(job, { evidenceDir });
   const failures = [];
@@ -520,8 +558,9 @@ export function checkCreation(job, { evidenceDir } = {}) {
   }
 
   // 3. Viewports designed separately & measured zero overflow (no honor-system nulls)
+  validateArtifacts(c, failures);
   const vp = c.viewports || {};
-  for (const w of ['320', '390', '1440']) {
+  for (const w of ['320', '390', '768', '1440']) {
     if (!vp[w] || vp[w].checked !== true) {
       failures.push(`Viewport ${w}px must be explicitly designed and verified.`);
     } else if (
@@ -550,7 +589,7 @@ export function checkCreation(job, { evidenceDir } = {}) {
     failures.push('Typography must specify 1-3 deliberate font families with clear functional roles.');
   }
   const states = c.interactiveStates || {};
-  for (const st of ['hover', 'focus', 'loading', 'empty', 'error', 'done']) {
+  for (const st of ['hover', 'focus', 'loading', 'empty', 'error', 'retry', 'done']) {
     if (states[st] !== true) {
       failures.push(`Interactive state "${st}" must be implemented and verified.`);
     }
@@ -581,6 +620,12 @@ export function checkCreation(job, { evidenceDir } = {}) {
   if (c.receiptPath) {
     const rc = verifyReceipt(c.receiptPath, c.targetFiles, { requireBrowser: web });
     warnings.push(...rc.warnings);
+    if (web && Array.isArray(job.review?.keepSelectors) && job.review.keepSelectors.length) {
+      const visible = rc.receipt?.browser?.selectors;
+      if (!Array.isArray(visible) || job.review.keepSelectors.some(s => !visible.includes(s))) {
+        failures.push('review.keepSelectors must match visible elements in the browser receipt.');
+      }
+    }
     if (!rc.ok) {
       for (const f of rc.failures) {
         failures.push(`Receipt check (${c.receiptPath}): ${f}`);
@@ -597,7 +642,7 @@ export function checkReview(job, { evidenceDir } = {}) {
   const warnings = [...createResult.warnings];
 
   if (!createResult.ok) {
-    failures.push(`Creation gate must pass before review completion (${createResult.failures.length} creation failure(s)).`);
+    failures.push(...createResult.failures);
   }
 
   const r = job?.review || {};
@@ -612,15 +657,31 @@ export function checkReview(job, { evidenceDir } = {}) {
     failures.push(`Reviewer ("${reviewer}") cannot approve Mira's work (author: "${author || 'unspecified'}"). Mira never approves her own work.`);
   }
 
+  for (const field of ['independentContext', 'keyboardChecked']) {
+    if (r[field] !== true) failures.push(`review.${field} must be true.`);
+  }
+  for (const key of ['browser90', 'browser110', 'text200', 'svg4x']) {
+    if (r.zoom?.[key] !== true) failures.push(`review.zoom.${key} must be verified.`);
+  }
+  const keep = r.keepSelectors;
+  if (!Array.isArray(keep) || keep.length < 3 || keep.length > 5 || new Set(keep).size !== keep.length ||
+      keep.some(s => typeof s !== 'string' || !/^[.#][\w-]+$/.test(s))) {
+    failures.push('review.keepSelectors must lock 3-5 distinct class or ID selectors.');
+  }
+
   // 2. Cold 390-first task inspection
   if (r.cold390FirstChecked !== true) {
     failures.push('Independent reviewer must inspect 390-first.png cold before seeing desktop screens or notes.');
   }
-  if (!r.firstThingSeen || !r.purposeUnderstood || !r.nextActionObvious) {
+  if ([r.firstThingSeen, r.purposeUnderstood, r.nextActionObvious].some(s => typeof s !== 'string' || !s.trim())) {
     failures.push('Cold inspection must record firstThingSeen, purposeUnderstood, and nextActionObvious.');
   }
 
   // 3. Factual, functional, visual & blind comparison checks
+  const sources = job?.direction?.sources;
+  if (!Array.isArray(sources) || !sources.some(s => ['given', 'verified'].includes(s?.status) && s.observedAt)) {
+    failures.push('Review requires dated primary evidence in direction.sources.');
+  }
   if (r.factsVerifiedAgainstSources !== true) {
     failures.push('Every visible fact, price, hour, address, and image must be independently verified against primary sources.');
   }
@@ -631,11 +692,7 @@ export function checkReview(job, { evidenceDir } = {}) {
     failures.push('Safeguard 5: review.visualConsistencyChecked must be true (type scale, spacing rhythm, imagery lighting, and states checked across viewports).');
   }
   if (r.blindBenchmarkDone !== true) {
-    if (resolveTriage(job) === 'heavy') {
-      failures.push('Safeguard 5: Heavy review requires blind benchmark comparison beside real published sites (review.blindBenchmarkDone = true).');
-    } else {
-      warnings.push('Blind comparison beside real published sites not recorded yet.');
-    }
+    failures.push('Safeguard 5: review.blindBenchmarkDone must confirm the blind comparison.');
   }
   if (r.looksMachineMade === true) {
     failures.push('Blind reviewer flagged design as machine-made/AI-slop — must restart at 03_create Step 2.');
@@ -643,7 +700,11 @@ export function checkReview(job, { evidenceDir } = {}) {
 
   // 4. Zero unresolved critical/blocking findings
   const findings = Array.isArray(r.findings) ? r.findings : [];
+  if (!findings.length) failures.push('review.findings requires an Observation / Problem / Fix table, including a pass row for a clean review.');
   for (const [i, finding] of findings.entries()) {
+    for (const field of ['observation', 'problem', 'fix']) {
+      if (typeof finding?.[field] !== 'string' || !finding[field].trim()) failures.push(`review.findings[${i}].${field} is required.`);
+    }
     const raw = typeof finding?.severity === 'string' ? finding.severity.trim().toLowerCase() : '';
     const severity = ['blocking', 'fail'].includes(raw) ? 'blocker' : raw;
     if (!['pass', 'minor', 'major', 'critical', 'blocker'].includes(severity)) {

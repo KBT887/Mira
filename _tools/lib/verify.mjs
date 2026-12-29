@@ -1160,6 +1160,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
   let browserInstance = null;
   const findings = [];
   const schemes = { light: {}, dark: {} };
+  const selectors = new Set();
   const interactiveChecks = {
     checked: 0,
     passed: 0,
@@ -1189,6 +1190,10 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
         await page.setViewportSize({ width, height });
         const response = await page.goto(url, { waitUntil: 'load', timeout: opts.timeoutMs || 15000 });
         if (response && !response.ok()) errors.push('HTTP ' + response.status());
+        const visibleSelectors = await page.evaluate(() => [...document.querySelectorAll('[id],[class]')]
+          .filter(el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+          .flatMap(el => [...(el.id ? ['#' + el.id] : []), ...Array.from(el.classList, c => '.' + c)]));
+        for (const selector of visibleSelectors) selectors.add(selector);
         const { issues, ...metrics } = await inspectPage(page, touch);
         if (url.startsWith('file:') && page.url() !== url) errors.push('Local entry navigated away from its verified file.');
         page.off('console', log);
@@ -1289,6 +1294,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
       browserStatus,
       url,
       schemes,
+      selectors: [...selectors],
       cssStrip320OverflowPx: strippedOverflowPx,
       reducedMotionVisible: reducedMotionHidden.length === 0,
       interactiveChecks,
@@ -1427,7 +1433,7 @@ function browserProofFailures(receipt) {
     return ['Missing or failed browser verification for this target.'];
   }
   const failures = [];
-  if (b.interactiveChecks !== undefined) {
+  {
     const ic = b.interactiveChecks;
     if (!ic || typeof ic !== 'object' ||
         !Number.isInteger(ic.checked) || ic.checked < 0 ||
@@ -1441,8 +1447,8 @@ function browserProofFailures(receipt) {
   for (const scheme of ['light', 'dark']) {
     for (const { width, height } of BROWSER_VIEWPORTS) {
       const r = b.schemes?.[scheme]?.[width];
-      const badInteractive = r?.interactiveChecks !== undefined && (
-        !r.interactiveChecks || typeof r.interactiveChecks !== 'object' ||
+      const badInteractive = (
+        !r?.interactiveChecks || typeof r.interactiveChecks !== 'object' ||
         !Number.isInteger(r.interactiveChecks.checked) || r.interactiveChecks.checked < 0 ||
         !Number.isInteger(r.interactiveChecks.passed) || r.interactiveChecks.passed !== r.interactiveChecks.checked ||
         r.interactiveChecks.failed !== 0

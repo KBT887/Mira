@@ -69,6 +69,8 @@ Run automated and interactive break checks across all target widths:
 | Isolated contrast, keyboard, overflow, placebo, or state bug on a strong direction | Fix surgically in `03_create/`, add a failing RED test first, prove GREEN, and re-verify `Keep` selectors + `--receipt`. |
 | Missing verification in any of the 6 pillars, unresolved critical/blocking finding, or expired `--receipt` hash | **Verdict = `fail`.** Cannot claim completion or show as ready. |
 
+Record `review.independentContext`, `keyboardChecked` and the four `zoom` checks (`browser90`, `browser110`, `text200`, `svg4x`) as true only after verification. List 3–5 distinct visible `.class` or `#id` values in `review.keepSelectors`. Each `review.findings` row needs `severity`, `observation`, `problem` and `fix`. For a clean review, document a pass row with what worked. Only `resolved: true` closes a critical or blocker finding.
+
 Run the review gate to enforce independence, valid browser receipt, all 6 observable pillars, and zero unresolved blockers:
 ```bash
 node _tools/mira.mjs check-review <path-to-private-job.json>

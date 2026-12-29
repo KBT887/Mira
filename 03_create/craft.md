@@ -102,3 +102,5 @@ node _tools/mira.mjs check-creation <path-to-private-job.json>
 Pass `verify` and `check-creation` before handing off to `04_review/`.
 
 For a web build, record absolute paths in `creation.receiptPath` (the receipt outside the target) and `creation.targetFiles` (the local build). Set `creation.slopFlags.verified` only after inspecting the results.
+
+Use absolute paths in `creation.designMdPath`, `tokensCssPath` and `tokensJsonPath`. Store each named view above as a separate PNG at CSS pixel width in `creation.screenshots.light` and `creation.screenshots.dark` (for example `creation.screenshots.light["390-first"]`). Set `creation.darkModeSupported` to `false` only for a single light theme. Include the 768px overflow measurement and the retry state.

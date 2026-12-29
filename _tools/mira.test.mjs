@@ -1,3 +1,4 @@
+import { artifacts, critique } from './proof-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -28,17 +29,18 @@ function sampleWebProof(t) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const targetFiles = path.join(dir, 'index.html');
   const receiptPath = path.join(dir, 'proof.json');
-  fs.writeFileSync(targetFiles, '<p>Opening hours</p>');
+  fs.writeFileSync(targetFiles, '<main id="visit"><p id="hours">Opening hours</p><p id="open">Noon</p></main>');
   const reports = {};
+  const interactiveChecks = { checked: 0, passed: 0, failed: 0, controls: [] };
   for (const [width, height] of [[320, 256], [390, 844], [1440, 900]]) {
     reports[width] = { width, height, samples: 10, horizontalOverflowPx: 0, errors: [],
-      wiring: [], minTextRatio: 21, minLargeTextRatio: null, minUiRatio: null,
+      interactiveChecks, wiring: [], minTextRatio: 21, minLargeTextRatio: null, minUiRatio: null,
       focusExpected: 0, focusChecked: 0, minFocusRatio: null };
   }
   writeReceipt({ ...verifyStatic(targetFiles), mode: 'full', browser: {
     browserStatus: 'passed', url: pathToFileURL(targetFiles).href,
     schemes: { light: reports, dark: reports }, cssStrip320OverflowPx: 0,
-    reducedMotionVisible: true, findings: [],
+    interactiveChecks, selectors: critique().keepSelectors, reducedMotionVisible: true, findings: [],
   } }, receiptPath);
   return { targetFiles, receiptPath };
 }
@@ -130,18 +132,19 @@ function makePassingPlaceJob(t) {
       },
       viewports: {
         '320': { checked: true, horizontalOverflowPx: 0 },
+        '768': { checked: true, horizontalOverflowPx: 0 },
         '390': { checked: true, horizontalOverflowPx: 0 },
         '1440': { checked: true, horizontalOverflowPx: 0 },
       },
       contrast: { minTextRatio: 5.8, minUiRatio: 3.4 },
       typography: { families: ['Fraunces', 'Instrument Sans'] },
-      interactiveStates: { hover: true, focus: true, loading: true, empty: true, error: true, done: true },
+      interactiveStates: { hover: true, focus: true, loading: true, empty: true, error: true, retry: true, done: true },
       reducedMotionChecked: true,
       slopFlags: { verified: true },
-      ...sampleWebProof(t),
+      ...sampleWebProof(t), ...artifacts(t),
     },
     review: {
-      reviewer: 'reviewer',
+      ...critique(), reviewer: 'reviewer',
       cold390FirstChecked: true,
       firstThingSeen: 'Blue street entrance and room interior with 8pm hours',
       purposeUnderstood: 'Downtown hi-fi cocktail and vinyl listening lounge',
@@ -151,7 +154,7 @@ function makePassingPlaceJob(t) {
       visualConsistencyChecked: true,
       blindBenchmarkDone: true,
       looksMachineMade: false,
-      findings: [{ severity: 'minor', note: 'Wide seating photo unavailable; gap honestly disclosed', resolved: true }],
+      findings: [{ severity: 'minor', observation: 'No wide seating photo', problem: 'Room size unclear', fix: 'Disclose the gap', resolved: true }],
       promotedPreferences: [],
       verdict: 'pass',
     },

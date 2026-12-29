@@ -1,3 +1,4 @@
+import { artifacts, captureScreens, critique } from './proof-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
@@ -67,8 +68,9 @@ function heavyJob(brief = venue) {
   return job;
 }
 
-function completeCreation(job) {
+function completeCreation(t, job) {
   const c = job.creation;
+  Object.assign(c, artifacts(t));
   for (const rough of c.roughs) {
     const axis = { A: 'entrance', B: 'menu', C: 'hours' }[rough.name];
     Object.assign(rough, {
@@ -137,7 +139,7 @@ function webFixture(t) {
   const draw = outline => writeFileSync(target, '<!doctype html><style>' +
     'body{background:white;color:black;margin:20px}button{background:black;color:white;padding:16px;border:0}' +
     'button:focus-visible{outline:' + outline + ';outline-offset:4px}</style>' +
-    '<main><p id="hours">Opening hours</p><button onclick="hours.textContent=\'Open at noon\'">Show hours</button></main>');
+    '<main id="visit"><p id="hours">Opening hours</p><button id="open" onclick="hours.textContent=\'Open at noon\'">Show hours</button></main>');
   return { target, receipt: join(dir, 'receipt.json'), draw };
 }
 
@@ -164,7 +166,7 @@ test('R-04 Web creation requires a live receipt bound to the current files', { s
   const { target, receipt, draw } = webFixture(t);
   draw('3px solid black');
   const job = heavyJob();
-  completeCreation(job);
+  completeCreation(t, job);
   job.creation.targetFiles = target;
   rejects(checkCreation(job), /receiptPath/);
   job.creation.receiptPath = receipt;
@@ -203,11 +205,11 @@ test('R-05 Unfamiliar domains need research and vague briefs need clarification'
   }
 });
 
-function reviewedJob(job) {
+function reviewedJob(t, job) {
   assert.equal(job.scope, 'heavy');
-  completeCreation(job);
+  completeCreation(t, job);
   Object.assign(job.review, {
-    reviewer: 'independent', cold390FirstChecked: true, firstThingSeen: 'Opening hours',
+    ...critique(), reviewer: 'independent', cold390FirstChecked: true, firstThingSeen: 'Opening hours',
     purposeUnderstood: 'Plan a visit', nextActionObvious: 'Check the date',
     factsVerifiedAgainstSources: true, interactiveControlsVerified: true,
     visualConsistencyChecked: true, blindBenchmarkDone: true, verdict: 'pass',
@@ -215,8 +217,8 @@ function reviewedJob(job) {
   return job;
 }
 
-test('R-06 Lessons earn relevance, roughs face challenges and reviewers exercise controls', () => {
-  const job = reviewedJob(heavyJob('Design an iOS app for restaurant guests checking opening hours'));
+test('R-06 Lessons earn relevance, roughs face challenges and reviewers exercise controls', t => {
+  const job = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
   assert.deepEqual(checkReview(job).failures, []);
   for (const why of ['good practice', 'It is good practice']) {
     const bad = structuredClone(job);
@@ -354,7 +356,7 @@ test('R-09 Receipts expire when delivered data changes', { skip: !browser }, asy
   const site = join(target, '..');
   const menu = join(site, 'menu.json');
   writeFileSync(menu, '{"price":12}');
-  const job = reviewedJob(heavyJob());
+  const job = reviewedJob(t, heavyJob());
   Object.assign(job.creation, { targetFiles: site, receiptPath: receipt });
   for (let i = 0; i < 2; i++) {
     writeReceipt(await verifyTarget(site, { requireBrowser: true }), receipt);
@@ -372,8 +374,9 @@ test('R-09 Receipts expire when delivered data changes', { skip: !browser }, asy
 
 test('R-10 Filters and inputs must change results beyond a toast', { skip: !browser }, async t => {
   const { target, receipt } = webFixture(t);
-  const job = reviewedJob(heavyJob());
+  const job = reviewedJob(t, heavyJob());
   Object.assign(job.creation, { targetFiles: target, receiptPath: receipt });
+  job.review.keepSelectors = ['#apple', '#pear', '#menu'];
   const run = async wired => {
     writeFileSync(target, `<!doctype html><style>
       body{background:white;color:black;margin:16px}
@@ -381,7 +384,7 @@ test('R-10 Filters and inputs must change results beyond a toast', { skip: !brow
       :focus-visible{outline:3px solid black;outline-offset:3px}
     </style><main><button onclick="notice.textContent='Filter applied';${wired ? 'pear.hidden=true' : ''}">Filter</button>
       <input type="search" aria-label="Search" ${wired ? 'oninput="apple.hidden=!!this.value"' : ''}>
-      <div id="notice" role="status"></div><ul><li id="apple">Apple</li><li id="pear">Pear</li></ul></main>`);
+      <div id="notice" role="status"></div><ul id="menu"><li id="apple">Apple</li><li id="pear">Pear</li></ul></main>`);
     return verifyTarget(target, { requireBrowser: true });
   };
   const bad = await run(false);
@@ -392,20 +395,56 @@ test('R-10 Filters and inputs must change results beyond a toast', { skip: !brow
   const good = await run(true);
   assert.deepEqual(good.browser.findings.filter(f => f.severity === 'error'), []);
   assert.equal(good.browser.interactiveChecks.passed, 12);
+  writeReceipt(good, receipt);
+  assert.deepEqual(checkReview(job).failures, []);
 });
 
-test('R-11 Review rejects self approval and unresolved blockers', () => {
-  const job = reviewedJob(heavyJob('Design an iOS app for restaurant guests checking opening hours'));
+test('R-11 Review rejects self approval and unresolved blockers', t => {
+  const job = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
   job.creation.author = 'Build Agent';
   for (const reviewer of [' Self ', 'builder', 'same-agent', 'same_agent', 'build agent', 'Mira', {}]) {
     rejects(checkReview({ ...job, review: { ...job.review, reviewer } }), /reviewer/i);
   }
   for (const severity of ['blocker', ' BLOCKING ', 'Critical', 'fail']) {
-    job.review.findings = [{ severity, resolved: false }];
+    job.review.findings = [{ ...critique().findings[0], severity, resolved: false }];
     rejects(checkReview(job), /unresolved/i);
     job.review.findings[0].resolved = true;
     assert.deepEqual(checkReview(job).failures, []);
   }
   job.review.findings = [{ severity: 'urgent', resolved: true }];
   rejects(checkReview(job), /severity/);
+});
+
+test('R-12 Review requires all six evidence pillars even with a live receipt', { skip: !browser }, async t => {
+  const { target, receipt, draw } = webFixture(t);
+  draw('3px solid black');
+  const job = reviewedJob(t, heavyJob());
+  Object.assign(job.creation, { targetFiles: target, receiptPath: receipt });
+  await captureScreens(target, job.creation.screenshots);
+  writeReceipt(await verifyTarget(target, { requireBrowser: true }), receipt);
+  assert.deepEqual(checkReview(job).failures, []);
+  for (const field of ['screenshots', 'designMdPath', 'tokensCssPath', 'tokensJsonPath']) {
+    const bad = structuredClone(job);
+    delete bad.creation[field];
+    rejects(checkCreation(bad), new RegExp(field));
+    assert.equal(checkReview(bad).ok, false);
+  }
+  for (const field of ['zoom', 'keyboardChecked', 'findings', 'keepSelectors', 'independentContext']) {
+    const bad = structuredClone(job);
+    delete bad.review[field];
+    rejects(checkReview(bad), new RegExp(field));
+  }
+  for (const value of [[], ['#hours'], ['#hours', '#hours', '#open'], ['hours', 'open', 'main'], ['#visit', '#hours', '#missing']]) {
+    rejects(checkReview({ ...job, review: { ...job.review, keepSelectors: value } }), /keepSelectors/);
+  }
+  const r = job.review;
+  r.findings = [{ severity: 'pass' }];
+  rejects(checkReview(job), /observation/i);
+  for (const key of Object.keys(r.zoom)) {
+    rejects(checkReview({ ...job, review: { ...r, zoom: { ...r.zoom, [key]: 'true' } } }), /zoom/);
+  }
+  job.creation.screenshots.light['390-first'] = target;
+  rejects(checkCreation(job), /390-first/);
+  writeFileSync(job.creation.tokensJsonPath, '{}');
+  rejects(checkCreation(job), /tokensJsonPath/);
 });
