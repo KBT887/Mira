@@ -115,7 +115,9 @@ Run these from the Mira folder as `node _tools/mira.mjs <command>`.
 | `lint-copy <folder>` | Flags stock AI wording |
 | `verify <folder> --browser --receipt ../proof.json` | Tests the page in a browser and saves a receipt |
 | `verify-receipt ../proof.json <folder>` | Confirms nothing changed since that test |
-| `check-direction`, `check-creation`, `check-review` | Pass or fail each stage of a project record |
+| `check-direction ../job.json` | Passes or fails the research and idea |
+| `check-creation ../job.json` | Passes or fails the build |
+| `check-review ../job.json` | Passes or fails the review |
 
 `benchmark` and `verify --browser` need Playwright:
 
@@ -137,6 +139,6 @@ Mira was first released in December 2026 and is maintained by one person. Report
 
 ## License
 
-[MIT](LICENSE). You can use, change and sell work made with Mira, and reuse its code if you keep the copyright notice. The Mira character and logo are not part of that license. Please don't use them as your own.
+[MIT](LICENSE). You can use, change and sell work made with Mira, and reuse its code if you keep the copyright and license text with it. The Mira character and logo are not part of that license. Please don't use them as your own.
 
 The lessons are short summaries in our own words, and the speakers have not endorsed Mira. [Credits](CREDITS.md) lists the open-source projects Mira adapts and their licenses.

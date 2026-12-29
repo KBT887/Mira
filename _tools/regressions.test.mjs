@@ -516,3 +516,33 @@ test('R-24 A platform or deliverable never hides the checks its subject needs', 
   assert.equal(refresh.scope, 'light');
   assert.ok(refresh.direction.placeCheck);
 });
+
+test('R-25 A platform label keeps the editorial checks, unless another subject leads', () => {
+  const ed = brief => checkDirection(createJobTemplate({ brief })).failures.some(f => /for "editorial"/.test(f));
+  assert.ok(ed('Design a bird field guide'));
+  assert.ok(ed('Design an iOS bird field guide'));
+  assert.ok(ed('Design a 3D web globe about lunar geology'));
+  assert.ok(!ed('Design an iOS banking app with a portfolio screen'));
+  assert.ok(!ed('Design an iOS habit tracker'));
+});
+
+test('R-26 init-job adds no lessons to an empty request', () => {
+  for (const brief of ['', '   ', undefined]) {
+    assert.equal(createJobTemplate({ brief }).direction.appliedLessons.length, 0);
+  }
+});
+
+test('R-27 Redesigning our own logo is new logo work, keeping it is not', () => {
+  const isNew = brief => createJobTemplate({ brief }).creation.isNewBrand;
+  for (const yes of [
+    'Design a website and redesign our logo for a bakery',
+    'Redesign our bakery website and replace the current logo',
+    'Design a bakery website while refreshing our old logo',
+  ]) assert.equal(isNew(yes), true, yes);
+  for (const no of [
+    'Redesign the bakery website and keep our logo',
+    'Redesign our bakery website using our logo',
+    "Redesign the bakery website but don't redesign our logo",
+    'Redesign the bakery website without changing our logo',
+  ]) assert.equal(isNew(no), false, no);
+});

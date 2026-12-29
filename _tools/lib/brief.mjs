@@ -159,7 +159,7 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
   const light = plan.scope === 'light';
   const limit = heavy ? 3 : light ? 2 : 1;
   // Same stop as `brief`: a vague request gets no lessons until it is clarified.
-  const selected = !brief || assessBriefClarity(brief).clear
+  const selected = assessBriefClarity(brief).clear
     ? selectLessons({ brief, stage: 'direction', industry: resolvedIndustry, limit, evidenceDir })
     : { lessons: [] };
   const isPlace = ['place', 'hospitality', 'retail'].includes(resolvedIndustry);

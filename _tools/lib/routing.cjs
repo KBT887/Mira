@@ -63,6 +63,8 @@ const APPAREL = /\b(clothing|apparel|fashion|streetwear|garments?|lookbook|sneak
 const BRAND = /\b(logo|rebrand|identity|wordmark|monogram|emblem|brand|favicon|naming)\b/i;
 const LOGO = /\b(logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)\b/i;
 const KEPT_LOGO = /\b(?:keep|keeping|existing|current|our|their|same)\s+(?:\w+\s+)?(?:logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)\b/i;
+// "Redesign our logo" is new logo work, unless the brief says not to.
+const REDO_LOGO = /(?<!\b(?:not|never|don['’]?t|without|avoid)\s+)\b(?:redesign|redraw|refresh|replac|modernis|moderniz|rework|updat|chang)(?:e|ing)?\s+(?:of\s+)?(?:our|their|my|the|existing|current)\s+(?:\w+\s+)?(?:logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)\b/i;
 const STORE = /\b(store|shop|checkout|cart|ecommerce|e-commerce|catalog|merch)\b/i;
 const RESEARCH = /\b(stage 0|competitors?|niche|research|maps|due diligence)\b/i;
 const MODERN_REFS = /\b(mobbin|scrap(?:e|ing|ling)|firecrawl|ui librar(?:y|ies)|shadcn|react\s?bits|21st\.dev|bencho|design library|reference galler(?:y|ies)|benchmark(?:ing)?|modern reference)\b/i;
@@ -105,14 +107,17 @@ function inferIndustry(brief) {
 
 function makesLogo(brief) {
   const b = normalize(brief);
-  return LOGO.test(b) && !KEPT_LOGO.test(b);
+  return LOGO.test(b) && (REDO_LOGO.test(b) || !KEPT_LOGO.test(b));
 }
 
 // A platform label must not hide the subject: an iPhone banking app still needs the finance checks.
 function domainsFor(brief, industry) {
   if (!PLATFORMS.has(industry)) return [industry];
   const b = normalize(brief).replace(/\bon a (?:\w+ )?budget\b/g, '');
-  return [industry, ...[['finance', FINANCE], ['apparel', APPAREL], ['ecommerce', STORE]].filter(([, re]) => re.test(b)).map(([id]) => id)];
+  const found = [['finance', FINANCE], ['apparel', APPAREL], ['ecommerce', STORE]].filter(([, re]) => re.test(b)).map(([id]) => id);
+  // Same order as inferIndustry: editorial leads only when no other subject does.
+  if (!found.length && ![TRADE, PLACE, BRAND].some(re => re.test(b)) && (GUIDE.test(b) || EDITORIAL.test(b))) found.push('editorial');
+  return [industry, ...found];
 }
 
 function assessBriefClarity(brief) {
