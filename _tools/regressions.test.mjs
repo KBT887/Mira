@@ -487,3 +487,74 @@ test('R-21 Malformed entries produce indexed validation failures', t => {
   good.direction.competitors[0].name = 7;
   rejects(checkDirection(good), /competitors\[0\]/);
 });
+
+test('R-23 init-job adds no lessons to a vague request, the same stop as brief', () => {
+  const vague = 'make my thing look cleaner';
+  assert.equal(buildPortableBrief({ brief: vague }).lessonIds.length, 0);
+  assert.equal(createJobTemplate({ brief: vague }).direction.appliedLessons.length, 0);
+  assert.ok(createJobTemplate({ brief: venue }).direction.appliedLessons.length > 0);
+});
+
+test('R-24 A platform or deliverable never hides the checks its subject needs', () => {
+  const logo = createJobTemplate({ brief: 'Design a logo for a new bakery brand' });
+  assert.equal(logo.industry, 'brand');
+  assert.equal(logo.creation.isNewBrand, true);
+  const site = createJobTemplate({ brief: 'Design a website and logo for a new bakery' });
+  assert.equal(site.industry, 'hospitality');
+  assert.equal(site.creation.isNewBrand, true);
+  assert.equal(createJobTemplate({ brief: 'Redesign the bakery website and keep our logo' }).creation.isNewBrand, false);
+
+  const bank = createJobTemplate({ brief: 'Design an iOS banking app for students' });
+  assert.equal(bank.industry, 'mobile-ios');
+  assert.ok(Object.keys(bank.direction.domainCheck).length > 0);
+  assert.ok(checkDirection(bank).failures.some(f => /for "finance"/.test(f)));
+  const plain = createJobTemplate({ brief: 'Design an iOS habit tracker on a tight budget' });
+  assert.ok(!checkDirection(plain).failures.some(f => /for "finance"/.test(f)));
+
+  assert.ok(createJobTemplate({ brief: 'Design a new online store for handmade candles' }).direction.domainCheck);
+  const refresh = createJobTemplate({ brief: 'Refresh the visual polish of our restaurant website' });
+  assert.equal(refresh.scope, 'light');
+  assert.ok(refresh.direction.placeCheck);
+});
+
+test('R-25 A platform label keeps the editorial checks, unless another subject leads', () => {
+  const ed = brief => checkDirection(createJobTemplate({ brief })).failures.some(f => /for "editorial"/.test(f));
+  assert.ok(ed('Design a bird field guide'));
+  assert.ok(ed('Design an iOS bird field guide'));
+  assert.ok(ed('Design a 3D web globe about lunar geology'));
+  assert.ok(!ed('Design an iOS banking app with a portfolio screen'));
+  assert.ok(!ed('Design an iOS habit tracker'));
+});
+
+test('R-26 init-job adds no lessons to an empty request', () => {
+  for (const brief of ['', '   ', undefined]) {
+    assert.equal(createJobTemplate({ brief }).direction.appliedLessons.length, 0);
+  }
+});
+
+test('R-27 Redesigning our own logo is new logo work, keeping it is not', () => {
+  const isNew = brief => createJobTemplate({ brief }).creation.isNewBrand;
+  for (const yes of [
+    'Design a website and redesign our logo for a bakery',
+    'Redesign our bakery website and replace the current logo',
+    'Design a bakery website while refreshing our old logo',
+    'Design a bakery website, redesign our existing bakery logo',
+    'Redesign our bakery website and redraw our tired old logo',
+    'Design a bakery website, including a redesign of our logo',
+  ]) assert.equal(isNew(yes), true, yes);
+  for (const no of [
+    'Redesign the bakery website and keep our logo',
+    'Redesign our bakery website using our logo',
+    "Redesign the bakery website but don't redesign our logo",
+    'Redesign the bakery website without changing our logo',
+    'Design a bakery website, no redesign of our logo',
+    'Design a bakery website, change our logo placement only, keeping the artwork unchanged',
+    'Redesign our bakery website and update our logo size',
+    "Design a bakery website, update our logo's placement only",
+    'Design a bakery website, update our logo alt text',
+    'Design a bakery website, change our logo alignment only',
+    "Design a bakery website, refresh our logo's spacing",
+    'Redesign our bakery website keeping our logo',
+    'Redesign our bakery website, we do not want to replace our logo',
+  ]) assert.equal(isNew(no), false, no);
+});

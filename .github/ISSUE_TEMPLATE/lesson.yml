@@ -1,0 +1,15 @@
+name: Suggest a design lesson
+description: Point to a public talk or tutorial with a lesson Mira is missing
+labels: [lesson]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Link and time
+      placeholder: https://www.youtube.com/watch?v=... at 4:12
+    validations: { required: true }
+  - type: textarea
+    id: lesson
+    attributes:
+      label: When does it apply, what should you do, and how do you check it?
+    validations: { required: true }
