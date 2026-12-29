@@ -61,6 +61,12 @@ const TRADE = /\b(plumber|plumbing|electrician|electrical|hvac|contractor|roofer
 const FINANCE = /\b(bank|banking|fintech|wallet|budget|budgeting|payments?|ledger|accounting|invoice|invoicing|payroll|treasury|trading|brokerage|wealth|mortgage|credit union|neobank|crypto|defi|expense tracker|financial)\b/i;
 const APPAREL = /\b(clothing|apparel|fashion|streetwear|garments?|lookbook|sneakers?|footwear|outerwear|knitwear|denim|menswear|womenswear|atelier|hoodies?|t-?shirts?|ready-to-wear|couture)\b/i;
 const BRAND = /\b(logo|rebrand|identity|wordmark|monogram|emblem|brand|favicon|naming)\b/i;
+const LOGO = /\b(logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)\b/i;
+const KEPT_LOGO = /\b(?:keep|keeping|existing|current|our|their|same)\s+(?:\w+\s+)?(?:logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)\b/i;
+// "Redesign our logo" is new logo work. Only clear redo words count, and only when "logo" ends the phrase:
+// "update our logo" or "redesign our logo placement" keeps the mark, and so does a "no" or "without" earlier in the clause.
+const REDO_LOGO = /(?<!\b(?:no|not|never|cannot|dont|\w+n['’]t|without|avoid|skip|instead of|rather than)\b[^.,;:!?]*)\b(?:redesign|redraw|refresh|replac|modernis|moderniz|rework)(?:e|ing)?\s+(?:of\s+)?(?:our|their|my|the|existing|current)\s+(?:(?!(?:keep|keeping|with|using|same|and|but)\b)\w+\s+){0,2}(?:logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)(?=\s*(?:$|[,.;:!?)]|(?:for|and|to|so|because|while|too)\b))/i;
+const STORE = /\b(store|shop|checkout|cart|ecommerce|e-commerce|catalog|merch)\b/i;
 const RESEARCH = /\b(stage 0|competitors?|niche|research|maps|due diligence)\b/i;
 const MODERN_REFS = /\b(mobbin|scrap(?:e|ing|ling)|firecrawl|ui librar(?:y|ies)|shadcn|react\s?bits|21st\.dev|bencho|design library|reference galler(?:y|ies)|benchmark(?:ing)?|modern reference)\b/i;
 const GUIDE = /\b(field guide|reference guide|almanac|atlas|encyclopedia)\b/i;
@@ -71,6 +77,7 @@ const SURFACE = /\b(app|dashboard|ui|tool|form|checkout|workflow|booking|navigat
 const COMMERCE_BRIEF = /\b(pricing|prices?|checkout|shop|shopping|store|buy|buying|purchase|subscribe|subscription|cart|rental|upsell|ecommerce|e-commerce|billing|plan|plans|tier|tiers)\b/i;
 const COMMERCE_LESSON = /\b(rental|checkout|buyers?|cart|pricing|prices?|signup|sign-up|sales|booking|purchase|upsell|subscription|paywall|conversion funnel|add to cart)\b/i;
 const PURE_SOFTWARE = new Set(['saas', 'finance', 'mobile', 'mobile-ios', 'mobile-android', '3d-web']);
+const PLATFORMS = new Set(['mobile', 'mobile-ios', 'mobile-android', '3d-web']);
 const PLACE_BRIEF = /\b(storefront|street view|restaurant|cafe|coffee|bakery|bar|dining|venue|hotel|salon|barber|shopfront|physical location|food menu|cocktail menu)\b/i;
 const STOREFRONT_LESSON = /\b(storefront|street view|exterior entrance|curb appeal|cocktail menu|food menu|restaurant menu|dining room|seating photo|walk-in|shopfront|brick[- ]and[- ]mortar)\b/i;
 
@@ -82,6 +89,8 @@ function normalize(text) {
 function inferIndustry(brief) {
   const b = normalize(brief);
   if (!b.trim()) return 'unfamiliar';
+  // A logo for a bakery is brand work. A bakery website that also needs a logo is still a venue.
+  if (makesLogo(b) && ![IOS, ANDROID, MOBILE, WEB, SURFACE, SPATIAL].some(re => re.test(b))) return 'brand';
   if (IOS.test(b)) return ANDROID.test(b) ? 'mobile' : 'mobile-ios';
   if (ANDROID.test(b)) return 'mobile-android';
   if (SPATIAL.test(b)) return '3d-web';
@@ -89,12 +98,27 @@ function inferIndustry(brief) {
   if (PLACE.test(b)) return 'hospitality';
   if (APPAREL.test(b)) return 'apparel';
   if (FINANCE.test(b)) return 'finance';
-  if (/\b(store|shop|checkout|cart|ecommerce|e-commerce|catalog|merch)\b/.test(b)) return 'ecommerce';
+  if (STORE.test(b)) return 'ecommerce';
   if (BRAND.test(b)) return 'brand';
   if (GUIDE.test(b) || EDITORIAL.test(b)) return 'editorial';
   if (MOBILE.test(b) && !WEB.test(b)) return 'mobile';
   if (SAAS.test(b)) return 'saas';
   return 'unfamiliar';
+}
+
+function makesLogo(brief) {
+  const b = normalize(brief);
+  return LOGO.test(b) && (REDO_LOGO.test(b) || !KEPT_LOGO.test(b));
+}
+
+// A platform label must not hide the subject: an iPhone banking app still needs the finance checks.
+function domainsFor(brief, industry) {
+  if (!PLATFORMS.has(industry)) return [industry];
+  const b = normalize(brief).replace(/\bon a (?:\w+ )?budget\b/g, '');
+  const found = [['finance', FINANCE], ['apparel', APPAREL], ['ecommerce', STORE]].filter(([, re]) => re.test(b)).map(([id]) => id);
+  // Same order as inferIndustry: editorial leads only when no other subject does.
+  if (!found.length && ![TRADE, PLACE, BRAND].some(re => re.test(b)) && (GUIDE.test(b) || EDITORIAL.test(b))) found.push('editorial');
+  return [industry, ...found];
 }
 
 function assessBriefClarity(brief) {
@@ -303,4 +327,4 @@ function rankLessons(videos, {
   return { stage, industry: resolved, brief, count: lessons.length, lessons };
 }
 
-module.exports = { inferIndustry, assessBriefClarity, classifyBrief, routeCardIds, rankLessons };
+module.exports = { inferIndustry, domainsFor, makesLogo, assessBriefClarity, classifyBrief, routeCardIds, rankLessons };
