@@ -10,7 +10,7 @@ import { REPO_ROOT, EVIDENCE_DIR, validateEvidence, loadAllEvidence } from './li
 import { selectLessons, inferIndustry } from './lib/select.mjs';
 import { checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
 import { listCards, routeCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 
 function sampleValidLessonIds(count = 3) {
   const { videos } = loadAllEvidence(EVIDENCE_DIR);
@@ -322,4 +322,33 @@ test('Portable brief builder & CLI work end-to-end for any LLM prompt (UI, creat
   assert.equal(parsed.industry, 'mobile-ios');
   assert.ok(parsed.routedCards.includes('03'));
   assert.ok(parsed.lessonIds.length >= 6);
+});
+
+test('R-13 Private job output stays outside Mira and needs force to replace', t => {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'mira-init-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const repo = path.join(dir, 'Mira');
+  for (const folder of ['_tools', 'cards', '01_evidence']) {
+    fs.cpSync(path.join(REPO_ROOT, folder), path.join(repo, folder), { recursive: true });
+  }
+  const run = (file, ...args) => spawnSync(process.execPath, [
+    path.join(repo, '_tools', 'mira.mjs'), 'init-job', 'Design a restaurant website', '--out', file, ...args,
+  ], { cwd: dir, encoding: 'utf8' });
+  const privateFile = path.join(dir, 'job.json');
+  assert.equal(run(privateFile).status, 0);
+  fs.writeFileSync(privateFile, 'owner notes');
+  const existing = run(privateFile);
+  assert.notEqual(existing.status, 0);
+  assert.match(existing.stderr, /--force/);
+  assert.equal(fs.readFileSync(privateFile, 'utf8'), 'owner notes');
+  assert.equal(run(privateFile, '--force').status, 0);
+  assert.ok(JSON.parse(fs.readFileSync(privateFile, 'utf8')).direction);
+  fs.symlinkSync(repo, path.join(dir, 'alias'), 'junction');
+  for (const folder of ['Mira', 'alias']) {
+    const file = path.join(folder, 'jobs', 'job.json');
+    const blocked = run(file, '--force');
+    assert.notEqual(blocked.status, 0);
+    assert.match(blocked.stderr, /outside/i);
+    assert.equal(fs.existsSync(path.join(dir, file)), false);
+  }
 });

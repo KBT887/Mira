@@ -6,7 +6,7 @@
  *   node _tools/mira.mjs brief "<prompt>" [--stage direction|create|review] [--industry <name>] [--json]
  *   node _tools/mira.mjs references "<prompt>" [--industry <name>] [--stack html|react] [--library-db <path>] [--ui-catalog <path>] [--open-ui <path>] [--design-md <path>] [--json]
  *   node _tools/mira.mjs benchmark <url1> [url2 ...] [--out <dir>]
- *   node _tools/mira.mjs init-job "<prompt>" [--industry <name>] [--out <path-outside-repo.json>]
+ *   node _tools/mira.mjs init-job "<prompt>" [--industry <name>] [--out <path-outside-repo.json>] [--force]
  *   node _tools/mira.mjs verify <dir-or-url> [--browser] [--receipt <path>]
  *   node _tools/mira.mjs verify-receipt <receipt.json> [target]
  *   node _tools/mira.mjs lint-copy <target>
@@ -24,7 +24,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { validateEvidence, readJson } from './lib/evidence.mjs';
+import { REPO_ROOT, validateEvidence, readJson } from './lib/evidence.mjs';
 import { selectLessons } from './lib/select.mjs';
 import { checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
 import { writeTraceIndex } from './lib/trace.mjs';
@@ -44,7 +44,7 @@ function parseFlags(argv) {
     if (a.startsWith('--')) {
       const k = a.slice(2);
       const next = argv[i + 1];
-      if (k === 'browser' || k === 'strict-tests' || !next || next.startsWith('--')) {
+      if (k === 'force' || k === 'browser' || k === 'strict-tests' || !next || next.startsWith('--')) {
         flags[k] = true;
       } else {
         flags[k] = next;
@@ -147,8 +147,24 @@ if (cmd === 'init-job') {
   const tmpl = createJobTemplate({ brief: prompt, industry: flags.industry || '' });
   const jsonText = JSON.stringify(tmpl, null, 2) + '\n';
   if (flags.out) {
-    fs.mkdirSync(path.dirname(path.resolve(flags.out)), { recursive: true });
-    fs.writeFileSync(flags.out, jsonText, 'utf8');
+    try {
+      const out = path.resolve(flags.out);
+      const parent = path.dirname(out);
+      let ancestor = parent;
+      while (!fs.existsSync(ancestor) && ancestor !== path.dirname(ancestor)) ancestor = path.dirname(ancestor);
+      const inside = file => {
+        const rel = path.relative(REPO_ROOT, file);
+        return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + path.sep);
+      };
+      if (inside(out) || inside(fs.realpathSync(ancestor))) throw new Error('Private job files must stay outside Mira.');
+      fs.mkdirSync(parent, { recursive: true });
+      const existing = fs.lstatSync(out, { throwIfNoEntry: false });
+      if (existing && (!existing.isFile() || existing.nlink > 1)) throw new Error('Refusing to replace linked or non-file output.');
+      fs.writeFileSync(out, jsonText, { flag: flags.force === true && existing ? 'w' : 'wx' });
+    } catch (err) {
+      console.error(err.code === 'EEXIST' ? 'Job already exists. Use --force to replace it.' : err.message);
+      process.exit(1);
+    }
     console.log(`Wrote starter job file to ${flags.out}`);
   } else {
     console.log(jsonText);
