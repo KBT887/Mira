@@ -311,14 +311,21 @@ export function searchBrandDesignSystems(brief, {
   const readme = designMdPath ? path.join(designMdPath, 'README.md') : '';
   if (!readme || !fs.existsSync(readme)) return { configured: false, designMdPath: designMdPath || null, totalEntries: 0, entries: [] };
   const tokens = new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).map((t) => t.replace(/s$/, '')));
-  const briefWords = wordSet(brief);
+  const words = String(brief).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  function mentions(brand) {
+    const key = brand.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    return words.some((word, i) => {
+      while (word.length < key.length && i + 1 < words.length) word += words[++i];
+      return word === key;
+    });
+  }
   const rows = [];
   let total = 0;
   for (const [, name, slug, note] of fs.readFileSync(readme, 'utf8').matchAll(/^- \[\*\*(.+?)\*\*\]\(https:\/\/getdesign\.md\/([^/)]+)\/design-md\) - (.+)$/gm)) {
     const file = path.join(designMdPath, 'design-md', slug, 'DESIGN.md');
     if (!fs.existsSync(file)) continue;
     total += 1;
-    const namedInBrief = briefWords.has(slug.replace(/s$/, '')) || briefWords.has(name.toLowerCase().replace(/s$/, ''));
+    const namedInBrief = mentions(name) || mentions(slug);
     const score = (namedInBrief ? 10 : 0) + [...wordSet(note)].filter((w) => tokens.has(w)).length;
     if (score >= 2) rows.push({ brand: name, score, namedInBrief, file, note }); // one shared word ("cards") is noise
   }

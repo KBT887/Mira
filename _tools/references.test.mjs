@@ -196,3 +196,26 @@ test('R-15 Error pages cannot count as benchmarks', { skip: !hasBrowser }, async
   assert.equal(result.sites[0].status, 404);
   assert.deepEqual([result.ok, result.succeeded, result.sites[0].ok], [false, 0, false]);
 });
+
+function brandLibrary(t, names) {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'mira-brands-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const rows = names.map(name => {
+    const slug = name.toLowerCase().replaceAll(' ', '-');
+    const folder = path.join(dir, 'design-md', slug);
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, 'DESIGN.md'), '# ' + name);
+    return `- [**${name}**](https://getdesign.md/${slug}/design-md) - Guidelines`;
+  });
+  fs.writeFileSync(path.join(dir, 'README.md'), rows.join('\n'));
+  return dir;
+}
+
+test('R-16 Brand lookup matches full names across punctuation and spaces', t => {
+  const names = ['Hugging Face', 'Saint Laurent', 'The Verge'];
+  const designMdPath = brandLibrary(t, [...names, 'Face', 'Verge', 'Line']);
+  const pack = buildModernReferencePack('Compare Hugging-Face, Saint Laurent and The.Verge online', { designMdPath });
+  const named = pack.brandDesignSystems.entries.filter(e => e.namedInBrief).map(e => e.brand);
+  for (const name of names) assert.ok(named.includes(name), name);
+  assert.ok(!named.includes('Line'));
+});
