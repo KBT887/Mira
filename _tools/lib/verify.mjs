@@ -1169,6 +1169,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
       radio: { checked: 0, passed: 0, failed: 0 },
       toggle: { checked: 0, passed: 0, failed: 0 },
       details: { checked: 0, passed: 0, failed: 0 },
+      input: { checked: 0, passed: 0, failed: 0 },
       button: { checked: 0, passed: 0, failed: 0 },
     },
     controls: [],

@@ -137,7 +137,7 @@ function webFixture(t) {
   const draw = outline => writeFileSync(target, '<!doctype html><style>' +
     'body{background:white;color:black;margin:20px}button{background:black;color:white;padding:16px;border:0}' +
     'button:focus-visible{outline:' + outline + ';outline-offset:4px}</style>' +
-    '<main><p>Opening hours</p><button onclick="this.textContent=\'Open at noon\'">Show hours</button></main>');
+    '<main><p id="hours">Opening hours</p><button onclick="hours.textContent=\'Open at noon\'">Show hours</button></main>');
   return { target, receipt: join(dir, 'receipt.json'), draw };
 }
 
@@ -368,4 +368,28 @@ test('R-09 Receipts expire when delivered data changes', { skip: !browser }, asy
   mkdirSync(join(site, 'dist'));
   writeFileSync(join(site, 'dist', 'data'), 'new');
   rejects(verifyReceipt(receipt, site), /dist\/data/);
+});
+
+test('R-10 Filters and inputs must change results beyond a toast', { skip: !browser }, async t => {
+  const { target, receipt } = webFixture(t);
+  const job = reviewedJob(heavyJob());
+  Object.assign(job.creation, { targetFiles: target, receiptPath: receipt });
+  const run = async wired => {
+    writeFileSync(target, `<!doctype html><style>
+      body{background:white;color:black;margin:16px}
+      button,input{display:block;margin:12px;padding:16px;background:black;color:white;border:0}
+      :focus-visible{outline:3px solid black;outline-offset:3px}
+    </style><main><button onclick="notice.textContent='Filter applied';${wired ? 'pear.hidden=true' : ''}">Filter</button>
+      <input type="search" aria-label="Search" ${wired ? 'oninput="apple.hidden=!!this.value"' : ''}>
+      <div id="notice" role="status"></div><ul><li id="apple">Apple</li><li id="pear">Pear</li></ul></main>`);
+    return verifyTarget(target, { requireBrowser: true });
+  };
+  const bad = await run(false);
+  writeReceipt(bad, receipt);
+  const checks = bad.browser.interactiveChecks;
+  assert.deepEqual([checks.checked, checks.failed, checkReview(job).ok], [12, 12, false]);
+  assert.ok(bad.browser.findings.some(f => f.rule === 'placebo_control'));
+  const good = await run(true);
+  assert.deepEqual(good.browser.findings.filter(f => f.severity === 'error'), []);
+  assert.equal(good.browser.interactiveChecks.passed, 12);
 });

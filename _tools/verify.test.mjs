@@ -157,7 +157,7 @@ test('Chromium measures image pixels, OKLCH, focus, CSS stripping and both schem
     writeFileSync(index, `<!doctype html><style>
       body {color:oklch(0 0 0);background:linear-gradient(white,white)}
       button {background:black;color:white;border:0;padding:16px}
-      ${css}</style><main><div>Print this image</div><button type="button" onclick="this.textContent=this.textContent==='Preview'?'Opened':'Preview'">Preview</button></main>`);
+      ${css}</style><main><div id="preview">Print this image</div><button type="button" onclick="preview.textContent='Image preview'">Preview</button></main>`);
     return verifyTarget(site, { requireBrowser: true });
   };
   const bad = await run('@media(prefers-color-scheme:dark){div{color:oklch(95% 0 0)}} button:focus{outline:none} main{width:500px}@media(max-width:600px){main{width:auto}}');
