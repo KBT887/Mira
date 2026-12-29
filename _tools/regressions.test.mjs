@@ -539,7 +539,7 @@ test('R-27 Redesigning our own logo is new logo work, keeping it is not', () => 
     'Redesign our bakery website and replace the current logo',
     'Design a bakery website while refreshing our old logo',
     'Design a bakery website, redesign our existing bakery logo',
-    'Redesign our bakery website and update our tired old logo',
+    'Redesign our bakery website and redraw our tired old logo',
     'Design a bakery website, including a redesign of our logo',
   ]) assert.equal(isNew(yes), true, yes);
   for (const no of [
@@ -550,6 +550,10 @@ test('R-27 Redesigning our own logo is new logo work, keeping it is not', () => 
     'Design a bakery website, no redesign of our logo',
     'Design a bakery website, change our logo placement only, keeping the artwork unchanged',
     'Redesign our bakery website and update our logo size',
+    "Design a bakery website, update our logo's placement only",
+    'Design a bakery website, update our logo alt text',
+    'Design a bakery website, change our logo alignment only',
+    "Design a bakery website, refresh our logo's spacing",
     'Redesign our bakery website keeping our logo',
     'Redesign our bakery website, we do not want to replace our logo',
   ]) assert.equal(isNew(no), false, no);
