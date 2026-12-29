@@ -162,7 +162,7 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
   const isPlace = ['place', 'hospitality', 'retail'].includes(resolvedIndustry);
   const isTool = ['trade', 'mobile-ios', 'mobile-android', 'mobile', 'saas'].includes(resolvedIndustry);
   const isDomainCheck = ['finance', 'apparel', 'editorial', 'brand'].includes(resolvedIndustry);
-  const isUnfamiliar = resolvedIndustry === 'unfamiliar';
+  const isUnfamiliar = getResearchProfile(resolvedIndustry).id === 'unfamiliar';
 
   return {
     industry: resolvedIndustry,

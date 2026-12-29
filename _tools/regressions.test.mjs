@@ -448,3 +448,24 @@ test('R-12 Review requires all six evidence pillars even with a live receipt', {
   writeFileSync(job.creation.tokensJsonPath, '{}');
   rejects(checkCreation(job), /tokensJsonPath/);
 });
+
+test('R-14 Research requires distinct evidence, boolean checks and unknown domain research', () => {
+  const cases = [
+    j => { j.direction.modernReferences.scrapedLeaders[1].url = 'https://LEADER-1.example.test/#intro'; },
+    j => { j.direction.sources[1].url = 'https://EXAMPLE.test/report/?utm_source=test#copy'; },
+    j => { j.direction.placeCheck.mapsChecked = 'false'; },
+    j => { j.direction.placeCheck.currentTenantConfirmed = 'true'; },
+    j => { j.industry = 'marine'; },
+    j => { j.industry = 'marine'; j.triage = 'light'; },
+    j => { j.direction.modernReferences.visualReferences[1] = j.direction.modernReferences.visualReferences[0]; },
+  ];
+  const results = cases.map(change => {
+    const job = heavyJob();
+    change(job);
+    return checkDirection(job).ok;
+  });
+  assert.deepEqual(results, cases.map(() => false));
+  const job = heavyJob();
+  job.direction.sources[1].url = 'https://example.test/report?edition=second';
+  assert.deepEqual(checkDirection(job).failures, []);
+});

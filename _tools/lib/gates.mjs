@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadAllEvidence } from './evidence.mjs';
 import { verifyReceipt } from './verify.mjs';
-import { getRequiredResearchFields } from './research-profiles.mjs';
+import { getRequiredResearchFields, getResearchProfile } from './research-profiles.mjs';
 
 const PLACE_INDUSTRIES = new Set(['place', 'hospitality', 'retail']);
 const TOOL_INDUSTRIES = new Set(['trade', 'mobile-ios', 'mobile-android', 'mobile', 'saas']);
@@ -66,9 +66,28 @@ function resolveTriage(job) {
   return String(raw).trim().toLowerCase();
 }
 
+function evidenceKey(source) {
+  const url = typeof source === 'string' ? source : source?.url;
+  if (typeof url === 'string' && url.trim()) {
+    try {
+      const u = new URL(url);
+      if (!['http:', 'https:'].includes(u.protocol)) return '';
+      for (const key of [...u.searchParams.keys()]) {
+        if (/^(utm_|gclid$|fbclid$)/i.test(key)) u.searchParams.delete(key);
+      }
+      u.searchParams.sort();
+      return u.host.replace(/^www\./, '') + u.pathname.replace(/\/+$/, '') + u.search;
+    } catch {
+      return typeof source === 'string' ? source.trim().toLowerCase() : '';
+    }
+  }
+  return typeof source?.file === 'string' && source.file.trim() ? path.resolve(source.file.trim()) : '';
+}
+
 function validateSources(sources, minRequired, failures) {
-  if (sources.length < minRequired) {
-    failures.push(`At least ${minRequired} dated primary source${minRequired === 1 ? ' is' : 's are'} required in direction.sources.`);
+  const distinct = new Set(sources.filter(s => s?.status !== 'assumed').map(evidenceKey).filter(Boolean));
+  if (distinct.size < minRequired) {
+    failures.push(`At least ${minRequired} distinct dated primary source${minRequired === 1 ? ' is' : 's are'} required in direction.sources.`);
   }
   for (let i = 0; i < sources.length; i++) {
     const s = sources[i];
@@ -76,7 +95,7 @@ function validateSources(sources, minRequired, failures) {
       failures.push(`direction.sources[${i}] must be an object.`);
       continue;
     }
-    if (!s.url && !s.file) failures.push(`direction.sources[${i}] missing url or file link.`);
+    if (!evidenceKey(s)) failures.push(`direction.sources[${i}] missing url or file link.`);
     if (!s.observedAt) failures.push(`direction.sources[${i}] missing observedAt date.`);
     if (!s.observation || String(s.observation).trim().length < 10) {
       failures.push(`direction.sources[${i}] missing concrete observation.`);
@@ -131,7 +150,7 @@ function validateUnfamiliarResearch(u, failures) {
   const sourcesChecked = Array.isArray(u.primarySourcesChecked)
     ? u.primarySourcesChecked.filter((s) => (typeof s === 'string' ? s.trim().length >= 6 : Boolean(s && typeof s === 'object' && Object.keys(s).length > 0)))
     : [];
-  if (sourcesChecked.length < 2) {
+  if (new Set(sourcesChecked.map(evidenceKey).filter(Boolean)).size < 2) {
     failures.push('Safeguard 2: direction.unfamiliarResearch.primarySourcesChecked requires at least 2 concrete primary sources.');
   }
   const conventions = Array.isArray(u.conventionsLearned)
@@ -208,18 +227,18 @@ function validateModernReferences(mr, failures) {
     return;
   }
   const scraped = Array.isArray(mr.scrapedLeaders) ? mr.scrapedLeaders : [];
-  if (scraped.length < 2) {
-    failures.push('Safeguard 8: direction.modernReferences.scrapedLeaders requires >=2 live benchmarked niche leaders.');
+  if (new Set(scraped.map(s => evidenceKey({ url: s?.url })).filter(Boolean)).size < 2) {
+    failures.push('Safeguard 8: direction.modernReferences.scrapedLeaders requires >=2 distinct live benchmarked niche leaders.');
   }
   for (let i = 0; i < scraped.length; i++) {
     const s = scraped[i] || {};
-    if (!s.url || String(s.url).trim().length < 8) failures.push(`Safeguard 8: scrapedLeaders[${i}].url is required.`);
+    if (!evidenceKey({ url: s.url })) failures.push(`Safeguard 8: scrapedLeaders[${i}].url is required.`);
     if (!s.typographyObserved || String(s.typographyObserved).trim().length < 8) failures.push(`Safeguard 8: scrapedLeaders[${i}].typographyObserved is required.`);
     if (!s.whyItWorks || String(s.whyItWorks).trim().length < 12) failures.push(`Safeguard 8: scrapedLeaders[${i}].whyItWorks must explain why the site works (>=12 chars).`);
     if (!s.whatNotToCopy || String(s.whatNotToCopy).trim().length < 8) failures.push(`Safeguard 8: scrapedLeaders[${i}].whatNotToCopy must state what not to copy.`);
   }
   const visuals = Array.isArray(mr.visualReferences) ? mr.visualReferences : [];
-  if (visuals.length < 2) {
+  if (new Set(visuals.map(v => String(v?.source).trim().toLowerCase() + ':' + evidenceKey(v?.titleOrQuery))).size < 2) {
     failures.push('Safeguard 8: direction.modernReferences.visualReferences requires >=2 inspected visual references (local design library, Mobbin MCP, modern galleries, or open-ui recordings).');
   }
   for (let i = 0; i < visuals.length; i++) {
@@ -245,18 +264,18 @@ function validateModernReferences(mr, failures) {
 
 function validatePlaceCheck(p, failures) {
   const pc = p || {};
-  if (!pc.mapsChecked) failures.push('Place-based brief requires Google Maps verification (placeCheck.mapsChecked = true).');
-  if (!pc.satelliteChecked) failures.push('Place-based brief requires satellite context check (placeCheck.satelliteChecked = true).');
-  if (!pc.streetViewDate || !pc.currentTenantConfirmed) {
+  if (pc.mapsChecked !== true) failures.push('Place-based brief requires Google Maps verification (placeCheck.mapsChecked = true).');
+  if (pc.satelliteChecked !== true) failures.push('Place-based brief requires satellite context check (placeCheck.satelliteChecked = true).');
+  if (typeof pc.streetViewDate !== 'string' || !pc.streetViewDate.trim() || pc.currentTenantConfirmed !== true) {
     failures.push('Place-based brief requires Street View capture date and current-tenant verification (reject stale pre-renovation views).');
   }
-  if (!pc.entranceObserved && !pc.entranceGapDisclosed) {
+  if (pc.entranceObserved !== true && pc.entranceGapDisclosed !== true) {
     failures.push('Place-based brief must verify the actual entrance OR explicitly disclose the missing entrance photo gap.');
   }
-  if (!pc.interiorObserved && !pc.interiorGapDisclosed) {
+  if (pc.interiorObserved !== true && pc.interiorGapDisclosed !== true) {
     failures.push('Place-based brief must verify the real interior/atmosphere OR explicitly disclose the gap.');
   }
-  if (!pc.offeringsAndHoursVerified && !pc.conflictDisclosed) {
+  if (pc.offeringsAndHoursVerified !== true && pc.conflictDisclosed !== true) {
     failures.push('Place-based brief must verify real offerings, prices, and hours against primary owner sources (or disclose conflicts).');
   }
 }
@@ -300,16 +319,16 @@ export function checkDirection(job, { evidenceDir } = {}) {
   }
 
   const d = job.direction || {};
-  const industry = String(job.industry || d.industry || '').toLowerCase();
+  const industry = getResearchProfile(job.industry || d.industry).id;
   const sources = Array.isArray(d.sources) ? d.sources : [];
   const competitors = Array.isArray(d.competitors) ? d.competitors : [];
   const applied = Array.isArray(d.appliedLessons) ? d.appliedLessons : [];
 
   // Guardrails that apply across every triage level
-  if (d.placeCheck?.stockUsedAsPlaceProof === true) {
+  if (d.placeCheck && d.placeCheck.stockUsedAsPlaceProof !== false) {
     failures.push('Stock or AI imagery may NEVER be used as proof of a real storefront, entrance, or interior.');
   }
-  if (d.toolCheck?.unverifiedAutomationPromised === true) {
+  if (d.toolCheck && d.toolCheck.unverifiedAutomationPromised !== false) {
     failures.push('Unsupported automation (auto-charge, silent sync, background SMS) cannot be promised without verified capability.');
   }
 
