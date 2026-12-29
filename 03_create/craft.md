@@ -1,0 +1,106 @@
+# Creation Craft — From Verified Direction to Buildable Screens
+
+Enter this stage ONLY after `node _tools/mira.mjs check-direction <job.json>` passes with zero blocking gaps (or after `Light`/`Tweak` triage scope is locked).
+
+## 1. Logo & Identity First (When Creating or Refreshing a Brand)
+
+Existing brands keep their established marks unless a rebrand is requested. For a new brand, complete the mark before designing screens:
+1. **Direction Sheet first:** Anchor the mark in the verified Stage 0 place/culture/competitor truth and a concrete **Brand Noun List** (discard first-tier category cliches).
+2. **Earn the symbol:** Decide deliberately between Wordmark, Monogram, Pictorial/Abstract Symbol, or Flexible System — a symbol must earn its place over pure typography.
+3. **Prove in pure 1-color black first:** No gradients, shadows, glow, or effects until the silhouette reads cleanly at **16px** (favicon/tab), **24–32px** (nav bar), and **400px** (hero/signage), passes the **doodle/memory test** (Haviv: Appropriate -> Distinctive -> Simple), and maintains thick-line durability (Draplin).
+4. **Stress-test across real scenarios:** Ship an inline `currentColor` SVG lockup family (primary horizontal, stacked, compact/icon) verified on dark, light, phone screen, and at least one real-world object/signage scenario.
+5. **Derive the visual system from the mark & photography:** Palette, typography, grid rhythm, and motion verb flow naturally from the mark and verified world photography — never bolted on afterward.
+
+## 2. Safeguard 4 — Challenge Your Own Creative Direction (Three Distinct Roughs)
+
+For `Heavy` triage builds, produce **three rough first screens in separate, isolated contexts** before building the final site or app. Directions must diverge on **5 Behavioural Divergence Axes** *(from `Owl-Listener/designer-skills`)* — not just paint:
+1. **Sequence:** Order in which information, proof, and action appear.
+2. **Unit of interaction:** Full-item focus, side-by-side comparison, step-by-step flow, or live canvas.
+3. **Division of labour:** What the page/system auto-fills or calculates vs. what the user configures.
+4. **Entry point:** Door/place first, direct tool/search first, live sample first, or narrative problem first.
+5. **Commitment point:** Where the user commits (browse -> reserve, test -> save, configure -> checkout).
+
+Strip color, custom fonts, and photography for the **grayscale structural skeleton check**:
+- **Hard rule:** Two concepts with the same user steps in the same order or the same layout skeleton are **ONE direction** — kill one and redraw from a different structural and behavioural thesis.
+- **Mandatory self-challenge (`weakness` per rough):** Every one of the 3 rough directions MUST record its own concrete **`weakness`** (how it breaks down, hides critical proof, slows a rushed visitor, or introduces friction). Never present three roughs as equally flawless.
+- **Mandatory selection & subtraction pass:** The winning choice MUST record both:
+  - `whyItWinsAgainstObjectives` — specifically how it outperforms the other two against Safeguard 1's objectives and Safeguard 2's domain research, AND
+  - **`whatWasRemoved`** — an explicit **subtraction pass** naming everything cut out (redundant cards, vanity widgets, decorative chrome, extra steps) so the chosen screen stays focused.
+- Compare against past designs (never repeat the same skeleton twice in a row). Combine elements only when one unifying idea makes both clearer.
+
+## 3. Universal UI, Typography, Color & Media Craft
+
+Run `node _tools/mira.mjs select --stage create --industry <industry> --topics layout,typography,color,imagery,interaction,motion,accessibility` for verified master rules tied to this build.
+
+### Layout & Hierarchy
+- **One focal point per viewport**, at most one filled primary CTA per view; hierarchy must survive blur and grayscale checks.
+- **Space groups first:** Outer gap between groups `>= 2x` inner gap within a group; boxes size cleanly to their content; nested radii obey `outer = inner + padding`.
+- **Varied section rhythm:** Every section gets the layout its real content demands — never stack repeating identical card grids down the page.
+- **Design viewports separately:** Craft **320px** (reflow), **390px** (mobile-first primary), and **1440px** (desktop) deliberately — mobile is never a squished desktop page.
+
+### Niche Typography, Contemporary Era & Multi-Font Canvas Blending
+- **Contemporary 2026 bar first:** Unless the brief explicitly asks for vintage, historical, or print-revival styling, anchor typography, surface depth, and control geometry in your live scraped niche leaders, Mobbin screens, and modern design library references — never slip into antique/Victorian serif-and-brass defaults from classic poster talks.
+- Match typeface skeleton (Dynamic / Rational / Geometric) to the niche's world — never default to generic monocultures (`Inter + Roboto`, `Poppins + Montserrat`).
+- Use stack-matched UI & motion libraries from `cards/14.md` (`shadcn`/`@react-bits`/`base-ui`/`motion`/`NumberFlow` on React; `transitions.dev`/vanilla `GSAP`/lean CSS-JS ports on plain HTML) rather than clunky hand-hacked widgets.
+- Blend multiple fonts like a **map legend** (Hoefler): every voice owns one clear functional job (display/editorial, body/UI, tabular numerals/meta), unified either by shared skeleton or deliberate high contrast with optical x-height matching (`size-adjust` / `+-1-2px`).
+- Enforce legibility minimums: `>= 16px` mobile body & inputs (prevents iOS auto-zoom), `45-75ch` desktop measure, body line-height `1.45-1.6`, display `1.0-1.15`, `font-variant-numeric: tabular-nums` on times/prices/tables, open-aperture check (`esca`, `Il1`, `0O`, `dbqp`).
+- **Normal-case micro labels:** Keep group/meta labels normal-case or clean structural tags at `0` tracking — never spaced-out uppercase eyebrows.
+
+### Color, Contrast & Real Photography
+- Use OKLCH/HCT 60-30-10 discipline derived from verified subject photography and physical materials; dark-mode surfaces lighten as elevation rises.
+- **Measured contrast (never rounded up):** `>= 4.5:1` for body/small text, `>= 3.0:1` for large text and UI boundaries/focus rings, verified in every supported theme.
+- **Photography & atmosphere:** For hospitality, venues, food, craft, or physical products, real high-resolution photography (or explicitly labelled art-directed scenes when conceptual) is mandatory. Unify color temperature, pair with smooth multi-stop easing scrims (never flat muddy grey overlays) so overlaid type clears `>= 4.5:1`–`6:1`.
+
+### Interactions, Motion & Platform Craft
+- **Frequency-of-use speed law:** `0ms` on 100+/day keyboard/nav actions; `150-200ms` small UI feedback; `200-280ms` dialogs; `< 450ms` large sheets; `ease-out` / critically damped springs (never `ease-in`, never `scale(0)` entrances).
+- **Tactile controls:** `:active` `scale(0.97)`, `@media (hover: hover) and (pointer: fine)` touch-safe hovers, `2px` visible `:focus-visible` outline (`0ms`, Forced Colours safe), `>= 44x44px` touch targets (`>= 24x24px` WCAG 2.2 minimum) with safe spacing.
+- **Every interactive state real and tested:** hover, focus, active, loading (fixed button width, delayed spinner), empty, error (human fixable message), done, and Undo/confirm on destructive actions. Respect `prefers-reduced-motion`.
+- **Platform fidelity:** Native iOS (bottom-third Tab Bar 3–5 items, Safe Areas, detent sheets, Dynamic Type, springs); Native Android (Material 3 Expressive Spatial vs Effects springs, HCT `surfaceContainerLowest..Highest`, predictive back); Three.js/WebGL ONLY when interactive 3D/shader state earns the GPU budget (`dpr <= 2`, HDR IBL, tone mapping, clean `.dispose()`, zero WebGL on ordinary editorial/SaaS pages).
+
+## 4. Per-Project `DESIGN.md` & 3-Tier OKLCH Token Handoff
+
+Never leave a project with only throwaway `job.json` notes. Before handing off to Dev or finishing `03_create/`:
+- Prepare [the project palette](../_tools/TOKENS.md). The first command includes tokens. Use the second alone for color-only work.
+- Emit a durable **`DESIGN.md`** and **3-tier OKLCH DTCG token files** (`tokens.css` + `tokens.json` covering primitive, semantic, and component layers with `omitted:` reasons and `@components/*.html` references where applicable):
+  ```bash
+  node _tools/mira.mjs emit-design-md ../project/palette.json --out ../project
+  node _tools/mira.mjs build-tokens ../project/palette.json --out ../project
+  ```
+- Future turns and downstream engineers must consume `DESIGN.md` and `tokens.css` / `tokens.json` so later screens never drift back into AI slop.
+
+## 5. Scoped Post-Build Steering Modes *(from `pbakaus/impeccable`)*
+
+When refining an already-built screen, pick one surgical steering mode rather than mutating unrelated sections:
+1. **`bolder`** — *"Scope is sovereign"*: amplify ONLY the designated focal moment; never touch neighboring sections or invent unapproved color/font/radius tokens.
+2. **`quieter`** — Dial back chrome noise without collapsing into flat grey: step heavy weights down, trim saturation slightly, tighten motion travel, and replace `#888` grey on color with a darker hue shade.
+3. **`distill`** — Subtractive edit: remove nested cards, card wrappers around plain prose, redundant badges, modal detours where inline edits work, and dead CSS variants.
+4. **`polish`** — Strict 5-tier defect triage without changing direction:
+   1. Broken/blocked tasks & data loss
+   2. Missing interactive/error/empty states
+   3. Flow, hierarchy, or token drift
+   4. Visual alignment, spacing, and motion polish
+   5. Dead code and CSS cleanup
+
+## 6. Non-Negotiable Slop Bans (Owner Rules & 2nd-Gen Tells)
+
+Never ship:
+- Small spaced-out uppercase eyebrows above headings (`letter-spacing > 0.03em`).
+- Decorative `01 / 02 / 03` section numbers, empty status pills/badges, or pulsing dots.
+- One-sided colored accent stripes on rounded cards (`side-tab`), default 3-column icon-card grids, purple/indigo/cyan AI gradients, or gratuitous glassmorphism/glow.
+- Flat single-color hero block + giant headline + thin-line list template, OR the **2026 "white card + tinted icon tile + Inter"** SaaS default, OR `#F4F1EA` + `#D97757` cream/terracotta defaults.
+- **2nd-gen AI copy & punctuation tells:** `'A · B · C'` middle-dot strings, `'WORD — fragment'` headlines, `'→'` appended to CTAs, `LABEL // YEAR` headers, default LLM persona/brand cast (`Priya`, `Marcus`, `Kestrel`, `Halcyon`, `Lumen`), invented artisanal specifics (`"Batch No. 047"`, fake uptime/latency cards), or self-virtue filler (`"honest"`, `"quietly"`, `"intentional"`).
+- Random colors/props disconnected from the subject's world, file paths, code identifiers, or internal agent jargon on customer-facing screens.
+
+## 7. Handoff & Creation Gate
+
+Record all build artifacts, viewport screenshots (`320`, `390-first`, `390`, `1440-first`, `1440`, `1440-stripped`), verified contrast ratios, interaction states, `whyItWinsAgainstObjectives`, `whatWasRemoved`, and `DESIGN.md` / token paths in `job.json`, then run verification and the creation gate:
+```bash
+node _tools/mira.mjs lint-copy ../project/dist
+node _tools/mira.mjs verify ../project/dist --browser --receipt ../proof.json
+node _tools/mira.mjs check-creation <path-to-private-job.json>
+```
+Pass `verify` and `check-creation` before handing off to `04_review/`.
+
+For a web build, record absolute paths in `creation.receiptPath` (the receipt outside the target) and `creation.targetFiles` (the local build). Set `creation.slopFlags.verified` only after inspecting the results.
+
+Use absolute paths in `creation.designMdPath`, `tokensCssPath` and `tokensJsonPath`. Store each named view above as a separate PNG at CSS pixel width in `creation.screenshots.light` and `creation.screenshots.dark` (for example `creation.screenshots.light["390-first"]`). Set `creation.darkModeSupported` to `false` only for a single light theme. Include the 768px overflow measurement and the retry state.

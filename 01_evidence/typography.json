@@ -1,0 +1,1066 @@
+[
+  {
+    "id": "sscKhCjc9ZI",
+    "title": "Matthew Carter — Over the top",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "19:18",
+        "when": "Emphasis disappears in an old-style serif paragraph.",
+        "do": "Compare a sloped roman with a cursive italic whose letterforms change shape.",
+        "check": "The emphasized word stands out mid-sentence without a weight change."
+      },
+      {
+        "topic": "typography",
+        "at": "24:13",
+        "when": "A dense text block needs less height.",
+        "do": "Keep full ascenders and descenders in prose. Reserve shortened forms for a compact display stack.",
+        "check": "Read several lines together and check that word outlines remain distinct."
+      },
+      {
+        "topic": "typography",
+        "at": "29:32",
+        "when": "Two faces look equally clear in a large specimen.",
+        "do": "Cover the bottom half of a lowercase line at reading size and compare its upper contours.",
+        "check": "Readers can still distinguish words containing c, e and o."
+      },
+      {
+        "topic": "typography",
+        "at": "38:36",
+        "when": "A script headline wraps to a second line.",
+        "do": "Adjust leading or choose alternate glyphs where lower loops meet rising strokes.",
+        "check": "A g directly above an h clears the stroke below at every wrap."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All four supported. Carter explains that slanted romans failed specifically as emphasis inside roman text (about 21:10), that removing descenders and ascenders saved space but cost legibility, that upper halves of letters carry more recognition, and that a g and h collide in an early French script. Slides show the italic grids, the compacted old/new setting comparison and the script specimen."
+    }
+  },
+  {
+    "id": "xjxyEwjG2Es",
+    "title": "Matthew Carter — My life in typefaces",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "0:37",
+        "when": "A display word has a hole under a capital.",
+        "do": "Kern the offending pair locally, starting with combinations like Te.",
+        "check": "The space beneath the overhang matches the rhythm of the rest of the word."
+      },
+      {
+        "topic": "typography",
+        "at": "5:39",
+        "when": "A directory or price list packs numbers into narrow columns.",
+        "do": "Compare the numerals with Bell Centennial at output size. Favor open forms and joints that tolerate ink spread.",
+        "check": "Digits 3, 5, 6, 8 and 9 stay distinct in the printed column."
+      },
+      {
+        "topic": "typography",
+        "at": "11:17",
+        "when": "A serif or italic must work on a coarse screen.",
+        "do": "Inspect curved letters and diagonal stems on the target pixel grid, as in the Georgia italic study.",
+        "check": "An O stays balanced and the two stems of an italic h step evenly."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "All supported. A still shows a kerning note on the Te gap; the Bell Centennial and Helvetica numerals are compared on screen (explained about 7:20). Lesson 3 starts at the coarse-screen discussion, but its O and Georgia italic h examples come at about 12:37 and 13:58; 12:37 would be a tighter timestamp."
+    }
+  },
+  {
+    "id": "jBTf0ZGYjU0",
+    "title": "Tobias Frere-Jones — Text and Type",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "accessibility",
+        "at": "3:42",
+        "when": "Small labels lose definition when rendered.",
+        "do": "Compare open and closed letterforms on the actual screen, especially c and o, capital I and lowercase l.",
+        "check": "A reader can identify each character without guessing from context."
+      },
+      {
+        "topic": "typography",
+        "at": "7:21",
+        "when": "A small font depends on hinting to stay legible.",
+        "do": "Compare hinted and unhinted samples. Change the face if its underlying openings are too narrow.",
+        "check": "The dot of i stays separate and the joint of k stays clear across renderers."
+      },
+      {
+        "topic": "typography",
+        "at": "16:51",
+        "when": "Headlines and tiny captions must belong to one identity.",
+        "do": "Pair a standard cut with its optical micro cut, as in Mallory. Look for wider letters, taller lowercase forms and looser spacing.",
+        "check": "The caption survives at final size while retaining the heading’s characteristic shapes."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "All supported. The talk covers closed c shapes filling in, capital I versus l confusion, hinting that restores the i dot and k joint but cannot open narrow shapes, and the Mallory small-size cut with wider, looser, taller lowercase. Stills show the pixel enlargements, the hinted pair and the Standard/MicroPlus table."
+    }
+  },
+  {
+    "id": "jWCUeBYapkI",
+    "title": "Erik Spiekermann — Type Over Time",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "branding",
+        "at": "7:22",
+        "when": "A brand must signal a handmade or industrial process.",
+        "do": "Compare subtly irregular letterpress edges with precise outlines on the same label.",
+        "check": "The stroke texture fits how the product is actually made."
+      },
+      {
+        "topic": "layout",
+        "at": "20:16",
+        "when": "A layout looks generic despite polished individual elements.",
+        "do": "Squint at the whole page and compare its pattern of type and space with examples from the intended niche.",
+        "check": "A viewer can identify the category before reading the copy."
+      },
+      {
+        "topic": "typography",
+        "at": "34:51",
+        "when": "A heading barely fits and loses hierarchy as it shrinks.",
+        "do": "Shorten the line or choose a clearly contrasting size or face before squeezing letter widths.",
+        "check": "The heading remains distinct from the next level at viewing distance."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "1, 3 and 4 supported: wobbly outlines tied to letterpress wear and home-made products, half-closed eyes recognising a newspaper or pack before reading, and wood type forcing a rewrite or a clearly different size or face. Hold 2: at 15:52 the topic is Officina's origin as a correspondence face; serif, sans and magazine use appear only from about 18:33, and I found no basis for aligning lowercase heights or comparing stroke rhythm."
+    }
+  },
+  {
+    "id": "9IjgyPoYbOY",
+    "title": "Erik Spiekermann — Typomaniac",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "branding",
+        "at": "5:36",
+        "when": "A small app header spends scarce space on repeated logos.",
+        "do": "Test a distinctive face and brand color together, as in the VW booking screens.",
+        "check": "Cover the logo and ask which brand the screen belongs to."
+      },
+      {
+        "topic": "branding",
+        "at": "12:06",
+        "when": "One event series spans several music scenes.",
+        "do": "Let each poster borrow lettering and composition from its own genre, as in the Red Bull Music Academy series.",
+        "check": "The posters suggest different audiences while each still identifies the event series."
+      },
+      {
+        "topic": "typography",
+        "at": "17:37",
+        "when": "A condensed brand face struggles on mobile.",
+        "do": "Try a broader screen cut with sturdy strokes, a distinct i and a curved foot on l.",
+        "check": "Small text stays readable on the handset without relying on oversized labels."
+      },
+      {
+        "topic": "typography",
+        "at": "23:21",
+        "when": "A broadcast layout needs a warmer secondary voice.",
+        "do": "Pair the clean sans with proportional typewriter serif badges and echo their slight asymmetry in the icons.",
+        "check": "Badges and icons feel related while headlines retain priority."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. Stills show the VW booking screens, contrasting music posters and the orange broadcast icons. The wider screen cut is discussed at 17:37; the details on i and l come later, about 20:49. Asymmetry carried from the typewriter-style face into icons is explained about 24:54."
+    }
+  },
+  {
+    "id": "4GL3CwKYZcc",
+    "title": "TDC Type Legends — Erik Spiekermann",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "handoff",
+        "at": "3:03",
+        "when": "Several people will extend a visual identity.",
+        "do": "Document each type role with size, spacing and weight, then apply it to a second screen.",
+        "check": "Another designer can reproduce the hierarchy without inventing a style."
+      },
+      {
+        "topic": "branding",
+        "at": "5:24",
+        "when": "A brand needs a repeatable visual idea.",
+        "do": "Translate a property of the product into a simple shape and color relationship, as FontShop did with digital on/off squares.",
+        "check": "The same idea is visible in a small title card and a larger pattern."
+      },
+      {
+        "topic": "typography",
+        "at": "7:51",
+        "when": "A campaign and a long publication share a subject.",
+        "do": "Give the campaign a culturally specific display voice and keep the reading face steady through the publication.",
+        "check": "The cover signals the subject and successive pages preserve a consistent reading rhythm."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "1 rests on his account of writing guidelines for other designers; the listed size, spacing and weight fields are a practical extension. 2 is directly supported by the on/off light idea turned into black and yellow squares, and a still shows a yellow pattern piece. 3 is a looser application of his contrast between steady book type and varied selling type, plus type as a cultural signal; keep it as a test, not a reported case study."
+    }
+  },
+  {
+    "id": "YK0imCcQziE",
+    "title": "Tobias Frere-Jones — Library Travelogue",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "2:52",
+        "when": "A project needs a credible sense of place or period.",
+        "do": "Compare local specimens from that period and identify the joints, curves and spacing that recur.",
+        "check": "The choice can be traced to a specimen without relying on a regional cliché."
+      },
+      {
+        "topic": "testing",
+        "at": "17:12",
+        "when": "A font pairing has only been tested in Latin filler.",
+        "do": "Set real names, prices and paragraphs in the target languages. Include W, Y and J where relevant.",
+        "check": "All required glyphs render and unfamiliar combinations keep their spacing."
+      },
+      {
+        "topic": "layout",
+        "at": "23:00",
+        "when": "Several faces must share a dense page.",
+        "do": "Study an actual timetable, bill or classified page and map each change of face to a task.",
+        "check": "A reader can find a destination, item or price without reading every line."
+      },
+      {
+        "topic": "typography",
+        "at": "24:56",
+        "when": "A title uses sharp diagonals or overhanging capitals.",
+        "do": "Inspect PA, AV, LT and AT at final scale. Correct individual gaps before tightening the line.",
+        "check": "No pair leaves a conspicuous hole or touches its neighbor."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. Specimens are described as carrying place and period, and stereotypes are avoided on purpose. At 17:12 the talk covers local alphabets and then multilingual samples; the specific point that Latin hides W, Y and J is at about 22:02. Mixed-face classifieds and timetables, and gaps in PA, AV, LT and AT, match their timestamps. Stills show the timetable and specimens."
+    }
+  },
+  {
+    "id": "dfbC_r76V1o",
+    "title": "Tobias Frere-Jones — In Letters We Trust",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "13:20",
+        "when": "An unusual glyph may be mistaken for a sibling.",
+        "do": "Set G variants, 0/O and italic h/b side by side at the smallest intended size.",
+        "check": "Each character is identifiable without the rest of the word."
+      },
+      {
+        "topic": "ux",
+        "at": "28:21",
+        "when": "A technically polished artifact feels unfamiliar.",
+        "do": "Compare its type density and proportions with examples of the expected genre, as in the newspaper-like banknote.",
+        "check": "A viewer names the intended kind of document before reading its details."
+      },
+      {
+        "topic": "accessibility",
+        "at": "38:05",
+        "when": "A misread number would change a transaction or identifier.",
+        "do": "Choose clearly different digit structures and add a second reading in words where useful.",
+        "check": "A reader can distinguish 3/8 and 5/6 and cross-check the number against the label."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "2 is supported by the Maryland bill traps where near-twin letters pass unnoticed; the G, zero/O and italic h/b examples follow at about 15:00, 16:05 and 18:00, so 15:00 is a better anchor. 3 matches the banknote that looked like newsprint. 4 is supported by digits built to resist alteration and by spelled-out digits (about 39:48), though the source concern is tampering more than misreading. Hold 1: the opposing slants on the Pennsylvania bill were a counterfeit defence that made the line harder to copy, not a way to give voices separate roles or make issuer and value clear."
+    }
+  },
+  {
+    "id": "3nffF8xHe6A",
+    "title": "Ellen Lupton — How Posters Work",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "6:00",
+        "when": "A product poster has several competing subjects.",
+        "do": "Try one flat object and a short, bold name, following the Bosch spark plug example.",
+        "check": "The product and name remain the first two things seen at thumbnail size."
+      },
+      {
+        "topic": "imagery",
+        "at": "8:34",
+        "when": "A hero image feels static despite an active subject.",
+        "do": "Compare level and tilted versions of the same object, as in the water glass poster.",
+        "check": "The diagonal suggests an action and carries the eye toward the message."
+      },
+      {
+        "topic": "layout",
+        "at": "14:18",
+        "when": "A series contains designs of unequal heights.",
+        "do": "Align the visual centers of dominant circles or empty spaces across the row.",
+        "check": "The repeated forms sit on one apparent line even where the outer edges differ."
+      },
+      {
+        "topic": "color",
+        "at": "17:30",
+        "when": "A poster calls for psychedelic color.",
+        "do": "Confine equal-value vibrating colors to expressive areas and separate the values behind essential copy.",
+        "check": "Dates and locations stay clear when the poster is viewed in grayscale."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. Stills show the Bosch poster, the tilted glass with diagonal arrows and the gallery row with a line through the circle centres. The alignment method itself is explained at about 16:10. For 4, vibrating equal-value colour is taught directly; protecting dates and places with separated values is a sensible practical addition."
+    }
+  },
+  {
+    "id": "KUqtEJ9U-e8",
+    "title": "Jonathan Hoefler — Uncharacteristic Characters",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "3:25",
+        "when": "Personal material also has a practical job, such as a wedding map.",
+        "do": "Compare formal type, calligraphy and informal lettering against the sender’s tone.",
+        "check": "Guests can read every place name and recognize the sender’s voice."
+      },
+      {
+        "topic": "typography",
+        "at": "15:40",
+        "when": "A composition mixes serif, sans, script and display forms.",
+        "do": "Find a shared drawing habit, such as Inkwell’s inclined serifs, that can tie the styles together.",
+        "check": "Point to the same structural detail across otherwise different styles."
+      },
+      {
+        "topic": "copy",
+        "at": "23:37",
+        "when": "A sentence needs emphasis.",
+        "do": "Move the italic stress across the sentence and read each version aloud.",
+        "check": "The stressed word conveys the intended meaning."
+      },
+      {
+        "topic": "ux",
+        "at": "25:09",
+        "when": "Articles, revisions, comments and controls blur together.",
+        "do": "Give each layer a stable typographic role, as in the proposed Wikipedia redesign.",
+        "check": "Readers can locate commentary and navigation without confusing either with the article."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. The wedding map tone problem, styles united by one hand and tool, moving italics changing meaning, and separate Wikipedia voices each match the captions. Stills show the inclined-serif motif, the six stressed sentences and the Articles/Past Versions/Commentary styles."
+    }
+  },
+  {
+    "id": "5F-O4BY2i14",
+    "title": "Ellen Lupton — Design is Storytelling",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "16:35",
+        "when": "Every section of a long page demands equal attention.",
+        "do": "Map the moments of peak intensity, then surround them with quieter sections and open space.",
+        "check": "A thumbnail strip shows distinct peaks and pauses along the scroll."
+      },
+      {
+        "topic": "spatial",
+        "at": "18:13",
+        "when": "Symmetric focal points leave visitors unsure where to go.",
+        "do": "Stagger the next point of interest as in the offset gallery doorways.",
+        "check": "A visitor can point out the next stop from each position."
+      },
+      {
+        "topic": "typography",
+        "at": "31:55",
+        "when": "Display type must suggest sound.",
+        "do": "Test size for loudness and sharp versus rounded contours for pitch, changing one property at a time.",
+        "check": "A viewer can distinguish the louder and higher-pitched versions without hearing audio."
+      },
+      {
+        "topic": "branding",
+        "at": "39:45",
+        "when": "Similar products differ mainly in flavor or aroma.",
+        "do": "Coordinate the name, palette and package silhouette using the intended sensory association.",
+        "check": "The variants remain distinguishable when the smallest label text is hidden."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. Captions cover spacing emotional peaks, staggered gallery doorways, size for loudness with sharpness for pitch, and words plus colour evoking taste. The silhouette part of 4 comes from the scented-bottle discussion at about 28:02, not 39:45. Stills show the hot-spot map, doorway plans, shape grid, bottles and jelly beans."
+    }
+  },
+  {
+    "id": "8ZIAoRN4R3g",
+    "title": "Ellen Lupton — Type on Screen",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "1:26",
+        "when": "A screen uses color, weight or underlining for decoration.",
+        "do": "Assign every treatment a consistent action, state or structural role.",
+        "check": "Ask which words are clickable and compare predictions with the actual targets."
+      },
+      {
+        "topic": "typography",
+        "at": "4:48",
+        "when": "A reading interface also needs wayfinding.",
+        "do": "Set prose in a sturdy screen serif and use a compact technical sans such as DIN for navigation.",
+        "check": "The reader can pick out controls without losing their place in the prose."
+      },
+      {
+        "topic": "interaction",
+        "at": "15:46",
+        "when": "Footnotes crowd a narrow reading column.",
+        "do": "Let readers reveal a note beside its reference, as in the web edition of the Decameron.",
+        "check": "Open and close a note on a phone and resume at the same sentence."
+      },
+      {
+        "topic": "typography",
+        "at": "35:00",
+        "when": "A toolbar pairs icons with labels.",
+        "do": "Match the symbols’ apparent stroke weight and width to the companion type at final size.",
+        "check": "Neither the icon nor its label looks faded or disproportionately heavy."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. Every on-screen distinction is said to imply an action; sturdy slab serifs suit reading while DIN suits wayfinding; the web book hides and reveals reference material; symbol fonts match text weight and width. A still shows the Decameron page with a side note. The phone check in 3 is a practical extension."
+    }
+  },
+  {
+    "id": "9YcSdkUzok8",
+    "title": "Ellen Lupton — Storytelling and Visual Design",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "5:42",
+        "when": "A first view exposes too many actions.",
+        "do": "Try grouping the core steps into three short verb-led prompts and move secondary actions into overflow.",
+        "check": "New users can name the sequence and still find an occasional action."
+      },
+      {
+        "topic": "layout",
+        "at": "14:42",
+        "when": "The page must support a guided story or open browsing.",
+        "do": "Use a single column for a sequence and a branching grid for independent topics. Add a shortcut for a frequent destination.",
+        "check": "Readers can follow the sequence and returning users can reach their destination directly."
+      },
+      {
+        "topic": "copy",
+        "at": "17:12",
+        "when": "A user worries about an error after submitting an order.",
+        "do": "If edits are supported, state how to correct the order and when the window closes.",
+        "check": "The confirmation’s deadline matches the actual edit period."
+      },
+      {
+        "topic": "ux",
+        "at": "19:02",
+        "when": "A service requires an unexplained wait.",
+        "do": "Show the current stage, why it takes time and a credible estimate when one exists.",
+        "check": "The person waiting can say what happens next without asking for help."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. Stills show the three-step ordering sign, the labyrinth/maze layouts, the order-correction notice and the emergency department wait signage. Hidden options behind an overflow control are mentioned at about 7:42, and the timed correction window falls at about 18:00 to 18:36."
+    }
+  },
+  {
+    "id": "5RBbTHhZY7c",
+    "title": "Jessica Hische — Finding Yourself, Over and Over Again",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "critique",
+        "at": "26:12",
+        "when": "Feedback on a wordmark is subjective.",
+        "do": "Review overall recognition, then stroke construction, then individual Bézier curves.",
+        "check": "Each finding names the affected feature and shows it at the relevant scale."
+      },
+      {
+        "topic": "logo",
+        "at": "27:52",
+        "when": "A script logo must sit beside an icon or above text.",
+        "do": "Test the actual lockup and trim problematic descenders or punctuation, as in Jeni’s.",
+        "check": "The name reads correctly on first sight and the loop clears adjacent copy."
+      },
+      {
+        "topic": "research",
+        "at": "40:42",
+        "when": "A familiar niche tempts the team to copy the bestseller.",
+        "do": "Group leading examples by repeated premise and visual treatment, then identify an unmet audience need.",
+        "check": "Show which examples repeat a formula and how the proposed direction serves a different need."
+      },
+      {
+        "topic": "motion",
+        "at": "46:55",
+        "when": "An animated illustration crosses custom lettering.",
+        "do": "Draw the moving object’s arc and smear frames, then let nearby light respond to the action.",
+        "check": "Step through the sequence to see a continuous path and a readable display word at the end."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. The evaluation order runs from big picture to letters to vector drafting; the Jeni's misreading and the difficult MailChimp icon pairing support testing real lockups; crowded bedtime-book formulas lead to an open gap by about 42:21; drawn frames, sword smear and the heart reacting to fire appear at 48:04 to 49:06. Trimming descenders in 2 is shown by the long j on the slide more than stated here."
+    }
+  },
+  {
+    "id": "A8uSF4KsK-E",
+    "title": "Jessica Hische — Lost Found in the details",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "logo",
+        "at": "9:48",
+        "when": "A refresh could lose the original mark’s recognition.",
+        "do": "Compare blurred originals and proposals for width, mass, signature strokes and enclosing shape.",
+        "check": "The familiar silhouette survives after detail disappears."
+      },
+      {
+        "topic": "logo",
+        "at": "18:38",
+        "when": "A distinctive mark has production problems.",
+        "do": "Separate difficult fabrication details from memorable quirks, as in the Philz Coffee lettering.",
+        "check": "The sign can be made at the required scale and preserves the recognizable letter shapes."
+      },
+      {
+        "topic": "logo",
+        "at": "23:06",
+        "when": "A stock script looks awkward as a standalone name.",
+        "do": "Shorten unused entrance and exit strokes and sharpen the inside of dense joins.",
+        "check": "The ends finish cleanly and small interior gaps stay open."
+      },
+      {
+        "topic": "logo",
+        "at": "26:32",
+        "when": "A wide logo must fit a spine or compact header.",
+        "do": "Prepare a small version with simpler shapes, wider spacing and less stroke contrast, as Chatbooks did.",
+        "check": "Compare both versions at output size and verify that the small one retains every letter."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. Captions and stills cover the blurred New York mark and equity list, the Philz sign that was hard to fabricate but had to keep its odd energy, shortened script strokes with crisp interiors, and the low-contrast, roomier Chatbooks mark for spines."
+    }
+  },
+  {
+    "id": "731-k8xSyqE",
+    "title": "Font Matrix — See and Pair Typefaces Like Never Before",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "4:46",
+        "when": "A shortlist is organized only by serif versus sans.",
+        "do": "Compare the underlying letter construction first, then stroke contrast and serifs, then decorative details.",
+        "check": "Describe each candidate’s lowercase a after imagining its surface texture removed."
+      },
+      {
+        "topic": "typography",
+        "at": "6:07",
+        "when": "The brief calls for warmth, reserve or constructed precision.",
+        "do": "Set Megatypos in each candidate. Compare open diagonal forms, closed vertical forms and geometric circles against the desired mood.",
+        "check": "Identify the apertures and stress angle that support the choice in the real headline."
+      },
+      {
+        "topic": "typography",
+        "at": "8:44",
+        "when": "Two faces need a quiet relationship.",
+        "do": "Try a common underlying structure with different stroke treatments, as in Bodoni and Helvetica.",
+        "check": "The two roles differ visibly while lowercase heights and proportions remain compatible."
+      },
+      {
+        "topic": "typography",
+        "at": "9:05",
+        "when": "Two near-identical faces create an awkward transition.",
+        "do": "For deliberate tension, change both the underlying construction and stroke treatment.",
+        "check": "A viewer can tell the roles apart instantly and the contrast looks intentional."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. The skeleton, flesh and skin layers, the three form models with their moods, same-column harmony and deliberate contrast are all explained and shown. The Bodoni and Helvetica relationship is stated at about 0:59 and 7:56, shortly before the cited general pairing advice."
+    }
+  },
+  {
+    "id": "wMuplCWsKl4",
+    "title": "Pairing Fonts — 3 effective ways to combine typefaces",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "1:21",
+        "when": "A second face is under consideration.",
+        "do": "Set display, reading and functional copy in one family first, using its available weights and optical sizes.",
+        "check": "Name the exact role still underserved before adding another face."
+      },
+      {
+        "topic": "typography",
+        "at": "3:23",
+        "when": "A publication needs related serif and sans roles.",
+        "do": "Swap the heading and body assignments within a family such as IBM Plex.",
+        "check": "Compare the two pages for the desired tone and readability of the longer passage."
+      },
+      {
+        "topic": "typography",
+        "at": "5:19",
+        "when": "A display headline needs to dominate the page.",
+        "do": "Pair a conspicuous display face such as Ancho with quiet reading text such as IBM Plex Sans.",
+        "check": "The headline draws attention once and the body stays easy to follow."
+      },
+      {
+        "topic": "typography",
+        "at": "6:02",
+        "when": "The main editorial face becomes fragile in captions.",
+        "do": "Stack Megatypos in both fonts. Compare a and g construction, e and s openings and stroke modulation, as in Arida with Source Sans Pro.",
+        "check": "The companion keeps the original warmth and remains clear on an actual small button."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. The video starts with one family, swaps serif and sans roles, pairs a loud title with quiet text, then compares Arida with Roboto and a better sans. Stills confirm the IBM Plex swap, Ancho with IBM Plex Sans, and Source Sans Pro as the chosen companion. Optical sizes in 1 correspond to his mention of display styles."
+    }
+  },
+  {
+    "id": "6UC5ANh-wT0",
+    "title": "The right Line Length & Line Height in Typography",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "2:32",
+        "when": "Readers lose their place across a wide column.",
+        "do": "Constrain the measure and count characters in real lines. Try 60–80 characters for wide prose.",
+        "check": "The eye returns to the next line and the ragged edge has no extreme protrusions."
+      },
+      {
+        "topic": "typography",
+        "at": "4:26",
+        "when": "The paragraph looks dense on desktop or striped on mobile.",
+        "do": "Test line heights of 1.5–1.6 for long lines and about 1.4 for short phone lines, adjusting for the face.",
+        "check": "At each width, readers can track the lines while still seeing one coherent paragraph."
+      },
+      {
+        "topic": "typography",
+        "at": "7:22",
+        "when": "A wrapped heading inherits body spacing.",
+        "do": "Try a separate line height around 1.05–1.2 and inspect the closest ascenders and descenders.",
+        "check": "All lines form one heading and no letters touch at narrow widths."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "All supported. The live demo limits lines to about 60 to 80 characters, tries 1.5 to 1.6 on wide text, moves to about 1.4 on a phone width (explained around 6:16), and tightens headings to near 1.1 while watching for colliding strokes. Stills show the code and page changing."
+    }
+  },
+  {
+    "id": "BYwSczGp3AE",
+    "title": "Massimo Vignelli — Part 2",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "critique",
+        "at": "0:59",
+        "when": "A type choice is justified only by current fashion.",
+        "do": "Trace a historical example and identify the principle that made its composition work.",
+        "check": "The critique explains how that principle applies to this brief and where it falls short."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 1,
+      "heldCount": 2,
+      "note": "Captions are badly garbled and stills show only an interview, so confidence is limited. Keep 1 narrowly: the readable parts argue for history, theory and criticism as the basis for judging design. Hold 2: he says design ability transfers across fields but does not mention carrying proportions, hierarchy or viewing-distance scaling. Hold 3: the passage is about making fewer, longer-lasting good things in an economic downturn, not pruning a style palette."
+    }
+  },
+  {
+    "id": "y2vFSwDPYk4",
+    "title": "Lella and Massimo Vignelli — A Few Basic Typefaces",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "branding",
+        "at": "frames",
+        "when": "Packaging needs more impact with a limited type palette.",
+        "do": "Compare a cropped oversized name and a bold color block, using the Heller box and Bloomingdale’s bags as references.",
+        "check": "The name remains recognizable across package edges and different sizes."
+      },
+      {
+        "topic": "typography",
+        "at": "frames",
+        "when": "A serif shortlist spans body copy, narrow columns and display.",
+        "do": "Compare Garamond’s diagonal stress, Century Expanded’s open counters, Times Roman’s compact width and Bodoni’s hairlines at intended sizes.",
+        "check": "Check how many words fit, which counters stay clear and where fine strokes disappear."
+      },
+      {
+        "topic": "typography",
+        "at": "frames",
+        "when": "Two sans choices seem interchangeable.",
+        "do": "Compare Futura’s circular bowls and single-story a with Helvetica’s tall lowercase forms and horizontal endings.",
+        "check": "The selected geometry is visible in the actual name or sign at its viewing distance."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Speech is unusable despite its low repetition score, so this is judged from stills only. They show the Heller name crossing the box edge, solid-colour Bloomingdale's packaging, and large specimens of Garamond, Bodoni, Century Expanded, Times Roman, Futura and Helvetica. The visible letterforms support the comparisons. Times Roman's compact width is not shown in a same-size comparison, so that trait must be tested in use."
+    }
+  },
+  {
+    "id": "HMwnn9iEjok",
+    "title": "WWDC22 — Meet the expanded San Francisco font family",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ios",
+        "at": "1:21",
+        "when": "An Apple design spans multiple reading contexts.",
+        "do": "Compare SF Pro for general controls, SF Compact for a watch or narrow column, SF Mono for code and New York for editorial copy.",
+        "check": "Review each role at its smallest intended size on the target device."
+      },
+      {
+        "topic": "ios",
+        "at": "7:49",
+        "when": "A large title must fit a fixed width.",
+        "do": "Compare SF widths on the same line. Try a compressed cut for a short title and retain regular width for paragraphs.",
+        "check": "The title gains scale without crowding the counters in the reading text."
+      },
+      {
+        "topic": "ios",
+        "at": "10:28",
+        "when": "A news headline and byline need more contrast.",
+        "do": "Pair a narrow headline with an expanded byline and keep the size hierarchy clear.",
+        "check": "The headline takes fewer lines and the byline remains secondary."
+      },
+      {
+        "topic": "ios",
+        "at": "12:04",
+        "when": "A localized layout depends on a particular SF width.",
+        "do": "Prepare a fallback for scripts without that width and test a real translated title.",
+        "check": "The translated heading wraps cleanly and retains its rank even when width contrast disappears."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. Captions and stills cover the Pro, Compact and Mono roles, same-line width comparison with a warning about compressed long text, the shorter news headline with expanded byline, and planning a fallback beyond Latin, Greek and Cyrillic. New York is introduced later, at about 10:08, rather than at 1:21."
+    }
+  },
+  {
+    "id": "XF08_a8hO8c",
+    "title": "Inter 4.0 — A Big Font Update for UI Design",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "1:17",
+        "when": "Inter emphasis vanishes in long paragraphs.",
+        "do": "Compare Inter 4’s cursive italic with a simple slant on the same phrase.",
+        "check": "The emphasis remains apparent at normal reading size."
+      },
+      {
+        "topic": "typography",
+        "at": "2:22",
+        "when": "Inter looks loose in a large heading.",
+        "do": "Compare optical sizing on and off above about 24–30 px. Inspect the tighter display spacing and shorter lowercase height.",
+        "check": "The whole heading reads as a unit and adjacent letters stay separate."
+      },
+      {
+        "topic": "typography",
+        "at": "3:18",
+        "when": "An Inter 4 label below 14 px feels cramped.",
+        "do": "Try a small increase in tracking and compare it with the default on screen.",
+        "check": "The letters separate cleanly without forcing the label to wrap."
+      },
+      {
+        "topic": "typography",
+        "at": "4:01",
+        "when": "A panel offers many OpenType alternates.",
+        "do": "Toggle each proposed change separately, especially the shorter f, t and u variants.",
+        "check": "Keep only changes that improve recognition and preserve the rhythm of neighboring letters."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. The review explains stronger emphasis from true italics, optical sizing for dull large text above roughly 24 to 30 pixels, extra spacing below 14 pixels, and turning alternates on individually while avoiding the short f and t. Stills show the italic sample and alternates panel."
+    }
+  },
+  {
+    "id": "WCDO-fqPwEg",
+    "title": "WWDC22 — Design for Arabic",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ios",
+        "at": "4:26",
+        "when": "An Arabic interface contains timelines, carousels and photographs.",
+        "do": "Mirror reading order, pagination and time progression while preserving the orientation of real objects.",
+        "check": "Time starts at the right, the swipe follows the sequence and photos remain unchanged."
+      },
+      {
+        "topic": "accessibility",
+        "at": "7:24",
+        "when": "A vocalized Arabic paragraph uses Latin line metrics.",
+        "do": "Increase vertical room and test joined letters with dots and vowel marks above and below.",
+        "check": "No mark is clipped or touches the next line."
+      },
+      {
+        "topic": "typography",
+        "at": "12:33",
+        "when": "Arabic sits beside uppercase Latin in a badge.",
+        "do": "Try increasing Arabic size by about 10% and compare the scripts by eye.",
+        "check": "The scripts carry similar visual weight and both fit the badge."
+      },
+      {
+        "topic": "typography",
+        "at": "13:04",
+        "when": "A bilingual style adds tracking or translucency.",
+        "do": "Keep Arabic tracking at zero, use native kashida where appropriate and apply opacity to the whole word.",
+        "check": "Connections stay continuous and no dark seams appear at joins."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. Weather and calendar examples reverse order while images stay fixed. Extra vertical room for vowel marks is stated at about 9:06, after the script introduction cited in 2. The 10 percent size increase, zero tracking unless the font handles it, kashida and whole-word opacity match the captions. Stills show the layouts, case comparison and letter spacing sample."
+    }
+  },
+  {
+    "id": "ZqDZjW9TpFw",
+    "title": "WWDC24 — Get started with Dynamic Type",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "accessibility",
+        "at": "1:20",
+        "when": "An iOS screen contains fixed-size text or rows.",
+        "do": "Use semantic text styles, allow wrapping and let content grow into a scrollable area.",
+        "check": "Preview all 12 Dynamic Type sizes through AX5 and verify that every label remains complete."
+      },
+      {
+        "topic": "ios",
+        "at": "6:05",
+        "when": "Side-by-side cards leave too little width at accessibility sizes.",
+        "do": "Switch the horizontal stack to a leading-aligned vertical stack.",
+        "check": "At AX5 each card can use the full width and remains reachable by scrolling."
+      },
+      {
+        "topic": "accessibility",
+        "at": "8:58",
+        "when": "Large text competes with a leading icon.",
+        "do": "Keep decorative icons small and allow later lines beneath them. Scale meaningful symbols with the text.",
+        "check": "The label uses the available width and essential symbols remain legible."
+      },
+      {
+        "topic": "ios",
+        "at": "12:02",
+        "when": "Scaling a persistent tab bar would crowd the content.",
+        "do": "Keep the bar compact and expose its items through the Large Content Viewer.",
+        "check": "Long-press each tab at a large accessibility size and verify the enlarged name and symbol."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. Seven default plus five accessibility sizes give twelve; text styles and unlimited lines are explained at about 3:02 to 4:27. Vertical restacking, wrapping under unscaled decorative icons and the Large Content Viewer match their passages. Stills show the AX5 screen, adaptive layout code and enlarged tab label."
+    }
+  },
+  {
+    "id": "qGFlU47Z96M",
+    "title": "Jessica Hische — Grab the Reins and F*cking Do it",
+    "basis": "excluded",
+    "reason": "Held in verification: Hold 1 and 2. Repetition is 0.764 and both cited passages are mostly looping or mistranscribed text, so speech cannot be relied on. The stills show speakers, the audience and a dis",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 2,
+      "note": "Hold 1 and 2. Repetition is 0.764 and both cited passages are mostly looping or mistranscribed text, so speech cannot be relied on. The stills show speakers, the audience and a distant unreadable slide; none shows contextual alternates, joins or ligature settings."
+    }
+  },
+  {
+    "id": "n0iAYEpU0Fk",
+    "title": "Elliot Jay Stocks — Typography is the foundation of any design system",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "10:24",
+        "when": "A single family spans headlines and reading text.",
+        "do": "Compare its display and text cuts on the same word, then place each in its intended role.",
+        "check": "The display fit is tighter while small text keeps open forms and generous spacing."
+      },
+      {
+        "topic": "layout",
+        "at": "17:39",
+        "when": "Equal padding produces visibly uneven buttons.",
+        "do": "Compare the em box with the visible cap height and baseline. Try vertical trim and match paired faces by apparent lowercase height.",
+        "check": "Check a sample like Rag123 for centering and verify that the descender still clears the edge."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 2,
+      "note": "Repetition is 0.723, so speech was not used. Keep 3 from a still at about the cited time showing one word in three cuts that move from tight to loose. Keep 4 from stills showing a letter inside its box, two faces with different apparent size, and stacked Rag123 samples with spacing bands; the button case is a practical application. Hold 1: hero and page titles are visible, but weight rebalancing is not legible. Hold 2: an article about dark-mode font weights is visible, but neither the grade axis nor constant width is shown."
+    }
+  },
+  {
+    "id": "APNWWhXIg04",
+    "title": "Figma tutorial — Variables for typography",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "handoff",
+        "at": "1:45",
+        "when": "A new brand must reuse existing components.",
+        "do": "Bind text styles to named family variables such as font/family/title and font/family/body.",
+        "check": "Changing the title family updates each heading and leaves body text untouched."
+      },
+      {
+        "topic": "handoff",
+        "at": "4:45",
+        "when": "Different families use inconsistent weight names.",
+        "do": "Choose a single convention for named or numeric weights and check the available cuts in each family.",
+        "check": "Every style resolves to the intended weight when families change."
+      },
+      {
+        "topic": "handoff",
+        "at": "7:55",
+        "when": "Designers repeatedly enter the same type measurements.",
+        "do": "Consolidate recurring sizes and line heights into numeric scales and combine them with family and weight in text styles.",
+        "check": "A designer can apply a complete text role without entering raw measurements."
+      },
+      {
+        "topic": "layout",
+        "at": "10:00",
+        "when": "Mobile and desktop share roles but require different sizes.",
+        "do": "Store size and leading changes in modes on the same variables and switch a real page between modes.",
+        "check": "The page reflows with the original style bindings and no clipped headings."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "All supported. The tutorial creates title and body family variables, advises checking each font's weights and using one naming method, builds size and line-height scales, and adds mobile and desktop modes. Stills show each of these panels. The clipped-heading check is a practical addition."
+    }
+  },
+  {
+    "id": "XQkCBdEEWCE",
+    "title": "Oliver Schöndorfer — Typographer vs. Accessibility",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "accessibility",
+        "at": "10:48",
+        "when": "A reading face is being chosen by category alone.",
+        "do": "Compare esca, Il1, eco, 0OC, turn and tum in serif and sans candidates at reading size.",
+        "check": "Openings stay clear and readers can tell rn from m and lowercase l from 1."
+      },
+      {
+        "topic": "accessibility",
+        "at": "17:48",
+        "when": "Similar letters cause reversals in a sample.",
+        "do": "Compare dbqp across candidates and inspect the joins and terminals for independent distinguishing features.",
+        "check": "A reader can tell each letter apart even in isolation."
+      },
+      {
+        "topic": "accessibility",
+        "at": "26:19",
+        "when": "Muted text passes visually in a large title and is reused for body copy.",
+        "do": "Measure the contrast on the actual background for each role. Check against 4.5 to 1 for normal text and 3 to 1 for large text at AA.",
+        "check": "A ratio of 3.59 to 1 is flagged for normal text even when the large title passes."
+      },
+      {
+        "topic": "testing",
+        "at": "frames",
+        "when": "A component contains tightly fitted prose or controls.",
+        "do": "Apply the WCAG 1.4.12 text spacing overrides as a stress test, then restore the intended default rhythm.",
+        "check": "Expanded text remains visible without overlap and every control still works."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Repetition is 0.725, so speech was not used; judged only from readable slides whose sheet positions agree with the cited times. They show the esca, Il1, eco 0OC and turn/tum samples, the dbqp mirror comparison, 3:1 for large text and a 3.59:1 failure against 4.5:1, and text spacing criterion 1.4.12 applied. Restoring default spacing after the stress test in 4 is a practical addition."
+    }
+  }
+]

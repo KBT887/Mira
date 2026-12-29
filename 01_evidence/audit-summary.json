@@ -1,0 +1,113 @@
+{
+  "auditedAt": "2026-12-28",
+  "collections": {
+    "creative": {
+      "videos": 27,
+      "activeVideos": 25,
+      "excludedVideos": 2,
+      "framesInspected": 27,
+      "candidateLessons": 97,
+      "keptLessons": 83,
+      "heldLessons": 14
+    },
+    "direction": {
+      "videos": 26,
+      "activeVideos": 23,
+      "excludedVideos": 3,
+      "framesInspected": 26,
+      "candidateLessons": 90,
+      "keptLessons": 86,
+      "heldLessons": 4
+    },
+    "foundations": {
+      "videos": 19,
+      "activeVideos": 19,
+      "excludedVideos": 0,
+      "framesInspected": 19,
+      "candidateLessons": 62,
+      "keptLessons": 51,
+      "heldLessons": 11
+    },
+    "identity": {
+      "videos": 22,
+      "activeVideos": 21,
+      "excludedVideos": 1,
+      "framesInspected": 22,
+      "candidateLessons": 80,
+      "keptLessons": 75,
+      "heldLessons": 5
+    },
+    "interface": {
+      "videos": 30,
+      "activeVideos": 27,
+      "excludedVideos": 3,
+      "framesInspected": 30,
+      "candidateLessons": 87,
+      "keptLessons": 73,
+      "heldLessons": 14
+    },
+    "platform": {
+      "videos": 27,
+      "activeVideos": 22,
+      "excludedVideos": 5,
+      "framesInspected": 27,
+      "candidateLessons": 85,
+      "keptLessons": 77,
+      "heldLessons": 8
+    },
+    "product": {
+      "videos": 28,
+      "activeVideos": 26,
+      "excludedVideos": 2,
+      "framesInspected": 28,
+      "candidateLessons": 93,
+      "keptLessons": 85,
+      "heldLessons": 8
+    },
+    "research": {
+      "videos": 27,
+      "activeVideos": 27,
+      "excludedVideos": 0,
+      "framesInspected": 27,
+      "candidateLessons": 86,
+      "keptLessons": 71,
+      "heldLessons": 15
+    },
+    "strategy": {
+      "videos": 25,
+      "activeVideos": 18,
+      "excludedVideos": 7,
+      "framesInspected": 25,
+      "candidateLessons": 71,
+      "keptLessons": 66,
+      "heldLessons": 5
+    },
+    "typography": {
+      "videos": 28,
+      "activeVideos": 27,
+      "excludedVideos": 1,
+      "framesInspected": 28,
+      "candidateLessons": 104,
+      "keptLessons": 96,
+      "heldLessons": 8
+    },
+    "usability": {
+      "videos": 30,
+      "activeVideos": 30,
+      "excludedVideos": 0,
+      "framesInspected": 30,
+      "candidateLessons": 102,
+      "keptLessons": 97,
+      "heldLessons": 5
+    }
+  },
+  "totals": {
+    "videos": 289,
+    "activeVideos": 265,
+    "excludedVideos": 24,
+    "framesInspected": 289,
+    "candidateLessons": 957,
+    "keptLessons": 860,
+    "heldLessons": 97
+  }
+}
