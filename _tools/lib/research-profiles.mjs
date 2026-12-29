@@ -232,6 +232,8 @@ export function isKnownIndustry(industry) {
   return Boolean(key && key !== 'unfamiliar' && Object.prototype.hasOwnProperty.call(RESEARCH_PROFILES, key));
 }
 
+export const DOMAIN_CHECK_INDUSTRIES = new Set(['finance', 'apparel', 'editorial', 'brand', 'ecommerce']);
+
 export function getResearchProfile(industry) {
   const key = String(industry || '').trim().toLowerCase();
   if (isKnownIndustry(key)) return RESEARCH_PROFILES[key];

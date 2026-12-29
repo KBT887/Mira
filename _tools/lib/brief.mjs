@@ -10,8 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT } from './evidence.mjs';
 import { selectLessons, inferIndustry } from './select.mjs';
-import { classifyBrief, routeCardIds, assessBriefClarity } from './routing.cjs';
-import { getResearchProfile, getRequiredResearchFields } from './research-profiles.mjs';
+import { classifyBrief, routeCardIds, assessBriefClarity, domainsFor, makesLogo } from './routing.cjs';
+import { getResearchProfile, getRequiredResearchFields, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
 
 export const CARDS_DIR = path.join(REPO_ROOT, 'cards');
 
@@ -158,10 +158,14 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
   const heavy = plan.scope === 'heavy';
   const light = plan.scope === 'light';
   const limit = heavy ? 3 : light ? 2 : 1;
-  const selected = selectLessons({ brief, stage: 'direction', industry: resolvedIndustry, limit, evidenceDir });
+  // Same stop as `brief`: a vague request gets no lessons until it is clarified.
+  const selected = !brief || assessBriefClarity(brief).clear
+    ? selectLessons({ brief, stage: 'direction', industry: resolvedIndustry, limit, evidenceDir })
+    : { lessons: [] };
   const isPlace = ['place', 'hospitality', 'retail'].includes(resolvedIndustry);
   const isTool = ['trade', 'mobile-ios', 'mobile-android', 'mobile', 'saas'].includes(resolvedIndustry);
-  const isDomainCheck = ['finance', 'apparel', 'editorial', 'brand'].includes(resolvedIndustry);
+  const domainFields = [...new Set(domainsFor(brief, resolvedIndustry)
+    .filter((id) => DOMAIN_CHECK_INDUSTRIES.has(id)).flatMap(getRequiredResearchFields))];
   const isUnfamiliar = getResearchProfile(resolvedIndustry).id === 'unfamiliar';
 
   return {
@@ -186,7 +190,7 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
       })),
       ...(plan.scope === 'tweak' ? { defectScope: '' } : {}),
       ...(light ? { existingSystemAudit: '' } : {}),
-      ...(heavy && isPlace ? {
+      ...((heavy || light) && isPlace ? {
         placeCheck: {
           mapsChecked: false,
           satelliteChecked: false,
@@ -205,8 +209,8 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
           unverifiedAutomationPromised: false,
         },
       } : {}),
-      ...(heavy && isDomainCheck ? {
-        domainCheck: Object.fromEntries(getRequiredResearchFields(resolvedIndustry).map((k) => [k, ''])),
+      ...((heavy || light) && domainFields.length ? {
+        domainCheck: Object.fromEntries(domainFields.map((k) => [k, ''])),
       } : {}),
       ...((heavy || light) && isUnfamiliar ? {
         unfamiliarResearch: {
@@ -247,7 +251,7 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
     },
     creation: {
       author: 'mira',
-      isNewBrand: resolvedIndustry === 'brand',
+      isNewBrand: resolvedIndustry === 'brand' || makesLogo(brief),
       ...(heavy ? {
         roughs: ['A', 'B', 'C'].map(name => ({
           name, skeleton: '', greySkeletonChecked: false, sequence: '', unitOfInteraction: '',

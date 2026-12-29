@@ -487,3 +487,32 @@ test('R-21 Malformed entries produce indexed validation failures', t => {
   good.direction.competitors[0].name = 7;
   rejects(checkDirection(good), /competitors\[0\]/);
 });
+
+test('R-23 init-job adds no lessons to a vague request, the same stop as brief', () => {
+  const vague = 'make my thing look cleaner';
+  assert.equal(buildPortableBrief({ brief: vague }).lessonIds.length, 0);
+  assert.equal(createJobTemplate({ brief: vague }).direction.appliedLessons.length, 0);
+  assert.ok(createJobTemplate({ brief: venue }).direction.appliedLessons.length > 0);
+});
+
+test('R-24 A platform or deliverable never hides the checks its subject needs', () => {
+  const logo = createJobTemplate({ brief: 'Design a logo for a new bakery brand' });
+  assert.equal(logo.industry, 'brand');
+  assert.equal(logo.creation.isNewBrand, true);
+  const site = createJobTemplate({ brief: 'Design a website and logo for a new bakery' });
+  assert.equal(site.industry, 'hospitality');
+  assert.equal(site.creation.isNewBrand, true);
+  assert.equal(createJobTemplate({ brief: 'Redesign the bakery website and keep our logo' }).creation.isNewBrand, false);
+
+  const bank = createJobTemplate({ brief: 'Design an iOS banking app for students' });
+  assert.equal(bank.industry, 'mobile-ios');
+  assert.ok(Object.keys(bank.direction.domainCheck).length > 0);
+  assert.ok(checkDirection(bank).failures.some(f => /for "finance"/.test(f)));
+  const plain = createJobTemplate({ brief: 'Design an iOS habit tracker on a tight budget' });
+  assert.ok(!checkDirection(plain).failures.some(f => /for "finance"/.test(f)));
+
+  assert.ok(createJobTemplate({ brief: 'Design a new online store for handmade candles' }).direction.domainCheck);
+  const refresh = createJobTemplate({ brief: 'Refresh the visual polish of our restaurant website' });
+  assert.equal(refresh.scope, 'light');
+  assert.ok(refresh.direction.placeCheck);
+});
