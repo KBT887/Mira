@@ -14,9 +14,6 @@ export const SOURCE_EXTENSIONS = new Set([
   '.html', '.css', '.js', '.mjs', '.cjs', '.jsx', '.tsx', '.vue', '.svelte', '.swift', '.kt', '.dart',
 ]);
 
-const ASSETS = new Set(['.svg', '.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.woff', '.woff2', '.ttf', '.ico', '.mp4', '.webm']);
-const IGNORED_DIRS = new Set(['node_modules', '.git', 'dist']);
-
 const VOID_HTML_TAGS = new Set([
   'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
   'link', 'meta', 'param', 'source', 'track', 'wbr',
@@ -137,11 +134,9 @@ function collectSourceFiles(targetDirOrFile) {
     items.sort((a, b) => a.name.localeCompare(b.name));
     for (const item of items) {
       if (item.isDirectory()) {
-        if (IGNORED_DIRS.has(item.name)) continue;
         walk(path.join(dir, item.name));
-      } else if (item.isFile()) {
+      } else if (item.isFile() || item.isSymbolicLink()) {
         const ext = path.extname(item.name).toLowerCase();
-        if (!SOURCE_EXTENSIONS.has(ext) && !ASSETS.has(ext)) continue;
         const absPath = path.join(dir, item.name);
         entries.push({
           absPath,
@@ -926,7 +921,7 @@ export function verifyStatic(targetDirOrFile, opts = {}) {
     const sha256 = sha256Buffer(buf);
     files.push({ path: entry.relPath, sha256 });
 
-    if (ASSETS.has(entry.ext)) continue;
+    if (!SOURCE_EXTENSIONS.has(entry.ext)) continue;
     const text = buf.toString('utf8');
 
     // Placeholder stock URLs across all source files
@@ -1412,10 +1407,12 @@ export function writeReceipt(result, outPath) {
     throw new Error('writeReceipt requires a verification result object.');
   }
   const absOut = path.resolve(outPath);
-  const receipt = {
-    ...result,
-    receiptSha256: computeReceiptSha256(result),
-  };
+  const receipt = { ...result };
+  if (result.files?.length && path.isAbsolute(result.target) && fs.statSync(result.target).isDirectory()) {
+    receipt.files = result.files.filter(f => path.relative(absOut, path.resolve(result.target, f.path)) !== '');
+    receipt.summary = { ...result.summary, filesChecked: receipt.files.length };
+  }
+  receipt.receiptSha256 = computeReceiptSha256(receipt);
   fs.mkdirSync(path.dirname(absOut), { recursive: true });
   fs.writeFileSync(absOut, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
   return { path: absOut, receiptSha256: receipt.receiptSha256 };
@@ -1522,7 +1519,8 @@ export function verifyReceipt(receiptPath, targetFiles, { requireBrowser = false
     if (requireBrowser || receipt.mode === 'full' || receipt.browser?.browserStatus === 'passed') {
       failures.push(...browserProofFailures(receipt));
     }
-    const { entries } = collectSourceFiles(root);
+    const collected = collectSourceFiles(root);
+    const entries = collected.entries.filter(e => !collected.isDir || path.relative(receiptPath, e.absPath) !== '');
     if (Array.isArray(targetFiles)) {
       const supplied = new Set(targetFiles.filter(f => typeof f === 'string' && f.trim()).map(f => path.resolve(f)));
       if (supplied.size !== entries.length || targetFiles.length !== entries.length ||

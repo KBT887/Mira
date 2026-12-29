@@ -7,7 +7,7 @@ import { createJobTemplate, buildPortableBrief } from './lib/brief.mjs';
 import { checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
 import { inferIndustry, assessBriefClarity } from './lib/routing.cjs';
 import { selectLessons } from './lib/select.mjs';
-import { verifyStatic, verifyTarget, writeReceipt } from './lib/verify.mjs';
+import { verifyStatic, verifyTarget, verifyReceipt, writeReceipt } from './lib/verify.mjs';
 import { lintCopy } from './lib/copy-tells.mjs';
 import { validateLedger } from './lib/learning-loop.mjs';
 
@@ -203,8 +203,7 @@ test('R-05 Unfamiliar domains need research and vague briefs need clarification'
   }
 });
 
-test('R-06 Lessons earn relevance, roughs face challenges and reviewers exercise controls', () => {
-  const job = heavyJob('Design an iOS app for restaurant guests checking opening hours');
+function reviewedJob(job) {
   assert.equal(job.scope, 'heavy');
   completeCreation(job);
   Object.assign(job.review, {
@@ -213,6 +212,11 @@ test('R-06 Lessons earn relevance, roughs face challenges and reviewers exercise
     factsVerifiedAgainstSources: true, interactiveControlsVerified: true,
     visualConsistencyChecked: true, blindBenchmarkDone: true, verdict: 'pass',
   });
+  return job;
+}
+
+test('R-06 Lessons earn relevance, roughs face challenges and reviewers exercise controls', () => {
+  const job = reviewedJob(heavyJob('Design an iOS app for restaurant guests checking opening hours'));
   assert.deepEqual(checkReview(job).failures, []);
   for (const why of ['good practice', 'It is good practice']) {
     const bad = structuredClone(job);
@@ -342,4 +346,26 @@ test('R-07: Safeguard 8 rejects heavy jobs built without scraped niche leaders, 
   const missingEra = heavyJob();
   missingEra.direction.modernReferences.aestheticEraCheck = 'ok';
   assert.equal(checkDirection(missingEra).ok, false);
+});
+
+test('R-09 Receipts expire when delivered data changes', { skip: !browser }, async t => {
+  const { target, draw, receipt } = webFixture(t);
+  draw('3px solid black');
+  const site = join(target, '..');
+  const menu = join(site, 'menu.json');
+  writeFileSync(menu, '{"price":12}');
+  const job = reviewedJob(heavyJob());
+  Object.assign(job.creation, { targetFiles: site, receiptPath: receipt });
+  for (let i = 0; i < 2; i++) {
+    writeReceipt(await verifyTarget(site, { requireBrowser: true }), receipt);
+    assert.deepEqual(checkReview(job).failures, []);
+  }
+  writeFileSync(menu, '{"price":17}');
+  const results = [verifyReceipt(receipt, site), checkReview(job)];
+  assert.deepEqual(results.map(r => r.ok), [false, false]);
+  rejects(results[0], /menu.json/);
+  writeFileSync(menu, '{"price":12}');
+  mkdirSync(join(site, 'dist'));
+  writeFileSync(join(site, 'dist', 'data'), 'new');
+  rejects(verifyReceipt(receipt, site), /dist\/data/);
 });
