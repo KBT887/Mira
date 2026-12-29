@@ -393,3 +393,19 @@ test('R-10 Filters and inputs must change results beyond a toast', { skip: !brow
   assert.deepEqual(good.browser.findings.filter(f => f.severity === 'error'), []);
   assert.equal(good.browser.interactiveChecks.passed, 12);
 });
+
+test('R-11 Review rejects self approval and unresolved blockers', () => {
+  const job = reviewedJob(heavyJob('Design an iOS app for restaurant guests checking opening hours'));
+  job.creation.author = 'Build Agent';
+  for (const reviewer of [' Self ', 'builder', 'same-agent', 'same_agent', 'build agent', 'Mira', {}]) {
+    rejects(checkReview({ ...job, review: { ...job.review, reviewer } }), /reviewer/i);
+  }
+  for (const severity of ['blocker', ' BLOCKING ', 'Critical', 'fail']) {
+    job.review.findings = [{ severity, resolved: false }];
+    rejects(checkReview(job), /unresolved/i);
+    job.review.findings[0].resolved = true;
+    assert.deepEqual(checkReview(job).failures, []);
+  }
+  job.review.findings = [{ severity: 'urgent', resolved: true }];
+  rejects(checkReview(job), /severity/);
+});

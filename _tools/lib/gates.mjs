@@ -601,13 +601,14 @@ export function checkReview(job, { evidenceDir } = {}) {
   }
 
   const r = job?.review || {};
-  const author = String(job?.creation?.author || '').trim().toLowerCase();
-  const reviewer = String(r.reviewer || '').trim().toLowerCase();
+  const identity = value => typeof value === 'string' ? value.toLowerCase().replace(/[\s._-]+/g, '') : '';
+  const author = identity(job?.creation?.author);
+  const reviewer = identity(r.reviewer);
 
   // 1. Strict independence: Mira never approves her own work
   if (!reviewer) {
     failures.push('Missing review.reviewer identifier.');
-  } else if (reviewer === 'mira' || (author && reviewer === author)) {
+  } else if (['mira', 'self', 'builder', 'author', 'sameagent', 'selfreview'].includes(reviewer) || reviewer === author) {
     failures.push(`Reviewer ("${reviewer}") cannot approve Mira's work (author: "${author || 'unspecified'}"). Mira never approves her own work.`);
   }
 
@@ -641,11 +642,15 @@ export function checkReview(job, { evidenceDir } = {}) {
   }
 
   // 4. Zero unresolved critical/blocking findings
-  const openBlockers = (Array.isArray(r.findings) ? r.findings : []).filter(
-    (f) => ['critical', 'blocking', 'fail'].includes(String(f.severity || '').toLowerCase()) && f.resolved !== true
-  );
-  if (openBlockers.length > 0) {
-    failures.push(`${openBlockers.length} unresolved critical/blocking review finding(s) remain.`);
+  const findings = Array.isArray(r.findings) ? r.findings : [];
+  for (const [i, finding] of findings.entries()) {
+    const raw = typeof finding?.severity === 'string' ? finding.severity.trim().toLowerCase() : '';
+    const severity = ['blocking', 'fail'].includes(raw) ? 'blocker' : raw;
+    if (!['pass', 'minor', 'major', 'critical', 'blocker'].includes(severity)) {
+      failures.push(`review.findings[${i}].severity must be pass, minor, major, critical or blocker.`);
+    } else if (['critical', 'blocker'].includes(severity) && finding.resolved !== true) {
+      failures.push(`review.findings[${i}] is an unresolved ${severity}.`);
+    }
   }
 
   // 5. Preference promotion guard: ONLY explicit owner verdict can promote a taste rule
