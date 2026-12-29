@@ -1,0 +1,968 @@
+[
+  {
+    "id": "0H9AJK-K7DA",
+    "title": "Design Awards: We won them all",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "6:44",
+        "when": "Pushing an unconventional visual concept on a flagship web experience",
+        "do": "Put roughly 70% of design discipline into clear UI craft (40%) and smooth UX flow (30%), treating creative novelty (20%) and content (10%) as amplifiers rather than substitutes for usability.",
+        "check": "First-time visitors locate navigation, read copy effortlessly, and finish the primary action on the first try while the art direction strengthens comprehension."
+      },
+      {
+        "topic": "strategy",
+        "at": "26:18",
+        "when": "Evaluating whether a bold visual system has enough substance beyond surface polish",
+        "do": "Anchor every layout, palette, and motion rule in an explicit communication strategy and genuine cultural or human meaning, cutting decorative elements that cannot defend a strategic role.",
+        "check": "Each major section's visual treatment maps to one plain-language strategic reason tied to the brand's story and audience need, with zero decorative filler."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "Contact sheet shows Obys award-comparison slides including the Awwwards SOTD score breakdown, exposure and submission ratings, and Red Dot documentation. Lessons 1 (6:44 Awwwards 40/30/20/10 UI, UX, creativity, and content rubric) and 2 (26:18 Red Dot emphasis on whole-system strategy, design logic, and communication value over pure visual appeal, with slight thematic blend from Webby social depth at 22:36) are grounded practical applications. Hold 3: the 4:21 passage only lists routine FWA form items (case page, thumbnail, 1 to 3 extra images or videos) and stretches brief Awwwards/Red Dot form mentions at 8:45 and 29:35 into an unsupported claim about art-directing hero crops and color stories."
+    }
+  },
+  {
+    "id": "D3WzD9IVSYM",
+    "title": "5 Grid Mistakes That Make Your Design Feel Amateur",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "0:00",
+        "when": "Placing type, images, and cards onto a multi-column web grid",
+        "do": "Size and anchor every block inside single or combined column modules while leaving gutters strictly empty, using the grid as real structural scaffolding rather than decorative lines overlaid after the fact.",
+        "check": "Turning on the column overlay shows every element starting and ending on true module edges with zero objects snapped into gutters or contradicting visible hairlines."
+      },
+      {
+        "topic": "layout",
+        "at": "1:54",
+        "when": "Organizing multiple stacked sections so the page feels cohesive rather than scattered",
+        "do": "Lock 1 or 2 dominant vertical alignment axes and set fixed column rules for headings, subheadings, and body copy instead of jumping horizontal start lines randomly from band to band.",
+        "check": "Vertical sightlines drawn down the full page align primary text anchors cleanly along 1 or 2 recurring tracks from top to bottom."
+      },
+      {
+        "topic": "layout",
+        "at": "3:17",
+        "when": "Starting a new site whose content rhythm differs from past templates (media, portfolio, or long-form editorial)",
+        "do": "Build a bespoke column grid tailored to that project's content density instead of reusing one default grid, and break out of columns only for deliberate focal media or high-priority accents.",
+        "check": "Real headlines and media fit column spans without awkward gaps, and every grid break signals a clear focal accent rather than accidental overflow."
+      },
+      {
+        "topic": "layout",
+        "at": "4:01",
+        "when": "Sequencing repeated content blocks down a landing or studio page",
+        "do": "Vary module span pairings and negative space across bands rather than cloning one working card row down the entire page, trading rigid uniformity for rhythmic breathing room.",
+        "check": "A zoomed-out full-page view shows clear pacing shifts and open whitespace with no two consecutive bands repeating the same column split."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet confirms green/red module-and-gutter overlays, vertical red alignment tracks, four tailored editorial/automotive grids, and varied page rhythm compositions. All four lessons map tightly to the five grid mistakes in the transcript: modules vs empty gutters and real vs decorative Behance overlays (0:00-1:26), 1-2 recurring vertical alignment tracks and fixed type placement rules (1:54-2:51), tailored project grids and intentional focal breaks (3:17-4:01), and varied compositional rhythm instead of repeating one card pattern (4:01-4:51)."
+    }
+  },
+  {
+    "id": "7E43aIr7GkY",
+    "title": "The Cursor Of Creativity",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "8:23",
+        "when": "Building creative direction and mood boards for an original web experience",
+        "do": "Harvest lighting, composition, and transition cues from cinema, painting, architecture, sculpture, and print instead of recycling web UI galleries, and pair each reference with the UX pillar it serves so the mood board reverse-engineers strategy.",
+        "check": "Every mood-board reference comes from outside competitor websites and states the specific strategic or interaction principle it contributes."
+      },
+      {
+        "topic": "strategy",
+        "at": "14:30",
+        "when": "Bridging a physical business or retail space with its digital identity",
+        "do": "Solve the structural business gap before styling by extracting an unmistakable architectural or physical anchor from the real space (such as storefront arches) and carrying that geometry across marks and layouts.",
+        "check": "The primary mark and key layout motifs trace directly to a real physical feature of the business and connect physical and digital touchpoints cleanly."
+      },
+      {
+        "topic": "typography",
+        "at": "10:54",
+        "when": "Using an expressive display typeface inside dense editorial or multi-column web layouts",
+        "do": "Audit optical flow and kerning at real small sizes; if the display face loses clarity in tight columns, keep it on major headlines and pair it with a tested high-legibility companion for smaller copy.",
+        "check": "Dense paragraphs, captions, and narrow columns scan cleanly at body size while headlines retain strong editorial character."
+      },
+      {
+        "topic": "motion",
+        "at": "22:55",
+        "when": "Designing WebGL transitions, reveals, or menu interactions with creative developers",
+        "do": "Root digital motion in a tactile physical sensation suited to the subject (such as turning pages, lens wipes, or tearing paper) rather than generic fades or detached shader effects.",
+        "check": "A user can name the physical material the interaction evokes after one gesture, and the transition clarifies navigation rather than slowing it down."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet confirms stage slides showing the side-by-side Canopee vs Domaine Display newspaper test, the Madrid storefront and WOW architectural mark transition, and the cross-disciplinary visual arts matrix. Lesson 1 combines cinema/painting cues (8:23) with UX-pillar mood boards as inverted strategy (21:32) and studying sculpture, architecture, and painting over design books (26:02). Lesson 2 opens its problem-first thesis at 14:30 and delivers the Madrid WOW storefront-arch hybrid mark at 16:22. Lesson 3 opens typography at 10:54 and proves small-size optical-flow auditing via Canopee to Domaine Display at 12:00-13:09. Lesson 4 matches WebGL page browsing and paper-tear menu interactions at 22:55-23:35."
+    }
+  },
+  {
+    "id": "8W3G8QDU4XE",
+    "title": "How Small Studios Make Big Websites",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "branding",
+        "at": "18:18",
+        "when": "A client requests a website overhaul while their existing logo and typography are weak or incoherent",
+        "do": "Refuse to design screens over a broken identity; rebuild the logo and typographic foundation first so the web layout grows out of a strong brand language.",
+        "check": "The repaired wordmark, palette, and type scale look cohesive on a simple brand sheet before high-fidelity web pages are produced."
+      },
+      {
+        "topic": "strategy",
+        "at": "19:51",
+        "when": "Designing functional gates, hours states, or location sections for a physical business",
+        "do": "Turn utilitarian touchpoints into place-rooted story moments derived from visiting or studying the real site (such as a cellar gate age check, day and night modes for 24-hour stores, or interactive terrain maps) instead of pasting flat client PDFs into templates.",
+        "check": "Functional gates and location screens immerse visitors in authentic details of the real venue while keeping tasks fast and intuitive."
+      },
+      {
+        "topic": "imagery",
+        "at": "31:30",
+        "when": "Art-directing a website for an unglamorous B2B, industrial, or local trade client",
+        "do": "Shoot or art-direct sculptural macro views of the raw materials, machinery, and craft from unexpected angles so outsiders appreciate the tactile precision of the trade instead of defaulting to flat stock photos.",
+        "check": "Hero and product images highlight authentic material texture and craft details unique to the client with zero generic carousel filler."
+      },
+      {
+        "topic": "critique",
+        "at": "25:40",
+        "when": "Reviewing bespoke photography, short video loops, and optional audio pacing before launch",
+        "do": "Inspect every frame at close crop for distracting flaws (like rough hands, messy props, or mismatched tone) and reshoot or trim weak inserts rather than excusing sloppiness on a small budget; align visual pacing with deliberate sound or vocal tone when audio is used.",
+        "check": "Zooming into every hero photo and video frame shows clean, consistent lighting and subject polish from opening load to final section."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows Grab and Go 24-hour store mockups, Kopke cellar, audio/voice-over, and Mapbox terrain slides, plus dramatic raw-steel macro frames. All four lessons are directly backed: refusing to build over a weak rebrand and fixing logo/typography first (18:18-19:18), turning real venue research into place-rooted touchpoints via Kopke's cellar gate age check (19:51-21:20), Grab and Go day/night mode (13:51), and Mapbox terroir view (27:15), macro art direction of raw steel plates (31:30-33:00), and tone-setting voice direction plus reshooting rough fingernails on a tight shoot (25:07-26:30)."
+    }
+  },
+  {
+    "id": "8y75Qn3xkPY",
+    "title": "The Future of the Web is Printed",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "18:52",
+        "when": "Designing content-dense editorial or archive pages where extra fonts add visual clutter and load overhead",
+        "do": "Trim copy to tight sentences, emphasize key action words typographically, and build full hierarchy using one disciplined typeface, strong scale contrast, and Gestalt proximity grouping before adding a second family.",
+        "check": "Squinting at the viewport reveals clear content clusters and focal hierarchy using one typeface with zero decorative divider bloat."
+      },
+      {
+        "topic": "layout",
+        "at": "22:17",
+        "when": "Structuring a multi-page site that risks defaulting to a hero banner over three equal columns",
+        "do": "Ban the automatic hero-plus-three-columns pattern; define one strict Swiss grid system and vary each page's composition, proving a layout can hold tension with pure typography and subtle grid rules even without a hero photo or video.",
+        "check": "Pages across the site share unmistakable grid discipline while presenting distinct silhouettes instead of repeating three-card rows."
+      },
+      {
+        "topic": "interaction",
+        "at": "26:59",
+        "when": "Bringing editorial print techniques like geometric crops and type overlaps to the browser",
+        "do": "Extend print compositions with web-native relationships, such as surfacing linked imagery when hovering menu words or allowing users to arrange items on an interactive board, while keeping text readable.",
+        "check": "Hovering or moving linked elements clarifies relationships smoothly without blocking active menu labels or body copy."
+      },
+      {
+        "topic": "branding",
+        "at": "31:45",
+        "when": "Creating or assembling icons and pictograms that span mobile UI, desktop screens, and print",
+        "do": "Enforce one shared geometric grid, stroke weight, and corner grammar across every icon so symbols remain instantly legible and unified across sizes rather than mixing mismatched packs.",
+        "check": "Lining all icons up at 16px and 48px shows uniform visual weight, crisp silhouettes, and clear meaning without labels."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows stage presentation slides including the Space Mothers movable mood board and overlapping editorial collage plus Isotype and Material Design geometric icon grids. All four lessons match the talk: short action phrasing, Gestalt proximity, strong hierarchy, and single-typeface discipline on the Boris Ignatovich archive (18:29-21:00), Karl Gerstner flexible Swiss grids and Caxelia avoiding hero-plus-three-columns defaults (22:17-25:15), Piet Zwart print framing extended into Space Mothers interactive boards and hover-linked menu visuals (26:59-30:05), and shared geometric icon standards across Isotype and Material Design (31:18-33:50)."
+    }
+  },
+  {
+    "id": "Q7LPi66S1iw",
+    "title": "Escaping from Convention",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "4:29",
+        "when": "Redesigning an established product category where radical alien controls would hurt usability and budget",
+        "do": "Preserve familiar mental models and authentic brand heritage (such as timed editorial editions and scannable feeds) while remixing targeted modern behaviors like duration-picked playlists or topic-tagged catch-up cards.",
+        "check": "Existing users navigate the redesign immediately without friction while the remixed interaction measurably shortens time to relevant content."
+      },
+      {
+        "topic": "critique",
+        "at": "12:03",
+        "when": "A clever, abstract visual direction fights the brand's actual name or leaves both client and team cold",
+        "do": "Kill ego-driven abstraction early instead of trying to polish it into acceptance, and return to plain common sense about what the product actually is and does.",
+        "check": "A viewer unfamiliar with the brief understands the product category and why the visual identity fits within three seconds without explanation."
+      },
+      {
+        "topic": "branding",
+        "at": "16:41",
+        "when": "Positioning a brand whose name invites tired visual clichés",
+        "do": "Anchor the identity in one honest, dual-meaning product truth (such as a bike gear doubling as a spur) and break clichés using unexpected tonal contrast, like sleek matte studio product photography paired with one sharp warm accent color.",
+        "check": "The emblem ties directly to the physical product, and the color-and-photography contrast feels distinctive without resorting to category stereotypes."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Contact sheet shows the Jon Gold sameness slide, old Reuters News app, editorialized catch-up cards, the abstract Cowboy explorations, Mike Tyson slide, final bold Cowboy wordmark with spur emblem, and pink-accented studio bike shots. All three lessons are directly supported: remixing classic Reuters editorial heritage and timed formats with duration choices, scannable feeds, and catch-up cards (4:29-9:30), dropping ego-driven abstract concepts that fought the Cowboy name in favor of common sense (12:03-16:41), and anchoring the mark in a bike-gear/spur duality paired with sleek studio photos and sharp pink contrast (16:41-18:25)."
+    }
+  },
+  {
+    "id": "m6J6e0Dj91Q",
+    "title": "Turning Web Accessibility to Your Advantage",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "accessibility",
+        "at": "8:54",
+        "when": "Designing an ambitious luxury or e-commerce site that must meet strict accessibility standards",
+        "do": "Treat accessibility as a multi-sensory creative constraint from wireframes (using sound, tactile product views, and calm one-message-at-a-time screens) rather than sterile templates, and ban accessibility overlay widgets that fail to fix broken underlying code.",
+        "check": "The live site passes WCAG checks natively in semantic HTML and CSS with no third-party overlay toolbar while maintaining bespoke brand atmosphere."
+      },
+      {
+        "topic": "typography",
+        "at": "10:17",
+        "when": "Choosing web typefaces and setting text over atmospheric photography or video",
+        "do": "Reject fonts where 1, I, and l look ambiguous, ban justified web body text that creates cognitive reading gaps, use high-contrast near-black instead of harsh pure black, and enforce automatic scrims over media to reach at least 6:1 contrast.",
+        "check": "Contrast tools and color-blindness checks confirm at least 6:1 readability over every photo or video crop, and 1, I, and l remain clearly distinct at body size."
+      },
+      {
+        "topic": "interaction",
+        "at": "13:02",
+        "when": "Building design-system states, animations, mobile controls, and CMS templates for client teams",
+        "do": "Ship branded keyboard focus rings, skip links, natural human-language screen-reader labels, skeleton loaders, left-or-right thumb-accessible mobile menus, and locked CMS color guardrails; keep ambient loops non-blinking, non-overlapping with text, under 5 seconds, and tied to reduced-motion settings.",
+        "check": "Keyboard tabbing reveals branded focus outlines on every interactive element, screen readers announce natural product phrases, and CMS editors cannot publish failing contrast combinations."
+      },
+      {
+        "topic": "testing",
+        "at": "26:35",
+        "when": "Verifying a live build before release for permanent, temporary, and situational barriers",
+        "do": "Test core flows yourself via keyboard only, screen reader without looking, 200% browser zoom, non-dominant hand on mobile, and a dimmed screen in bright light, backed by real accessibility audits where possible.",
+        "check": "Discovery and primary conversion paths complete cleanly across all five test conditions with zero trapped focus, overlapping text, or unreadable states."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet confirms Build in Amsterdam slides for Moooi: multi-sensory shopping concept, Dala Floda ambiguous 1/l/I glyph comparison, contrast-checker plugin, dotted branded keyboard focus rings, mobile and desktop views, and CMS module screens. All four lessons match thoroughly: multi-sensory creative accessibility from wireframes plus rejecting overlay toolbars (8:54, 21:38, 24:05, 27:58), rejecting ambiguous glyphs and justified body text while applying near-black contrast and 6:1 media scrims (10:17-13:02), accessible states, locked CMS color guardrails, under-5s non-blinking non-obstructing loops, draggable mobile menu, skip links, branded focus outlines, human-language labels, and skeleton loaders (13:02-19:15; reduced-motion is a minor standard addition), and all five hands-on verification exercises plus disability categories (5:56, 26:35-27:55)."
+    }
+  },
+  {
+    "id": "wXJTl4j7acc",
+    "title": "Clock Strikes Twelve: Case Study",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "2:01",
+        "when": "Starting a portfolio or brand site before opening visual design tools",
+        "do": "Write clear functional objectives and lock one atmospheric metaphor first, drawing from a continuously maintained cross-media reference library (books, exhibitions, film credits, album sleeves) grouped by theme rather than improvising styles mid-canvas.",
+        "check": "Every visual and motion choice traces cleanly to the written objectives and unified metaphor without competing aesthetic themes."
+      },
+      {
+        "topic": "typography",
+        "at": "10:13",
+        "when": "Selecting web typefaces that must serve both art direction and smooth engineering handoff",
+        "do": "Place all candidate fonts onto one comparison board using identical real copy grouped by source (Google Fonts, Adobe Fonts, independent foundries), and choose letterforms whose curve anatomy reinforces the project's visual theme.",
+        "check": "Engineering signs off on web-font licensing early, and the chosen letterforms echo the site's visual character across both headlines and UI controls."
+      },
+      {
+        "topic": "layout",
+        "at": "11:36",
+        "when": "Designing a showcase shell that frames visually diverse client work",
+        "do": "Choose a purpose-built grid suited to your exact splits (such as 16 desktop columns for clean 50/50 divisions into eighths, mapped to 2 mobile columns), and keep bold signature brand color in the outer shell while holding case-study interiors to neutral dark or light grey.",
+        "check": "Case studies with contrasting client palettes sit harmoniously inside the site without clashing, and Swiss asymmetric proportions hold tension without looking empty."
+      },
+      {
+        "topic": "handoff",
+        "at": "13:38",
+        "when": "Interactive WebGL textures hurt image readability or custom transitions need developer execution",
+        "do": "Pause brute-force tweaking to solve contrast structurally (darken the ground, curve-lift individual preview images, test deliberate blend modes like vivid light), and share motion reference clips with developers without micromanaging so they can refine gimmicky reveals into crisp directional wipes.",
+        "check": "Preview images stay crisp over active WebGL elements across every state, and transitions feel sharp and lightweight."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet confirms Objectives and Inspiration slides, Joy Division pulsar graphic, the identical-copy font board segmented by Google Fonts, Adobe Fonts, and independent foundry, the midnight-blue/purple/grey palette, and portfolio case studies. All four lessons match directly: locking functional objectives and one midnight-ink metaphor backed by a themed cross-media library (2:01-3:50, 5:48-9:15), comparing candidate fonts on one source-grouped board and matching curve anatomy to theme (10:13-11:30), 16-column desktop and 2-column mobile grids keeping bold brand color in the outer shell and neutral greys in case interiors (11:36-12:55), and stepping back to solve WebGL contrast via darker ground, image curves, and vivid light blend mode while sharing motion refs without boxing in the developer who refined reveals into directional wipes (13:38-17:35)."
+    }
+  },
+  {
+    "id": "El8MbUSF_hg",
+    "title": "Live from Awwwards with Anrick Bregman",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "spatial",
+        "at": "4:52",
+        "when": "Choosing between VR, AR, and web 3D for an interactive brand concept",
+        "do": "Use VR for dedicated fantasy worlds where audiences willingly step out of reality, choose AR when a low-friction real-world layer needs broad reach, and design for shared human presence rather than isolating tech demos.",
+        "check": "The chosen spatial medium fits the audience's real access habits and hardware friction while supporting the story's core social or emotional role."
+      },
+      {
+        "topic": "spatial",
+        "at": "12:40",
+        "when": "Directing camera framing and environment depth inside a Three.js, WebGL, or game-engine scene",
+        "do": "Apply cinema camera grammar (intentional lens focal lengths instead of default zoom, natural depth of field, sculptural lighting on subjects, and layered atmospheric distance fog) so scenes avoid flat, artificial polygon framing.",
+        "check": "Any still viewport frame displays distinct foreground, midground, and background planes separated by optical focus falloff and atmospheric haze."
+      },
+      {
+        "topic": "spatial",
+        "at": "16:18",
+        "when": "Deciding the rendering style and material pipeline for a 3D experience",
+        "do": "Commit cleanly to either high-craft scanned PBR realism past the uncanny valley or bold artistic stylization, eliminating mediocre half-realistic middle ground.",
+        "check": "Test viewers read the 3D world immediately as convincingly photoreal or intentionally stylized, with zero plastic surfaces or uncanny models."
+      },
+      {
+        "topic": "strategy",
+        "at": "17:13",
+        "when": "Concepting a spatial or WebGL project that risks reading as a bare technical experiment",
+        "do": "Collide unexpected domains (such as local folklore with real-time 3D) and let atmosphere, visceral sound, and human narrative stakes carry the experience rather than leaning on shader novelty.",
+        "check": "Even with interface text removed, environment lighting, weather, and audio convey a clear emotional tension within seconds."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows the Adobe Live interview alongside Rook's foggy landscape with flying raven and Storm's hazy snowstorm frames. All four lessons are genuinely supported: VR as dedicated fantasy space vs AR as low-friction real-world layer for shared human presence (4:26-6:30), applying cinema lens properties, depth of field, and layered atmospheric distance haze in real-time engines (12:40 introduces game-engine cinematic realism with lens/DOF/fog specifics at 14:24-15:55; sculptural lighting is minor extra phrasing), choosing either stylization or scanned PBR realism past the uncanny valley (15:50-17:00), and colliding mythology/folklore or climate tension with visceral weather and sound in Rook (6:40-9:05) and Storm (17:13-18:20)."
+    }
+  },
+  {
+    "id": "1r4GHOd2THM",
+    "title": "This is what mobile web design excellence looks like",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "1:50",
+        "when": "Translating an expressive desktop site down to narrow 9:16 mobile viewports",
+        "do": "Reject bare vertical text stacks; structure each mobile band around generous whitespace and Big-Medium-Small hierarchy (dominant portrait or focal visual, clear headline, concise utility text) while keeping signature geometric micro-details like angled corners or hairline grids.",
+        "check": "Every individual mobile scroll screen passes the poster test as a standalone, balanced composition with crisp hierarchy and negative space."
+      },
+      {
+        "topic": "interaction",
+        "at": "3:40",
+        "when": "Adapting multi-column desktop galleries and hover interactions for touch screens",
+        "do": "Collapse desktop grids into overlapping or slightly tilted single-column cards with expandable drawers, replace mouse hovers with touch-drag horizontal strips, and surface portfolio or product work immediately rather than burying it under clicks.",
+        "check": "Visitors browse and expand showcase items naturally with one thumb via swipe and tap with zero dead hover dependencies."
+      },
+      {
+        "topic": "imagery",
+        "at": "6:57",
+        "when": "Placing mobile navigation or copy over full-bleed photography and widescreen video",
+        "do": "Compose video crops specifically for vertical 9:16 frames, dim background photo opacity smoothly behind scrolling foreground text, and set left-aligned copy with clean contrast inside grid-anchored translucent cards.",
+        "check": "Navigation labels and body lines stay clearly legible over the brightest video frames and photos on a physical phone."
+      },
+      {
+        "topic": "ux",
+        "at": "9:46",
+        "when": "Positioning the main navigation trigger on mobile web builds",
+        "do": "Place the primary menu control at the bottom edge inside natural thumb reach and expand it full-screen on tap instead of tucking it at the hard-to-reach top corner.",
+        "check": "A one-handed mobile user can open, pick a destination, and dismiss the menu without shifting their grip."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows ten live mobile websites including tilted expandable cards, angled-corner portrait layouts, Acre full-bleed video with translucent bottom cards, Horn's bottom-edge menu trigger, and dimmed scrolling photo backgrounds. All four lessons match cleanly: Big-Medium-Small portrait hierarchy with angled micro-details, hairline grids, whitespace, and standalone-poster framing (1:50-3:12, 4:10, 10:42), adapting multi-column desktop grids into tilted expandable single-column cards, touch-drag strips, and upfront work showcases (0:56-1:50, 3:40-5:35, 8:23), vertical mobile video crops, grid-anchored translucent cards with left-aligned legible copy, and dimming background photo opacity behind scrolling text (6:57-8:10, 9:17, 12:28), and placing the main menu button at the bottom thumb edge expanding full-screen (9:17-10:00)."
+    }
+  },
+  {
+    "id": "B4Mwi0ckLlE",
+    "title": "Why these websites won awards",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "13:10",
+        "when": "Establishing the visual baseline of an award-caliber page before adding animation or WebGL",
+        "do": "Nail graphic-design fundamentals first by matching palette and type hardness to the subject, pairing tiny utility captions with monumental headlines for extreme scale contrast, and locking strict grid alignment, measure, and leading.",
+        "check": "Turning off all animations leaves static screens that feel tightly composed, legible, and unmistakably tailored to the subject."
+      },
+      {
+        "topic": "layout",
+        "at": "11:08",
+        "when": "Sequencing sections down a long-scroll brand, editorial, or studio page",
+        "do": "Alternate structural rhythms continuously (centered framed media, full-bleed imagery, oversized headline pause, hairline grid, calm reading column) and never place two identical left-text/right-image bands back to back.",
+        "check": "A full-page zoomed-out view shows zero consecutive sections repeating the same layout silhouette."
+      },
+      {
+        "topic": "interaction",
+        "at": "0:55",
+        "when": "Turning a passive scrolling brand or agency site into a memorable experience that earns its CTA",
+        "do": "Introduce one participatory mechanic tailored to the subject (such as an interactive data calculator with a shareable receipt, a playable 3D object, a click-and-hold reveal, or a live poll) so demonstrated capability justifies the closing ask.",
+        "check": "Visitors actively engage with at least one meaningful interactive element that proves the brand's claim before reaching the final CTA."
+      },
+      {
+        "topic": "motion",
+        "at": "8:43",
+        "when": "Designing preloaders, media reveals, and page transitions for a custom brand site",
+        "do": "Replace generic fade-ups with custom-masked transitions echoing the brand's geometric language or subject physics (like rising water or breaking out of device frames), and design intermediate animation states with poster-level alignment.",
+        "check": "Pausing any transition partway through reveals a balanced, grid-aligned frame with no clumsy overlaps or orphaned elements."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet confirms all five award sites: hard-edged red/black Colonial War graphics, Lusion 3D blocks and astronaut, Second Sea blue calculator and Singapore damage receipt, KPR tabbed masks, Design Threads editorial spreads, and the Sequencing title card. All four lessons are tightly grounded: strong graphic fundamentals, subject-matched palette and type hardness, extreme scale contrast, and crisp grid/measure/leading (13:10-16:40), continuously varied section silhouettes rather than repeating left-text/right-image bands (11:08-13:20), participatory mechanics like Lusion's interactive 3D earning its CTA, Second Sea's shareable receipt calculator, KPR's click-and-hold, and Design Threads polls (0:55-4:25, 8:16), and custom-masked or physics-matched transitions with balanced intermediate frames (8:43-11:08, 15:54)."
+    }
+  },
+  {
+    "id": "4550xV00jlA",
+    "title": "A New Conversation on Brand Design",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "branding",
+        "at": "1:07",
+        "when": "Building a brand identity and digital experience where design, copy, and product risk splitting into silos",
+        "do": "Co-design static signifiers (name, logo, palette, grid), verbal design, and interactive behaviors in one iterative loop from day one rather than stapling copy onto finished mockups or locking rules inside static PDFs.",
+        "check": "Brand documentation defines both visual signifiers and live adaptive UI behaviors, and early layouts use real strategic copy instead of placeholders."
+      },
+      {
+        "topic": "copy",
+        "at": "7:34",
+        "when": "Directing headlines, tone of voice, and product microcopy across a brand system",
+        "do": "Treat language as foundational verbal design by asking how words unlock the core idea and what the brand has an authentic right to say, judging the emotional residue of the full experience rather than polishing isolated taglines.",
+        "check": "Reading hero headlines, body explanations, and button microcopy together delivers one consistent voice and clear emotional takeaway."
+      },
+      {
+        "topic": "branding",
+        "at": "15:16",
+        "when": "Creating a company or ingredient-brand name that must work inside partner lockups and campaigns",
+        "do": "Ground the name in an active purpose pairing role and impact so it communicates a clear before-and-after benefit, sits naturally beside partner logos, and powers reusable verbal headline modules.",
+        "check": "The chosen name reads cleanly in co-branded lockups and supports at least three distinct campaign statements without awkward phrasing."
+      },
+      {
+        "topic": "typography",
+        "at": "20:27",
+        "when": "Designing a signature visual device that must scale from flagship websites to everyday office documents",
+        "do": "Translate the verbal concept into a living typographic mechanic (such as a variable serif-to-sans typeface or a reclaimed punctuation trigger like an asterisk) and automate it so non-designers activate the brand behavior easily.",
+        "check": "The typographic signifier communicates the brand idea across hero headers, product callouts, and standard presentation decks without manual custom artwork."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows R/GA's stage slides covering Verbal Design, Evolved By Nature's active purpose, variable typeface, reclaimed asterisk annotation, and Pirelli co-branded lockup. All four lessons match precisely: iteratively co-designing visual signifiers, verbal design, and adaptive behaviors instead of siloed static PDFs (1:07-3:15, 8:09-9:10), treating language as foundational verbal design guided by core idea, authentic right to say, and total emotional outcome (7:34-10:50), naming from an active purpose that signals before-and-after value, works in partner lockups, and fuels reusable headline constructs (15:16-19:30), and encoding the concept in a serif-to-sans variable font plus scripted asterisk behavior usable in everyday Word and PowerPoint documents (20:27-23:30)."
+    }
+  },
+  {
+    "id": "AUuTjsbNvpk",
+    "title": "Redefining Reality",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "5:45",
+        "when": "Directing experimental WebGL, AR, or interactive storytelling that risks feeling cold and formulaic",
+        "do": "Inject unmistakable artistic point of view, deliberate grittiness, and at least one sharp atmospheric contrast transition (such as harsh austere entry shifting into a lush expressive payoff) instead of cloning safe reference boards.",
+        "check": "First-time viewers recall a distinct emotional contrast or unexpected quirk rather than generic technical polish."
+      },
+      {
+        "topic": "ux",
+        "at": "15:48",
+        "when": "Early audience testing shows users ignoring planned genre mechanics in favor of a different activity",
+        "do": "Let genuine user intuition override assumed industry tropes (for example, pivoting from forced conflict-and-reward gameplay to an open creative sandbox when testers want to draw and make music) instead of forcing compliance.",
+        "check": "In subsequent test sessions, participants engage immediately with the pivoted interaction without instructions and explore longer voluntarily."
+      },
+      {
+        "topic": "interaction",
+        "at": "18:34",
+        "when": "Designing companion media, audio, or spatial experiences for notification-fatigued users",
+        "do": "Balance active moments with low-demand ambient modes that act as a quiet visual companion people can glance at, leave, and revisit without alerts or nagging UI prompts.",
+        "check": "The ambient state runs smoothly in the background for several minutes without demanding clicks, badges, or disruptive interruptions."
+      },
+      {
+        "topic": "spatial",
+        "at": "22:21",
+        "when": "Adding digital or AR overlays to physical products, print lookbooks, or environments",
+        "do": "Anchor digital state transitions in familiar physical rituals (such as rapidly flipping printed pages to cycle 3D objects) instead of forcing clumsy touch-only menus.",
+        "check": "Users trigger and switch AR or digital states smoothly via the physical gesture on their first attempt without hunting for on-screen controls."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet confirms the Awwwards talk frames: sensory VR slides, stark architectural entry contrasting with vivid neon VR scenes, Lava AR tabletop companion, and the Moncler lookbook AR demos. All four lessons are supported: infusing gritty artistic point of view over formulaic reference copying (5:45-6:45) and contrasting a harsh dark Berlin-club entry with a lush tropical payoff (13:15-14:15), pivoting a children's VR project from conflict-and-reward gameplay to an open drawing and music sandbox after testing (15:48-17:45), designing low-demand ambient visual companions like Lava to relieve notification fatigue (18:34-20:45), and using the familiar ritual of rapidly flipping physical lookbook pages to cycle AR clothing and environments (22:21-23:55)."
+    }
+  },
+  {
+    "id": "CucDazUpUe0",
+    "title": "PRO TIPS: Combining typefaces: Pairing strategies",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "0:25",
+        "when": "Expanding a brand's typography beyond one font family while keeping natural visual cohesion",
+        "do": "Use the Familiar pairing strategy by selecting typefaces drawn by the same type designer or type foundry so contrasting styles inherit shared structural DNA.",
+        "check": "Setting display and body specimens together feels harmonious immediately without heavy custom tracking or scale patches."
+      },
+      {
+        "topic": "typography",
+        "at": "2:24",
+        "when": "Pairing contrasting serif and sans-serif fonts from different foundries on the same grid",
+        "do": "Apply the Similar strategy by verifying matched x-height, cap height, horizontal set width, and matching single-story versus double-story a and g forms at identical point size, rejecting skeletons that clash.",
+        "check": "Placing Aa and ag side by side across baseline, x-height, and cap-height guides aligns cleanly with consistent letterform construction."
+      },
+      {
+        "topic": "typography",
+        "at": "4:50",
+        "when": "Combining two or more typefaces to project a specific cultural or niche attitude",
+        "do": "Apply the Personal strategy by uniting every font under one shared mood and letting a single expressive display voice lead while companions remain supportive, never pitting two loud display faces against each other.",
+        "check": "Display headlines dominate hierarchy effortlessly while secondary and body faces reinforce the same aesthetic register."
+      },
+      {
+        "topic": "typography",
+        "at": "6:50",
+        "when": "Seeking strong serif-plus-sans contrast that still reads as structurally related",
+        "do": "Use the Shaped strategy by pairing a serif and sans from the same historical drawing-tool class: Dynamic (angled stress, low contrast), Transitional (vertical or slight stress, moderate contrast), or Static (strict vertical stress, high contrast).",
+        "check": "Checking axis angles through the letter o and stroke-weight shifts in doe confirms both faces share the same stress class."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet clearly displays all four typography strategy diagrams: Familiar (families/designers/foundries), Similar (Aa cap/x-height guides and ag single- vs double-story comparisons), Personal (matching personality/vibe specimens), and Shaped (doe axis and stroke-contrast classifications). All four lessons correspond directly to the transcript and slides at 0:25, 2:24, 4:50, and 6:50."
+    }
+  },
+  {
+    "id": "Hbo5oQ916E8",
+    "title": "Live from Awwwards with Gert Franke",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "2:40",
+        "when": "Asked to build a data visualization or dashboard modeled after a striking portfolio visual",
+        "do": "Interrogate the real business or civic goal and audit raw dataset integrity first by flagging, normalizing, or filtering uneven measurement dates and missing values rather than forcing dirty numbers into decorative data art.",
+        "check": "Every chart view reflects verified data ranges with explicit context for uneven intervals so viewers cannot draw false comparisons."
+      },
+      {
+        "topic": "layout",
+        "at": "12:32",
+        "when": "Deciding which chart or visual encoding best communicates a complex dataset",
+        "do": "Load live spreadsheets into rapid prototyping tools and sketch multiple distinct visual encodings directly from real numbers, just like exploring logo directions, before committing to polished UI.",
+        "check": "Comparing at least three real-data sketches confirms the chosen encoding reveals the primary insight faster than alternatives."
+      },
+      {
+        "topic": "testing",
+        "at": "4:06",
+        "when": "Finalizing density, contrast, and scale for data displays or large environmental graphics",
+        "do": "Test prototypes at actual viewing distance, screen dimensions, and ambient lighting instead of judging readability solely on a designer's monitor.",
+        "check": "Viewed in the real target setting, visual hierarchy feels calm and readable without overwhelming density or glare."
+      },
+      {
+        "topic": "testing",
+        "at": "16:35",
+        "when": "Aligning stakeholders on an ambitious interactive data concept and preparing it for launch",
+        "do": "Present concrete visual or motion mockups rather than abstract verbal pitches, run element-level comprehension tests on interactive prototypes to verify users decode each insight, and plan launch visibility alongside production.",
+        "check": "Test participants accurately state each chart's intended insight without hints, and a clear distribution entry point is built before release."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet confirms the Adobe Live interview with Clever Franke, Amsterdam subway wallpaper photo, Google Consumer Barometer, Chicago bridge-condition map, data-prototyping sketches, and the Dubai future-city video mockup. All four lessons are backed: interrogating client goals and auditing uneven multi-year measurement dates in Chicago's bridge data before designing (2:40-3:50, 10:38-11:55), sketching multiple encodings directly from live spreadsheets like logo exploration (12:32-13:35), testing physical scale and visual loudness after the overwhelming subway interior print (4:06-5:55), and using concrete video mockups for stakeholder buy-in, running element-level prototype comprehension tests, and planning launch promotion after Google's unpublicized release (9:19, 16:35-19:30)."
+    }
+  },
+  {
+    "id": "I0qsOs1Y4Do",
+    "title": "Storytelling With Design Thinking",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "0:48",
+        "when": "Turning an open-ended brand sympathy brief into a digital experience",
+        "do": "Reframe the ask around a real human tension the brand can legitimately solve and pair storytellers, UX designers, and technologists in one team from day one so narrative simplicity and technical utility reinforce each other.",
+        "check": "The concept brief states one urgent human problem and the interactive mechanism that actively involves users rather than delivering a passive ad or empty tech stunt."
+      },
+      {
+        "topic": "ux",
+        "at": "5:29",
+        "when": "Designing a mobile experience meant to be used during travel or physical-world activities",
+        "do": "Keep screen interaction minimal (setup selection only) and move the core experience to audio or physical-world triggers so technology directs attention back into real surroundings instead of gluing eyes to glass.",
+        "check": "Users select their experience in a few taps, put the phone away, and engage naturally with the physical environment."
+      },
+      {
+        "topic": "research",
+        "at": "7:32",
+        "when": "Using open maps, Street View, or computer vision to populate location-triggered experiences",
+        "do": "Physically verify automated datasets in the real world before launch so occluded landmarks, wrong pins, or stale entries never fire inaccurate moments.",
+        "check": "Field validation confirms every active trigger corresponds to a clearly visible, accurate landmark from the user's real path."
+      },
+      {
+        "topic": "testing",
+        "at": "9:06",
+        "when": "Building modular, context-aware storytelling driven by live inputs such as GPS, weather, or time",
+        "do": "Architect an order-independent modular structure (fixed start, interchangeable context-triggered middle beats, adaptive end), author and road-test one full end-to-end sample yourself before briefing outside creators, and run three separate test passes across content, software, and live field conditions.",
+        "check": "Outside writers work from a proven prototype template, and multi-day field runs confirm live weather, timing, and software triggers land smoothly."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet confirms the Volkswagen Snelweg Sprookjes talk: human-concern framing, cross-functional team roster, interactive involvement slide, map/Street View database pipeline, modular chapter diagram, weather trigger, and in-car phone setup. All four lessons align closely: reframing an open sympathy brief around children's screen-time tension with a unified storyteller/UX/tech team (0:48-4:15), limiting phone interaction to setup so GPS audio redirects attention outside the window (5:29-7:05), field-verifying automated map and Street View datasets to eliminate occluded landmarks like tree-hidden windmills (7:32-9:05), and building an order-independent modular story with live weather/time/traffic triggers, writing one road-tested prototype before briefing authors, and running three separate test passes (9:06-13:45)."
+    }
+  },
+  {
+    "id": "YgGVYBU1HNc",
+    "title": "Enlarge your Creativity",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "critique",
+        "at": "2:52",
+        "when": "A finished concept looks clean, trendy, and technically strong but still resembles category leaders",
+        "do": "Treat originality as a repeatable studio practice and refuse to settle on polished category clones; push past competent UI until at least one structural or experiential angle feels unmistakably new.",
+        "check": "Placed alongside top category sites, the concept exhibits a distinct silhouette and creative point of view rather than a restyled template."
+      },
+      {
+        "topic": "strategy",
+        "at": "8:15",
+        "when": "Feasibility worries or premature critique keep flattening bold early concepts",
+        "do": "Separate ideation into three strict rooms: Dreamer (wild solutions with zero criticism), Realist (only concrete ways to build them, never excuses), and Critic (a blunt list of risks), then loop the Critic's checklist back into Dreamer until every flaw is solved creatively.",
+        "check": "Concept notes show separated Dreamer options, an actionable build path, and creative resolutions for every Critic-flagged failure point before visual production."
+      },
+      {
+        "topic": "research",
+        "at": "11:50",
+        "when": "Collecting visual references from design, film, photography, or everyday environments",
+        "do": "Build analytical visual baggage instead of hoarding unlabeled inspiration dumps by writing down the exact structural, lighting, or typographic mechanism that produces each piece's impact.",
+        "check": "Every saved reference carries a short note explaining the transferable technique so it can be applied to unrelated briefs."
+      },
+      {
+        "topic": "strategy",
+        "at": "13:20",
+        "when": "Developing an original visual direction from studied craft techniques without mimicking one source",
+        "do": "Master single mechanisms first, cross-breed two unrelated techniques into a hybrid, and then remix your own hybrids across fast iterations until the original source references disappear completely.",
+        "check": "Comparing the final system against input references confirms no single source layout is recognizable while the combined language feels authored and coherent."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows Vintage's stage slides for the mastery trap, Create Trends, Disney Realist/Critic rooms, 5 Steps of Copycop, combining combinations of copies, and Make New Stuff. All four lessons are directly verified: pushing past polished category clones of Amazon or Alibaba to achieve genuine originality (2:52-7:50), separating ideation into Disney's Dreamer, Realist, and Critic rooms and looping risks back to Dreamer (8:05-11:15), analyzing why each reference works rather than hoarding unlabeled visuals (11:50-13:20), and mastering individual techniques before hybridizing and remixing hybrids until original sources disappear (13:20-18:45)."
+    }
+  },
+  {
+    "id": "b-kTkak2FKs",
+    "title": "Gemini 3 changes everything for web design",
+    "basis": "excluded",
+    "reason": "Tool walkthrough selling Aura presets and exports; recommends swapping only names and colors on a reference page rather than creating an original design.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded source verified via contact sheet and transcript: tool promotion walkthrough for Aura templates, Unicorn Studio presets, border/shadow sliders, and HTML-to-React exports that advises copying reference screenshots and changing text, names, numbers, and colors (6:23, 10:16, 16:32, 19:52, 24:40)."
+    }
+  },
+  {
+    "id": "G-F5Qvy-7KM",
+    "title": "How I Build Insane Three.js Websites With Claude Opus 5",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "spatial",
+        "at": "26:34",
+        "when": "A hero section needs visual depth from a single camera viewpoint without requiring full orbitable 3D models",
+        "do": "Prototype foreground, display lettering, and background as three separate flat depth layers first to validate overlap and legibility before spending effort on complex 3D meshes.",
+        "check": "The three-layer prototype delivers unmistakable depth separation and readable typography at target viewports prior to heavy geometry work."
+      },
+      {
+        "topic": "imagery",
+        "at": "29:20",
+        "when": "A rendered 3D object or environmental asset looks flat or under-detailed in an early pass",
+        "do": "Name the exact weak surface (such as stone, grass, or architectural trim) and supply a close-up visual reference for that specific material before requesting another pass instead of asking vaguely for more detail.",
+        "check": "The updated render shows sharper texture and form fidelity on the named surface while preserving working framing and lighting."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 2,
+      "note": "Contact sheet shows the KAGE Three.js hero with layered foreground grass, giant display type, torii gate, and moon, plus Mobbin MCP setup, downloaded reference videos, and prototype previews. Lesson 2 (26:34-28:05) is a valid contextual application of layering transparent PNG foreground cutouts and display lettering (23:08, visible on KAGE frames) for parallax depth without heavy 3D meshes. Lesson 3 (29:20-30:05) is supported by specifying weak surfaces like stone and grass for textures and feeding concrete visual references when the early temple lacked detail. Hold 1: at 12:16 he only promotes Collect UI videos and Mobbin MCP for AI replication (16:48) and literally ported a borrowed 2D scene into 3D on KAGE (23:08), with no trigger/transform/eye-landing note protocol. Hold 4: at 36:07 he shows swapping style, words, content, and theme to diverge from a template rather than holding real copy and viewport fixed for side-by-side eye-flow evaluation."
+    }
+  },
+  {
+    "id": "I96tdKCCI3g",
+    "title": "My Whole Claude Code Workflow for a 3D Website, From A to Z",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "3:15",
+        "when": "Merging two contrasting visual references into one coherent 3D or interactive concept",
+        "do": "Unite the references as one concrete transformation a visitor can describe plainly (such as a line-drawn room becoming a sunlit print studio) rather than blending two styles ambiguously.",
+        "check": "A first-time visitor can state in one sentence what visual shift happens and how both moods fit the same place."
+      },
+      {
+        "topic": "spatial",
+        "at": "5:35",
+        "when": "Deciding which scene elements need true 3D geometry versus textured or dedicated readable treatments",
+        "do": "Model structures and furniture as real geometry where the camera moves around them, reserve crisp dedicated rendering for printed or readable matter, and paint or bake secondary light effects into textures where geometry adds cost without payoff.",
+        "check": "Camera motion produces clean parallax on modeled objects, readable print surfaces stay crisp without flicker, and rendering stays smooth."
+      },
+      {
+        "topic": "critique",
+        "at": "6:35",
+        "when": "An early 3D scene works technically but looks flat or unconvincing",
+        "do": "Compare the live build with the target reference from the exact same camera angle to isolate the biggest visual gap first (often lighting) before polishing minor props, while verifying image similarity never hides core service or contact links.",
+        "check": "Matched-angle comparisons show the primary lighting gap closed and key navigation or contact links remain immediately scannable."
+      },
+      {
+        "topic": "testing",
+        "at": "9:27",
+        "when": "Adding props, furniture, or lighting edits inside a multi-camera 3D environment",
+        "do": "Review silhouettes and spatial emptiness from every planned visitor camera stop, and recapture both the edited stop and untouched key views (like the opening shot) whenever shared objects or lights change.",
+        "check": "All camera stops show intentional silhouettes and balanced framing, and earlier approved views retain their target light without unintended shadows."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet confirms Mobbin references (Basement Studio line-drawn office and Poly sunlit desk), Tracewood concept slides, code-painted print cards, baked-light comparisons, the Dream-loop diagram, and the lounge straight-pole arc-lamp and prop fixes. All four lessons are supported: uniting two contrasting references into one clear transformation (3:15-4:36), splitting 3D room/furniture geometry from crisp code-rendered text, target cutouts, and texture-baked lighting (5:35-6:35), running matched-angle comparisons against a target to fix lighting first before minor props, with a reasonable usability check tied to the five navigation chapters (4:36, 6:35-8:00), and inspecting every camera stop's silhouettes while catching how new lounge furniture darkened the opening daytime light probe (9:27-11:40)."
+    }
+  },
+  {
+    "id": "M-uUFLU9IFU",
+    "title": "I've done over 10,000 prompts - 44-min tutorial on how to generate UI",
+    "basis": "excluded",
+    "reason": "Preset-led Aura walkthrough that starts from template cards and accepts shrinking type to force a four-card grid instead of questioning the layout.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded source verified via contact sheet and transcript: 44-minute Aura prompt-builder walkthrough starting from prebuilt template cards (3:44, 4:38) and explicitly reducing typography size to cram information into a four-card grid (24:47-25:20) instead of reconsidering the layout."
+    }
+  },
+  {
+    "id": "M4DNgmI7MIM",
+    "title": "How to Avoid AI Slop in Vibe-Coded Landing Pages",
+    "basis": "limited",
+    "lessons": [
+      {
+        "topic": "critique",
+        "at": "0:00",
+        "when": "Reviewing AI-generated navigation menus or pill selectors for subtle visual slop",
+        "do": "Compare selected and idle items side by side to catch uneven border insets or off-balance padding, and align active indicators intentionally around every label.",
+        "check": "Selected outlines or fills sit symmetrically around text with consistent padding compared to neighboring idle items."
+      },
+      {
+        "topic": "layout",
+        "at": "12:15",
+        "when": "Dropping a generated pricing block or section component into an existing landing page",
+        "do": "Test the longest real button label at narrow widths to prevent awkward wrapping, and match corner radii, surface treatments, and reading paths to neighboring sections instead of merely restyling a borrowed template.",
+        "check": "Buttons stay on clean lines at narrow viewports, and the section's geometry and visual hierarchy align seamlessly with adjacent bands."
+      },
+      {
+        "topic": "handoff",
+        "at": "15:16",
+        "when": "Handing off an interaction whose timing and feel are hard to judge from written rules alone",
+        "do": "Attach one working live example alongside the written design system specification so builders can inspect actual motion timing and state behavior directly.",
+        "check": "The implemented interaction reproduces the working example's timing, trigger, and resting state without guesswork."
+      },
+      {
+        "topic": "critique",
+        "at": "20:23",
+        "when": "Fixing persistent edge bugs like unwanted hairlines or stray borders across iterative build passes",
+        "do": "Mark the exact offending edge in a tight current screenshot crop and compare the identical crop after the edit instead of issuing broad verbal descriptions.",
+        "check": "Before-and-after crops of the exact edge confirm the stray border is removed with zero collateral layout shifts."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet confirms limited basis (heavy Aura preset/library framing) while visually backing all four concrete craft lessons: uneven selected-menu borders and spacing flaws shown on the opening card and tweet (0:00-0:55), two-line wrapped CTA text and mismatched rounded pricing cards fixed on the Vetra page (12:15-13:50), pairing a live HTML example with markdown design rules so animations and exact styling survive handoff (15:16-16:00), and pasting tight cropped screenshots of persistent white hero borders into chat to verify removal on the yoga landing page (20:23-21:15, clearly visible in bottom-row frames)."
+    }
+  },
+  {
+    "id": "towDbPfhJ64",
+    "title": "How I Design Landing Pages With AI Now: Pictures First, Then Code",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "4:19",
+        "when": "Exploring visual directions for lower-page sections after approving the hero",
+        "do": "Place candidate section pictures side by side with the chosen hero using real headlines, cutting any option that feels like a different site or duplicates the hero's job before writing code.",
+        "check": "Viewing the hero and next section together shows clear visual continuity while each band delivers a distinct narrative step."
+      },
+      {
+        "topic": "imagery",
+        "at": "8:30",
+        "when": "Generated or illustrated focal objects look uncanny or visually misread",
+        "do": "Diagnose the exact wrong material or silhouette in plain terms (such as a wave edge reading like hair or an umbrella lacking real ribs and paper grain) and fix structural realism before layering extra effects.",
+        "check": "Inspected flat without added polish effects, every focal object reads accurately as its intended material and construction."
+      },
+      {
+        "topic": "critique",
+        "at": "12:50",
+        "when": "Testing delicate surface styles such as glass layers or crisp borders across a page",
+        "do": "Iterate the treatment on one real card in place across short passes and roll it out to other components only after it holds up against real backgrounds.",
+        "check": "The single test card preserves clean text legibility and balanced edge contrast in context before sibling elements adopt the style."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Contact sheet confirms the Saltmere coastal site, six side-by-side section concept artboards, 3D tree/crane/wave/umbrella models with plain defect callouts, single-card liquid-glass passes, border glint notes, and media loops. Lesson 1 matches generating candidate section artboards from the hero screenshot with exact headlines and discarding weak concepts before coding (4:19-6:55). Lesson 2 matches plain material and silhouette critiques like wave hair, bamboo umbrella ribs, and origami folds (8:30-10:15). Lesson 3 matches short passes on 1px border gradients and tuning liquid glass on one card before rolling it out (12:50-14:15). Hold 4: while 17:39 supports purposeful section motion and 24:35 mentions using short video clips as motion specs, the lesson tells designers to replace numeric scores even though the speaker explicitly praised 9.5/10 and 10/10 self-scoring as his core trick at 15:15 and 17:10, and no three-state trigger/change/resting sequence is taught at 17:39."
+    }
+  },
+  {
+    "id": "YNXnbGrXEp4",
+    "title": "Stop vibe coding blind: Spec driven UI design with AI agents",
+    "basis": "excluded",
+    "reason": "Beginner specification-generation walkthrough whose finished spec offers no visible design decision to evaluate or discard.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded source verified via contact sheet and transcript: all 24 frames show the speaker over walls of markdown planning prompts and a text frontend architecture specification with zero visual UI screens or concrete design choices to evaluate (0:41, 2:02, 10:24)."
+    }
+  },
+  {
+    "id": "yj90StgN70w",
+    "title": "Make your Figma design system agent-ready",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "handoff",
+        "at": "1:30",
+        "when": "Structuring Figma components for engineering teams and AI UI builders",
+        "do": "Clearly separate fixed structure from configurable component properties and define open content zones as explicit slots describing what belongs inside.",
+        "check": "Inspecting any library component shows unambiguous locked framing, clean property controls, and labeled content slots."
+      },
+      {
+        "topic": "handoff",
+        "at": "2:26",
+        "when": "Deciding whether a new UI piece should be a variant or a separate component",
+        "do": "Keep visual style toggles (such as light and dark button styles) as variants of one component, but split into a separately named component whenever user purpose, structure, or reading order changes.",
+        "check": "Every variant family shares one consistent role and reading order while structurally distinct cards carry clear separate names."
+      },
+      {
+        "topic": "color",
+        "at": "3:53",
+        "when": "Naming color and styling variables for multi-theme design systems",
+        "do": "Define the exact role of each recurring value before creating shared tokens, then name variables by semantic purpose (such as primary action) rather than raw color names so intent survives theme switches.",
+        "check": "Switching themes maintains visual hierarchy and primary emphasis automatically with zero manual hue overrides."
+      },
+      {
+        "topic": "handoff",
+        "at": "5:24",
+        "when": "Documenting how isolated design-system components fit together on real pages",
+        "do": "Save at least one complete reference composition populated with real copy alongside brief notes calling out expected reading order and visual density.",
+        "check": "Another designer or agent can assemble a balanced screen from the library matching the reference composition's rhythm on the first try."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet confirms official Figma walkthrough screens showing responsive list items, button variants vs separate card components, variable tables, appearance-vs-purpose naming audits, and library guidelines. All four lessons are directly backed: separating fixed structure from configurable component properties and described content slots (1:30-2:20), using variants for style/state toggles and separate components for different structures or purposes (2:15-2:53), mapping recurring values into semantic purpose-named variables rather than raw color names (3:53-5:20), and storing complete polished reference compositions in an Examples page alongside library guidelines (5:24-6:40)."
+    }
+  },
+  {
+    "id": "oTtaFABsVDE",
+    "title": "Best practices are trapped in your head and your AI has no idea",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "1:10",
+        "when": "Team members or stakeholders disagree on how a proposed interaction should behave",
+        "do": "Bring the smallest clickable prototype of the disputed interaction to the review and let people try it directly before debating written specification wording.",
+        "check": "Review feedback cites concrete click behavior and timing observed in the prototype rather than abstract spec wording."
+      },
+      {
+        "topic": "strategy",
+        "at": "5:41",
+        "when": "Iterating through disposable prototypes with developers or AI agents",
+        "do": "Record resolved questions, agent misunderstandings, corrections, and final design decisions right beside the screenshots so throwaway code can be discarded safely, and state explicitly which old behavior to drop so prototypes do not keep both versions alive.",
+        "check": "The next build incorporates all documented decisions cleanly without legacy toggle clutter or repeating a previously fixed misunderstanding."
+      },
+      {
+        "topic": "testing",
+        "at": "14:02",
+        "when": "Revising a design skill, system instruction, or underlying AI model",
+        "do": "Rerun one fixed saved brief with both the old and revised instruction and compare actual rendered screens side by side before keeping the change.",
+        "check": "Side-by-side outputs from the identical brief demonstrate a clear improvement on the targeted flaw with zero regressions."
+      },
+      {
+        "topic": "critique",
+        "at": "16:53",
+        "when": "Moving beyond functional checks to judge whether a built interface keeps its user promise",
+        "do": "Give reviewers a concrete constraint drawn from real user research and ask them to pinpoint the exact screen where the UI breaks its promise, treating simulated persona findings strictly as hypotheses until confirmed with real users.",
+        "check": "Critique items point to exact screen moments violating documented research constraints, and unverified persona guesses are marked for real-user testing."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows Config stage slides including prototypes replacing specs, same-prompt/same-model output comparison, AGENTS.md and design.md files, and the three-level agent review rubric. All four lessons are genuinely grounded: bringing clickable prototypes/PRs into meetings instead of unread specs (0:39-2:15), logging resolved questions, misunderstandings, and decisions in spec.md/design.md while explicitly instructing prototypes to drop legacy behavior (5:41, 9:42, 11:40), maintaining design skills like infrastructure verified via comparative evals rather than opinionated prompt debates (14:02-14:55), and pushing past functional checks using research-backed user personas and promise-auditing dogfooders with screenshots (16:53-19:50; treating simulated personas as hypotheses adds a sound safety guardrail)."
+    }
+  }
+]

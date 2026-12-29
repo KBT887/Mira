@@ -1,0 +1,13 @@
+{
+  "name": "mira-design-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mira - the design agent. Verified evidence library, systematic decision engine, and executable quality gates.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test _tools/*.test.mjs",
+    "validate": "node _tools/mira.mjs validate",
+    "trace": "node _tools/mira.mjs trace",
+    "stats": "node _tools/mira.mjs stats"
+  }
+}

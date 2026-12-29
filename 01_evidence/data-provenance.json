@@ -1,0 +1,9 @@
+{
+  "sources": "sources.json",
+  "auditDateField": "verified.auditedAt",
+  "reviewAfterDays": {
+    "both": 365,
+    "visual": 365,
+    "limited": 90
+  }
+}

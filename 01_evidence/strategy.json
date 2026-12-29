@@ -1,0 +1,814 @@
+[
+  {
+    "id": "iq3Vz4zsn9M",
+    "title": "Critiquing student direction boards",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "handoff",
+        "at": "3:34",
+        "when": "A direction board looks finished and is about to be approved.",
+        "do": "Confirm the idea fits this client and not a rival first, then ask a second designer to plan the next three items from the board alone. Fix missing decisions before polishing matching tones.",
+        "check": "The second designer names three items with their type, color and image choices without asking for rules the board should have held."
+      },
+      {
+        "topic": "typography",
+        "at": "9:43",
+        "when": "A board shows several typefaces side by side with no stated use.",
+        "do": "Give each face one job, such as heading, body or accent, and remove any face left without one, even if it is attractive.",
+        "check": "Every face on the board carries a job label and no two faces share the same job."
+      },
+      {
+        "topic": "imagery",
+        "at": "12:06",
+        "when": "A picture or prop matches the palette but may come from the wrong era or class for the subject.",
+        "do": "Blank it out and compare the board with and without it. Keep it only if it adds the right period and status, not just a matching color.",
+        "check": "Both versions are saved side by side with one sentence on what the item says about the subject's era and class."
+      },
+      {
+        "topic": "color",
+        "at": "18:38",
+        "when": "An accent color appears in one corner only and pulls the eye there.",
+        "do": "Either repeat it in several places that share one stated job, or remove it. Repeating it without a job only spreads the distraction.",
+        "check": "Each accent on the board can be pointed to in more than one place and described by a single purpose."
+      },
+      {
+        "topic": "spatial",
+        "at": "24:17",
+        "when": "The brief is for a stage, shopfront or other physical place but the work is shown only as small flat layouts.",
+        "do": "Draw the main application at the scale of the real place with a figure beside it, and give it several times the space of supporting pieces on the board.",
+        "check": "A viewer can say how large the main piece is next to a person and picks it as the most important item first."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 5,
+      "heldCount": 0,
+      "note": "Contact sheet shows live iPad markup of student stylescapes for finance, TEDx, KSE, Casa Milan, and 4dotnet. Transcript supports all five lessons: direction criteria testing whether another designer knows what to build next (3:07-4:33), assigning clear roles to mixed typefaces (9:43-10:42), blacking out an off-era keyboard matching the red-black palette on a FinTech board (11:50-13:06), repeating or integrating a stray lime-green accent (18:38-19:50), and mocking up a stage backdrop with a human figure for scale (24:17-26:05) plus giving primary deliverables larger proportion on the board (49:44-50:20)."
+    }
+  },
+  {
+    "id": "Rz_sgo4JBFo",
+    "title": "Competitive reviews and competitive research compared",
+    "basis": "excluded",
+    "reason": "Marked skip in the study: a basic tutorial already covered by existing competitor guidance.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded skip confirmed: NN/g presenter on a green backdrop with bullet slides comparing competitive reviews and competitive user research at an introductory level."
+    }
+  },
+  {
+    "id": "-QcXA-he-no",
+    "title": "Running a competitive usability evaluation",
+    "basis": "excluded",
+    "reason": "Marked skip in the study: a basic test method with nothing on finding or choosing a design idea.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded skip confirmed: NN/g presenter with scorecard and testing guideline slides covering basic competitive usability testing logistics without design-direction judgment."
+    }
+  },
+  {
+    "id": "nC47ktX4U2I",
+    "title": "Contextual inquiry basics",
+    "basis": "excluded",
+    "reason": "Marked skip in the study: a basic introduction to the method with too little design guidance.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded skip confirmed: talking-head NN/g introduction to contextual inquiry methodology with no concrete visual design decisions."
+    }
+  },
+  {
+    "id": "GvYjOrwM2fI",
+    "title": "Four steps for field studies",
+    "basis": "excluded",
+    "reason": "Marked skip in the study: recruiting and observing people cannot be carried out from a one-line prompt.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded skip confirmed: NN/g presenter with four-step circle callouts explaining participant recruiting, scheduling, setup, and in-situ observation logistics."
+    }
+  },
+  {
+    "id": "vSmoZm4fK_g",
+    "title": "Product images that hold up to zoom",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "imagery",
+        "at": "0:00",
+        "when": "People must judge fine detail in a photo before buying.",
+        "do": "Request originals large enough to enlarge and make zoom work by touch. If only a small file exists, change the layout to suit it instead of stretching it into a hero.",
+        "check": "On a phone, zoom into the smallest detail that matters and confirm it stays sharp and controllable."
+      },
+      {
+        "topic": "research",
+        "at": "1:54",
+        "when": "Writing the shot list for something sold.",
+        "do": "Name the buyer's main doubt and add a close shot of the label, tag or material that settles it. This covers evidence only, so choose the storytelling picture separately.",
+        "check": "Someone unfamiliar with the item can answer that doubt by reading or inspecting the enlarged photo alone."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Contact sheet shows Baymard guideline 779 slides with blurry failed zoom tests, desktop-and-mobile wireframes, and sharp zoomed examples of earrings, back-of-pack drug facts, and tabletop grain. Transcript supports both: high-resolution touch zoom so shoppers can inspect material details without abandoning (0:00-1:35; layout fallback for small files is a practical safeguard) and close zoomable shots of labels, interiors, and textures to resolve buyer doubts (1:54-2:25)."
+    }
+  },
+  {
+    "id": "-tuYJmht3V0",
+    "title": "Customer social photos on product pages",
+    "basis": "excluded",
+    "reason": "Marked skip in the study: a narrow shop rule that depends on real buyer photos not normally available.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded skip confirmed: Baymard guideline 2536 slide deck focused narrowly on embedding real customer social-media photos on ecommerce product pages."
+    }
+  },
+  {
+    "id": "KPvev7o0hk8",
+    "title": "Automated shop usability scanner demo",
+    "basis": "excluded",
+    "reason": "Marked skip in the study: a tool advert that offers no design judgement.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded skip confirmed: screen-recorded demo of Baymard UXRay 2.0 scanning asics.com and pitching paid benchmark tiers rather than teaching design judgment."
+    }
+  },
+  {
+    "id": "tJTxDqjO4vg",
+    "title": "Reviewing startup sites for conversion",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "2:17",
+        "when": "Sign up, open, try and learn actions all compete on one screen.",
+        "do": "Choose the single next step before drawing and make the rest visibly lesser. Keep the brand's own idea in the page so clear action does not turn it into the category template.",
+        "check": "In a grey or blurred view, one action stands out, and a new viewer names it as the next step."
+      },
+      {
+        "topic": "ux",
+        "at": "5:13",
+        "when": "A landing page persuades but the product sits behind a sign-up flow.",
+        "do": "Walk past the first screen as a new person and count every step before they get something useful. Remove or delay steps that serve only the business.",
+        "check": "A written step list ends at the first useful result, and each step before it has a stated reason to stay."
+      },
+      {
+        "topic": "imagery",
+        "at": "15:19",
+        "when": "A full product screenshot becomes unreadable once it is scaled into a page.",
+        "do": "Crop to the one action that proves the point and quiet its surroundings, accepting that the full interface will not be shown.",
+        "check": "At final phone and desktop size, a viewer can read the featured part and say what is being done."
+      },
+      {
+        "topic": "layout",
+        "at": "20:39",
+        "when": "Key features are about to go into a carousel or tabs.",
+        "do": "Place the essential ones down the page in order of importance and reserve hidden panels for optional detail. The page gets longer but nothing vital depends on discovery.",
+        "check": "Scroll once without touching a control and confirm every essential point has appeared."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows two reviewers inspecting Rivet, Decoherence, Solve Intelligence, and InEvent, including an on-screen warning against hiding key information behind tabs or sliders. Transcript supports all four: consolidating competing Rivet CTAs into one clear next step (1:49-3:13), auditing whether the signup flow talks users out of joining and cutting extra steps before the first value moment (combines 5:13 lens with 10:31-11:55 funnel walkthrough), cropping or blurring around the key action in scaled product visuals (15:19-16:00), and moving vital features out of multi-slide carousels onto the scrollable page (20:39-21:30)."
+    }
+  },
+  {
+    "id": "leQ89XSHILw",
+    "title": "Why startup sites fail to convince visitors",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "motion",
+        "at": "5:08",
+        "when": "An animation is meant to explain the product near the top of a page.",
+        "do": "Show it for five seconds to someone who has not read the copy. Simplify or drop it if its meaning depends on the text further down.",
+        "check": "The viewer describes what happened and what it has to do with the product after one short viewing."
+      },
+      {
+        "topic": "strategy",
+        "at": "12:33",
+        "when": "A headline promises quality that the example beside it may not show.",
+        "do": "Replace the example with stronger real work or shrink the claim to what it proves. An honest smaller claim beats a large one the picture contradicts.",
+        "check": "Cover the headline and ask what the example proves; the answer supports the claim without explanation."
+      },
+      {
+        "topic": "imagery",
+        "at": "24:32",
+        "when": "The easiest mockup, such as one phone, may misstate who buys the product.",
+        "do": "Show the buyer's true scale and setting, and bring in people when the service is about people. Give up a stylish treatment that makes the subject feel distant.",
+        "check": "A new viewer guesses the type and size of customer correctly from the main visual with the copy hidden."
+      },
+      {
+        "topic": "critique",
+        "at": "30:57",
+        "when": "A draft is ready to be shown outside the design process.",
+        "do": "Do a separate pass on spacing, punctuation and matching controls, because small slips lead people to doubt the whole team's care.",
+        "check": "Compare repeated gaps, punctuation and control styles section by section, with each mismatch fixed or explained."
+      },
+      {
+        "topic": "copy",
+        "at": "39:07",
+        "when": "Repeated trimming has not made a muddy page clear.",
+        "do": "Set it aside and start another with only what is needed to explain the offer. Restore atmosphere where it serves the business, since a venue needs more than a literal software-style explanation.",
+        "check": "Fresh readers of the new version can say what the thing is, and each item brought back has a stated purpose."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 5,
+      "heldCount": 0,
+      "note": "Contact sheet shows reviews of Lumari, Alai, Juicebox, Leaping AI, and The Hog, including single-phone enterprise hero and uneven headline spacing. Transcript supports all five: simplifying vague hero animations so first-time visitors grasp them immediately (4:45-5:50), aligning quality claims with what shown examples prove (12:33-13:30), matching hero visuals to enterprise scale and human focus across Leaping AI and Juicebox (22:42-25:00), catching minor spacing and punctuation slips that erode trust (30:57-31:47), and rebuilding an unclear page from scratch around core offer clarity before expanding (38:39-39:45)."
+    }
+  },
+  {
+    "id": "74-EeUheUQA",
+    "title": "Building and presenting mood boards",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "0:42",
+        "when": "Preparing several directions for a client to choose from.",
+        "do": "Include the honest expected answer and at least one brave route whose approval is uncertain. Change the underlying idea between them, since recoloring one layout is not a second direction.",
+        "check": "In grayscale with logos hidden, the routes still differ in concept and structure, and the expected one is identified."
+      },
+      {
+        "topic": "research",
+        "at": "14:04",
+        "when": "A reference collection is full of things the designer simply likes.",
+        "do": "Write why each one belongs to this client and delete favorites that miss. Look beyond pin boards when the set only repeats the category.",
+        "check": "Every remaining reference has a client-specific reason that would fail if a rival's name were swapped in."
+      },
+      {
+        "topic": "critique",
+        "at": "35:34",
+        "when": "Client feedback on a board is likely to be a vague yes or no.",
+        "do": "Number the images or parts and ask about named ones, so a useful piece can survive even if the whole route is rejected.",
+        "check": "The feedback record ties each comment to a numbered item and a decision to keep, change or drop it."
+      },
+      {
+        "topic": "strategy",
+        "at": "37:51",
+        "when": "The client wants every brand quality at once.",
+        "do": "State the one priority each route wins and the one it gives up, then use the choice of route to settle which matters most.",
+        "check": "The client can repeat the winning quality and the sacrifice of the chosen route in their own words."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows Pinterest culling, 3x3 Illustrator mood boards, and numbered client concept slides. Transcript supports all four: presenting a safer expected route alongside a braver aspirational or wildcard route (0:00-1:37 and 38:25-39:15), deleting personally liked pins that mismatch the client positioning (13:38-15:00), numbering board items so client feedback attaches to specific images (35:34-36:10), and using distinct directions to force priority tradeoffs instead of trying to embody every adjective at once (37:21-38:30)."
+    }
+  },
+  {
+    "id": "Co75kmQtbaA",
+    "title": "Selecting colors for a brand in use",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "color",
+        "at": "27:54",
+        "when": "Colorful products or packs will share a page with brand colors and controls.",
+        "do": "Decide whether the product or the brand is the loud part. When the product carries the color, keep controls quiet and hold the interface to very few colors.",
+        "check": "On a page with the most vivid product, the eye reaches the intended loud element first and actions can still be found."
+      },
+      {
+        "topic": "handoff",
+        "at": "34:18",
+        "when": "A palette is being passed to someone else to use.",
+        "do": "Write where each color goes and where it never goes, trading some freedom for a palette that does not get sprayed everywhere.",
+        "check": "Another person colors a new screen from the notes and makes no use that the notes forbid or fail to cover."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "Contact sheet shows HSB tuning on two clothing wordmarks, Byoma colorful UI versus Fender neutral UI with colorful guitars, United Sodas on a monochrome page, and usage ratios. Supported: keeping interface colors quiet when vivid packaging or products lead (27:54-29:20 and 36:45-37:25) and documenting where each brand color belongs and where it is forbidden (34:18-35:08). Hold 1: at 2:09-8:30 the presenter actually selects green from standard eco-color psychology and then tunes saturation and brightness on the wordmarks for audience age; he does not advise sourcing hues from a client place or materials or warn that eco-green leads to a category default."
+    }
+  },
+  {
+    "id": "_-nYLQZ7vRA",
+    "title": "Speculative concepts and crafted event delight",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "11:54",
+        "when": "A short brief keeps leading to the usual page for its category.",
+        "do": "Describe the product as three unrelated things, such as a place, a plant or a piece of furniture, and take one structural idea from each. Drop comparisons that yield decoration only.",
+        "check": "Each comparison produces a different layout or behavior sketch, not just a different picture."
+      },
+      {
+        "topic": "strategy",
+        "at": "12:48",
+        "when": "A new idea is being judged on its first impression.",
+        "do": "Write its direct effect and then what that effect causes, including unwanted results, before keeping or killing it.",
+        "check": "The idea note shows two linked levels of consequence and names at least one possible harm."
+      },
+      {
+        "topic": "critique",
+        "at": "14:21",
+        "when": "There are many concepts and too little time to develop them all.",
+        "do": "Write each as a two-sentence announcement with one picture and discard any that cannot say what is new. This may miss subtle ideas, so note why each was cut.",
+        "check": "A person outside the project can explain every surviving concept from its short announcement alone."
+      },
+      {
+        "topic": "interaction",
+        "at": "27:13",
+        "when": "A plain task page has room for something memorable.",
+        "do": "Make the job work first, then add one visual move of its own. An event campaign can afford extra spectacle; on an everyday task, remove it if it does not help the subject or the job.",
+        "check": "The task can be finished with the move switched off, and viewers can say what the move adds when it is on."
+      },
+      {
+        "topic": "testing",
+        "at": "33:10",
+        "when": "A section is designed around a small sample of people or items.",
+        "do": "Try it with the lowest and highest counts the client can realistically expect, and change the pattern early if it only works at one size.",
+        "check": "Rendered versions at both extremes keep their order, legibility and access to every item."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 5,
+      "heldCount": 0,
+      "note": "Contact sheet shows Twitch speculative-design slides (metaphor cloud, Futures Wheel, short tweet mockup labeled 1-2 sentences and 1 image) and Stripe Sessions event-site builds (organic wave, speaker grid scaling to carousel, wave-choice slide). Transcript supports all five: non-technical metaphors generating feature directions (11:25-12:25), mapping direct and indirect positive and negative outcomes with a Futures Wheel (12:48-13:55), testing ideas as brief tweet-style announcements with one mockup (14:21-15:45), adding memorable spectacle atop a reliable registration flow when warranted (26:41-27:41 and 38:06-38:30), and reworking a five-speaker grid into a scalable carousel when speaker counts grew (32:38-33:50)."
+    }
+  },
+  {
+    "id": "1z3FElFU2mo",
+    "title": "Designing calm and surprise across a service",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "copy",
+        "at": "1:58",
+        "when": "A brand's manner appears in its campaign but vanishes from small practical items.",
+        "do": "Pick one overlooked moment, such as a packet or confirmation, and write it in the brand's manner as a named deliverable without hiding its practical message.",
+        "check": "With the logo covered, the item still sounds like the brand and a reader knows what to do with it."
+      },
+      {
+        "topic": "ux",
+        "at": "11:03",
+        "when": "A service is being planned as boxes and arrows or as a single screen.",
+        "do": "Sketch what the person sees before, during and after as a picture strip, then put effort into the weakest moment instead of the most glamorous one.",
+        "check": "The strip covers all three stages and marks one weakest moment with a matching design change."
+      },
+      {
+        "topic": "imagery",
+        "at": "13:05",
+        "when": "Photos or styling could make a place or person seem grander than reality.",
+        "do": "Show the true size, condition and character, and do not give an independent business a corporate polish. The first view may impress less but arrival will match it.",
+        "check": "Compare each image with recent evidence of the real place and list no feature that a visitor would not find."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Contact sheet shows Virgin America headphone packet copy, Airbnb circular visual storyboard, and the happiness-equals-reality-minus-expectations slide. Transcript supports all three: bringing brand voice into overlooked physical or operational touchpoints like headphone packets (1:39-3:05), storyboarding before, during, and after visually instead of boxes and arrows to spot weak moments (10:27-12:15), and setting honest expectations with real place details rather than imposing a false uniform polish that disappoints on arrival (13:05-14:20 and 17:41-19:00)."
+    }
+  },
+  {
+    "id": "xifha3e7EJA",
+    "title": "Carrying brand identity through an iOS app",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ios",
+        "at": "2:23",
+        "when": "A client wants an iOS app to feel branded and the tab bar or menus are first in line for redesign.",
+        "do": "Keep system controls as their own layer and put the brand into content, words and one bespoke feature. Do not carry this Apple-specific balance over to a website or Android app by default.",
+        "check": "With the logo removed, the content still identifies the brand and standard navigation works as an iPhone user expects."
+      },
+      {
+        "topic": "ios",
+        "at": "4:51",
+        "when": "Deciding which iOS components deserve custom work.",
+        "do": "List custom and native parts before drawing. Spend custom effort on the app's main experience and drop copies of menus or sheets that add nothing and may date.",
+        "check": "Every custom component in the list has a benefit the native one cannot provide."
+      },
+      {
+        "topic": "color",
+        "at": "9:54",
+        "when": "The brand accent is spreading through an app as decoration.",
+        "do": "Reserve it for actions, current state and new items, leaving pictures and content to carry the rest of the mood.",
+        "check": "Point to each accent on a screen and name what it lets someone do or needs them to notice."
+      },
+      {
+        "topic": "accessibility",
+        "at": "12:20",
+        "when": "A custom typeface is used in an iOS app.",
+        "do": "Connect it to the system text-size setting and let lines wrap, giving up fixed heights where they would cut words.",
+        "check": "Every screen at a large accessibility text size shows complete words and reachable controls."
+      },
+      {
+        "topic": "logo",
+        "at": "16:11",
+        "when": "The logo is repeated at the top of every app screen.",
+        "do": "Show it once at the home view and let it recede, using the freed space for the task and content.",
+        "check": "Inner screens have no logo by default, yet people can still tell which app they are using from its content."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 5,
+      "heldCount": 0,
+      "note": "Contact sheet shows Apple iOS 26 Liquid Glass slides: UI-versus-content layer diagram, Gentler Streak, Moonlit lunar calendar and context menu, Slack tint callouts, Dynamic Type accessibility scaling, and NYT Cooking fading home logo. Transcript supports all five: keeping native navigation in the UI layer while expressing brand in content (2:23-3:50), reserving custom components for signature features and using native controls for utility menus (4:21-6:10), limiting accent tint to actions, unread states, and selections (9:54-10:50), wiring custom type to Dynamic Type with wrapping instead of truncation (11:49-13:15), and showing the logo only on the home view so inner screens prioritize content (15:41-16:40)."
+    }
+  },
+  {
+    "id": "ih6hCmlkNLA",
+    "title": "Personal work and human response in design",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "5:12",
+        "when": "A new job is starting to look like the designer's last one.",
+        "do": "Let the subject set the look instead of a house style, and name one thing to try that is new to the designer. Keep the trial small enough for client time.",
+        "check": "Beside the previous job, the new one differs for a subject-based reason and its named experiment is visible."
+      },
+      {
+        "topic": "critique",
+        "at": "4:45",
+        "when": "The team is judging a piece by how pleased it is with the result.",
+        "do": "Decide which human response matters and look at who came, what they did and how they reacted. Attendance alone does not show that the work was understood.",
+        "check": "The review records observed behavior against the response named before launch, separate from the team's opinion."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Contact sheet shows Stefan Sagmeister interview with studio projects, Happy Show graphics, interactive yellow exhibition walls, and crowds outside MOCA. Transcript supports both: resisting attachment to a fixed personal style by deliberately trying unfamiliar roads rather than repeating prior work (5:12-5:55, with multidisciplinary framing at 1:53-2:48) and evaluating success primarily by how visitors reacted and benefited rather than attendance counts alone (4:45-5:12)."
+    }
+  },
+  {
+    "id": "RC9cYdbQ-_c",
+    "title": "Reworking the Tuple landing page",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "0:54",
+        "when": "A sign-up box draws attention before visitors know what is offered.",
+        "do": "List what a newcomer knows at each point and move the request below the first explanation. This delays the ask slightly so it arrives with a reason.",
+        "check": "Stop a new reader at the form and have them say what the product does and why they would join."
+      },
+      {
+        "topic": "copy",
+        "at": "6:37",
+        "when": "A form has moved to a new place but kept its old words and box.",
+        "do": "Rewrite it as the next line of the story, then remove the panel if the new position already makes it clear.",
+        "check": "Read the lines above and the form as one passage; compare it with and without a panel and keep the panel only for a stated job."
+      },
+      {
+        "topic": "typography",
+        "at": "4:50",
+        "when": "Italics, bold or color are being added to a headline by eye.",
+        "do": "Say it aloud to find the word that carries the stress, mark only that and quiet nearby emphasis. A different meaning may need a different stressed word.",
+        "check": "Another person reads the styled line aloud and stresses the intended word without prompting."
+      },
+      {
+        "topic": "layout",
+        "at": "10:30",
+        "when": "Questions sit in one column and their answers in another.",
+        "do": "Test a shared boundary around each pair. The side-by-side layout gives room but needs a stronger link than a stacked one.",
+        "check": "A viewer matches any question to its answer at a glance on wide and narrow screens."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows live Sketch refactoring of the Tuple landing page: relocating the signup form below the opening explanation, stripping the card container, italicizing one headline word, and adding top dividers to a two-column FAQ. Transcript supports all four: moving the signup ask below the product explanation (0:54-1:40), dropping the overlapping panel and rewriting the prompt to flow from the preceding paragraph (6:37-7:30), removing overused bolding and reading aloud to italicize only the naturally stressed word (4:21-5:40), and adding top borders to tie side-by-side FAQ pairs clearly (10:30-11:15)."
+    }
+  },
+  {
+    "id": "TuLY1cYM57g",
+    "title": "Scaling Airbnb design through a shared system",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "handoff",
+        "at": "11:46",
+        "when": "Components are being named and grouped for a shared library.",
+        "do": "Group parts that complete a job together and name the unit for that job, not its appearance. Split it if its parts have no reason to travel together.",
+        "check": "A teammate picks the right unit from its name, and it still makes sense when placed on a different screen."
+      },
+      {
+        "topic": "strategy",
+        "at": "13:41",
+        "when": "A standard component hides what a new audience needs to judge.",
+        "do": "Make a variant around that need, such as a larger image for an experience being sold, and accept the added upkeep only when the purpose really differs.",
+        "check": "Compare standard and variant with the new content and name the decision that only the variant makes easier."
+      },
+      {
+        "topic": "strategy",
+        "at": "16:31",
+        "when": "A new pattern works in one project and someone wants it in the main library.",
+        "do": "Keep it local until a second project proves the need. For widely used patterns, trace whether they are chosen because they fit or only because they are easy to reach.",
+        "check": "The library request cites two separate uses, and a usage review marks where the pattern was a poor fit."
+      },
+      {
+        "topic": "testing",
+        "at": "23:30",
+        "when": "A component has been approved only with short, tidy sample text.",
+        "do": "Run the working version with other languages, long labels and several widths. Check native behavior on each platform before sharing one design across all of them.",
+        "check": "Captured versions show no lost words or broken order, and platform differences are listed as accepted or fixed."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows Airbnb design-system talk slides including component anatomy, Team versus Core library split, Sketch templates, and multi-device screens. Transcript supports all four: defining self-contained functional units named by purpose (11:46-12:35), adding a specialized variant like a larger-image marquee when an immersive use case requires it (13:12-14:08), keeping experimental patterns in Team libraries before quarterly promotion to Core while tracking usage and how easy-to-reach defaults shape choices (16:31-17:20 and 18:50-20:00), and testing code-backed components across languages and screen sizes (23:30-24:15; checking native platform differences is an added practical guardrail beyond the speaker's cross-platform unification pitch)."
+    }
+  },
+  {
+    "id": "TmEu5AUWtfI",
+    "title": "Evolving the Verizon identity with Pentagram",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "branding",
+        "at": "3:41",
+        "when": "A campaign plans to rely on one brand cue without the full logo.",
+        "do": "Test the cue alone with people who already know the client. Keep the name beside it if recognition depends on being told the answer.",
+        "check": "Record unprompted names from familiar viewers before the cue is allowed to stand alone."
+      },
+      {
+        "topic": "branding",
+        "at": "10:00",
+        "when": "Strict guideline use has made new work consistent but stale.",
+        "do": "Hold one recognized cue steady and let a campaign leave the usual grid for a reason tied to its message. Avoid changing every cue at once.",
+        "check": "The campaign sheet names the fixed cue, the broken rule and the message that justifies it."
+      },
+      {
+        "topic": "typography",
+        "at": "17:53",
+        "when": "A rough distortion proves a link between lettering and a brand mark.",
+        "do": "Keep the idea but redraw the letters instead of shipping the skewed mockup. Tune the real headline and its awkward pairs at final size before extending the style.",
+        "check": "Judge the letters without the mark, then inspect the hardest pair at use size for even shape, slant and spacing."
+      },
+      {
+        "topic": "handoff",
+        "at": "notes",
+        "when": "A specialist display treatment will be used by clients who publish for themselves.",
+        "do": "Have them set a fresh headline without help. If it breaks, simplify the treatment or supply a safer version instead of assuming expert control.",
+        "check": "A client-made headline with new words keeps acceptable spacing, alignment and legibility."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows Pentagram Verizon slides: standalone red checkmark, Neue Haas Grotesk grid guidelines, Forward italic explorations, Call a Professional slide, NHG Super Italic, WA and 5/7 pair tuning, and launch shirts. Transcript supports all four: polling unprompted recognition of the standalone checkmark (3:41-4:35), keeping core cues steady while breaking out of stale strict grids for expressive campaigns (9:16-11:50 and 21:48-25:00), replacing a rough skewed mockup with a properly drawn custom italic tuned on key pairs like WA (17:53-23:55), and guarding fragile display treatments against unskilled handling by simplifying choices like omitting lowercase or restricting control (supported at 22:14 and 24:15-24:35 despite notes timestamp)."
+    }
+  },
+  {
+    "id": "AFZeAJZhvuk",
+    "title": "Redesigning battery identity and packaging",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "logo",
+        "at": "0:27",
+        "when": "A brand word such as speed is still only an adjective.",
+        "do": "Turn it into a visible change to a letter, such as removing a stroke or shifting bars, then draw mild and extreme versions before choosing the point where it still reads.",
+        "check": "The sketch row runs from slight to excessive, and the chosen step keeps the letter readable while showing the word."
+      },
+      {
+        "topic": "critique",
+        "at": "2:07",
+        "when": "One designer is about to cut rough sketches to a shortlist.",
+        "do": "Let a fresh reviewer see the rejected ones too and point out shapes or combinations worth another try. Limit this to one pass so the search still ends.",
+        "check": "The shortlist notes which rejected sketches were revisited and why each was restored or left out."
+      },
+      {
+        "topic": "testing",
+        "at": "3:51",
+        "when": "A pack looks strong on screen but shoppers must choose the right type quickly.",
+        "do": "Print it at real size, put the product inside and stand it among similar packs. Let the buying decision outrank a graphic that hides it.",
+        "check": "A person picks the requested type, such as the right voltage, in one glance at shelf distance."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Contact sheet shows Energizer Hardware Challenge sheets with progressive E letterform rows, three-line wordmark studies, and 100-percent-scale printed 9V pack mockups holding an actual battery beside the retail pack. Supported: turning brand words into progressive letterform deformations from mild to extreme while checking legibility (0:27-2:05), having an outside reviewer inspect discarded sketches to surface combinable ideas (2:07-3:00), and printing full-scale mockups with the real product inside so primary buying info like 9V outranks sub-brand graphics (3:51-5:00). Hold 4: neither transcript nor frames discuss auditing or preserving existing brand equity cues; the critique actually calls the current pack garish and praises replacing it outright."
+    }
+  },
+  {
+    "id": "AWfGGWZMSVY",
+    "title": "Taking a packaging identity to a website",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "copy",
+        "at": "2:18",
+        "when": "Page directions are being designed before content is ready.",
+        "do": "Schedule draft copy and a client review early, and compare layouts with those words. Label invented testimonials as placeholders so they are never mistaken for proof.",
+        "check": "The reviewed layouts contain approved draft copy, and every remaining stand-in is listed for replacement."
+      },
+      {
+        "topic": "branding",
+        "at": "7:28",
+        "when": "A print type rule makes web navigation, reading text or a form harder to use.",
+        "do": "Show the client the rule failing in that real setting and agree on a web adjustment, keeping the original treatment where it still works.",
+        "check": "The guide holds a before-and-after example and states exactly where the web exception applies."
+      },
+      {
+        "topic": "imagery",
+        "at": "12:30",
+        "when": "Generic bullets or icons sit beside a brand with distinctive pack artwork.",
+        "do": "Use one recognizable pack asset in a supporting role, but only where it still explains its item. Keep a plain symbol if the brand art hides the meaning.",
+        "check": "With labels covered, viewers can still suggest the item's function and recognize the source brand."
+      },
+      {
+        "topic": "layout",
+        "at": "15:59",
+        "when": "Buyers need to understand a service and its price before choosing.",
+        "do": "Put pricing directly after the benefit and how it works, then judge that order on a phone instead of trusting the wide desktop frame.",
+        "check": "On a phone, a first-time buyer explains the service and reaches the price without searching or going back."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows translating Benjies meal-kit branding into a desktop Adobe XD wireframe and finished page with custom illustrations and placeholder testimonials. Transcript supports all four premises with practical guardrails: sourcing or drafting client-reviewed copy early (2:18-3:15; testimonial placeholder labeling is an added safeguard against the dummy testimonial block shown at 10:44), negotiating web adjustments with the client when print type rules do not translate cleanly (7:28-8:20), repurposing packaging illustrations and stickers as custom icons and bullets (12:11-13:05), and moving from hero benefit and how-it-works straight to pricing plans (15:59-16:21; checking mobile order is an added practical test beyond the desktop artboard shown)."
+    }
+  },
+  {
+    "id": "2BRG9_Bkv8w",
+    "title": "Breaking web conventions with purpose at RESN",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "7:17",
+        "when": "Strong product content is being buried under interface ideas.",
+        "do": "Take the surrounding pattern or frame from the product itself and leave the content and controls simple. Change the setting before reworking the content.",
+        "check": "The frame can be traced to a named product detail, and the product remains the first thing viewers describe."
+      },
+      {
+        "topic": "interaction",
+        "at": "10:18",
+        "when": "People keep repeating an unplanned action in a playful prototype.",
+        "do": "Pull that action into its own small experiment instead of removing it as misuse. Keep disorientation out of booking, payment and account tasks.",
+        "check": "Observation notes show the repeated action, and the new prototype tests whether people choose it again without prompting."
+      },
+      {
+        "topic": "strategy",
+        "at": "14:25",
+        "when": "A client has fixed information but wants an unusual way through it.",
+        "do": "List what must stay findable separately from the navigation habits that can change. Bend only the second list.",
+        "check": "People can find every required item in the unusual version without help."
+      },
+      {
+        "topic": "motion",
+        "at": "15:50",
+        "when": "Several interaction ideas are hard to compare in writing.",
+        "do": "Build a rough moving sample of each with the same content. Merge two only when a single idea explains both useful parts, as tree rings can join a circle to a line of years.",
+        "check": "Reviewers choose after using or watching every sample, and any merged version can be explained by one idea instead of a feature list."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Contact sheet shows RESN Awwwards talk slides including Axis, String, Circle, and Tree timeline concepts. Transcript supports all four: deriving a surrounding kaleidoscopic frame from Adidas garment prints while keeping UI minimal so content leads (7:17-8:05), turning an unplanned fast-scrolling behavior in their Dim Sum prototype into its own playful experiment while keeping transactional tasks grounded (9:50-11:10), separating non-negotiable content access from bendable timeline conventions on Subaru (14:06-15:30), and prototyping motion concepts rapidly in After Effects and unifying circle and string ideas through a single tree-ring metaphor (15:50-19:15)."
+    }
+  },
+  {
+    "id": "psSoBICTDvo",
+    "title": "Locomotive on access, testing and craft",
+    "basis": "limited",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "2:38",
+        "when": "An unusual interaction is still being debated and no formal research group is available.",
+        "do": "Give someone a working draft early and ask them to finish the task most likely to trip them up. Treat it as a quick fault check, not proof for all users.",
+        "check": "Notes record where the person paused or failed, followed by a changed draft or a reason for no change."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 1,
+      "heldCount": 3,
+      "note": "Contact sheet shows a brief monochrome two-person agency interview with a single on-screen question card on usability, accessibility, and performance. Supported: prototyping early and testing the platform informally as much as possible without formal focus groups (2:38-3:10). Hold 1: at 1:19-1:55 the speaker only calls Design Canada an inspiring film and dream job, with no advice on experiencing source works before gathering web references. Hold 3: at 3:42-4:05 EX refers to internal agency employee experience in their workplace, not client CMS publishing handoff controls. Hold 4: at 3:12-3:40 the speaker actually frames accessibility and ambitious experience as a trade-off requiring a choice, contradicting the lesson's claim without supporting evidence."
+    }
+  },
+  {
+    "id": "K-o0r2zSgCE",
+    "title": "The design process behind the Ferrari Luce",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "15:36",
+        "when": "New technology removes the sound or movement that used to confirm an action.",
+        "do": "Design a cue for the moment people need to know it worked, then let the display settle into a readable state. Do not assume new technology calls for another screen.",
+        "check": "Test the change and the settled view separately: people notice the action succeeded and can then read the information at a glance."
+      },
+      {
+        "topic": "testing",
+        "at": "18:35",
+        "when": "A physical or on-screen control is meant to feel obvious.",
+        "do": "Hand over a prototype without instructions and watch what people reach for first. A designer's guided demo cannot stand in for unaided use in context.",
+        "check": "The first contact point and action are recorded for each person and compared with the intended ones."
+      },
+      {
+        "topic": "strategy",
+        "at": "27:39",
+        "when": "An unfamiliar direction is about to be judged against polished familiar work.",
+        "do": "Protect time to make it coherent enough to try, then compare both openly. The delay is worthwhile only with an agreed review point.",
+        "check": "The comparison uses versions at similar readiness, with the review date and criteria set beforehand."
+      },
+      {
+        "topic": "strategy",
+        "at": "30:12",
+        "when": "A new capability removes a limit that shaped the old design.",
+        "do": "Name the compromise it makes unnecessary and sketch what people could do with the freed space or time before copying the old layout.",
+        "check": "At least one sketch shows a new use that the former limit prevented, not merely a restyled old form."
+      },
+      {
+        "topic": "strategy",
+        "at": "36:11",
+        "when": "The measure that once drove the design may no longer matter most.",
+        "do": "Choose the new leading measure and let it change the overall form, stating what the former leader gives up. The Luce shift from downforce toward low drag shows how far this can reach.",
+        "check": "Paired sketches led by the old and new measures differ in basic structure, and the accepted loss is written down."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 5,
+      "heldCount": 0,
+      "note": "Contact sheet shows Ferrari Luce interview with Jony Ive, Marc Newson, and Flavio Manzoni, steering wheel dials, combustion drivetrain diagram, and flat-sided blue EV profile. Transcript supports all five: designing tactile and visual confirmation cues that settle into high-contrast readability rather than defaulting EVs to screens (15:36-18:50), validating control intuitiveness via unprompted first contact without instructions as demonstrated on the passenger handle (19:04-19:25, slightly after the 18:35 timestamp), giving a radical direction protected time to reach coherence before review (27:39-29:15), using the flat underfloor battery to rethink interior layout into a five-seater instead of copying a combustion tunnel (30:12-31:20), and letting low drag and efficiency reshape exterior surfaces rather than chasing downforce (36:11-37:55)."
+    }
+  },
+  {
+    "id": "y8-F5-2EIcg",
+    "title": "Ten CSS animation techniques",
+    "basis": "excluded",
+    "reason": "Marked skip in the study: teaches CSS mechanics with little on deciding when animation is useful.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Excluded skip confirmed: VS Code coding tutorial demonstrating ten CSS transition, keyframe, and custom-property mechanics on simple buttons and shapes without strategic decision guidance."
+    }
+  }
+]

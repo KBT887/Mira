@@ -1,0 +1,1101 @@
+[
+  {
+    "id": "eeE2Kl0LUWI",
+    "title": "Human-Centered Design or Humanity-Centered Design?",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "6:53",
+        "when": "The team is designing for a community it knows from the brief alone.",
+        "do": "Invite people affected by the service to define the need and challenge the proposed solution.",
+        "check": "Record which assumptions participants confirmed or corrected."
+      },
+      {
+        "topic": "ux",
+        "at": "3:20",
+        "when": "A local improvement moves work to another person or screen.",
+        "do": "Map the steps on both sides of the change, including follow-up work.",
+        "check": "Walk the whole path and mark any new burden at a handoff."
+      },
+      {
+        "topic": "testing",
+        "at": "4:13",
+        "when": "The first solution has a measurable outcome.",
+        "do": "Follow the circular diagram. Modify one part, run an experiment, use the result to choose the next change and repeat.",
+        "check": "Compare the same outcome before and after each change and record what was learned."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Corrupt transcript (0.743 repetition); verified from contact sheet frames alone. Frame 16 (~6:53) introduces community-driven design after earlier overlays note designers lack domain content and initial attempts are usually wrong (supports 1); frame 8 (~3:20) states everything is interconnected so isolated fixes fail (supports 2); frame 10 (~4:13) displays the circular modify-experiment-learn-change-results cycle (supports 3)."
+    }
+  },
+  {
+    "id": "VTW1yYUqBm8",
+    "title": "Do-It-Yourself Usability Testing with Steve Krug",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "20:55",
+        "when": "Departments disagree about what belongs on the homepage.",
+        "do": "Compare a focused homepage with the version full of departmental offers using the same visitor task.",
+        "check": "Record which element each person chooses first and where they get stuck."
+      },
+      {
+        "topic": "testing",
+        "at": "27:54",
+        "when": "A team needs a first usability session.",
+        "do": "Prepare a short task script, explain that the interface is under review and observe three volunteers thinking aloud.",
+        "check": "Mark the last step each person reached without help and debrief using the three biggest problems."
+      },
+      {
+        "topic": "research",
+        "at": "44:10",
+        "when": "There is no working prototype yet.",
+        "do": "Run the target task on an existing or competing product.",
+        "check": "Record which steps were clear and which forced participants to hunt for a way forward."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Corrupt transcript (0.813 repetition); verified from contact sheet frames alone. Frame 10 (~20:55) contrasts a focused homepage with a cluttered multi-box stakeholder version right before the usability-testing definition slide (supports 1); frames 12-19 and 23 (~27:54 onward) show the volunteer briefing, live scripted test, three-user DIY checklist, and top-three-problems debrief sheet (supports 2); frame 20 (~44:10) explicitly lists testing existing or competitor products (supports 3)."
+    }
+  },
+  {
+    "id": "Hr1rN3jibIk",
+    "title": "Building a Winning UX Strategy Using the Kano Model",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "8:56",
+        "when": "A roadmap mixes repairs, performance gains and surprises.",
+        "do": "Use the Kano model to separate basic expectations, improvements people value in proportion to effort and unexpected benefits.",
+        "check": "Map each proposal to a point in the journey and flag any unresolved basic failure first."
+      },
+      {
+        "topic": "critique",
+        "at": "10:38",
+        "when": "The next release adds many controls for uncommon cases.",
+        "do": "Compare the crowded release diagram with the few paths people actually rely on. Defer additions that obscure those paths.",
+        "check": "Walk the most frequent tasks before and after adding each control."
+      },
+      {
+        "topic": "testing",
+        "at": "25:46",
+        "when": "A polished interface presents location or catalog data.",
+        "do": "Check representative real records against their sources, as the mislabeled map example illustrates.",
+        "check": "Verify names, categories and destinations for ambiguous entries."
+      },
+      {
+        "topic": "ux",
+        "at": "36:40",
+        "when": "A long quote flow can end in ineligibility.",
+        "do": "Sketch the screens in order, check eligibility early and reuse known details where possible.",
+        "check": "Count fields an ineligible visitor fills before learning the outcome."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Marked visual with 0.0 repetition because the transcript is a phonetically transcribed French simultaneous translation rather than repetition corruption; verified against both slides and deciphered French audio. Frame 5 and 8:56-10:04 explain the two-axis Kano model separating basic expectations, linear performance gains, and delighters (1); frame 7 and 10:38-14:20 detail feature bloat across releases degrading usability until teams refocus on core tasks (2); frame 13 and 24:44-26:32 recount Apple Maps iOS 6 data errors undermining basic expectations despite strong UI features (3); frames 19-20 and 36:02-37:35 contrast 20-minute dead-end insurance forms with Progressive checking ZIP eligibility first and prefilling vehicle details (4)."
+    }
+  },
+  {
+    "id": "IIm289_YMIE",
+    "title": "Building with Creative Confidence",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "frames",
+        "when": "A live feature is ready for its first realistic trial.",
+        "do": "Use a real internal activity such as a meeting to exercise both the broadcast and audience views.",
+        "check": "Record where participation broke down before expanding the trial."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 1,
+      "heldCount": 2,
+      "note": "Corrupt transcript (0.73 repetition); verified from contact sheet frames alone. Hold 1: the quantitative/qualitative evidence slide appears on frame 9 (~7:35-8:31), whereas cited timestamp 11:55 comes from a corrupt speech line ~4 minutes later during the News Feed reactions example on frame 13. Hold 2: frame 12 displays three separate Facebook Groups side by side (a physician group, an alumni group, and a designers group) rather than a sequential discovery-to-entry mobile flow. Keep 3: frames 15-17 directly depict internal live-video testing using a team meeting with broadcast and viewer perspectives."
+    }
+  },
+  {
+    "id": "P_ES54EBaCw",
+    "title": "What Got UX Here Won't Get UX There",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "frames",
+        "when": "A feature ticket omits evidence of the problem.",
+        "do": "Draw the current journey as a wave of ease and frustration. Link the deepest dip to a specific observed obstacle.",
+        "check": "Point to the moment a person struggled and the evidence for that interpretation."
+      },
+      {
+        "topic": "strategy",
+        "at": "frames",
+        "when": "A roadmap is organized solely around feature delivery.",
+        "do": "Redraw each time horizon around the improvement people should experience. Connect the problem, proposed feature and success measure as in the four-box diagram.",
+        "check": "For each proposal, state what observed outcome would justify keeping it even after the feature ships."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Corrupt transcript (0.817 repetition); verified from contact sheet frames alone with honest frames timestamps. Frames 15-19 show the hand-drawn current-experience wave with shaded dips linked by an arrow to the problem-to-solve box (supports 1); frames 10-12 and 15-20 contrast a feature-packed Now/Next/Later roadmap with UX-outcome framing and the four-box diagram linking current experience, problem, solution features, and outcome metrics (supports 2)."
+    }
+  },
+  {
+    "id": "q374lg6RI-k",
+    "title": "Beyond the UX Tipping Point",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "critique",
+        "at": "39:18",
+        "when": "A release meets technical and business requirements.",
+        "do": "Add a separate review of the customer experience to the scorecard.",
+        "check": "Record evidence of how people experienced the task before marking the third criterion complete."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 1,
+      "heldCount": 2,
+      "note": "Corrupt transcript (0.594 repetition); verified from contact sheet frames alone. Hold 1: frame 1 only displays a closeup of a black tag labeled Ian under a radio-transmitters heading, with no visible park wristband, digital booking, physical checkpoints, or payment path. Hold 2: frame 3 is a distant illegible stage shot showing rows of tiny person icons, with no visible booking flow, destinations, properties, or regions. Keep 3: frame 17 (~39:04-39:18) clearly shows an organizational UX scorecard checking technical functionality and business needs while marking customer delight unmet."
+    }
+  },
+  {
+    "id": "AervKrBZoI0",
+    "title": "UX Patterns for AI-First Software",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "copy",
+        "at": "25:21",
+        "when": "The same symbol launches a tool and marks generated content.",
+        "do": "Label the action with a verb and distinguish it visually from the badge describing an existing output.",
+        "check": "Ask someone which element starts generation and which explains the origin of a result."
+      },
+      {
+        "topic": "research",
+        "at": "27:40",
+        "when": "An assistant presents factual claims for comparison.",
+        "do": "Use evidence rows with linked sources and filters for method or context.",
+        "check": "Open a cited source and check that it supports the claim under the selected conditions."
+      },
+      {
+        "topic": "interaction",
+        "at": "36:53",
+        "when": "A broad request has several plausible meanings.",
+        "do": "Offer selectable interpretations plus a way to enter an alternative before generating.",
+        "check": "Try both a listed choice and an unlisted one and verify the next step reflects the selection."
+      },
+      {
+        "topic": "spatial",
+        "at": "39:11",
+        "when": "A creator needs to revise one part of a visual sequence.",
+        "do": "Expose connected stages on a canvas or let them work directly on a sketch, as in the Flora and Vizcom views.",
+        "check": "Change one branch and verify unrelated variations remain available for comparison."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Corrupt transcript (0.811 repetition); verified from contact sheet frames alone. Frames 10-12 (~25:21) examine sparkles-icon ambiguity and explicitly separate opt-in action triggers from AI output badges (supports 1); frames 13-16 (~27:40) display a research interface with methodology filters, expandable evidence rows with source links, and a slide warning about fabricated citations (supports 2); frame 17 (~36:53) shows a Copilot disambiguation prompt with selectable topic chips plus a custom text box (supports 3); frames 18-19 (~39:11) show branching node canvases in Flora and direct sketch editing in Vizcom (supports 4)."
+    }
+  },
+  {
+    "id": "YOts73MveTE",
+    "title": "Inclusive Design Patterns Across Generations",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "17:47",
+        "when": "A critical task may happen under stress.",
+        "do": "Prioritize the next decision, outline the remaining steps and guard against costly default choices.",
+        "check": "Run an interrupted walkthrough and check whether the next safe action is still obvious."
+      },
+      {
+        "topic": "color",
+        "at": "22:14",
+        "when": "A chart or state indicator relies on hue alone.",
+        "do": "Pair hues with labels or shapes, especially where purple and blue can converge.",
+        "check": "Simulate reduced color discrimination and identify every state without relying on hue."
+      },
+      {
+        "topic": "motion",
+        "at": "31:07",
+        "when": "A story or chart delays its result behind animation.",
+        "do": "Provide a direct route to the final state and a reduced-motion presentation. Keep effects away from reading text.",
+        "check": "Skip the sequence and compare the information available with reduced motion enabled."
+      },
+      {
+        "topic": "accessibility",
+        "at": "46:40",
+        "when": "Form errors disappear before people can review them.",
+        "do": "Place persistent correction guidance above the affected input and keep controls easy to target.",
+        "check": "Return after a pause and check that the message remains visible while editing the field."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Corrupt transcript (0.51 repetition); verified from contact sheet frames alone. Frames 8-9 (~17:47) list stress impacts and mitigation rules covering step order, action plans, default reviews, error safeguards, and high-priority tasks (supports 1); frames 10-11 (~22:14) show colorblindness simulations where purple and blue merge for red- and green-blind viewers (supports 2); frame 15 (~31:07) lists accessible-motion rules including avoiding flashes near reading text, skip-to-end chart controls, and reduced-motion alternatives (supports 3); frames 21-22 (~44:27-46:40) list persistent error guidance above inputs, avoiding disappearing toast errors, and larger form controls alongside a form-label example (supports 4)."
+    }
+  },
+  {
+    "id": "1fHOC4DSMhY",
+    "title": "How Engineers Get Better at UX Design",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "20:55",
+        "when": "A form asks people to resolve an internal system constraint.",
+        "do": "Apply Tesler's law by deriving known values and offering editable defaults for uncertain ones.",
+        "check": "Count decisions eliminated and try a case where the default is wrong."
+      },
+      {
+        "topic": "interaction",
+        "at": "27:34",
+        "when": "A brand wants a distinctive checkout.",
+        "do": "Use Jakob's law to map familiar steps from comparable stores. Give the brand more freedom in the surrounding story.",
+        "check": "Ask a first-time shopper to change quantity and pay without coaching."
+      },
+      {
+        "topic": "ux",
+        "at": "4:19",
+        "when": "A long task ends in a generic success screen.",
+        "do": "Use the peak-end rule to identify the most charged moment and give the ending a clear payoff.",
+        "check": "After a delay, ask what stood out and whether the outcome felt settled."
+      },
+      {
+        "topic": "layout",
+        "at": "38:51",
+        "when": "A generated draft looks plausible but the hierarchy is unresolved.",
+        "do": "Sketch competing type, color and spacing choices by hand before scaling the pattern.",
+        "check": "Explain which element should read first and test that prediction on another screen."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean transcript (0.002 repetition); contact sheet confirms two-person podcast video. 20:55-23:21 explains Tesler's law of conserving complexity and absorbing complexity away from users (1 is a solid form-default application); 27:34-31:13 covers Jakob's law, keeping e-commerce checkout familiar while reserving novelty for brand moments (2); 4:19-5:14 discusses the peak-end rule via a memorable ending surprise (3); 38:51-42:58 explains working manually on paper and in Figma through spacing, color, typography, and hierarchy rather than accepting plausible AI drafts (4)."
+    }
+  },
+  {
+    "id": "RlQEoJaLQRA",
+    "title": "The Three Ways That Good Design Makes You Happy",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "critique",
+        "at": "6:31",
+        "when": "A useful product leaves people indifferent.",
+        "do": "Review Norman's visceral, behavioral and reflective levels separately. Inspect first impression, handling and personal meaning.",
+        "check": "Ask what drew attention, observe a task and ask what the person would tell a friend."
+      },
+      {
+        "topic": "interaction",
+        "at": "8:54",
+        "when": "Two people need to read the same process state.",
+        "do": "Borrow the tilting teapot's cue. Give each state a distinct visible posture that persists between actions.",
+        "check": "Show stills out of order and ask both roles which step is active."
+      },
+      {
+        "topic": "branding",
+        "at": "2:08",
+        "when": "A routine control could carry some personality.",
+        "do": "Let a playful motif reinforce structure, as the repeated letters mark pages in the search example. Keep the numbered controls legible.",
+        "check": "Verify people can still locate the current page and jump to a specific result."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean transcript (0.0 repetition) and matching TED stage slides. 6:31-11:57 plus frame 21 define visceral, behavioral, and reflective design levels separately across aesthetics, control, and personal meaning (1); 8:54-10:12 plus frames 18-19 demonstrate the tilting teapot whose persistent angle signals brew completion to both drinker and server (2); 2:08-2:36 plus frame 5 highlight Google repeating letters in its logo to map result pages cleanly (3)."
+    }
+  },
+  {
+    "id": "Q97tg6-zGqA",
+    "title": "UX Mastery Book Club with Don Norman",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "3:46",
+        "when": "People repeatedly operate the wrong control.",
+        "do": "Trace which lookalike controls and mappings made that choice reasonable. Differentiate them by function and placement.",
+        "check": "Repeat the original task and record wrong selections."
+      },
+      {
+        "topic": "interaction",
+        "at": "15:05",
+        "when": "A minimalist screen assigns several actions to invisible gestures.",
+        "do": "Expose the essential actions, show immediate feedback and preserve the current work through stray taps.",
+        "check": "Hand the phone to a newcomer and test discovery and recovery from an accidental touch."
+      },
+      {
+        "topic": "strategy",
+        "at": "12:33",
+        "when": "A redesign needs several organizations to adopt it together.",
+        "do": "Isolate a useful change that one group can try within the existing service.",
+        "check": "Identify who can pilot it and walk through the handoff to the unchanged service."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean transcript (0.0 repetition); contact sheet confirms video call with Don Norman. 3:46-4:46 traces Three Mile Island operator errors to neat banks of identical switches inviting wrong selections (1); 15:05-16:03 critiques minimalist phones hiding actions behind undiscoverable taps/swipes with poor feedback and accidental touches losing the current view (2); 12:33-13:29 explains navigating multi-party objections on big system changes by breaking work into small executable steps (3)."
+    }
+  },
+  {
+    "id": "DRbjdXjHPBc",
+    "title": "How to Improve as a UX Designer with Don Norman",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "22:07",
+        "when": "Early feedback consists entirely of compliments.",
+        "do": "Give someone the rough sketch, ask where they would hesitate and observe their first attempt.",
+        "check": "Capture the first misunderstanding or a successful unprompted action before revising."
+      },
+      {
+        "topic": "copy",
+        "at": "20:13",
+        "when": "A label depends on the team's internal vocabulary.",
+        "do": "Rewrite it as the action a reader would describe in conversation.",
+        "check": "Ask an unfamiliar reader to predict the result before clicking."
+      },
+      {
+        "topic": "strategy",
+        "at": "6:58",
+        "when": "A proposal describes a problem without a viable way to deliver the fix.",
+        "do": "Pair the proposed service change with explicit cost and revenue assumptions.",
+        "check": "Identify which assumption would change the decision and what evidence could settle it."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean transcript (0.002 repetition); contact sheet shows podcast interview and callout slides. 22:07-23:05 contrasts polite friends with blunt critics and describes sketching rough ideas early to watch people treat them as real (1); 20:13-21:10 argues clarity is the author's duty and advocates conversational language over insider prose, supporting plain UI label application (2); 6:58-7:56 explains executives reject problem-only pitches and need service solutions that address cost and revenue realities (3)."
+    }
+  },
+  {
+    "id": "BNCAMHTmNuQ",
+    "title": "The Magical Number 7 and UX",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "2:18",
+        "when": "People need to read back a long identifier.",
+        "do": "Group characters into meaningful units, following the letter-versus-word recall exercise.",
+        "check": "Compare transcription errors with the unbroken string."
+      },
+      {
+        "topic": "ux",
+        "at": "2:44",
+        "when": "A later step depends on a code or rule shown earlier.",
+        "do": "Keep the promotion or password requirements visible at the point of entry.",
+        "check": "Finish the step without memorizing anything or navigating back."
+      },
+      {
+        "topic": "ux",
+        "at": "3:14",
+        "when": "A visible menu is being cut to seven entries.",
+        "do": "Reserve Miller's law for recall tasks. Organize visible choices by meaning and ease of scanning.",
+        "check": "Compare item-finding success before moving a choice into a submenu."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean transcript (0.0 repetition) and NN/g contact sheet showing letter-recall prompts (frames 1 and 4). 1:23-2:18 explains grouping characters and digits into meaningful chunks to boost recall (1); 2:44 notes short-term memory limits mean users forget coupon codes, password rules, and instructions unless kept visible (2); 3:14-3:43 explicitly warns against misapplying Miller's law to restrict visible menus, slides, or rating scales (3)."
+    }
+  },
+  {
+    "id": "c5MeMyjxxhA",
+    "title": "How to Use the Zeigarnik Effect in UX",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "0:30",
+        "when": "A campaign offers a particular product.",
+        "do": "Deep-link the offer to the matching item so the shopper can start immediately.",
+        "check": "Follow the ad from a fresh session and verify the advertised item is ready to choose."
+      },
+      {
+        "topic": "ux",
+        "at": "1:24",
+        "when": "Setup or checkout spans several steps.",
+        "do": "Use a checklist for independent setup tasks or a progress bar for ordered steps. Show what remains.",
+        "check": "Compare each displayed step with the actual path to completion, including optional branches."
+      },
+      {
+        "topic": "interaction",
+        "at": "3:19",
+        "when": "A draft or cart can be interrupted.",
+        "do": "Save partial work and restore it on return. Let people control the frequency of any important reminders.",
+        "check": "Leave midway, return with reminders off and verify the work and next step are intact."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean transcript (0.0 repetition) and NN/g slides showing social-ad deep linking (frame 5), checkout progress bar (frame 7), onboarding checklist (frame 8), and summary bullets (frames 13-15). 0:30-0:58 recommends deep-linking ads directly to product pages to ease task start (1); 1:24-1:51 covers checkout progress bars and onboarding checklists showing remaining steps (2); 3:19-3:49 recommends preserving interrupted carts/work and letting users customize critical reminder frequency (3)."
+    }
+  },
+  {
+    "id": "lpmRwGqEb0c",
+    "title": "Closure in User Interface Design",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "1:28",
+        "when": "A horizontal gallery looks complete at the screen edge.",
+        "do": "Reveal a recognizable slice of the next poster to suggest the row continues.",
+        "check": "At each breakpoint, see whether someone discovers the next item unprompted."
+      },
+      {
+        "topic": "logo",
+        "at": "2:55",
+        "when": "A segmented mark loses detail at small sizes.",
+        "do": "Compare dense and sparse versions as in the dashed-circle demonstration. Restore enough contrast and contour for the gaps to close perceptually.",
+        "check": "Show each version at its smallest intended size and record what viewers recognize."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Clean transcript (0.0 repetition) and NN/g slides showing a clipped mobile poster carousel (frame 9) and dense vs sparse dashed circles (frame 13). 1:28-1:56 explains partially showing the next carousel item to signal horizontal continuation via closure (1); 2:25-3:21 demonstrates sparse vs dense dashed contours, positive/negative space, contrast, and testing recognition with users (2)."
+    }
+  },
+  {
+    "id": "xwQZiqTlVEA",
+    "title": "Designing for Touch",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "12:17",
+        "when": "A dense toolbar must work on touch laptops and phones.",
+        "do": "Prioritize frequent actions and separate their hit areas. Try roughly 10 mm targets with 2 mm gaps as a physical starting point.",
+        "check": "Measure on the device and record adjacent taps during repeated one-handed use."
+      },
+      {
+        "topic": "interaction",
+        "at": "33:23",
+        "when": "Users drag content directly.",
+        "do": "Show contact immediately and let the object follow the finger throughout the drag.",
+        "check": "Pause midway and reverse direction to check for jumps or delayed feedback."
+      },
+      {
+        "topic": "accessibility",
+        "at": "38:54",
+        "when": "An action is available by swipe or pinch.",
+        "do": "Keep a visible tap path and teach the shortcut in context. Tolerate variations in finger count.",
+        "check": "Skip the tour, complete the action by tapping and check that extra fingers cannot trigger a destructive mode."
+      },
+      {
+        "topic": "interaction",
+        "at": "23:52",
+        "when": "The keyboard obscures a mobile form for a bounded choice.",
+        "do": "Try tap selectors, sliders or a device-assisted default where they reduce typing.",
+        "check": "Compare taps and corrections, including a case where the suggested value is unavailable."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean transcript (0.001 repetition) and slides showing 10 mm targets / 2 mm gaps (frame 8), touch-mode toolbars (frame 11), and multi-finger pinch diagrams (frame 17). 12:17-16:21 details ergonomic 10 mm targets and 2 mm gaps for dual-mode touch interfaces (1); 33:23-34:21 emphasizes instant contact feedback and objects tracking the finger during drag (2); 32:49 and 38:25-39:55 pair non-gesture fallbacks with just-in-time gesture hints and multi-finger pinch tolerance (3); 23:52-24:49 treats the mobile keyboard as last resort using GPS defaults, large tap buttons, and sliders (4)."
+    }
+  },
+  {
+    "id": "vt_v-RwhUgg",
+    "title": "Rocket Surgery Made Easy",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "20:42",
+        "when": "Recruitment is delaying a basic navigation check.",
+        "do": "Use available participants for general tasks and note where domain knowledge might change the result.",
+        "check": "Separate trouble finding a control from trouble understanding specialist vocabulary."
+      },
+      {
+        "topic": "testing",
+        "at": "24:33",
+        "when": "A participant hesitates or takes an unexpected path.",
+        "do": "Let them continue, then ask what they expected the last action to do.",
+        "check": "Check the notes for their prediction and actual result without hints from the facilitator."
+      },
+      {
+        "topic": "critique",
+        "at": "26:23",
+        "when": "The people deciding fixes have only seen reports.",
+        "do": "Invite developers, support and decision makers to watch the same live tasks.",
+        "check": "Have each observer independently name three problems and point to the moments they saw."
+      },
+      {
+        "topic": "ux",
+        "at": "44:14",
+        "when": "A misleading menu label blocks a common task.",
+        "do": "Try a targeted rename before changing the whole navigation.",
+        "check": "Repeat the task with a fresh participant and check that nearby items remain findable."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean transcript (0.001 repetition) and slides showing spectator-sport testing, the top-three problems sheet, and minimal-fix guidance (frames 13-16). 20:42-24:33 advises recruiting loosely and grading on a curve rather than stalling for perfect target users while watching for domain-knowledge gaps (1); 24:33-26:23 covers non-leading think-aloud facilitation and asking what participants expected to happen (2); 26:23-31:02 urges live observation by the wider team with each observer recording three top problems (3); 44:14 gives renaming a misleading menu label in minutes as a minimal fix example (4)."
+    }
+  },
+  {
+    "id": "GYmwirRqrE8",
+    "title": "Designing for Mobile First",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "19:03",
+        "when": "A full desktop homepage has to fit on a phone.",
+        "do": "Start with a 320 px wide sketch and choose the jobs that deserve first access, as the airline example does for booking and check-in.",
+        "check": "Expand to desktop and verify those same jobs still lead."
+      },
+      {
+        "topic": "layout",
+        "at": "22:53",
+        "when": "Someone in transit needs one fact from a dense itinerary.",
+        "do": "Give the terminal and time remaining priority over supporting detail, including in landscape.",
+        "check": "Show each orientation briefly and ask where to go and how soon."
+      },
+      {
+        "topic": "interaction",
+        "at": "25:49",
+        "when": "A reversible action feels slow on a weak connection.",
+        "do": "Acknowledge the tap immediately and preload likely next content during idle time.",
+        "check": "Throttle the connection and verify immediate feedback, then simulate failure and check that the displayed state recovers."
+      },
+      {
+        "topic": "research",
+        "at": "32:31",
+        "when": "A homepage reflects the institution's organization chart.",
+        "do": "Compare the front-page inventory with what visitors actually seek, such as parking or a campus map.",
+        "check": "Identify frequently sought destinations missing from the first screen and test the revised route."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean transcript (0.0 repetition) and crisp slides showing 320px vs 1024px sizing (frame 9), Southwest mobile booking/check-in (frame 10), Expedia sideways flight timer (frame 11), Instagram speed tactics (frame 12), and the XKCD university diagram (frame 15). 19:03-21:27 covers prioritizing core tasks at 320px and carrying focus to desktop (1); 22:53-23:56 contrasts a dense flight itinerary with landscape terminal/countdown emphasis (2); 25:49-26:16 covers optimistic actions and adaptive idle preloading (3); 32:31-33:35 contrasts institutional homepage clutter with what visitors actually need like maps and parking (4)."
+    }
+  },
+  {
+    "id": "kLLNrVodDq4",
+    "title": "Mobile First at Mobilism",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "23:12",
+        "when": "A phone task is likely to happen in short distracted bursts.",
+        "do": "Keep the main action in thumb reach and the current state readable at a glance.",
+        "check": "Try the task one-handed, look away halfway and resume without rereading the page."
+      },
+      {
+        "topic": "research",
+        "at": "26:06",
+        "when": "A tablet and phone version are being planned together.",
+        "do": "Compare when and where people actually use each device before assigning priority to reading or quick actions.",
+        "check": "Match each difference in hierarchy to an observed usage pattern."
+      },
+      {
+        "topic": "android",
+        "at": "36:34",
+        "when": "Rotation creates a wider but shorter writing surface.",
+        "do": "Use the extra width to expand the active compose area as in the Android mail example.",
+        "check": "Rotate with the keyboard open and verify the draft, cursor and active line remain visible."
+      },
+      {
+        "topic": "interaction",
+        "at": "39:07",
+        "when": "A location task forces people to interpret a static map.",
+        "do": "Consider a position and direction cue like the nearby-station demonstration when it removes a mental step.",
+        "check": "Compare how quickly a visitor can identify the correct direction with each treatment."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean transcript (0.0 repetition) and conference slides showing device usage graphs (frames 12-13) and Tube map vs Nearby station views (frames 18-19). 23:12-25:37 frames distracted mobile bursts and one-thumb, one-eyeball simplicity (1); 26:06-27:08 compares desktop, phone, and tablet reading times and contexts using Read It Later data (2); 36:34 describes Android mail using landscape rotation to enlarge the compose area and keyboard (3); 39:07-40:04 contrasts reading a static Tube PDF map with GPS-plus-compass station direction cues (4)."
+    }
+  },
+  {
+    "id": "paers6VQVE4",
+    "title": "Humane Design Patterns",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "10:40",
+        "when": "A feed or playlist continues automatically.",
+        "do": "Mark the end of new items and let people choose to fetch another batch or start the next video.",
+        "check": "Reach the end and wait. No new items or playback should start on their own."
+      },
+      {
+        "topic": "ux",
+        "at": "14:25",
+        "when": "Routine activity interrupts focused work.",
+        "do": "Reserve interruptions for urgent events and offer a scheduled digest with channel controls.",
+        "check": "Enable quiet time and confirm routine updates wait until the chosen interval."
+      },
+      {
+        "topic": "copy",
+        "at": "16:58",
+        "when": "An app asks for personal data.",
+        "do": "Explain each use before collection and make preferences and account deletion easy to locate.",
+        "check": "Ask a newcomer to explain why the data is needed and find the exit path."
+      },
+      {
+        "topic": "interaction",
+        "at": "21:32",
+        "when": "A default or confirmation can have lasting consequences.",
+        "do": "Leave optional subscriptions off and require an explicit decision before irreversible actions.",
+        "check": "Complete signup untouched and verify no marketing opt-in. Cancel a destructive action and verify nothing changed."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean transcript (0.003 repetition); contact sheet confirms talk with app-pattern slides. 10:40-13:52 covers finite feeds using caught-up markers, load-more triggers, and disabling video autoplay (1); 14:25-16:26 covers urgency-aligned alerts, Slack interruption settings, and scheduled catch-up digests (2); 16:58-20:30 covers pre-collection data disclosure, preference controls, and easy account deletion (3); 21:32-23:45 covers confirmation modals for consequential actions and leaving optional marketing subscriptions unchecked by default (4)."
+    }
+  },
+  {
+    "id": "b78zq-kimVs",
+    "title": "How a Facebook Designer Thinks",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "7:57",
+        "when": "A brief opens with a company metric or requested feature.",
+        "do": "Write one sentence about a person's difficulty and why it matters, including emotional or social needs.",
+        "check": "Remove the product name and proposed solution. The problem should still make sense."
+      },
+      {
+        "topic": "research",
+        "at": "20:57",
+        "when": "Users request a specific reaction button.",
+        "do": "Watch how they already respond when existing choices feel inappropriate. Compare walkthroughs with short comments and emoji use.",
+        "check": "Identify which feelings are missing and whether the proposed button actually conveys them."
+      },
+      {
+        "topic": "interaction",
+        "at": "31:29",
+        "when": "A quick response tray has grown into a grid.",
+        "do": "Prototype a small set of distinct choices reachable in one gesture.",
+        "check": "Test one-handed selection and ask recipients how they interpret each choice."
+      },
+      {
+        "topic": "testing",
+        "at": "26:53",
+        "when": "A new interaction could simply displace an old one.",
+        "do": "Define the intended outcome and a downside measure before launch, including repeat use or recipient sentiment.",
+        "check": "Compare total meaningful interactions across old and new paths and check for harm to recipients."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean transcript (0.003 repetition) and slides showing people-problem criteria (frames 6-7) and Reactions measurement goals (frame 21). 7:57-10:48 defines people-problem statements as plain human language, solution- and company-agnostic, addressing root causes plus emotional/social needs (1); 20:57-22:02 describes researching reactions via feed walkthroughs alongside sticker, emoji, and short-comment patterns (2); 22:02 and 31:29-32:52 explain distilling a 20-choice grid into six universal one-gesture options (3); 26:53-33:14 stresses upfront success and downside metrics including repeat engagement, net growth over displacement, and recipient value (4)."
+    }
+  },
+  {
+    "id": "gmvxtOSPYso",
+    "title": "The Facebook Habit with Julie Zhuo",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "5:50",
+        "when": "A new idea is being judged by metrics suited to a mature product.",
+        "do": "Explain the benefit in everyday language first. Use comparative experiments for improvements to an existing flow.",
+        "check": "Ask an outsider to describe who would care and why, then name the next uncertainty to test."
+      },
+      {
+        "topic": "research",
+        "at": "9:02",
+        "when": "One compelling story is steering a large product decision.",
+        "do": "Compare a person's day and phone context with usage patterns across the wider audience.",
+        "check": "Document who shares the difficulty and which groups the evidence leaves out."
+      },
+      {
+        "topic": "critique",
+        "at": "13:42",
+        "when": "A designer is waiting for polish before seeking input.",
+        "do": "Share a one-page account of today's problem, the intended outcome and why the rough proposal could work.",
+        "check": "Ask someone from another discipline to flag a weak assumption while the draft is cheap to change."
+      },
+      {
+        "topic": "ux",
+        "at": "25:43",
+        "when": "The brief starts by naming a device.",
+        "do": "Walk through the entire activity, such as visiting a restaurant, and locate the moment where a screen helps.",
+        "check": "Describe what happens immediately before and after the interaction in the real setting."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean transcript (0.0 repetition); contact sheet confirms fireside chat. 5:50-7:54 explains backing new ideas with plain everyday value narratives while using A/B and lab tests to refine existing flows (1); 9:02-13:15 recommends balancing individual day-in-the-life empathy with broader audience usage data so isolated anecdotes do not mislead (2); 13:42-15:41 highlights writing a short one-page problem/solution framing and sharing rough work early across disciplines before polishing (3); 25:43-26:33 frames wearable design around the full real-world activity like dining out rather than starting from a device (4)."
+    }
+  },
+  {
+    "id": "aRWhmCAzMe4",
+    "title": "The Lazy Person's Guide to a Better World",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "critique",
+        "at": "7:34",
+        "when": "An audit has produced more issues than the team can fix.",
+        "do": "Debrief immediately, rank observed failures by severity and estimate effort from the top down until capacity runs out.",
+        "check": "Trace every priority to a session and check that no serious blocker was skipped for an easy polish task."
+      },
+      {
+        "topic": "testing",
+        "at": "18:22",
+        "when": "A small interface change might clear a serious obstacle.",
+        "do": "Test the smallest change, strengthen the cue if people still miss it, then try a different treatment before rebuilding.",
+        "check": "Rerun the failed task after each change and verify neighboring tasks still work."
+      },
+      {
+        "topic": "testing",
+        "at": "28:15",
+        "when": "Only minutes remain to check a sketch.",
+        "do": "Ask an uninvolved colleague to think aloud through the main task for two minutes.",
+        "check": "Record the first hesitation and label this as a quick peer check."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean transcript (0.002 repetition); contact sheet confirms UXLx talk and Q&A. 7:34-17:29 details immediate debriefing, focusing ruthlessly on severity-ranked observed failures, and sizing effort from top down until capacity runs out (1); 18:22-21:13 walks through the tweaking flowchart: minimal fix, verifying nothing else broke, trying a stronger or alternate tweak before redesigning (2); 28:15-29:13 describes two-minute cubicle testing with a nearby colleague thinking aloud (3)."
+    }
+  },
+  {
+    "id": "2hlQqMigGZg",
+    "title": "Designing for Complex UIs",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "6:51",
+        "when": "Teams disagree about the success of a complex interface.",
+        "do": "Select recurring tasks and measure completion, time and recovery. Keep instructions and audience segments consistent across rounds.",
+        "check": "Compare results task by task and identify which change moved a previously agreed measure."
+      },
+      {
+        "topic": "interaction",
+        "at": "12:46",
+        "when": "A deep menu collapses when the pointer crosses a neighboring item.",
+        "do": "Use click toggles and keep the parent visible through an accordion or breadcrumb with sibling links.",
+        "check": "Move from a third-level choice to its sibling using touch and a pointer without restarting navigation."
+      },
+      {
+        "topic": "ux",
+        "at": "20:58",
+        "when": "Visitors know what they want but lack the organization's category vocabulary.",
+        "do": "Offer a short selector for intent, type or location above the full hierarchy.",
+        "check": "Compare time to the first relevant destination with browsing the full menu."
+      },
+      {
+        "topic": "interaction",
+        "at": "23:33",
+        "when": "A screen presents dozens of filter dropdowns or reloads after every choice.",
+        "do": "Offer presets and an add-filter control with removable chips. Refresh results separately or on explicit apply.",
+        "check": "Select several criteria in succession and verify scroll position, expanded sections and earlier choices survive."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean transcript (0.002 repetition) and crisp slides showing top-task metrics (frames 4-5), hover tunnels (frame 6), breadcrumbs (frames 9-10), Finviz vs chip-based filter builder (frames 13-14), and summary (frame 21). 6:51-9:44 covers tracking completion, time, and error recovery on repeated top tasks across consistent audience segments (1); 12:46-19:11 replaces brittle hover menus with click toggles, multi-level accordions, and sideways breadcrumbs with sibling dropdowns (2); 20:58-21:42 demonstrates navigation-query intent/location selectors above deep menus (3); 23:33-28:43 covers decoupling filter selection from result refreshes plus presets and incremental chip-based filtering (4)."
+    }
+  },
+  {
+    "id": "aP16K5m9yv0",
+    "title": "Fixing Frustrating Design Patterns",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "6:40",
+        "when": "A form asks for a known date such as a birthday.",
+        "do": "Offer direct entry with an explicit format. Separate the time field when needed.",
+        "check": "Enter a date decades ago without traversing months and correct just the year."
+      },
+      {
+        "topic": "interaction",
+        "at": "15:02",
+        "when": "Fingers cover small swatches or adjacent table actions.",
+        "do": "Enlarge the swatch preview outside the touch area and gather cramped row commands under a roomy Actions button.",
+        "check": "On a phone, verify the chosen color stays visible and count wrong-row taps."
+      },
+      {
+        "topic": "layout",
+        "at": "22:31",
+        "when": "A rotating gallery sits over linked images.",
+        "do": "Show meaningful previews and a pause control. Group arrows clear of image links at the top right on desktop and below content on phones.",
+        "check": "Advance and pause one-handed without covering the subject or opening a product link."
+      },
+      {
+        "topic": "ux",
+        "at": "32:38",
+        "when": "Visitors need to return to a position in a long sorted catalog.",
+        "do": "Update the URL by batch, preserve footer access and label page jumps with the active price or date range.",
+        "check": "Reopen a saved position, change sort order and verify that the range labels follow it."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean transcript (0.002 repetition) and UX Salon talk slides showing date/CAPTCHA patterns, touch heatmaps, carousels, and pagination. 6:40-7:37 critiques multi-decade date-of-birth calendar widgets and combined date-time controls in favor of simple separate text inputs (1); 15:02-15:59 recommends enlarging color swatch previews away from fingers and consolidating cramped inline table controls into one larger Actions button (2); 22:31-27:43 covers meaningful previews/labels, mandatory pause controls on auto-rotating galleries, and grouped arrows at top right on desktop and below content on mobile to avoid mis-taps on linked images (3); 31:38-34:34 covers sticky footer access, URL-updating hybrid infinite scroll/pagination, and range-labeled page jumps sorted by price or date (4)."
+    }
+  },
+  {
+    "id": "3mwZztmGgbE",
+    "title": "Usability vs. Security",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "1:04",
+        "when": "Password requirements take a full screen to explain.",
+        "do": "Show the actual requirements concisely beside the field and check compatibility with password managers.",
+        "check": "Try generated input, paste and autofill and verify the displayed rules match validation."
+      },
+      {
+        "topic": "copy",
+        "at": "5:35",
+        "when": "A sign-in failure must keep account existence private.",
+        "do": "Pair a neutral error with an obvious recovery route.",
+        "check": "Read the error without prior context and locate the next action without inferring whether the address is registered."
+      },
+      {
+        "topic": "accessibility",
+        "at": "9:13",
+        "when": "A form challenges every visitor with a visual puzzle.",
+        "do": "Use the agreed risk criteria to limit disruptive checks and provide a keyboard-accessible path when a challenge is necessary.",
+        "check": "Exercise ordinary and challenged flows with the keyboard and confirm each has a usable completion path."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean transcript (0.0 repetition) and high-res slides showing long password essays (frames 3-4), Buffer login error (frame 12), CAPTCHA stats (frame 17), spam prevention checklist (frames 19-22), and severe security measures (frames 23-24). 1:04-2:16, 3:44, and 11:15 critique sprawling password rules and incompatibility with password managers (supports 1); 4:50 and 5:17-6:15 explain generic sign-in errors protecting email privacy alongside severe abandonment when recovery fails (supports 2); 8:19-10:50 and frames 19-22 detail layered risk-based spam defenses including a keyboard-accessible slider and conditional CAPTCHA only as last resort (supports 3)."
+    }
+  },
+  {
+    "id": "Ha8cGROEy6c",
+    "title": "Katie Dill on Power, Craft and Beauty in Developer Tools",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "handoff",
+        "at": "6:33",
+        "when": "A user crosses email, dashboard, documentation and workbench.",
+        "do": "Walk the whole route and align object names, states and control conventions with the same design system.",
+        "check": "Follow a message into the product and documentation without having to translate a label or relearn an action."
+      },
+      {
+        "topic": "layout",
+        "at": "12:32",
+        "when": "A multi-role tool hides common objects several menus deep.",
+        "do": "Expose recurring objects and shortcuts in a persistent sidebar, with a clear next action for occasional users.",
+        "check": "Ask a newcomer and a frequent user to reach the same object and note every detour."
+      },
+      {
+        "topic": "testing",
+        "at": "15:23",
+        "when": "Overall satisfaction masks trouble in one feature.",
+        "do": "Ask about the specific job immediately after the relevant product interaction.",
+        "check": "Compare responses for that job by experience level and across releases."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Clean transcript (0.001 repetition); contact sheet confirms Stripe studio interview. Hold 1: cited timestamp 0:00 only covers Stripe's mission and powerful tools needing usability; the actual ordered power-craft-beauty framework and signals-of-care discussion occur 23 minutes later at 23:17-25:30. Keep 2: 5:51-7:27 specifically traces journeys across email, dashboard, docs, and workbench requiring coherent design-system patterns. Keep 3: 11:33-13:25 details moving from buried 4-level top menus to a persistent left sidebar exposing core objects, shortcuts, and clear next actions for varied roles. Keep 4: 14:57-16:14 contrasts broad CSAT with job-specific in-flow PSAT surveys tracked over time."
+    }
+  },
+  {
+    "id": "OrNyBV2QYpE",
+    "title": "Orbit by Linear Keynote",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "14:51",
+        "when": "Summarized feedback is driving product plans.",
+        "do": "Keep a direct path from each theme to the underlying customer account and surface it during planning and review.",
+        "check": "Open a theme from a proposed change and confirm the original evidence supports that interpretation."
+      },
+      {
+        "topic": "handoff",
+        "at": "11:08",
+        "when": "Several automated reviewers produce overlapping comments.",
+        "do": "Consolidate findings beside the change with a short account of the user problem and relevant decisions.",
+        "check": "Have a reviewer identify the reason for the change and inspect each concern without switching threads."
+      },
+      {
+        "topic": "handoff",
+        "at": "17:21",
+        "when": "A prototype lives only in a private assistant conversation.",
+        "do": "Keep the issue, preview and proposed changes together in a shared project workspace.",
+        "check": "Have a teammate reopen the preview and trace its changes to the issue without access to the original chat."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Clean transcript (0.0 repetition) and keynote UI demos showing Reviews, Signals, and Workbench (frames 11-18, 24). 14:21-15:52 explains summarizing customer feedback into themes surfaced during planning and review while preserving direct links back to original customer notes (1); 10:36-12:12 describes consolidating multiple review-agent findings into one PR view alongside the customer problem and decision context (2); 17:21-18:23 explains moving prototypes out of isolated agent chats into a shared project workspace holding issues, code changes, and live previews (3)."
+    }
+  },
+  {
+    "id": "vv74GmBXxHE",
+    "title": "15 UX Best Practices for E-Commerce Product Pages",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "imagery",
+        "at": "1:40",
+        "when": "A cutout product photo hides size or fit.",
+        "do": "Add a room view or familiar object for scale, model wearables on a person and include authentic buyer photos where available.",
+        "check": "Ask shoppers to estimate scale and describe fit from the gallery before reading dimensions."
+      },
+      {
+        "topic": "ux",
+        "at": "3:50",
+        "when": "A shopper is weighing options before committing to a cart.",
+        "do": "Allow guest saving and show unit cost, delivery estimate, return terms and relevant gifting choices near purchase.",
+        "check": "Compare two pack sizes and save one without signing in or starting checkout."
+      },
+      {
+        "topic": "layout",
+        "at": "7:39",
+        "when": "Products have long specification sheets from different vendors.",
+        "do": "Put specifications in a clearly labeled vertical accordion. Group rows by topic, normalize units and explain specialist terms beside the values.",
+        "check": "Find the same property on two products and compare it without converting units."
+      },
+      {
+        "topic": "interaction",
+        "at": "11:37",
+        "when": "Review images are trapped inside separate galleries.",
+        "do": "Allow continuous photo browsing across reviews while retaining a link to each review.",
+        "check": "Move from one buyer's last photo to the next buyer's first and recover the associated review."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Clean transcript (0.001 repetition) and Baymard guideline slides matching all points. 1:40-3:26 and frames 4-7 cover in-scale context photos, human models for wearables, and authentic buyer social imagery (1); 3:50-7:12 and frames 8-15 cover guest saving, unit pricing, upfront shipping/total cost, clear return terms, and gifting choices near checkout (2); 1:07 and 7:39-9:37 plus frames 3 and 16-19 cover vertical collapsible sections over horizontal tabs, grouped spec tables, standardized vendor units, and explanatory tooltips (3); 11:37-12:04 and frame 24 cover continuous browsing across reviewer-submitted photos while keeping review context accessible (4)."
+    }
+  },
+  {
+    "id": "8ZsOd5VVz4g",
+    "title": "Designing Guest Checkout for Mobile and Desktop",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "1:04",
+        "when": "Account options appear before checkout.",
+        "do": "Put a prominent Guest Checkout button above sign-in and registration so the keyboard cannot bury it.",
+        "check": "Open the account step on desktop and on a phone with the keyboard visible and find the guest path without scrolling."
+      },
+      {
+        "topic": "copy",
+        "at": "3:23",
+        "when": "Checkout asks for an email before showing account options.",
+        "do": "Explain above the field that continuing as a guest leaves the shopper unregistered, provided the flow honors that promise.",
+        "check": "Test the email lookup with a new address and confirm the order can proceed without account creation."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Clean transcript (0.002 repetition) and Baymard Guideline 652 slides showing Walgreens keyboard obstruction, text-link failures, and email-first hesitation. 0:34-3:23 and frames 5-13 support placing a clearly labeled Guest Checkout button prominently above sign-in and registration so mobile keyboards do not obscure it (1); 3:23-3:52 and frames 14-15 contrast email-first lookup hesitation on Everlane with reassuring top microcopy on Lowe's clarifying guest continuation does not create an account (2)."
+    }
+  }
+]

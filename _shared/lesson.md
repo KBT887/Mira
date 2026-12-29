@@ -1,0 +1,6 @@
+# Lesson format
+
+Each topic file is a JSON array. Each video has exactly this shape
+`{"id":"11-char video ID","title":"short accurate original title","basis":"both","lessons":[{"topic":"strategy","at":"3:04","when":"concrete decision trigger","do":"specific action and tradeoff","check":"observable verification"}]}`
+
+Use basis "both" for reliable transcript and frame evidence, "visual" for corrupt or unusable speech with reliable visible evidence, "limited" for partial evidence, "excluded" for an explicitly skipped or unusable source. For excluded only, set lessons to [] and add a short "reason". No invented positives from a skip. Where useful retain multiple specific lessons from each study. Use at as an accurate timestamp from notes (m:ss or h:mm:ss), or "frames" or "notes" when no reliable timestamp exists. Never invent precision. No transcript quotes or copied scripts. Each lesson gets one topic from research, strategy, branding, logo, typography, color, layout, interaction, motion, spatial, ios, android, accessibility, ux, testing, handoff, critique, imagery, copy. Aim for 1-4 substantive lessons per usable video, combine related points, preserve distinctive reasoning. Short plain English. No vague praise, placeholders or repetitive boilerplate.
