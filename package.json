@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "description": "Mira - the design agent. Verified evidence library, systematic decision engine, and executable quality gates.",
+  "license": "MIT",
+  "engines": { "node": ">=22.13" },
   "type": "module",
   "scripts": {
     "test": "node --test _tools/*.test.mjs",
