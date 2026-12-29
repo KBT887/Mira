@@ -1,3 +1,4 @@
+import { artifacts, critique } from './proof-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,7 +10,7 @@ import { REPO_ROOT, EVIDENCE_DIR, validateEvidence, loadAllEvidence } from './li
 import { selectLessons, inferIndustry } from './lib/select.mjs';
 import { checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
 import { listCards, routeCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 
 function sampleValidLessonIds(count = 3) {
   const { videos } = loadAllEvidence(EVIDENCE_DIR);
@@ -28,17 +29,18 @@ function sampleWebProof(t) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const targetFiles = path.join(dir, 'index.html');
   const receiptPath = path.join(dir, 'proof.json');
-  fs.writeFileSync(targetFiles, '<p>Opening hours</p>');
+  fs.writeFileSync(targetFiles, '<main id="visit"><p id="hours">Opening hours</p><p id="open">Noon</p></main>');
   const reports = {};
+  const interactiveChecks = { checked: 0, passed: 0, failed: 0, controls: [] };
   for (const [width, height] of [[320, 256], [390, 844], [1440, 900]]) {
     reports[width] = { width, height, samples: 10, horizontalOverflowPx: 0, errors: [],
-      wiring: [], minTextRatio: 21, minLargeTextRatio: null, minUiRatio: null,
+      interactiveChecks, wiring: [], minTextRatio: 21, minLargeTextRatio: null, minUiRatio: null,
       focusExpected: 0, focusChecked: 0, minFocusRatio: null };
   }
   writeReceipt({ ...verifyStatic(targetFiles), mode: 'full', browser: {
     browserStatus: 'passed', url: pathToFileURL(targetFiles).href,
     schemes: { light: reports, dark: reports }, cssStrip320OverflowPx: 0,
-    reducedMotionVisible: true, findings: [],
+    interactiveChecks, selectors: critique().keepSelectors, reducedMotionVisible: true, findings: [],
   } }, receiptPath);
   return { targetFiles, receiptPath };
 }
@@ -130,18 +132,19 @@ function makePassingPlaceJob(t) {
       },
       viewports: {
         '320': { checked: true, horizontalOverflowPx: 0 },
+        '768': { checked: true, horizontalOverflowPx: 0 },
         '390': { checked: true, horizontalOverflowPx: 0 },
         '1440': { checked: true, horizontalOverflowPx: 0 },
       },
       contrast: { minTextRatio: 5.8, minUiRatio: 3.4 },
       typography: { families: ['Fraunces', 'Instrument Sans'] },
-      interactiveStates: { hover: true, focus: true, loading: true, empty: true, error: true, done: true },
+      interactiveStates: { hover: true, focus: true, loading: true, empty: true, error: true, retry: true, done: true },
       reducedMotionChecked: true,
       slopFlags: { verified: true },
-      ...sampleWebProof(t),
+      ...sampleWebProof(t), ...artifacts(t),
     },
     review: {
-      reviewer: 'reviewer',
+      ...critique(), reviewer: 'reviewer',
       cold390FirstChecked: true,
       firstThingSeen: 'Blue street entrance and room interior with 8pm hours',
       purposeUnderstood: 'Downtown hi-fi cocktail and vinyl listening lounge',
@@ -151,7 +154,7 @@ function makePassingPlaceJob(t) {
       visualConsistencyChecked: true,
       blindBenchmarkDone: true,
       looksMachineMade: false,
-      findings: [{ severity: 'minor', note: 'Wide seating photo unavailable; gap honestly disclosed', resolved: true }],
+      findings: [{ severity: 'minor', observation: 'No wide seating photo', problem: 'Room size unclear', fix: 'Disclose the gap', resolved: true }],
       promotedPreferences: [],
       verdict: 'pass',
     },
@@ -319,4 +322,45 @@ test('Portable brief builder & CLI work end-to-end for any LLM prompt (UI, creat
   assert.equal(parsed.industry, 'mobile-ios');
   assert.ok(parsed.routedCards.includes('03'));
   assert.ok(parsed.lessonIds.length >= 6);
+});
+
+test('R-13 Private job output stays outside Mira and needs force to replace', t => {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'mira-init-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const repo = path.join(dir, 'Mira');
+  for (const folder of ['_tools', 'cards', '01_evidence']) {
+    fs.cpSync(path.join(REPO_ROOT, folder), path.join(repo, folder), { recursive: true });
+  }
+  const run = (file, ...args) => spawnSync(process.execPath, [
+    path.join(repo, '_tools', 'mira.mjs'), 'init-job', 'Design a restaurant website', '--out', file, ...args,
+  ], { cwd: dir, encoding: 'utf8' });
+  const privateFile = path.join(dir, 'job.json');
+  assert.equal(run(privateFile).status, 0);
+  fs.writeFileSync(privateFile, 'owner notes');
+  const existing = run(privateFile);
+  assert.notEqual(existing.status, 0);
+  assert.match(existing.stderr, /--force/);
+  assert.equal(fs.readFileSync(privateFile, 'utf8'), 'owner notes');
+  assert.equal(run(privateFile, '--force').status, 0);
+  assert.ok(JSON.parse(fs.readFileSync(privateFile, 'utf8')).direction);
+  fs.symlinkSync(repo, path.join(dir, 'alias'), 'junction');
+  for (const folder of ['Mira', 'alias']) {
+    const file = path.join(folder, 'jobs', 'job.json');
+    const blocked = run(file, '--force');
+    assert.notEqual(blocked.status, 0);
+    assert.match(blocked.stderr, /outside/i);
+    assert.equal(fs.existsSync(path.join(dir, file)), false);
+  }
+});
+
+test('R-22 Onboarding counts match the cards and documented safeguards', () => {
+  const count = listCards().length;
+  const method = fs.readFileSync(path.join(REPO_ROOT, '02_direction', 'method.md'), 'utf8');
+  const last = Math.max(...Array.from(method.matchAll(/Safeguard (\d+)/g), m => Number(m[1])));
+  for (const file of ['README.md', 'SKILL.md']) {
+    const text = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
+    assert.ok(text.includes(`${count} active`), file);
+    assert.ok(text.includes(`The ${last} Safeguards`), file);
+    assert.ok(text.includes(`\n${last}. **`), file);
+  }
 });

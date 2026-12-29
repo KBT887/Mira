@@ -1,3 +1,4 @@
+import { artifacts, captureScreens, critique } from './proof-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
@@ -7,7 +8,7 @@ import { createJobTemplate, buildPortableBrief } from './lib/brief.mjs';
 import { checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
 import { inferIndustry, assessBriefClarity } from './lib/routing.cjs';
 import { selectLessons } from './lib/select.mjs';
-import { verifyStatic, verifyTarget, writeReceipt } from './lib/verify.mjs';
+import { verifyStatic, verifyTarget, verifyReceipt, writeReceipt } from './lib/verify.mjs';
 import { lintCopy } from './lib/copy-tells.mjs';
 import { validateLedger } from './lib/learning-loop.mjs';
 
@@ -67,8 +68,9 @@ function heavyJob(brief = venue) {
   return job;
 }
 
-function completeCreation(job) {
+function completeCreation(t, job) {
   const c = job.creation;
+  Object.assign(c, artifacts(t));
   for (const rough of c.roughs) {
     const axis = { A: 'entrance', B: 'menu', C: 'hours' }[rough.name];
     Object.assign(rough, {
@@ -137,7 +139,7 @@ function webFixture(t) {
   const draw = outline => writeFileSync(target, '<!doctype html><style>' +
     'body{background:white;color:black;margin:20px}button{background:black;color:white;padding:16px;border:0}' +
     'button:focus-visible{outline:' + outline + ';outline-offset:4px}</style>' +
-    '<main><p>Opening hours</p><button onclick="this.textContent=\'Open at noon\'">Show hours</button></main>');
+    '<main id="visit"><p id="hours">Opening hours</p><button id="open" onclick="hours.textContent=\'Open at noon\'">Show hours</button></main>');
   return { target, receipt: join(dir, 'receipt.json'), draw };
 }
 
@@ -164,7 +166,7 @@ test('R-04 Web creation requires a live receipt bound to the current files', { s
   const { target, receipt, draw } = webFixture(t);
   draw('3px solid black');
   const job = heavyJob();
-  completeCreation(job);
+  completeCreation(t, job);
   job.creation.targetFiles = target;
   rejects(checkCreation(job), /receiptPath/);
   job.creation.receiptPath = receipt;
@@ -203,16 +205,20 @@ test('R-05 Unfamiliar domains need research and vague briefs need clarification'
   }
 });
 
-test('R-06 Lessons earn relevance, roughs face challenges and reviewers exercise controls', () => {
-  const job = heavyJob('Design an iOS app for restaurant guests checking opening hours');
+function reviewedJob(t, job) {
   assert.equal(job.scope, 'heavy');
-  completeCreation(job);
+  completeCreation(t, job);
   Object.assign(job.review, {
-    reviewer: 'independent', cold390FirstChecked: true, firstThingSeen: 'Opening hours',
+    ...critique(), reviewer: 'independent', cold390FirstChecked: true, firstThingSeen: 'Opening hours',
     purposeUnderstood: 'Plan a visit', nextActionObvious: 'Check the date',
     factsVerifiedAgainstSources: true, interactiveControlsVerified: true,
     visualConsistencyChecked: true, blindBenchmarkDone: true, verdict: 'pass',
   });
+  return job;
+}
+
+test('R-06 Lessons earn relevance, roughs face challenges and reviewers exercise controls', t => {
+  const job = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
   assert.deepEqual(checkReview(job).failures, []);
   for (const why of ['good practice', 'It is good practice']) {
     const bad = structuredClone(job);
@@ -342,4 +348,142 @@ test('R-07: Safeguard 8 rejects heavy jobs built without scraped niche leaders, 
   const missingEra = heavyJob();
   missingEra.direction.modernReferences.aestheticEraCheck = 'ok';
   assert.equal(checkDirection(missingEra).ok, false);
+});
+
+test('R-09 Receipts expire when delivered data changes', { skip: !browser }, async t => {
+  const { target, draw, receipt } = webFixture(t);
+  draw('3px solid black');
+  const site = join(target, '..');
+  const menu = join(site, 'menu.json');
+  writeFileSync(menu, '{"price":12}');
+  const job = reviewedJob(t, heavyJob());
+  Object.assign(job.creation, { targetFiles: site, receiptPath: receipt });
+  for (let i = 0; i < 2; i++) {
+    writeReceipt(await verifyTarget(site, { requireBrowser: true }), receipt);
+    assert.deepEqual(checkReview(job).failures, []);
+  }
+  writeFileSync(menu, '{"price":17}');
+  const results = [verifyReceipt(receipt, site), checkReview(job)];
+  assert.deepEqual(results.map(r => r.ok), [false, false]);
+  rejects(results[0], /menu.json/);
+  writeFileSync(menu, '{"price":12}');
+  mkdirSync(join(site, 'dist'));
+  writeFileSync(join(site, 'dist', 'data'), 'new');
+  rejects(verifyReceipt(receipt, site), /dist\/data/);
+});
+
+test('R-10 Filters and inputs must change results beyond a toast', { skip: !browser }, async t => {
+  const { target, receipt } = webFixture(t);
+  const job = reviewedJob(t, heavyJob());
+  Object.assign(job.creation, { targetFiles: target, receiptPath: receipt });
+  job.review.keepSelectors = ['#apple', '#pear', '#menu'];
+  const run = async wired => {
+    writeFileSync(target, `<!doctype html><style>
+      body{background:white;color:black;margin:16px}
+      button,input{display:block;margin:12px;padding:16px;background:black;color:white;border:0}
+      :focus-visible{outline:3px solid black;outline-offset:3px}
+    </style><main><button onclick="notice.textContent='Filter applied';${wired ? 'pear.hidden=true' : ''}">Filter</button>
+      <input type="search" aria-label="Search" ${wired ? 'oninput="apple.hidden=!!this.value"' : ''}>
+      <div id="notice" role="status"></div><ul id="menu"><li id="apple">Apple</li><li id="pear">Pear</li></ul></main>`);
+    return verifyTarget(target, { requireBrowser: true });
+  };
+  const bad = await run(false);
+  writeReceipt(bad, receipt);
+  const checks = bad.browser.interactiveChecks;
+  assert.deepEqual([checks.checked, checks.failed, checkReview(job).ok], [12, 12, false]);
+  assert.ok(bad.browser.findings.some(f => f.rule === 'placebo_control'));
+  const good = await run(true);
+  assert.deepEqual(good.browser.findings.filter(f => f.severity === 'error'), []);
+  assert.equal(good.browser.interactiveChecks.passed, 12);
+  writeReceipt(good, receipt);
+  assert.deepEqual(checkReview(job).failures, []);
+});
+
+test('R-11 Review rejects self approval and unresolved blockers', t => {
+  const job = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
+  job.creation.author = 'Build Agent';
+  for (const reviewer of [' Self ', 'builder', 'same-agent', 'same_agent', 'build agent', 'Mira', {}]) {
+    rejects(checkReview({ ...job, review: { ...job.review, reviewer } }), /reviewer/i);
+  }
+  for (const severity of ['blocker', ' BLOCKING ', 'Critical', 'fail']) {
+    job.review.findings = [{ ...critique().findings[0], severity, resolved: false }];
+    rejects(checkReview(job), /unresolved/i);
+    job.review.findings[0].resolved = true;
+    assert.deepEqual(checkReview(job).failures, []);
+  }
+  job.review.findings = [{ severity: 'urgent', resolved: true }];
+  rejects(checkReview(job), /severity/);
+});
+
+test('R-12 Review requires all six evidence pillars even with a live receipt', { skip: !browser }, async t => {
+  const { target, receipt, draw } = webFixture(t);
+  draw('3px solid black');
+  const job = reviewedJob(t, heavyJob());
+  Object.assign(job.creation, { targetFiles: target, receiptPath: receipt });
+  await captureScreens(target, job.creation.screenshots);
+  writeReceipt(await verifyTarget(target, { requireBrowser: true }), receipt);
+  assert.deepEqual(checkReview(job).failures, []);
+  for (const field of ['screenshots', 'designMdPath', 'tokensCssPath', 'tokensJsonPath']) {
+    const bad = structuredClone(job);
+    delete bad.creation[field];
+    rejects(checkCreation(bad), new RegExp(field));
+    assert.equal(checkReview(bad).ok, false);
+  }
+  for (const field of ['zoom', 'keyboardChecked', 'findings', 'keepSelectors', 'independentContext']) {
+    const bad = structuredClone(job);
+    delete bad.review[field];
+    rejects(checkReview(bad), new RegExp(field));
+  }
+  for (const value of [[], ['#hours'], ['#hours', '#hours', '#open'], ['hours', 'open', 'main'], ['#visit', '#hours', '#missing']]) {
+    rejects(checkReview({ ...job, review: { ...job.review, keepSelectors: value } }), /keepSelectors/);
+  }
+  const r = job.review;
+  r.findings = [{ severity: 'pass' }];
+  rejects(checkReview(job), /observation/i);
+  for (const key of Object.keys(r.zoom)) {
+    rejects(checkReview({ ...job, review: { ...r, zoom: { ...r.zoom, [key]: 'true' } } }), /zoom/);
+  }
+  job.creation.screenshots.light['390-first'] = target;
+  rejects(checkCreation(job), /390-first/);
+  writeFileSync(job.creation.tokensJsonPath, '{}');
+  rejects(checkCreation(job), /tokensJsonPath/);
+});
+
+test('R-14 Research requires distinct evidence, boolean checks and unknown domain research', () => {
+  const cases = [
+    j => { j.direction.modernReferences.scrapedLeaders[1].url = 'https://LEADER-1.example.test/#intro'; },
+    j => { j.direction.sources[1].url = 'https://EXAMPLE.test/report/?utm_source=test#copy'; },
+    j => { j.direction.placeCheck.mapsChecked = 'false'; },
+    j => { j.direction.placeCheck.currentTenantConfirmed = 'true'; },
+    j => { j.industry = 'marine'; },
+    j => { j.industry = 'marine'; j.triage = 'light'; },
+    j => { j.direction.modernReferences.visualReferences[1] = j.direction.modernReferences.visualReferences[0]; },
+  ];
+  const results = cases.map(change => {
+    const job = heavyJob();
+    change(job);
+    return checkDirection(job).ok;
+  });
+  assert.deepEqual(results, cases.map(() => false));
+  const job = heavyJob();
+  job.direction.sources[1].url = 'https://example.test/report?edition=second';
+  assert.deepEqual(checkDirection(job).failures, []);
+});
+
+test('R-21 Malformed entries produce indexed validation failures', t => {
+  const good = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
+  for (const [stage, key, check] of [
+    ['direction', 'competitors', checkDirection],
+    ['creation', 'roughs', checkCreation],
+    ['review', 'findings', checkReview],
+    ['review', 'promotedPreferences', checkReview],
+  ]) {
+    for (const value of [null, [], false]) {
+      const job = structuredClone(good);
+      job[stage][key][0] = value;
+      rejects(check(job), new RegExp(key + '\\[0\\]'));
+    }
+  }
+  good.direction.competitors[0].name = 7;
+  rejects(checkDirection(good), /competitors\[0\]/);
 });
