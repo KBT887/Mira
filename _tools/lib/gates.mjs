@@ -11,11 +11,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadAllEvidence } from './evidence.mjs';
 import { verifyReceipt } from './verify.mjs';
-import { getRequiredResearchFields, getResearchProfile } from './research-profiles.mjs';
+import { getRequiredResearchFields, getResearchProfile, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
+import { domainsFor } from './routing.cjs';
 
 const PLACE_INDUSTRIES = new Set(['place', 'hospitality', 'retail']);
 const TOOL_INDUSTRIES = new Set(['trade', 'mobile-ios', 'mobile-android', 'mobile', 'saas']);
-const DOMAIN_CHECK_INDUSTRIES = new Set(['finance', 'apparel', 'editorial', 'brand', 'ecommerce']);
 const VALID_TRIAGES = new Set(['heavy', 'light', 'tweak']);
 const NON_WEB_INDUSTRIES = new Set(['mobile-ios', 'mobile-android', 'mobile', 'brand']);
 
@@ -329,6 +329,7 @@ export function checkDirection(job, { evidenceDir } = {}) {
 
   const d = job.direction || {};
   const industry = getResearchProfile(job.industry || d.industry).id;
+  const domains = domainsFor(job.brief, industry).filter(id => DOMAIN_CHECK_INDUSTRIES.has(id));
   const sources = Array.isArray(d.sources) ? d.sources : [];
   const competitors = checkedEntries(d.competitors, 'direction.competitors', failures);
   const applied = Array.isArray(d.appliedLessons) ? d.appliedLessons : [];
@@ -385,9 +386,7 @@ export function checkDirection(job, { evidenceDir } = {}) {
     if (PLACE_INDUSTRIES.has(industry)) {
       validatePlaceCheck(d.placeCheck, failures);
     }
-    if (DOMAIN_CHECK_INDUSTRIES.has(industry)) {
-      validateDomainCheck(industry, d.domainCheck, failures);
-    }
+    for (const id of domains) validateDomainCheck(id, d.domainCheck, failures);
 
     // 3. >=2 competitors OR an existing system audit
     const audited = hasExistingSystemAudit(d.existingSystemAudit);
@@ -423,9 +422,7 @@ export function checkDirection(job, { evidenceDir } = {}) {
     validateUnfamiliarResearch(d.unfamiliarResearch, failures);
   }
 
-  if (DOMAIN_CHECK_INDUSTRIES.has(industry)) {
-    validateDomainCheck(industry, d.domainCheck, failures);
-  }
+  for (const id of domains) validateDomainCheck(id, d.domainCheck, failures);
 
   if (PLACE_INDUSTRIES.has(industry)) {
     validatePlaceCheck(d.placeCheck, failures);

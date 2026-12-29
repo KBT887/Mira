@@ -29,6 +29,7 @@ import { selectLessons } from './lib/select.mjs';
 import { checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
 import { writeTraceIndex } from './lib/trace.mjs';
 import { listCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
+import { assessBriefClarity } from './lib/routing.cjs';
 import { validateLedger, appendLearningEntry, LEDGER_PATH } from './lib/learning-loop.mjs';
 
 import { verifyStatic, verifyTarget, verifyReceipt, writeReceipt } from './lib/verify.mjs';
@@ -166,6 +167,8 @@ if (cmd === 'init-job') {
       process.exit(1);
     }
     console.log(`Wrote starter job file to ${flags.out}`);
+    const clarity = assessBriefClarity(prompt);
+    if (!clarity.clear) console.log(`STOP: ${clarity.reason}\nNo lessons were added. Clarify the request, then run init-job again with --force.`);
   } else {
     console.log(jsonText);
   }
