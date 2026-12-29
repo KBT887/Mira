@@ -63,12 +63,15 @@ function scraplingFallback(url) {
 
 export async function benchmarkUrl(url, { outDir = '', timeoutMs = 20000 } = {}) {
   const slug = slugFromUrl(url);
+  const httpFailure = status => Number.isInteger(status) && status >= 200 && status < 300
+    ? null : { ok: false, url, slug, status, fetchedAt: new Date().toISOString(), error: 'HTTP ' + status };
   if (outDir) fs.mkdirSync(outDir, { recursive: true });
   const pw = await loadPlaywright();
   if (!pw?.chromium) {
     const fb = scraplingFallback(url);
     if (fb) {
-      return {
+      return httpFailure(fb.status) || {
+        ok: true,
         url,
         slug,
         fetchedAt: new Date().toISOString(),
@@ -98,12 +101,15 @@ export async function benchmarkUrl(url, { outDir = '', timeoutMs = 20000 } = {})
     try {
       const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
       status = resp ? resp.status() : null;
+      const failure = httpFailure(status);
+      if (failure) return failure;
       await page.waitForTimeout(1400);
       await page.evaluate(() => document.fonts?.ready).catch(() => {});
     } catch (err) {
       const fb = scraplingFallback(url);
       if (fb) {
-        return {
+        return httpFailure(fb.status) || {
+          ok: true,
           url,
           slug,
           fetchedAt: new Date().toISOString(),
@@ -311,10 +317,10 @@ export async function benchmarkSites(urls, options = {}) {
     results.push(await benchmarkUrl(url, options));
   }
   const summary = {
-    ok: results.some((r) => r.ok !== false),
+    ok: results.some((r) => r.ok === true),
     benchmarkedAt: new Date().toISOString(),
     count: results.length,
-    succeeded: results.filter((r) => r.ok !== false).length,
+    succeeded: results.filter((r) => r.ok === true).length,
     sites: results,
   };
   if (options.outDir) {

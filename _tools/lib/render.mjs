@@ -278,7 +278,7 @@ export async function inspectInteractiveControls(page) {
       const fromIds = ids
         ? ids.split(/\s+/).map(id => document.getElementById(id)?.textContent || '').join(' ').trim()
         : '';
-      return (el.getAttribute('aria-label') || fromIds || el.textContent || el.getAttribute('title') || el.getAttribute('name') || el.id || el.localName)
+      return (el.getAttribute('aria-label') || fromIds || el.textContent || el.getAttribute('placeholder') || el.getAttribute('title') || el.getAttribute('name') || el.id || el.localName)
         .replace(/\s+/g, ' ')
         .trim()
         .slice(0, 45) || el.localName;
@@ -379,24 +379,17 @@ export async function inspectInteractiveControls(page) {
       });
     });
 
-    // 4. Plain interactive buttons (non-submit, not already claimed as tab/radio/toggle/details)
-    const allButtons = [...root.querySelectorAll('button, [role="button"]')];
-    allButtons.forEach((el, index) => {
-      if (claimed.has(el) || !isTestable(el)) return;
-      if (el.localName === 'button') {
-        const t = (el.getAttribute('type') || '').toLowerCase();
-        if (el.closest('form') && (!t || t === 'submit' || t === 'reset')) return;
-      }
+    // Fill fields before testing the form action. A search must affect results itself.
+    const fields = 'input:not([type=hidden],[type=submit],[type=button],[type=reset],[type=file]), textarea, select';
+    root.querySelectorAll(fields).forEach((el, index) => {
+      if (claimed.has(el) || !isTestable(el) || el.readOnly) return;
       claimed.add(el);
-      tasks.push({
-        kind: 'button',
-        label: getLabel(el),
-        el,
-        selector: 'button, [role="button"]',
-        index,
-        groupId: null,
-        isRestoreTarget: false,
-      });
+      tasks.push({ kind: 'input', label: getLabel(el), el, selector: fields, index, groupId: null });
+    });
+    const buttons = 'button, [role="button"], input[type=submit], input[type=button], input[type=reset]';
+    root.querySelectorAll(buttons).forEach((el, index) => {
+      if (claimed.has(el) || !isTestable(el)) return;
+      tasks.push({ kind: 'button', label: getLabel(el), el, selector: buttons, index, groupId: null });
     });
 
     function resolveEl(task) {
@@ -411,67 +404,35 @@ export async function inspectInteractiveControls(page) {
       return task.details?.isConnected ? task.details : root.querySelectorAll('details')[task.index] || null;
     }
 
-    function captureSelfAria(el) {
-      if (!el) return 'detached';
-      return [
-        el.getAttribute('aria-pressed') ?? '',
-        el.getAttribute('aria-selected') ?? '',
-        el.getAttribute('aria-checked') ?? '',
-        el.getAttribute('aria-expanded') ?? '',
-        el.getAttribute('aria-current') ?? '',
-        el.getAttribute('aria-disabled') ?? '',
-        el.disabled ? '1' : '0',
-      ].join('|');
+    function isQueryControl(task) {
+      return task.el.type === 'search' || task.el.role === 'searchbox' ||
+        /\b(search|filter|sort)\b/i.test(task.label);
     }
 
-    function captureSelfStyle(el) {
-      if (!el || !el.isConnected) return 'detached';
-      const st = getComputedStyle(el);
-      return [
-        st.backgroundColor,
-        st.color,
-        st.borderTopColor,
-        st.backgroundImage,
-        st.textDecorationLine,
-      ].join('|');
-    }
-
-    function captureDomState() {
-      const ariaNodes = root.querySelectorAll(
-        '[aria-pressed],[aria-selected],[aria-checked],[aria-expanded],[aria-current],[role="tabpanel"],[role="tab"],[role="radio"],details,dialog,[aria-live],[role="status"],[role="alert"]'
-      );
-      const ariaParts = [];
-      for (const n of ariaNodes) {
-        ariaParts.push([
-          n.localName,
-          n.getAttribute('role') || '',
-          n.getAttribute('aria-pressed') ?? '',
-          n.getAttribute('aria-selected') ?? '',
-          n.getAttribute('aria-checked') ?? '',
-          n.getAttribute('aria-expanded') ?? '',
-          n.getAttribute('aria-current') ?? '',
-          n.open ? '1' : '0',
-          n.hidden ? '1' : '0',
-          n.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? '1' : '0',
-        ].join(':'));
-      }
-      const visibleText = (document.body?.innerText || '').replace(/\s+/g, ' ').trim();
-      let visCount = 0;
-      const mediaParts = [];
-      for (const n of root.querySelectorAll('*')) {
-        if (!n.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-        visCount++;
-        const tag = n.localName;
-        if (tag === 'img' || tag === 'svg' || tag === 'input' || tag === 'output' || tag === 'canvas' || tag === 'video') {
-          mediaParts.push(`${tag}:${n.getAttribute('src') || ''}:${n.value ?? ''}:${n.checked ? 1 : 0}:${n.childElementCount}`);
+    // Measure the controlled content, excluding notifications and the control's own feedback.
+    function contentState(task, el) {
+      const ids = task.el.getAttribute('aria-controls')?.trim();
+      const results = 'li, tr, [role="row"], [role="listitem"], article, [data-result], .result, .row';
+      const query = isQueryControl(task);
+      const targets = ids ? ids.split(/\s+/).map(id => document.getElementById(id)).filter(Boolean)
+        : task.kind === 'tab' ? [...root.querySelectorAll('[role="tabpanel"]')]
+        : query && root.querySelector(results) ? [...root.querySelectorAll(results)] : [document.body];
+      const parts = [];
+      for (const target of targets) {
+        for (const node of [target, ...target.querySelectorAll('*')]) {
+          if (el?.contains(node) || node.closest('[role=status],[role=alert],.toast,#toast,[data-toast]') ||
+              !node.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          const text = [...node.childNodes].filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.data.trim()).join('');
+          if (text || node.matches('img, video, output, dialog, [role=tabpanel], svg, use')) {
+            parts.push([node.localName, text, node.getAttribute('src'), node.getAttribute('href')]);
+          }
         }
       }
-      return {
-        allAria: ariaParts.join(';'),
-        visibleText,
-        visCount,
-        mediaSig: mediaParts.join('|'),
-      };
+      // A radio or pressed toggle can itself be the stored choice.
+      if (!ids && !query && (task.kind === 'radio' || task.kind === 'toggle')) {
+        parts.push(el?.getAttribute(task.stateAttr || 'aria-pressed'));
+      }
+      return JSON.stringify(parts);
     }
 
     function captureDetailsState(detailsEl, summaryEl) {
@@ -505,16 +466,13 @@ export async function inspectInteractiveControls(page) {
       const el = resolveEl(task);
       const detailsEl = task.kind === 'details' ? resolveDetails(task) : null;
       return {
-        selfAria: captureSelfAria(el),
-        selfStyle: captureSelfStyle(el),
-        dom: captureDomState(),
+        content: contentState(task, el),
         details: detailsEl ? captureDetailsState(detailsEl, el) : null,
       };
     }
 
-    function checkMutation(task, before, blurIfNeeded = true) {
+    function checkMutation(task, before) {
       const el = resolveEl(task);
-      const dom = captureDomState();
       if (task.kind === 'details') {
         const detailsEl = resolveDetails(task);
         const det = detailsEl ? captureDetailsState(detailsEl, el) : null;
@@ -523,23 +481,37 @@ export async function inspectInteractiveControls(page) {
             det.nonSummaryText !== before.details.nonSummaryText ||
             det.rectSig !== before.details.rectSig;
         }
-        return dom.allAria !== before.dom.allAria ||
-          dom.visibleText !== before.dom.visibleText ||
-          dom.visCount !== before.dom.visCount ||
-          dom.mediaSig !== before.dom.mediaSig;
+        return false;
       }
-      const selfAria = captureSelfAria(el);
-      if (selfAria !== before.selfAria || dom.allAria !== before.dom.allAria) return true;
-      if (dom.visibleText !== before.dom.visibleText ||
-          dom.visCount !== before.dom.visCount ||
-          dom.mediaSig !== before.dom.mediaSig) {
-        return true;
+      return contentState(task, el) !== before.content;
+    }
+
+    async function exerciseField(task, el, before) {
+      const choice = ['checkbox', 'radio'].includes(el.type);
+      const initial = choice ? el.checked : el.value;
+      if (choice) el.click();
+      else {
+        if (el.localName === 'select') {
+          const option = [...el.options].find(o => !o.disabled && !o.selected);
+          if (option) el.value = option.value;
+        } else {
+          const values = { email: 'test@example.test', number: '2', date: '2026-01-02', url: 'https://example.test' };
+          el.value = values[el.type] || 'mira-no-match';
+        }
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      if (!blurIfNeeded) return false;
-      if (document.activeElement && document.activeElement !== document.body) {
-        document.activeElement.blur();
+      await flush();
+      const search = isQueryControl(task);
+      const formField = !search && !el.hasAttribute('aria-controls') && el.form?.querySelector(':is(button, input)[type=submit], button:not([type])');
+      if (!formField && !checkMutation(task, before)) await new Promise(resolve => setTimeout(resolve, 350));
+      const ok = checkMutation(task, before) || Boolean(formField && initial !== (choice ? el.checked : el.value));
+      if (search && !choice) {
+        el.value = initial;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush();
       }
-      return captureSelfStyle(resolveEl(task)) !== before.selfStyle;
+      return { done: true, ok, kind: task.kind, label: task.label };
     }
 
     function dispatchPointerPress(el) {
@@ -582,6 +554,7 @@ export async function inspectInteractiveControls(page) {
       }
       const before = takeBaseline(task);
       task.before = before;
+      if (task.kind === 'input') return exerciseField(task, el, before);
 
       el.click();
       await flush();
@@ -637,7 +610,7 @@ export async function inspectInteractiveControls(page) {
     async function checkAfterKeys(index, focusTargetForManual = false, refocusAlt = false) {
       const task = tasks[index];
       await flush();
-      if (checkMutation(task, task.before, false) || checkMutation(task, task.before, true)) {
+      if (checkMutation(task, task.before)) {
         if (task.groupId !== null) groupMutated.set(task.groupId, true);
         return { mutated: true, kind: task.kind, label: task.label };
       }

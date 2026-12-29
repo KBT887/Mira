@@ -7,9 +7,11 @@
  * A failed gate blocks progression — Mira cannot skip research, pass stock photos
  * off as real place evidence, repeat the same skeleton, or approve her own work.
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import { loadAllEvidence } from './evidence.mjs';
 import { verifyReceipt } from './verify.mjs';
-import { getRequiredResearchFields } from './research-profiles.mjs';
+import { getRequiredResearchFields, getResearchProfile } from './research-profiles.mjs';
 
 const PLACE_INDUSTRIES = new Set(['place', 'hospitality', 'retail']);
 const TOOL_INDUSTRIES = new Set(['trade', 'mobile-ios', 'mobile-android', 'mobile', 'saas']);
@@ -64,9 +66,37 @@ function resolveTriage(job) {
   return String(raw).trim().toLowerCase();
 }
 
+function evidenceKey(source) {
+  const url = typeof source === 'string' ? source : source?.url;
+  if (typeof url === 'string' && url.trim()) {
+    try {
+      const u = new URL(url);
+      if (!['http:', 'https:'].includes(u.protocol)) return '';
+      for (const key of [...u.searchParams.keys()]) {
+        if (/^(utm_|gclid$|fbclid$)/i.test(key)) u.searchParams.delete(key);
+      }
+      u.searchParams.sort();
+      return u.host.replace(/^www\./, '') + u.pathname.replace(/\/+$/, '') + u.search;
+    } catch {
+      return typeof source === 'string' ? source.trim().toLowerCase() : '';
+    }
+  }
+  return typeof source?.file === 'string' && source.file.trim() ? path.resolve(source.file.trim()) : '';
+}
+
+function checkedEntries(items, field, failures) {
+  if (!Array.isArray(items)) return [];
+  return items.map((entry, i) => {
+    if (entry && typeof entry === 'object' && !Array.isArray(entry)) return entry;
+    failures.push(`${field}[${i}] must be an object.`);
+    return {};
+  });
+}
+
 function validateSources(sources, minRequired, failures) {
-  if (sources.length < minRequired) {
-    failures.push(`At least ${minRequired} dated primary source${minRequired === 1 ? ' is' : 's are'} required in direction.sources.`);
+  const distinct = new Set(sources.filter(s => s?.status !== 'assumed').map(evidenceKey).filter(Boolean));
+  if (distinct.size < minRequired) {
+    failures.push(`At least ${minRequired} distinct dated primary source${minRequired === 1 ? ' is' : 's are'} required in direction.sources.`);
   }
   for (let i = 0; i < sources.length; i++) {
     const s = sources[i];
@@ -74,7 +104,7 @@ function validateSources(sources, minRequired, failures) {
       failures.push(`direction.sources[${i}] must be an object.`);
       continue;
     }
-    if (!s.url && !s.file) failures.push(`direction.sources[${i}] missing url or file link.`);
+    if (!evidenceKey(s)) failures.push(`direction.sources[${i}] missing url or file link.`);
     if (!s.observedAt) failures.push(`direction.sources[${i}] missing observedAt date.`);
     if (!s.observation || String(s.observation).trim().length < 10) {
       failures.push(`direction.sources[${i}] missing concrete observation.`);
@@ -129,7 +159,7 @@ function validateUnfamiliarResearch(u, failures) {
   const sourcesChecked = Array.isArray(u.primarySourcesChecked)
     ? u.primarySourcesChecked.filter((s) => (typeof s === 'string' ? s.trim().length >= 6 : Boolean(s && typeof s === 'object' && Object.keys(s).length > 0)))
     : [];
-  if (sourcesChecked.length < 2) {
+  if (new Set(sourcesChecked.map(evidenceKey).filter(Boolean)).size < 2) {
     failures.push('Safeguard 2: direction.unfamiliarResearch.primarySourcesChecked requires at least 2 concrete primary sources.');
   }
   const conventions = Array.isArray(u.conventionsLearned)
@@ -206,18 +236,18 @@ function validateModernReferences(mr, failures) {
     return;
   }
   const scraped = Array.isArray(mr.scrapedLeaders) ? mr.scrapedLeaders : [];
-  if (scraped.length < 2) {
-    failures.push('Safeguard 8: direction.modernReferences.scrapedLeaders requires >=2 live benchmarked niche leaders.');
+  if (new Set(scraped.map(s => evidenceKey({ url: s?.url })).filter(Boolean)).size < 2) {
+    failures.push('Safeguard 8: direction.modernReferences.scrapedLeaders requires >=2 distinct live benchmarked niche leaders.');
   }
   for (let i = 0; i < scraped.length; i++) {
     const s = scraped[i] || {};
-    if (!s.url || String(s.url).trim().length < 8) failures.push(`Safeguard 8: scrapedLeaders[${i}].url is required.`);
+    if (!evidenceKey({ url: s.url })) failures.push(`Safeguard 8: scrapedLeaders[${i}].url is required.`);
     if (!s.typographyObserved || String(s.typographyObserved).trim().length < 8) failures.push(`Safeguard 8: scrapedLeaders[${i}].typographyObserved is required.`);
     if (!s.whyItWorks || String(s.whyItWorks).trim().length < 12) failures.push(`Safeguard 8: scrapedLeaders[${i}].whyItWorks must explain why the site works (>=12 chars).`);
     if (!s.whatNotToCopy || String(s.whatNotToCopy).trim().length < 8) failures.push(`Safeguard 8: scrapedLeaders[${i}].whatNotToCopy must state what not to copy.`);
   }
   const visuals = Array.isArray(mr.visualReferences) ? mr.visualReferences : [];
-  if (visuals.length < 2) {
+  if (new Set(visuals.map(v => String(v?.source).trim().toLowerCase() + ':' + evidenceKey(v?.titleOrQuery))).size < 2) {
     failures.push('Safeguard 8: direction.modernReferences.visualReferences requires >=2 inspected visual references (local design library, Mobbin MCP, modern galleries, or open-ui recordings).');
   }
   for (let i = 0; i < visuals.length; i++) {
@@ -243,18 +273,18 @@ function validateModernReferences(mr, failures) {
 
 function validatePlaceCheck(p, failures) {
   const pc = p || {};
-  if (!pc.mapsChecked) failures.push('Place-based brief requires Google Maps verification (placeCheck.mapsChecked = true).');
-  if (!pc.satelliteChecked) failures.push('Place-based brief requires satellite context check (placeCheck.satelliteChecked = true).');
-  if (!pc.streetViewDate || !pc.currentTenantConfirmed) {
+  if (pc.mapsChecked !== true) failures.push('Place-based brief requires Google Maps verification (placeCheck.mapsChecked = true).');
+  if (pc.satelliteChecked !== true) failures.push('Place-based brief requires satellite context check (placeCheck.satelliteChecked = true).');
+  if (typeof pc.streetViewDate !== 'string' || !pc.streetViewDate.trim() || pc.currentTenantConfirmed !== true) {
     failures.push('Place-based brief requires Street View capture date and current-tenant verification (reject stale pre-renovation views).');
   }
-  if (!pc.entranceObserved && !pc.entranceGapDisclosed) {
+  if (pc.entranceObserved !== true && pc.entranceGapDisclosed !== true) {
     failures.push('Place-based brief must verify the actual entrance OR explicitly disclose the missing entrance photo gap.');
   }
-  if (!pc.interiorObserved && !pc.interiorGapDisclosed) {
+  if (pc.interiorObserved !== true && pc.interiorGapDisclosed !== true) {
     failures.push('Place-based brief must verify the real interior/atmosphere OR explicitly disclose the gap.');
   }
-  if (!pc.offeringsAndHoursVerified && !pc.conflictDisclosed) {
+  if (pc.offeringsAndHoursVerified !== true && pc.conflictDisclosed !== true) {
     failures.push('Place-based brief must verify real offerings, prices, and hours against primary owner sources (or disclose conflicts).');
   }
 }
@@ -298,16 +328,16 @@ export function checkDirection(job, { evidenceDir } = {}) {
   }
 
   const d = job.direction || {};
-  const industry = String(job.industry || d.industry || '').toLowerCase();
+  const industry = getResearchProfile(job.industry || d.industry).id;
   const sources = Array.isArray(d.sources) ? d.sources : [];
-  const competitors = Array.isArray(d.competitors) ? d.competitors : [];
+  const competitors = checkedEntries(d.competitors, 'direction.competitors', failures);
   const applied = Array.isArray(d.appliedLessons) ? d.appliedLessons : [];
 
   // Guardrails that apply across every triage level
-  if (d.placeCheck?.stockUsedAsPlaceProof === true) {
+  if (d.placeCheck && d.placeCheck.stockUsedAsPlaceProof !== false) {
     failures.push('Stock or AI imagery may NEVER be used as proof of a real storefront, entrance, or interior.');
   }
-  if (d.toolCheck?.unverifiedAutomationPromised === true) {
+  if (d.toolCheck && d.toolCheck.unverifiedAutomationPromised !== false) {
     failures.push('Unsupported automation (auto-charge, silent sync, background SMS) cannot be promised without verified capability.');
   }
 
@@ -324,6 +354,13 @@ export function checkDirection(job, { evidenceDir } = {}) {
     }
     validateAppliedLessons(applied, 1, evidenceDir, failures);
     return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
+  }
+
+  for (let i = 0; i < competitors.length; i++) {
+    const c = competitors[i];
+    if (typeof c.name !== 'string' || !c.name.trim() || !c.barObserved || !c.gapToBeat) {
+      failures.push(`direction.competitors[${i}] must specify name, barObserved, and gapToBeat.`);
+    }
   }
 
   if (triage === 'light') {
@@ -357,13 +394,6 @@ export function checkDirection(job, { evidenceDir } = {}) {
     if (competitors.length < 2 && !audited) {
       failures.push('Light triage requires >=2 benchmarked competitors in direction.competitors OR a concrete direction.existingSystemAudit.');
     }
-    for (let i = 0; i < competitors.length; i++) {
-      const c = competitors[i];
-      if (!c.name || !c.barObserved || !c.gapToBeat) {
-        failures.push(`direction.competitors[${i}] must specify name, barObserved, and gapToBeat.`);
-      }
-    }
-
     // 4. >=2 verified master lessons
     validateAppliedLessons(applied, 2, evidenceDir, failures);
 
@@ -413,16 +443,9 @@ export function checkDirection(job, { evidenceDir } = {}) {
   }
 
   // 4. Competitor bar
-  if (new Set(competitors.map(c => c?.name?.trim().toLowerCase()).filter(Boolean)).size < 5) {
+  if (new Set(competitors.map(c => typeof c.name === 'string' ? c.name.trim().toLowerCase() : '').filter(Boolean)).size < 5) {
     failures.push('Heavy work requires five distinct real-world comparisons.');
   }
-  for (let i = 0; i < competitors.length; i++) {
-    const c = competitors[i];
-    if (!c.name || !c.barObserved || !c.gapToBeat) {
-      failures.push(`direction.competitors[${i}] must specify name, barObserved, and gapToBeat.`);
-    }
-  }
-
   // 5. Graphic thesis (Swap Test) & color-from-world
   if (!d.thesis || String(d.thesis).trim().length < 20) {
     failures.push('Missing 1-sentence Swap-Test graphic thesis in direction.thesis.');
@@ -441,6 +464,42 @@ export function checkDirection(job, { evidenceDir } = {}) {
   validateModernReferences(d.modernReferences, failures);
 
   return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
+}
+
+function validateArtifacts(c, failures) {
+  const seen = new Set();
+  for (const theme of ['light', 'dark']) {
+    if (theme === 'dark' && c.darkModeSupported === false) continue;
+    for (const view of ['320', '390-first', '390', '1440-first', '1440', '1440-stripped']) {
+      const file = c.screenshots?.[theme]?.[view];
+      try {
+        if (!path.isAbsolute(file)) throw new Error();
+        const real = fs.realpathSync(file);
+        const png = fs.readFileSync(real);
+        if (seen.has(real) || png.length < 45 || png.toString('hex', 0, 8) !== '89504e470d0a1a0a' ||
+            png.readUInt32BE(16) !== parseInt(view, 10) || !png.readUInt32BE(20)) throw new Error();
+        seen.add(real);
+      } catch {
+        failures.push(`creation.screenshots.${theme}.${view} needs a distinct absolute PNG path at the recorded width.`);
+      }
+    }
+  }
+  for (const [key, name] of Object.entries({ designMdPath: 'DESIGN.md', tokensCssPath: 'tokens.css', tokensJsonPath: 'tokens.json' })) {
+    try {
+      if (!path.isAbsolute(c[key]) || path.basename(c[key]) !== name) throw new Error();
+      const text = fs.readFileSync(c[key], 'utf8').trim();
+      if (!text) throw new Error();
+      const tiers = ['primitive', 'semantic', 'component'];
+      if (name === 'tokens.css' && (!text.includes('oklch(') || tiers.some(t => !text.includes('--' + t + '-')))) throw new Error();
+      if (name === 'tokens.json') {
+        const tokens = JSON.parse(text);
+        if (tiers.some(t => !Object.keys(tokens[t]).length) ||
+            !Object.values(tokens.primitive).every(token => token.$value.colorSpace === 'oklch')) throw new Error();
+      }
+    } catch {
+      failures.push(`creation.${key} requires an absolute path to a valid ${name} handoff file.`);
+    }
+  }
 }
 
 export function checkCreation(job, { evidenceDir } = {}) {
@@ -470,7 +529,7 @@ export function checkCreation(job, { evidenceDir } = {}) {
   }
 
   // 2. Three distinct rough directions + grey skeleton test for major redesigns
-  const roughs = Array.isArray(c.roughs) ? c.roughs : [];
+  const roughs = checkedEntries(c.roughs, 'creation.roughs', failures);
   if (triage === 'heavy') {
     if (roughs.length < 3) {
       failures.push('Creation requires 3 distinct rough first-screen directions built in separate contexts.');
@@ -520,8 +579,9 @@ export function checkCreation(job, { evidenceDir } = {}) {
   }
 
   // 3. Viewports designed separately & measured zero overflow (no honor-system nulls)
+  validateArtifacts(c, failures);
   const vp = c.viewports || {};
-  for (const w of ['320', '390', '1440']) {
+  for (const w of ['320', '390', '768', '1440']) {
     if (!vp[w] || vp[w].checked !== true) {
       failures.push(`Viewport ${w}px must be explicitly designed and verified.`);
     } else if (
@@ -550,7 +610,7 @@ export function checkCreation(job, { evidenceDir } = {}) {
     failures.push('Typography must specify 1-3 deliberate font families with clear functional roles.');
   }
   const states = c.interactiveStates || {};
-  for (const st of ['hover', 'focus', 'loading', 'empty', 'error', 'done']) {
+  for (const st of ['hover', 'focus', 'loading', 'empty', 'error', 'retry', 'done']) {
     if (states[st] !== true) {
       failures.push(`Interactive state "${st}" must be implemented and verified.`);
     }
@@ -581,6 +641,12 @@ export function checkCreation(job, { evidenceDir } = {}) {
   if (c.receiptPath) {
     const rc = verifyReceipt(c.receiptPath, c.targetFiles, { requireBrowser: web });
     warnings.push(...rc.warnings);
+    if (web && Array.isArray(job.review?.keepSelectors) && job.review.keepSelectors.length) {
+      const visible = rc.receipt?.browser?.selectors;
+      if (!Array.isArray(visible) || job.review.keepSelectors.some(s => !visible.includes(s))) {
+        failures.push('review.keepSelectors must match visible elements in the browser receipt.');
+      }
+    }
     if (!rc.ok) {
       for (const f of rc.failures) {
         failures.push(`Receipt check (${c.receiptPath}): ${f}`);
@@ -597,29 +663,46 @@ export function checkReview(job, { evidenceDir } = {}) {
   const warnings = [...createResult.warnings];
 
   if (!createResult.ok) {
-    failures.push(`Creation gate must pass before review completion (${createResult.failures.length} creation failure(s)).`);
+    failures.push(...createResult.failures);
   }
 
   const r = job?.review || {};
-  const author = String(job?.creation?.author || '').trim().toLowerCase();
-  const reviewer = String(r.reviewer || '').trim().toLowerCase();
+  const identity = value => typeof value === 'string' ? value.toLowerCase().replace(/[\s._-]+/g, '') : '';
+  const author = identity(job?.creation?.author);
+  const reviewer = identity(r.reviewer);
 
   // 1. Strict independence: Mira never approves her own work
   if (!reviewer) {
     failures.push('Missing review.reviewer identifier.');
-  } else if (reviewer === 'mira' || (author && reviewer === author)) {
+  } else if (['mira', 'self', 'builder', 'author', 'sameagent', 'selfreview'].includes(reviewer) || reviewer === author) {
     failures.push(`Reviewer ("${reviewer}") cannot approve Mira's work (author: "${author || 'unspecified'}"). Mira never approves her own work.`);
+  }
+
+  for (const field of ['independentContext', 'keyboardChecked']) {
+    if (r[field] !== true) failures.push(`review.${field} must be true.`);
+  }
+  for (const key of ['browser90', 'browser110', 'text200', 'svg4x']) {
+    if (r.zoom?.[key] !== true) failures.push(`review.zoom.${key} must be verified.`);
+  }
+  const keep = r.keepSelectors;
+  if (!Array.isArray(keep) || keep.length < 3 || keep.length > 5 || new Set(keep).size !== keep.length ||
+      keep.some(s => typeof s !== 'string' || !/^[.#][\w-]+$/.test(s))) {
+    failures.push('review.keepSelectors must lock 3-5 distinct class or ID selectors.');
   }
 
   // 2. Cold 390-first task inspection
   if (r.cold390FirstChecked !== true) {
     failures.push('Independent reviewer must inspect 390-first.png cold before seeing desktop screens or notes.');
   }
-  if (!r.firstThingSeen || !r.purposeUnderstood || !r.nextActionObvious) {
+  if ([r.firstThingSeen, r.purposeUnderstood, r.nextActionObvious].some(s => typeof s !== 'string' || !s.trim())) {
     failures.push('Cold inspection must record firstThingSeen, purposeUnderstood, and nextActionObvious.');
   }
 
   // 3. Factual, functional, visual & blind comparison checks
+  const sources = job?.direction?.sources;
+  if (!Array.isArray(sources) || !sources.some(s => ['given', 'verified'].includes(s?.status) && s.observedAt)) {
+    failures.push('Review requires dated primary evidence in direction.sources.');
+  }
   if (r.factsVerifiedAgainstSources !== true) {
     failures.push('Every visible fact, price, hour, address, and image must be independently verified against primary sources.');
   }
@@ -630,26 +713,30 @@ export function checkReview(job, { evidenceDir } = {}) {
     failures.push('Safeguard 5: review.visualConsistencyChecked must be true (type scale, spacing rhythm, imagery lighting, and states checked across viewports).');
   }
   if (r.blindBenchmarkDone !== true) {
-    if (resolveTriage(job) === 'heavy') {
-      failures.push('Safeguard 5: Heavy review requires blind benchmark comparison beside real published sites (review.blindBenchmarkDone = true).');
-    } else {
-      warnings.push('Blind comparison beside real published sites not recorded yet.');
-    }
+    failures.push('Safeguard 5: review.blindBenchmarkDone must confirm the blind comparison.');
   }
   if (r.looksMachineMade === true) {
     failures.push('Blind reviewer flagged design as machine-made/AI-slop — must restart at 03_create Step 2.');
   }
 
   // 4. Zero unresolved critical/blocking findings
-  const openBlockers = (Array.isArray(r.findings) ? r.findings : []).filter(
-    (f) => ['critical', 'blocking', 'fail'].includes(String(f.severity || '').toLowerCase()) && f.resolved !== true
-  );
-  if (openBlockers.length > 0) {
-    failures.push(`${openBlockers.length} unresolved critical/blocking review finding(s) remain.`);
+  const findings = checkedEntries(r.findings, 'review.findings', failures);
+  if (!findings.length) failures.push('review.findings requires an Observation / Problem / Fix table, including a pass row for a clean review.');
+  for (const [i, finding] of findings.entries()) {
+    for (const field of ['observation', 'problem', 'fix']) {
+      if (typeof finding?.[field] !== 'string' || !finding[field].trim()) failures.push(`review.findings[${i}].${field} is required.`);
+    }
+    const raw = typeof finding?.severity === 'string' ? finding.severity.trim().toLowerCase() : '';
+    const severity = ['blocking', 'fail'].includes(raw) ? 'blocker' : raw;
+    if (!['pass', 'minor', 'major', 'critical', 'blocker'].includes(severity)) {
+      failures.push(`review.findings[${i}].severity must be pass, minor, major, critical or blocker.`);
+    } else if (['critical', 'blocker'].includes(severity) && finding.resolved !== true) {
+      failures.push(`review.findings[${i}] is an unresolved ${severity}.`);
+    }
   }
 
   // 5. Preference promotion guard: ONLY explicit owner verdict can promote a taste rule
-  const promotions = Array.isArray(r.promotedPreferences) ? r.promotedPreferences : [];
+  const promotions = checkedEntries(r.promotedPreferences, 'review.promotedPreferences', failures);
   for (let i = 0; i < promotions.length; i++) {
     const actor = String(promotions[i].by || '').toLowerCase();
     if (actor !== 'owner') {

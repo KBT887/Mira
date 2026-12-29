@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
@@ -182,4 +183,59 @@ test('R-08: open-ui interaction recordings and brand DESIGN.md library are searc
   const bare = buildModernReferencePack('Checkout flow', { openUiPath: '', designMdPath: path.join(root, 'nope') });
   assert.equal(bare.interactionReferences.configured, false);
   assert.equal(bare.brandDesignSystems.configured, false);
+});
+
+test('R-15 Error pages cannot count as benchmarks', { skip: !hasBrowser }, async t => {
+  const server = createServer((req, res) => {
+    res.writeHead(404, { 'Content-Type': 'text/html' });
+    res.end('<h1>Missing page</h1>');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const result = await benchmarkSites([`http://127.0.0.1:${server.address().port}/missing`]);
+  assert.equal(result.sites[0].status, 404);
+  assert.deepEqual([result.ok, result.succeeded, result.sites[0].ok], [false, 0, false]);
+});
+
+function brandLibrary(t, names) {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'mira-brands-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const rows = names.map(name => {
+    const slug = name.toLowerCase().replaceAll(' ', '-');
+    const folder = path.join(dir, 'design-md', slug);
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, 'DESIGN.md'), '# ' + name);
+    return `- [**${name}**](https://getdesign.md/${slug}/design-md) - Guidelines`;
+  });
+  fs.writeFileSync(path.join(dir, 'README.md'), rows.join('\n'));
+  return dir;
+}
+
+test('R-16 Brand lookup matches full names across punctuation and spaces', t => {
+  const names = ['Hugging Face', 'Saint Laurent', 'The Verge'];
+  const designMdPath = brandLibrary(t, [...names, 'Face', 'Verge', 'Line']);
+  const pack = buildModernReferencePack('Compare Hugging-Face, Saint Laurent and The.Verge online', { designMdPath });
+  const named = pack.brandDesignSystems.entries.filter(e => e.namedInBrief).map(e => e.brand);
+  for (const name of names) assert.ok(named.includes(name), name);
+  assert.ok(!named.includes('Line'));
+});
+
+test('R-17 Keep short interaction terms and apply the pack limit to both libraries', t => {
+  const root = brandLibrary(t, ['Stripe', 'Square']);
+  fs.mkdirSync(path.join(root, 'guides'));
+  fs.writeFileSync(path.join(root, 'guides', 'index.json'), JSON.stringify({ entries: { a: 'a.md', b: 'b.md' } }));
+  for (const name of ['a', 'b']) fs.writeFileSync(path.join(root, name + '.md'), '# 3D carousel');
+  const pack = buildModernReferencePack('3D carousel like Stripe or Square', {
+    industry: 'saas', openUiPath: root, designMdPath: root, limit: 1,
+  });
+  assert.deepEqual([pack.interactionReferences.queryTokens.includes('3d'),
+    pack.interactionReferences.entries.length, pack.brandDesignSystems.entries.length], [true, 1, 1]);
+});
+
+test('R-18 Android briefs prioritize Android reference searches', () => {
+  const platforms = (brief, industry) => buildModernReferencePack(brief, { industry })
+    .mobbinAndGalleries.mobbinMcp.queries.map(q => q.platform);
+  assert.deepEqual(platforms('Android bottom sheet picker'), ['android', 'android', 'web']);
+  assert.equal(platforms('Bottom sheet picker', 'mobile-android')[0], 'android');
+  assert.equal(platforms('iOS bottom sheet picker')[0], 'ios');
 });

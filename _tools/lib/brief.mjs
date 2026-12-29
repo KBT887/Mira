@@ -162,7 +162,7 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
   const isPlace = ['place', 'hospitality', 'retail'].includes(resolvedIndustry);
   const isTool = ['trade', 'mobile-ios', 'mobile-android', 'mobile', 'saas'].includes(resolvedIndustry);
   const isDomainCheck = ['finance', 'apparel', 'editorial', 'brand'].includes(resolvedIndustry);
-  const isUnfamiliar = resolvedIndustry === 'unfamiliar';
+  const isUnfamiliar = getResearchProfile(resolvedIndustry).id === 'unfamiliar';
 
   return {
     industry: resolvedIndustry,
@@ -261,19 +261,28 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
       } : {}),
       receiptPath: '',
       targetFiles: '',
+      screenshots: { light: {}, dark: {} },
+      designMdPath: '',
+      tokensCssPath: '',
+      tokensJsonPath: '',
       viewports: {
         '320': { checked: false, horizontalOverflowPx: null },
+        '768': { checked: false, horizontalOverflowPx: null },
         '390': { checked: false, horizontalOverflowPx: null },
         '1440': { checked: false, horizontalOverflowPx: null },
       },
       contrast: { minTextRatio: null, minUiRatio: null },
       typography: { families: [] },
-      interactiveStates: { hover: false, focus: false, loading: false, empty: false, error: false, done: false },
+      interactiveStates: { hover: false, focus: false, loading: false, empty: false, error: false, retry: false, done: false },
       reducedMotionChecked: false,
       slopFlags: null,
     },
     review: {
       reviewer: '',
+      independentContext: false,
+      keyboardChecked: false,
+      zoom: { browser90: false, browser110: false, text200: false, svg4x: false },
+      keepSelectors: [],
       cold390FirstChecked: false,
       firstThingSeen: '',
       purposeUnderstood: '',

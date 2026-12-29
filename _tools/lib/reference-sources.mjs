@@ -86,12 +86,14 @@ const BUILTIN_UI_LIBRARIES = {
   ],
 };
 
+const searchable = word => word.length >= 3 || /^(2d|3d|ar|vr|xr|ai|ui|ux)$/.test(word);
+
 function extractSearchTokens(brief, industry) {
   const words = String(brief || '')
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length >= 3 && !STOP.has(w));
+    .filter((w) => searchable(w) && !STOP.has(w));
   const expanded = DOMAIN_EXPANSIONS[industry] || DOMAIN_EXPANSIONS.unfamiliar;
   const seen = new Set();
   const out = [];
@@ -218,9 +220,13 @@ export function buildMobbinAndGalleryPlan(brief, { industry = '', mode = '' } = 
   const keywords = extractSearchTokens(brief, resolvedIndustry).slice(0, 4).join(' ');
   const mobileFirst = /\b(phone|mobile|ios|android|app|hand)\b/i.test(brief) || resolvedIndustry.startsWith('mobile');
 
+  const android = resolvedIndustry === 'mobile-android' || /\bandroid\b/i.test(brief);
+  const platform = android ? 'android' : mobileFirst ? 'ios' : 'web';
+  // The current Mobbin MCP accepts only ios and web. Keep Android as a manual search.
+  const tool = android ? null : 'mcp__mobbin__search_screens';
   const mobbinQueries = [
-    ...(mobileFirst ? [{ tool: 'mcp__mobbin__search_screens', platform: 'ios', query: `${keywords} dark` }] : []),
-    { tool: 'mcp__mobbin__search_screens', platform: mobileFirst ? 'ios' : 'web', query: keywords || resolvedIndustry },
+    ...(mobileFirst ? [{ tool, platform, query: `${keywords} dark` }] : []),
+    { tool, platform, query: keywords || resolvedIndustry },
     { tool: 'mcp__mobbin__search_screens', platform: 'web', query: `${resolvedIndustry} ${resolvedMode} interactive` },
   ];
 
@@ -228,7 +234,9 @@ export function buildMobbinAndGalleryPlan(brief, { industry = '', mode = '' } = 
     mobbinMcp: {
       preferredTools: ['mcp__mobbin__search_screens', 'mcp__mobbin__search_flows', 'mcp__mobbin__search_apps'],
       queries: mobbinQueries,
-      fallback: 'If Mobbin MCP is unavailable or unauthenticated in the active harness, delegate the lookup to a connected provider/session or inspect mobbin.com / refero.design / local design library directly.',
+      fallback: android
+        ? 'Search Android screens first on Mobbin or in the local design library. Use MCP only for supported platforms.'
+        : 'If Mobbin MCP is unavailable or unauthenticated in the active harness, delegate the lookup to a connected provider/session or inspect mobbin.com / refero.design / local design library directly.',
     },
     galleries: MODERN_GALLERIES[resolvedMode] || MODERN_GALLERIES.operate,
   };
@@ -273,7 +281,7 @@ export function searchInteractionReferences(brief, {
 } = {}) {
   const indexFile = openUiPath ? path.join(openUiPath, 'guides', 'index.json') : '';
   if (!indexFile || !fs.existsSync(indexFile)) return { configured: false, openUiPath: openUiPath || null, totalEntries: 0, entries: [] };
-  const tokens = [...new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).filter((t) => t.length >= 3).map((t) => t.replace(/s$/, '')))];
+  const tokens = [...new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).filter(searchable).map((t) => t.replace(/s$/, '')))];
   const { entries = {} } = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
   const scored = [];
   for (const [code, rel] of Object.entries(entries)) {
@@ -311,14 +319,21 @@ export function searchBrandDesignSystems(brief, {
   const readme = designMdPath ? path.join(designMdPath, 'README.md') : '';
   if (!readme || !fs.existsSync(readme)) return { configured: false, designMdPath: designMdPath || null, totalEntries: 0, entries: [] };
   const tokens = new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).map((t) => t.replace(/s$/, '')));
-  const briefWords = wordSet(brief);
+  const words = String(brief).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  function mentions(brand) {
+    const key = brand.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    return words.some((word, i) => {
+      while (word.length < key.length && i + 1 < words.length) word += words[++i];
+      return word === key;
+    });
+  }
   const rows = [];
   let total = 0;
   for (const [, name, slug, note] of fs.readFileSync(readme, 'utf8').matchAll(/^- \[\*\*(.+?)\*\*\]\(https:\/\/getdesign\.md\/([^/)]+)\/design-md\) - (.+)$/gm)) {
     const file = path.join(designMdPath, 'design-md', slug, 'DESIGN.md');
     if (!fs.existsSync(file)) continue;
     total += 1;
-    const namedInBrief = briefWords.has(slug.replace(/s$/, '')) || briefWords.has(name.toLowerCase().replace(/s$/, ''));
+    const namedInBrief = mentions(name) || mentions(slug);
     const score = (namedInBrief ? 10 : 0) + [...wordSet(note)].filter((w) => tokens.has(w)).length;
     if (score >= 2) rows.push({ brand: name, score, namedInBrief, file, note }); // one shared word ("cards") is noise
   }
@@ -366,8 +381,8 @@ export function buildModernReferencePack(brief, {
       : 'Contemporary 2026 default: anchor typography, surface layering, spacing, and interactive controls in live scraped category leaders, Mobbin/modern galleries, and modern UI libraries. Do NOT default to antique engraved/Victorian serif styles from classic print talks.',
     localLibrary,
     mobbinAndGalleries,
-    interactionReferences: searchInteractionReferences(brief, { openUiPath, industry: resolvedIndustry }),
-    brandDesignSystems: searchBrandDesignSystems(brief, { designMdPath, industry: resolvedIndustry }),
+    interactionReferences: searchInteractionReferences(brief, { openUiPath, industry: resolvedIndustry, limit }),
+    brandDesignSystems: searchBrandDesignSystems(brief, { designMdPath, industry: resolvedIndustry, limit }),
     uiLibraries,
     liveScrapingStep: {
       command: 'node _tools/mira.mjs benchmark <leader-url-1> <leader-url-2> --out <dir>',

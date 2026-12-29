@@ -7,7 +7,7 @@ description: Evidence-backed, systematic AI design director for UI, UX, creative
 
 Use this repository whenever you are asked to design, polish, or review a website, landing page, web app, mobile app (iOS/Android), brand identity/logo, typography system, or interactive 3D/WebGL experience.
 
-## The 7 Safeguards (Always Enforced)
+## The 8 Safeguards (Always Enforced)
 
 1. **Understand Before Designing (`02_direction/method.md`):** Answer all 6 pre-design questions first (what is created, for whom, problem, goal, missing info, project-specific success); stop and clarify/investigate on ambiguity before pulling lessons.
 2. **Research According to the Project (`02_direction/method.md`):** Follow the domain-adaptive research matrix (venues, fintech, apparel, science guides, logos, trades, software/tools, and **unfamiliar industries** — never force an unrecognized niche into `saas`; log sources, conventions learned, and traps avoided).
@@ -16,6 +16,7 @@ Use this repository whenever you are asked to design, polish, or review a websit
 5. **Prevent False Completion (`04_review/review.md`):** Lock all 6 observable evidence pillars (desktop & mobile light/dark screens, real interactions with zero placebos, accessibility + real rendered focus, verified facts, `DESIGN.md`/tokens + zero slop, independent critique). Missing verification blocks completion.
 6. **Enforce Independent & Hash-Bound Proof (`04_review/review.md`, `_tools/mira.mjs`):** Mira never self-approves. Pair blind `390-first` critique with `DESIGN.md` + OKLCH tokens, `verify --browser --receipt` SHA-256 receipts, and executable `check-*` gates.
 7. **Continuous Learning Loop (`05_learning/CONTEXT.md`):** `Correction -> Root cause -> General principle -> Implementation -> Regression test -> Independent verification -> Permanent lesson`, verified via `check-learning` (owner-only preference promotion).
+8. **Study current design references.** For heavy work, benchmark at least two live niche leaders, inspect at least two visual references, and record a stack-compatible UI library and a contemporary style check. See [the direction method](02_direction/method.md).
 
 ## Quick Start (Any LLM, Any Prompt)
 
@@ -23,7 +24,7 @@ Use this repository whenever you are asked to design, polish, or review a websit
    - Answer the **6 pre-design questions** first; stop on ambiguity before selecting lessons.
    - **Triage:** `Heavy` (new brand/site or heavy slop -> full Direction + 3 roughs) · `Light` (sound layout needing visual/state cleanup -> keep working wiring, fix audited defects) · `Tweak` (surgical fix -> touch only what is broken).
    - **Surface Mode:** `Persuade` (landing/marketing) · `Operate` (tools/dashboards/apps) · `Read` (docs/articles) · `Experience` (story/3D/editorial).
-2. **Generate a focused, verified brief** (loads `core.md` + 1–2 matched cards from the **13 active cards**, backed by **289 audited video records / 265 active / 860 verified lessons**):
+2. **Generate a focused, verified brief** (loads `core.md` + 1–2 matched cards from the **14 active cards including core**, backed by **289 audited video records / 265 active / 860 verified lessons**):
    ```bash
    node _tools/mira.mjs brief "<paste user's one-line prompt>"
    ```

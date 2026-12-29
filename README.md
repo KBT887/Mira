@@ -9,7 +9,7 @@ Start at [AGENTS.md](AGENTS.md), load [SKILL.md](SKILL.md), or browse all **289 
 ## Instant Quick-Start (Any LLM)
 
 ```bash
-# 1. Generate a focused, verified creative brief (routes core + top 2 of 13 active cards + verified master lessons)
+# 1. Generate a focused, verified creative brief (uses core and up to two matches from 14 active cards, plus verified master lessons)
 node _tools/mira.mjs brief "Design a neighbourhood vinyl listening bar website"
 
 # 2. Scaffold a private job tracker OUTSIDE this repository
@@ -32,7 +32,7 @@ Prepare [the palette](./_tools/TOKENS.md) first. `emit-design-md` produces `DESI
 
 For web work, point `creation.targetFiles` at the absolute local build directory and `creation.receiptPath` at the receipt outside it. Use installed Playwright or set `MIRA_PLAYWRIGHT_PATH` to its local module entry. Run `node _tools/mira.mjs verify-receipt ../proof.json ../project/dist` after any handoff. A changed file requires fresh browser checks. A URL alone cannot prove local file identity.
 
-## The 7 Safeguards
+## The 8 Safeguards
 
 1. **Understand Before Designing:** Answer all 6 pre-design questions before pulling lessons; stop and clarify/investigate whenever a brief is ambiguous.
 2. **Research According to the Project:** Use the domain-adaptive matrix (venues, fintech, apparel, science guides, logos, trades, software/tools, and **unfamiliar industries** — never force an unrecognized niche into `saas`; log primary sources, conventions learned, and traps avoided).
@@ -41,6 +41,7 @@ For web work, point `creation.targetFiles` at the absolute local build directory
 5. **Prevent False Completion:** Verify all 6 observable evidence pillars (rendered desktop & mobile light/dark screens, real working interactions with zero placebos, accessibility & real rendered `:focus-visible`, verified factual content, `DESIGN.md`/tokens + zero slop, independent critique). Missing proof blocks completion.
 6. **Enforce Independent & Hash-Bound Proof:** Mira never self-approves. Pair blind A-before-B cold `390-first` critique with `verify --browser --receipt` SHA-256 receipts and executable `check-*` gates.
 7. **Continuous Learning Loop:** Feed corrections and misses through `Correction -> Root cause -> General principle -> Implementation -> Regression test -> Independent verification -> Permanent lesson` in [05_learning/CONTEXT.md](05_learning/CONTEXT.md), verified with `check-learning` (owner-only preference promotion).
+8. **Study current design references.** For heavy work, benchmark at least two live niche leaders, inspect at least two visual references, and record a stack-compatible UI library and a contemporary style check. See [the direction method](02_direction/method.md).
 
 ### Workflow Paths, Surface Modes & Steering
 - **3 Triage Paths:** `Heavy` (greenfield brand/site or heavy-slop rebuild -> full 5 rivals + 3 behaviourally divergent roughs), `Light` (sound structure needing visual/state polish -> preserve working wiring, fix audited defects), `Tweak` (surgical fix on a healthy screen -> minimal change only).
@@ -55,9 +56,9 @@ For web work, point `creation.targetFiles` at the absolute local build directory
 
 | Folder | Purpose |
 | --- | --- |
-| **[cards/](cards/CONTEXT.md)** | **13 active portable Master Playbook Cards** (`core.md` + `01`–`09`, `11`–`13`, each `<= 3,500` chars; `core.md <= 3,400` chars) covering all 7 Safeguards, triage, surface modes, UI/web floor, UX laws, logo thinking, niche font blending, buttons/motion, iOS HIG, Android Material 3, Three.js/WebGL, Awwwards art direction, and Stage 0 research. |
+| **[cards/](cards/CONTEXT.md)** | **14 active portable Master Playbook Cards** (`core.md` + `01`–`09`, `11`–`14`, each `<= 3,500` chars; `core.md <= 3,400` chars) covering all 8 Safeguards, triage, surface modes, UI/web floor, UX laws, logo thinking, niche font blending, buttons/motion, iOS HIG, Android Material 3, Three.js/WebGL, Awwwards art direction, and Stage 0 research. |
 | **[01_evidence/](01_evidence/INDEX.md)** | **289 audited video records** (226 with captions and frames, 30 visual only, 9 limited, 24 excluded, **860 verified lessons kept**, **97 weak/unsupported claims held out**) across 11 collections and 19 design topics. |
-| **[02_direction/](02_direction/method.md)** | **Safeguards 1–3:** 6 pre-design questions + stop on ambiguity, Triage (`Heavy`/`Light`/`Tweak`), 4 Surface Modes, Domain-Adaptive Research Matrix + Unfamiliar Industries, Untrusted Web Data Fencing, `whyItApplies`/`choice`/`rejected`/`test` lesson vetting, 5 rivals, and 1-sentence Swap-Test thesis. |
+| **[02_direction/](02_direction/method.md)** | **Safeguards 1–3 and 8** 6 pre-design questions + stop on ambiguity, Triage (`Heavy`/`Light`/`Tweak`), 4 Surface Modes, Domain-Adaptive Research Matrix + Unfamiliar Industries, Untrusted Web Data Fencing, `whyItApplies`/`choice`/`rejected`/`test` lesson vetting, live benchmarks, modern design references, 5 rivals, and 1-sentence Swap-Test thesis. |
 | **[03_create/](03_create/craft.md)** | **Safeguard 4 + craft:** Logo-first B&W `16px`/`32px` proof, 3 rough directions diverging on **5 Behavioural Axes** + grey skeleton check + concrete `weakness` per rough + `whyItWinsAgainstObjectives` & `whatWasRemoved`, `320`/`390`/`1440` viewports, `DESIGN.md` + OKLCH tokens handoff, scoped steering (`bolder`/`quieter`/`distill`/`polish`), and 1st/2nd-gen AI slop bans. |
 | **[04_review/](04_review/review.md)** | **Safeguards 5–7:** 6 observable completion pillars, blind A-before-B cold `390-first` critique before `verify` JSON, placebo-control tests, `90%/110%/200%` zoom + `4x` SVG check, `Observation / Problem / Fix` table, Locked `Keep` selectors, hash-bound receipts, and handoff to continuous learning. |
 | **[05_learning/](05_learning/CONTEXT.md)** | **Safeguard 7:** 7-step continuous learning loop (`Correction -> Root cause -> General principle -> Implementation -> Regression test -> Independent verification -> Permanent lesson`), owner-only preference promotion, and `check-learning`. |

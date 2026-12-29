@@ -14,9 +14,6 @@ export const SOURCE_EXTENSIONS = new Set([
   '.html', '.css', '.js', '.mjs', '.cjs', '.jsx', '.tsx', '.vue', '.svelte', '.swift', '.kt', '.dart',
 ]);
 
-const ASSETS = new Set(['.svg', '.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.woff', '.woff2', '.ttf', '.ico', '.mp4', '.webm']);
-const IGNORED_DIRS = new Set(['node_modules', '.git', 'dist']);
-
 const VOID_HTML_TAGS = new Set([
   'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
   'link', 'meta', 'param', 'source', 'track', 'wbr',
@@ -137,11 +134,9 @@ function collectSourceFiles(targetDirOrFile) {
     items.sort((a, b) => a.name.localeCompare(b.name));
     for (const item of items) {
       if (item.isDirectory()) {
-        if (IGNORED_DIRS.has(item.name)) continue;
         walk(path.join(dir, item.name));
-      } else if (item.isFile()) {
+      } else if (item.isFile() || item.isSymbolicLink()) {
         const ext = path.extname(item.name).toLowerCase();
-        if (!SOURCE_EXTENSIONS.has(ext) && !ASSETS.has(ext)) continue;
         const absPath = path.join(dir, item.name);
         entries.push({
           absPath,
@@ -926,7 +921,7 @@ export function verifyStatic(targetDirOrFile, opts = {}) {
     const sha256 = sha256Buffer(buf);
     files.push({ path: entry.relPath, sha256 });
 
-    if (ASSETS.has(entry.ext)) continue;
+    if (!SOURCE_EXTENSIONS.has(entry.ext)) continue;
     const text = buf.toString('utf8');
 
     // Placeholder stock URLs across all source files
@@ -1165,6 +1160,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
   let browserInstance = null;
   const findings = [];
   const schemes = { light: {}, dark: {} };
+  const selectors = new Set();
   const interactiveChecks = {
     checked: 0,
     passed: 0,
@@ -1174,6 +1170,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
       radio: { checked: 0, passed: 0, failed: 0 },
       toggle: { checked: 0, passed: 0, failed: 0 },
       details: { checked: 0, passed: 0, failed: 0 },
+      input: { checked: 0, passed: 0, failed: 0 },
       button: { checked: 0, passed: 0, failed: 0 },
     },
     controls: [],
@@ -1193,6 +1190,10 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
         await page.setViewportSize({ width, height });
         const response = await page.goto(url, { waitUntil: 'load', timeout: opts.timeoutMs || 15000 });
         if (response && !response.ok()) errors.push('HTTP ' + response.status());
+        const visibleSelectors = await page.evaluate(() => [...document.querySelectorAll('[id],[class]')]
+          .filter(el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+          .flatMap(el => [...(el.id ? ['#' + el.id] : []), ...Array.from(el.classList, c => '.' + c)]));
+        for (const selector of visibleSelectors) selectors.add(selector);
         const { issues, ...metrics } = await inspectPage(page, touch);
         if (url.startsWith('file:') && page.url() !== url) errors.push('Local entry navigated away from its verified file.');
         page.off('console', log);
@@ -1293,6 +1294,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
       browserStatus,
       url,
       schemes,
+      selectors: [...selectors],
       cssStrip320OverflowPx: strippedOverflowPx,
       reducedMotionVisible: reducedMotionHidden.length === 0,
       interactiveChecks,
@@ -1412,10 +1414,12 @@ export function writeReceipt(result, outPath) {
     throw new Error('writeReceipt requires a verification result object.');
   }
   const absOut = path.resolve(outPath);
-  const receipt = {
-    ...result,
-    receiptSha256: computeReceiptSha256(result),
-  };
+  const receipt = { ...result };
+  if (result.files?.length && path.isAbsolute(result.target) && fs.statSync(result.target).isDirectory()) {
+    receipt.files = result.files.filter(f => path.relative(absOut, path.resolve(result.target, f.path)) !== '');
+    receipt.summary = { ...result.summary, filesChecked: receipt.files.length };
+  }
+  receipt.receiptSha256 = computeReceiptSha256(receipt);
   fs.mkdirSync(path.dirname(absOut), { recursive: true });
   fs.writeFileSync(absOut, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
   return { path: absOut, receiptSha256: receipt.receiptSha256 };
@@ -1429,7 +1433,7 @@ function browserProofFailures(receipt) {
     return ['Missing or failed browser verification for this target.'];
   }
   const failures = [];
-  if (b.interactiveChecks !== undefined) {
+  {
     const ic = b.interactiveChecks;
     if (!ic || typeof ic !== 'object' ||
         !Number.isInteger(ic.checked) || ic.checked < 0 ||
@@ -1443,8 +1447,8 @@ function browserProofFailures(receipt) {
   for (const scheme of ['light', 'dark']) {
     for (const { width, height } of BROWSER_VIEWPORTS) {
       const r = b.schemes?.[scheme]?.[width];
-      const badInteractive = r?.interactiveChecks !== undefined && (
-        !r.interactiveChecks || typeof r.interactiveChecks !== 'object' ||
+      const badInteractive = (
+        !r?.interactiveChecks || typeof r.interactiveChecks !== 'object' ||
         !Number.isInteger(r.interactiveChecks.checked) || r.interactiveChecks.checked < 0 ||
         !Number.isInteger(r.interactiveChecks.passed) || r.interactiveChecks.passed !== r.interactiveChecks.checked ||
         r.interactiveChecks.failed !== 0
@@ -1522,7 +1526,8 @@ export function verifyReceipt(receiptPath, targetFiles, { requireBrowser = false
     if (requireBrowser || receipt.mode === 'full' || receipt.browser?.browserStatus === 'passed') {
       failures.push(...browserProofFailures(receipt));
     }
-    const { entries } = collectSourceFiles(root);
+    const collected = collectSourceFiles(root);
+    const entries = collected.entries.filter(e => !collected.isDir || path.relative(receiptPath, e.absPath) !== '');
     if (Array.isArray(targetFiles)) {
       const supplied = new Set(targetFiles.filter(f => typeof f === 'string' && f.trim()).map(f => path.resolve(f)));
       if (supplied.size !== entries.length || targetFiles.length !== entries.length ||
