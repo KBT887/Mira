@@ -218,7 +218,7 @@ function validateModernReferences(mr, failures) {
   }
   const visuals = Array.isArray(mr.visualReferences) ? mr.visualReferences : [];
   if (visuals.length < 2) {
-    failures.push('Safeguard 8: direction.modernReferences.visualReferences requires >=2 inspected visual references (local design library, Mobbin MCP, or modern galleries).');
+    failures.push('Safeguard 8: direction.modernReferences.visualReferences requires >=2 inspected visual references (local design library, Mobbin MCP, modern galleries, or open-ui recordings).');
   }
   for (let i = 0; i < visuals.length; i++) {
     const v = visuals[i] || {};

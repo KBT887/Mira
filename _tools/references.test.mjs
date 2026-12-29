@@ -144,3 +144,42 @@ test('R-07: Live benchmark extractor captures computed fonts, colors, screenshot
   assert.ok(fs.existsSync(site.screenshots.mobile));
   assert.ok(fs.existsSync(path.join(outDir, 'benchmark.json')));
 });
+
+test('R-08: open-ui interaction recordings and brand DESIGN.md library are searched from local clones, and stay optional', (t) => {
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'mira-refs-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const openUi = path.join(root, 'open-ui');
+  const entry = (code, title, anatomy) => {
+    fs.mkdirSync(path.join(openUi, 'guides', 'references', code), { recursive: true });
+    fs.writeFileSync(path.join(openUi, 'guides', 'references', code, 'DESIGN.md'),
+      `# ${title}\n\n[Play recording](../../../library/by-app/X/shots/${code}/video.mp4)\n\n## Interaction anatomy\n\n${anatomy}\n\n## Implementation checks\n`);
+    return [code, `guides/references/${code}/DESIGN.md`];
+  };
+  fs.writeFileSync(path.join(openUi, 'guides', 'index.json'), JSON.stringify({ entries: Object.fromEntries([
+    entry('1111111111', 'Shots 1 · Duolingo Bottom Sheet Picker', '- **Elements** · Bottom Sheet, Button'),
+    entry('2222222222', 'Shots 2 · Apple Logo Shimmer', '- **Effects** · Shimmer'),
+  ]) }));
+  const designMd = path.join(root, 'awesome-design-md');
+  fs.mkdirSync(path.join(designMd, 'design-md', 'stripe'), { recursive: true });
+  fs.writeFileSync(path.join(designMd, 'design-md', 'stripe', 'DESIGN.md'), '# Stripe');
+  fs.writeFileSync(path.join(designMd, 'README.md'),
+    '- [**Stripe**](https://getdesign.md/stripe/design-md) - Payments infrastructure. Indigo gradients\n- [**Ghost**](https://getdesign.md/ghost/design-md) - Missing file is skipped\n');
+
+  const pack = buildModernReferencePack('Checkout with a bottom sheet picker, payments like Stripe', { openUiPath: openUi, designMdPath: designMd });
+  assert.equal(pack.interactionReferences.configured, true);
+  assert.equal(pack.interactionReferences.entries[0].code, '1111111111');
+  assert.ok(!pack.interactionReferences.entries.some((e) => e.code === '2222222222'), 'unrelated shimmer clip must not match');
+  assert.equal(pack.interactionReferences.entries[0].recording, 'https://github.com/21ar/open-ui/blob/main/library/by-app/X/shots/1111111111/video.mp4');
+  assert.equal(pack.brandDesignSystems.totalEntries, 1);
+  assert.equal(pack.brandDesignSystems.entries[0].brand, 'Stripe');
+  assert.equal(pack.brandDesignSystems.entries[0].namedInBrief, true);
+  assert.match(pack.brandDesignSystems.rule, /Never give a client another brand/);
+
+  const hyphen = buildModernReferencePack('An add-to-order sheet-picker', { openUiPath: openUi, designMdPath: designMd });
+  assert.ok(hyphen.interactionReferences.queryTokens.includes('picker'), 'hyphenated brief words must be split into searchable words');
+  assert.equal(hyphen.interactionReferences.entries[0]?.code, '1111111111');
+
+  const bare = buildModernReferencePack('Checkout flow', { openUiPath: '', designMdPath: path.join(root, 'nope') });
+  assert.equal(bare.interactionReferences.configured, false);
+  assert.equal(bare.brandDesignSystems.configured, false);
+});

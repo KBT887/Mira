@@ -4,7 +4,7 @@
  *
  * Usage:
  *   node _tools/mira.mjs brief "<prompt>" [--stage direction|create|review] [--industry <name>] [--json]
- *   node _tools/mira.mjs references "<prompt>" [--industry <name>] [--stack html|react] [--library-db <path>] [--ui-catalog <path>] [--json]
+ *   node _tools/mira.mjs references "<prompt>" [--industry <name>] [--stack html|react] [--library-db <path>] [--ui-catalog <path>] [--open-ui <path>] [--design-md <path>] [--json]
  *   node _tools/mira.mjs benchmark <url1> [url2 ...] [--out <dir>]
  *   node _tools/mira.mjs init-job "<prompt>" [--industry <name>] [--out <path-outside-repo.json>]
  *   node _tools/mira.mjs verify <dir-or-url> [--browser] [--receipt <path>]
@@ -72,6 +72,8 @@ if (cmd === 'references') {
     stack: flags.stack || 'html',
     libraryDbPath: flags['library-db'] || process.env.MIRA_DESIGN_LIBRARY_DB || '',
     uiCatalogPath: flags['ui-catalog'] || process.env.MIRA_UI_LIBRARIES_PATH || '',
+    openUiPath: flags['open-ui'] || process.env.MIRA_OPEN_UI_PATH || '',
+    designMdPath: flags['design-md'] || process.env.MIRA_DESIGN_MD_PATH || '',
     limit: flags.limit ? Number(flags.limit) : 8,
   });
   console.log(JSON.stringify(pack, null, 2));

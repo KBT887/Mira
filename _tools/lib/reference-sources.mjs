@@ -7,6 +7,7 @@
  *   4. Contemporary Aesthetic Era Guardrail (prevents unrequested antique/vintage defaults)
  */
 import fs from 'node:fs';
+import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { inferIndustry, classifyBrief } from './routing.cjs';
 
@@ -258,11 +259,86 @@ export function selectUiLibraries({
   };
 }
 
+const wordSet = (text) => new Set((String(text).toLowerCase().match(/[a-z0-9]+/g) || []).map((w) => w.replace(/s$/, '')));
+
+/**
+ * Searches a local text-only clone of github.com/21ar/open-ui (MIRA_OPEN_UI_PATH) for recorded
+ * real-app interactions (taps, swipes, drags, state changes), each with a DESIGN.md write-up.
+ */
+// shortcut: scans all ~3k entry files per call (~9 MB, under a second); build a cached index if the clone passes ~20k entries.
+export function searchInteractionReferences(brief, {
+  openUiPath = process.env.MIRA_OPEN_UI_PATH || '',
+  industry = '',
+  limit = 6,
+} = {}) {
+  const indexFile = openUiPath ? path.join(openUiPath, 'guides', 'index.json') : '';
+  if (!indexFile || !fs.existsSync(indexFile)) return { configured: false, openUiPath: openUiPath || null, totalEntries: 0, entries: [] };
+  const tokens = [...new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).filter((t) => t.length >= 3).map((t) => t.replace(/s$/, '')))];
+  const { entries = {} } = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
+  const scored = [];
+  for (const [code, rel] of Object.entries(entries)) {
+    let text;
+    try { text = fs.readFileSync(path.join(openUiPath, rel), 'utf8'); } catch { continue; }
+    const title = (text.match(/^# (.+)$/m) || [])[1] || code;
+    const anatomy = (text.match(/## Interaction anatomy([\s\S]*?)(?:\n## |$)/) || [])[1] || '';
+    const titleWords = wordSet(title);
+    const allWords = wordSet(`${title} ${anatomy}`);
+    const score = tokens.reduce((s, t) => s + (titleWords.has(t) ? 2 : allWords.has(t) ? 1 : 0), 0);
+    if (!score) continue;
+    const rec = (text.match(/\[Play recording\]\(\.\.\/\.\.\/\.\.\/([^)]+)\)/) || [])[1];
+    scored.push({ code, title, score, guide: path.join(openUiPath, rel), recording: rec ? `https://github.com/21ar/open-ui/blob/main/${rec}` : null });
+  }
+  scored.sort((a, b) => b.score - a.score || a.code.localeCompare(b.code));
+  return {
+    configured: true,
+    openUiPath,
+    totalEntries: Object.keys(entries).length,
+    queryTokens: tokens,
+    entries: scored.slice(0, limit),
+    howToUse: 'Read AI.md, then each guide: name the trigger, intermediate states, commit/cancel and final focus; scrub the recording for start/peak/settle timing. Rebuild with original assets and the project design system.',
+  };
+}
+
+/**
+ * Searches a local clone of github.com/VoltAgent/awesome-design-md (MIRA_DESIGN_MD_PATH) for brand DESIGN.md files
+ * that match the brief's industry or a brand named in it.
+ */
+export function searchBrandDesignSystems(brief, {
+  designMdPath = process.env.MIRA_DESIGN_MD_PATH || '',
+  industry = '',
+  limit = 4,
+} = {}) {
+  const readme = designMdPath ? path.join(designMdPath, 'README.md') : '';
+  if (!readme || !fs.existsSync(readme)) return { configured: false, designMdPath: designMdPath || null, totalEntries: 0, entries: [] };
+  const tokens = new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).map((t) => t.replace(/s$/, '')));
+  const briefWords = wordSet(brief);
+  const rows = [];
+  let total = 0;
+  for (const [, name, slug, note] of fs.readFileSync(readme, 'utf8').matchAll(/^- \[\*\*(.+?)\*\*\]\(https:\/\/getdesign\.md\/([^/)]+)\/design-md\) - (.+)$/gm)) {
+    const file = path.join(designMdPath, 'design-md', slug, 'DESIGN.md');
+    if (!fs.existsSync(file)) continue;
+    total += 1;
+    const namedInBrief = briefWords.has(slug.replace(/s$/, '')) || briefWords.has(name.toLowerCase().replace(/s$/, ''));
+    const score = (namedInBrief ? 10 : 0) + [...wordSet(note)].filter((w) => tokens.has(w)).length;
+    if (score >= 2) rows.push({ brand: name, score, namedInBrief, file, note }); // one shared word ("cards") is noise
+  }
+  rows.sort((a, b) => b.score - a.score || a.brand.localeCompare(b.brand));
+  return {
+    configured: true,
+    designMdPath,
+    totalEntries: total,
+    entries: rows.slice(0, limit),
+    rule: "Benchmark for DESIGN.md structure and token depth only. Never give a client another brand's colours, type, logo or layout (trade dress and impersonation risk); a client's own live site still sets its brand.",
+  };
+}
+
 export function buildModernReferencePack(brief, {
   industry = '',
   stack = 'html',
   libraryDbPath = process.env.MIRA_DESIGN_LIBRARY_DB || '',
   uiCatalogPath = process.env.MIRA_UI_LIBRARIES_PATH || '',
+  openUiPath = process.env.MIRA_OPEN_UI_PATH || '',
+  designMdPath = process.env.MIRA_DESIGN_MD_PATH || '',
   limit = 8,
 } = {}) {
   const resolvedIndustry = industry || inferIndustry(brief);
@@ -290,6 +366,8 @@ export function buildModernReferencePack(brief, {
       : 'Contemporary 2026 default: anchor typography, surface layering, spacing, and interactive controls in live scraped category leaders, Mobbin/modern galleries, and modern UI libraries. Do NOT default to antique engraved/Victorian serif styles from classic print talks.',
     localLibrary,
     mobbinAndGalleries,
+    interactionReferences: searchInteractionReferences(brief, { openUiPath, industry: resolvedIndustry }),
+    brandDesignSystems: searchBrandDesignSystems(brief, { designMdPath, industry: resolvedIndustry }),
     uiLibraries,
     liveScrapingStep: {
       command: 'node _tools/mira.mjs benchmark <leader-url-1> <leader-url-2> --out <dir>',
