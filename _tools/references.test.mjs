@@ -219,3 +219,15 @@ test('R-16 Brand lookup matches full names across punctuation and spaces', t => 
   for (const name of names) assert.ok(named.includes(name), name);
   assert.ok(!named.includes('Line'));
 });
+
+test('R-17 Keep short interaction terms and apply the pack limit to both libraries', t => {
+  const root = brandLibrary(t, ['Stripe', 'Square']);
+  fs.mkdirSync(path.join(root, 'guides'));
+  fs.writeFileSync(path.join(root, 'guides', 'index.json'), JSON.stringify({ entries: { a: 'a.md', b: 'b.md' } }));
+  for (const name of ['a', 'b']) fs.writeFileSync(path.join(root, name + '.md'), '# 3D carousel');
+  const pack = buildModernReferencePack('3D carousel like Stripe or Square', {
+    industry: 'saas', openUiPath: root, designMdPath: root, limit: 1,
+  });
+  assert.deepEqual([pack.interactionReferences.queryTokens.includes('3d'),
+    pack.interactionReferences.entries.length, pack.brandDesignSystems.entries.length], [true, 1, 1]);
+});

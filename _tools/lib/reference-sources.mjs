@@ -86,12 +86,14 @@ const BUILTIN_UI_LIBRARIES = {
   ],
 };
 
+const searchable = word => word.length >= 3 || /^(2d|3d|ar|vr|xr|ai|ui|ux)$/.test(word);
+
 function extractSearchTokens(brief, industry) {
   const words = String(brief || '')
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length >= 3 && !STOP.has(w));
+    .filter((w) => searchable(w) && !STOP.has(w));
   const expanded = DOMAIN_EXPANSIONS[industry] || DOMAIN_EXPANSIONS.unfamiliar;
   const seen = new Set();
   const out = [];
@@ -273,7 +275,7 @@ export function searchInteractionReferences(brief, {
 } = {}) {
   const indexFile = openUiPath ? path.join(openUiPath, 'guides', 'index.json') : '';
   if (!indexFile || !fs.existsSync(indexFile)) return { configured: false, openUiPath: openUiPath || null, totalEntries: 0, entries: [] };
-  const tokens = [...new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).filter((t) => t.length >= 3).map((t) => t.replace(/s$/, '')))];
+  const tokens = [...new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).filter(searchable).map((t) => t.replace(/s$/, '')))];
   const { entries = {} } = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
   const scored = [];
   for (const [code, rel] of Object.entries(entries)) {
@@ -373,8 +375,8 @@ export function buildModernReferencePack(brief, {
       : 'Contemporary 2026 default: anchor typography, surface layering, spacing, and interactive controls in live scraped category leaders, Mobbin/modern galleries, and modern UI libraries. Do NOT default to antique engraved/Victorian serif styles from classic print talks.',
     localLibrary,
     mobbinAndGalleries,
-    interactionReferences: searchInteractionReferences(brief, { openUiPath, industry: resolvedIndustry }),
-    brandDesignSystems: searchBrandDesignSystems(brief, { designMdPath, industry: resolvedIndustry }),
+    interactionReferences: searchInteractionReferences(brief, { openUiPath, industry: resolvedIndustry, limit }),
+    brandDesignSystems: searchBrandDesignSystems(brief, { designMdPath, industry: resolvedIndustry, limit }),
     uiLibraries,
     liveScrapingStep: {
       command: 'node _tools/mira.mjs benchmark <leader-url-1> <leader-url-2> --out <dir>',
