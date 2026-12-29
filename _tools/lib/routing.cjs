@@ -64,7 +64,7 @@ const BRAND = /\b(logo|rebrand|identity|wordmark|monogram|emblem|brand|favicon|n
 const LOGO = /\b(logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)\b/i;
 const KEPT_LOGO = /\b(?:keep|keeping|existing|current|our|their|same)\s+(?:\w+\s+)?(?:logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)\b/i;
 // "Redesign our logo" is new logo work, unless the brief says not to.
-const REDO_LOGO = /(?<!\b(?:not|never|don['’]?t|without|avoid)\s+)\b(?:redesign|redraw|refresh|replac|modernis|moderniz|rework|updat|chang)(?:e|ing)?\s+(?:of\s+)?(?:our|their|my|the|existing|current)\s+(?:\w+\s+)?(?:logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)\b/i;
+const REDO_LOGO = /(?<!\b(?:no|not|never|don['’]?t|without|avoid)\s+(?:want\s+to\s+|need\s+to\s+)?(?:a\s+)?)\b(?:redesign|redraw|refresh|replac|modernis|moderniz|rework|updat|chang)(?:e|ing)?\s+(?:of\s+)?(?:our|their|my|the|existing|current)\s+(?:(?!(?:keep|keeping|with|using|same|and|but)\b)\w+\s+){0,2}(?:logo|wordmark|monogram|emblem|favicon|(?:brand|visual) identity)\b(?!\s+(?:placement|position|location|size|spacing|link)\b)/i;
 const STORE = /\b(store|shop|checkout|cart|ecommerce|e-commerce|catalog|merch)\b/i;
 const RESEARCH = /\b(stage 0|competitors?|niche|research|maps|due diligence)\b/i;
 const MODERN_REFS = /\b(mobbin|scrap(?:e|ing|ling)|firecrawl|ui librar(?:y|ies)|shadcn|react\s?bits|21st\.dev|bencho|design library|reference galler(?:y|ies)|benchmark(?:ing)?|modern reference)\b/i;
