@@ -84,6 +84,15 @@ function evidenceKey(source) {
   return typeof source?.file === 'string' && source.file.trim() ? path.resolve(source.file.trim()) : '';
 }
 
+function checkedEntries(items, field, failures) {
+  if (!Array.isArray(items)) return [];
+  return items.map((entry, i) => {
+    if (entry && typeof entry === 'object' && !Array.isArray(entry)) return entry;
+    failures.push(`${field}[${i}] must be an object.`);
+    return {};
+  });
+}
+
 function validateSources(sources, minRequired, failures) {
   const distinct = new Set(sources.filter(s => s?.status !== 'assumed').map(evidenceKey).filter(Boolean));
   if (distinct.size < minRequired) {
@@ -321,7 +330,7 @@ export function checkDirection(job, { evidenceDir } = {}) {
   const d = job.direction || {};
   const industry = getResearchProfile(job.industry || d.industry).id;
   const sources = Array.isArray(d.sources) ? d.sources : [];
-  const competitors = Array.isArray(d.competitors) ? d.competitors : [];
+  const competitors = checkedEntries(d.competitors, 'direction.competitors', failures);
   const applied = Array.isArray(d.appliedLessons) ? d.appliedLessons : [];
 
   // Guardrails that apply across every triage level
@@ -345,6 +354,13 @@ export function checkDirection(job, { evidenceDir } = {}) {
     }
     validateAppliedLessons(applied, 1, evidenceDir, failures);
     return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
+  }
+
+  for (let i = 0; i < competitors.length; i++) {
+    const c = competitors[i];
+    if (typeof c.name !== 'string' || !c.name.trim() || !c.barObserved || !c.gapToBeat) {
+      failures.push(`direction.competitors[${i}] must specify name, barObserved, and gapToBeat.`);
+    }
   }
 
   if (triage === 'light') {
@@ -378,13 +394,6 @@ export function checkDirection(job, { evidenceDir } = {}) {
     if (competitors.length < 2 && !audited) {
       failures.push('Light triage requires >=2 benchmarked competitors in direction.competitors OR a concrete direction.existingSystemAudit.');
     }
-    for (let i = 0; i < competitors.length; i++) {
-      const c = competitors[i];
-      if (!c.name || !c.barObserved || !c.gapToBeat) {
-        failures.push(`direction.competitors[${i}] must specify name, barObserved, and gapToBeat.`);
-      }
-    }
-
     // 4. >=2 verified master lessons
     validateAppliedLessons(applied, 2, evidenceDir, failures);
 
@@ -434,16 +443,9 @@ export function checkDirection(job, { evidenceDir } = {}) {
   }
 
   // 4. Competitor bar
-  if (new Set(competitors.map(c => c?.name?.trim().toLowerCase()).filter(Boolean)).size < 5) {
+  if (new Set(competitors.map(c => typeof c.name === 'string' ? c.name.trim().toLowerCase() : '').filter(Boolean)).size < 5) {
     failures.push('Heavy work requires five distinct real-world comparisons.');
   }
-  for (let i = 0; i < competitors.length; i++) {
-    const c = competitors[i];
-    if (!c.name || !c.barObserved || !c.gapToBeat) {
-      failures.push(`direction.competitors[${i}] must specify name, barObserved, and gapToBeat.`);
-    }
-  }
-
   // 5. Graphic thesis (Swap Test) & color-from-world
   if (!d.thesis || String(d.thesis).trim().length < 20) {
     failures.push('Missing 1-sentence Swap-Test graphic thesis in direction.thesis.');
@@ -527,7 +529,7 @@ export function checkCreation(job, { evidenceDir } = {}) {
   }
 
   // 2. Three distinct rough directions + grey skeleton test for major redesigns
-  const roughs = Array.isArray(c.roughs) ? c.roughs : [];
+  const roughs = checkedEntries(c.roughs, 'creation.roughs', failures);
   if (triage === 'heavy') {
     if (roughs.length < 3) {
       failures.push('Creation requires 3 distinct rough first-screen directions built in separate contexts.');
@@ -718,7 +720,7 @@ export function checkReview(job, { evidenceDir } = {}) {
   }
 
   // 4. Zero unresolved critical/blocking findings
-  const findings = Array.isArray(r.findings) ? r.findings : [];
+  const findings = checkedEntries(r.findings, 'review.findings', failures);
   if (!findings.length) failures.push('review.findings requires an Observation / Problem / Fix table, including a pass row for a clean review.');
   for (const [i, finding] of findings.entries()) {
     for (const field of ['observation', 'problem', 'fix']) {
@@ -734,7 +736,7 @@ export function checkReview(job, { evidenceDir } = {}) {
   }
 
   // 5. Preference promotion guard: ONLY explicit owner verdict can promote a taste rule
-  const promotions = Array.isArray(r.promotedPreferences) ? r.promotedPreferences : [];
+  const promotions = checkedEntries(r.promotedPreferences, 'review.promotedPreferences', failures);
   for (let i = 0; i < promotions.length; i++) {
     const actor = String(promotions[i].by || '').toLowerCase();
     if (actor !== 'owner') {

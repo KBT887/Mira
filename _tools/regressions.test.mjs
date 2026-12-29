@@ -469,3 +469,21 @@ test('R-14 Research requires distinct evidence, boolean checks and unknown domai
   job.direction.sources[1].url = 'https://example.test/report?edition=second';
   assert.deepEqual(checkDirection(job).failures, []);
 });
+
+test('R-21 Malformed entries produce indexed validation failures', t => {
+  const good = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
+  for (const [stage, key, check] of [
+    ['direction', 'competitors', checkDirection],
+    ['creation', 'roughs', checkCreation],
+    ['review', 'findings', checkReview],
+    ['review', 'promotedPreferences', checkReview],
+  ]) {
+    for (const value of [null, [], false]) {
+      const job = structuredClone(good);
+      job[stage][key][0] = value;
+      rejects(check(job), new RegExp(key + '\\[0\\]'));
+    }
+  }
+  good.direction.competitors[0].name = 7;
+  rejects(checkDirection(good), /competitors\[0\]/);
+});
