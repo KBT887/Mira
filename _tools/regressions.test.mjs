@@ -541,6 +541,7 @@ test('R-27 Redesigning our own logo is new logo work, keeping it is not', () => 
     'Design a bakery website, redesign our existing bakery logo',
     'Redesign our bakery website and redraw our tired old logo',
     'Design a bakery website, including a redesign of our logo',
+    'Design a bakery website with no stock photos, and redesign our logo',
   ]) assert.equal(isNew(yes), true, yes);
   for (const no of [
     'Redesign the bakery website and keep our logo',
@@ -556,5 +557,10 @@ test('R-27 Redesigning our own logo is new logo work, keeping it is not', () => 
     "Design a bakery website, refresh our logo's spacing",
     'Redesign our bakery website keeping our logo',
     'Redesign our bakery website, we do not want to replace our logo',
+    'Design a bakery website without having to redesign our logo',
+    'Design a bakery website without any redesign of our logo',
+    'Design a bakery website. We do not want a redesign of our logo.',
+    "Design a bakery website. You shouldn't redraw our logo.",
+    'Design a bakery website instead of redesigning our logo',
   ]) assert.equal(isNew(no), false, no);
 });
