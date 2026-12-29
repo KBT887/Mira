@@ -1,0 +1,306 @@
+'use strict';
+
+// Shared by the portable CLI and the host. No file or network access.
+const STAGE_TOPICS = {
+  research: ['research', 'strategy', 'testing', 'ux'],
+  direction: ['research', 'strategy', 'branding', 'ux', 'critique'],
+  create: ['logo', 'typography', 'color', 'layout', 'imagery', 'interaction', 'motion', 'copy', 'accessibility', 'handoff'],
+  review: ['critique', 'testing', 'accessibility', 'ux', 'layout', 'copy'],
+};
+
+const INDUSTRY_TOPICS = {
+  place: ['research', 'imagery', 'branding', 'layout', 'copy', 'ux'],
+  hospitality: ['research', 'imagery', 'branding', 'typography', 'color', 'layout', 'copy'],
+  retail: ['research', 'imagery', 'ux', 'layout', 'copy', 'testing'],
+  ecommerce: ['ux', 'layout', 'imagery', 'copy', 'testing', 'interaction'],
+  finance: ['research', 'strategy', 'ux', 'accessibility', 'layout', 'typography', 'interaction', 'testing', 'copy'],
+  apparel: ['research', 'branding', 'imagery', 'typography', 'color', 'layout', 'copy', 'ux'],
+  trade: ['research', 'ux', 'interaction', 'accessibility', 'testing', 'ios'],
+  'mobile-ios': ['ios', 'interaction', 'motion', 'ux', 'accessibility', 'testing'],
+  'mobile-android': ['android', 'interaction', 'motion', 'ux', 'accessibility', 'testing'],
+  mobile: ['ios', 'android', 'interaction', 'motion', 'ux', 'accessibility', 'testing'],
+  saas: ['strategy', 'ux', 'layout', 'interaction', 'typography', 'testing', 'handoff'],
+  brand: ['strategy', 'branding', 'logo', 'typography', 'color', 'imagery'],
+  editorial: ['typography', 'layout', 'imagery', 'color', 'copy', 'branding'],
+  '3d-web': ['spatial', 'motion', 'interaction', 'layout', 'accessibility'],
+  unfamiliar: ['research', 'strategy', 'ux', 'testing', 'accessibility'],
+};
+
+const STOPWORDS = new Set([
+  'the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'over', 'your',
+  'about', 'design', 'website', 'site', 'page', 'app', 'make', 'build', 'create',
+  'need', 'want', 'should', 'must', 'will', 'have', 'been', 'they', 'their', 'what',
+  'when', 'where', 'which', 'how', 'some', 'more', 'very', 'just', 'like', 'good',
+]);
+
+const GENERIC_BRIEF_WORDS = new Set([
+  ...STOPWORDS,
+  'my', 'our', 'its', 'it', 'thing', 'things', 'stuff', 'something', 'anything',
+  'cool', 'nice', 'clean', 'cleaner', 'better', 'best', 'modern', 'sleek', 'fresh',
+  'fresher', 'pretty', 'awesome', 'great', 'amazing', 'pop', 'vibe', 'vibes', 'look',
+  'looking', 'feel', 'feeling', 'redesign', 'update', 'improve', 'fix', 'change',
+  'polish', 'refresh', 'web', 'project', 'product', 'new', 'simple', 'basic',
+]);
+
+const UNDERSTANDING_QUESTIONS = [
+  'What exactly is being created (product, page, screen, mark, or flow)?',
+  'Who is the real audience and in what context will they use it?',
+  'What specific problem or friction exists today?',
+  'What outcome or action should the user be able to complete?',
+  'What real facts, assets, constraints, or primary sources are still missing?',
+  'How will we objectively verify that the finished design succeeded?',
+];
+
+const IOS = /\b(ios|iphone|ipad|swiftui|apple hig|dynamic type|testflight)\b/i;
+const ANDROID = /\b(android|material (?:design|3|you)|kotlin|jetpack compose|hct)\b/i;
+const MOBILE = /\b(mobile(?![-\s](?:first|responsive|web|site|page|layout|view|friendly|browser|guide))|phone app|smartphone|native app|cross-platform app)\b/i;
+const WEB = /\b(web|website|site|landing page|browser)\b/i;
+const PLACE = /\b(bar|restaurant|cafe|coffee|bakery|cupcake|bistro|hotel|lounge|vinyl|club|salon|barber|barbershop|clinic|gym|venue|pizzeria|brewery|winery|diner|pub|spa)\b/i;
+const SPATIAL = /\b(three\.?js|webgl|3d|shader|glsl|spatial|globe|r3f)\b/i;
+const TRADE = /\b(plumber|plumbing|electrician|electrical|hvac|contractor|roofer|roofing|carpenter|landscap(?:er|ing)|handyman|field (?:work|service|jobs?)|dispatch|mechanic|auto repair|repair shop|locksmith|pest control)\b/i;
+const FINANCE = /\b(bank|banking|fintech|wallet|budget|budgeting|payments?|ledger|accounting|invoice|invoicing|payroll|treasury|trading|brokerage|wealth|mortgage|credit union|neobank|crypto|defi|expense tracker|financial)\b/i;
+const APPAREL = /\b(clothing|apparel|fashion|streetwear|garments?|lookbook|sneakers?|footwear|outerwear|knitwear|denim|menswear|womenswear|atelier|hoodies?|t-?shirts?|ready-to-wear|couture)\b/i;
+const BRAND = /\b(logo|rebrand|identity|wordmark|monogram|emblem|brand|favicon|naming)\b/i;
+const RESEARCH = /\b(stage 0|competitors?|niche|research|maps|due diligence)\b/i;
+const MODERN_REFS = /\b(mobbin|scrap(?:e|ing|ling)|firecrawl|ui librar(?:y|ies)|shadcn|react\s?bits|21st\.dev|bencho|design library|reference galler(?:y|ies)|benchmark(?:ing)?|modern reference)\b/i;
+const GUIDE = /\b(field guide|reference guide|almanac|atlas|encyclopedia)\b/i;
+const EDITORIAL = /\b(astronomy|moon|lunar|star chart|constellations?|planets?|science|scientific|biology|botany|geology|ornithology|wildlife|ecology|magazine|editorial|journal|portfolio|museum|gallery|agency|article|docs|documentation|publication|newspaper|essay|handbook|manual|archive)\b/i;
+const SAAS = /\b(saas|dashboard|workspace|crm|erp|workflow|software|b2b|pricing|billing|subscription|analytics|admin panel|portal|kanban|project management|helpdesk|ticketing|onboarding|signup|sign-up|form|email field|input field|searchbar|navbar|sidebar|tabbar|toolbar|settings|data table|modal|popover|drawer|dropdown|ui component|web app|app tool|productivity tool|developer tool|devtool|api)\b/i;
+const SURFACE = /\b(app|dashboard|ui|tool|form|checkout|workflow|booking|navigation|screen|table|settings)\b/i;
+
+const COMMERCE_BRIEF = /\b(pricing|prices?|checkout|shop|shopping|store|buy|buying|purchase|subscribe|subscription|cart|rental|upsell|ecommerce|e-commerce|billing|plan|plans|tier|tiers)\b/i;
+const COMMERCE_LESSON = /\b(rental|checkout|buyers?|cart|pricing|prices?|signup|sign-up|sales|booking|purchase|upsell|subscription|paywall|conversion funnel|add to cart)\b/i;
+const PURE_SOFTWARE = new Set(['saas', 'finance', 'mobile', 'mobile-ios', 'mobile-android', '3d-web']);
+const PLACE_BRIEF = /\b(storefront|street view|restaurant|cafe|coffee|bakery|bar|dining|venue|hotel|salon|barber|shopfront|physical location|food menu|cocktail menu)\b/i;
+const STOREFRONT_LESSON = /\b(storefront|street view|exterior entrance|curb appeal|cocktail menu|food menu|restaurant menu|dining room|seating photo|walk-in|shopfront|brick[- ]and[- ]mortar)\b/i;
+
+function normalize(text) {
+  return String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/\b(tab|navigation|nav|progress|search|tool|action|status|side|menu|filter) bar\b/g, '$1bar');
+}
+
+function inferIndustry(brief) {
+  const b = normalize(brief);
+  if (!b.trim()) return 'unfamiliar';
+  if (IOS.test(b)) return ANDROID.test(b) ? 'mobile' : 'mobile-ios';
+  if (ANDROID.test(b)) return 'mobile-android';
+  if (SPATIAL.test(b)) return '3d-web';
+  if (TRADE.test(b)) return 'trade';
+  if (PLACE.test(b)) return 'hospitality';
+  if (APPAREL.test(b)) return 'apparel';
+  if (FINANCE.test(b)) return 'finance';
+  if (/\b(store|shop|checkout|cart|ecommerce|e-commerce|catalog|merch)\b/.test(b)) return 'ecommerce';
+  if (BRAND.test(b)) return 'brand';
+  if (GUIDE.test(b) || EDITORIAL.test(b)) return 'editorial';
+  if (MOBILE.test(b) && !WEB.test(b)) return 'mobile';
+  if (SAAS.test(b)) return 'saas';
+  return 'unfamiliar';
+}
+
+function assessBriefClarity(brief) {
+  const raw = String(brief || '').trim();
+  const b = normalize(raw);
+  const industry = inferIndustry(raw);
+  if (!raw) {
+    return {
+      clear: false,
+      industry,
+      missingQuestions: [...UNDERSTANDING_QUESTIONS],
+      reason: 'Brief is empty — clarify what is being created, for whom, and what problem it solves before designing.',
+    };
+  }
+  const words = b.match(/[a-z0-9]{2,}/g) || [];
+  const substantive = words.filter(w => !GENERIC_BRIEF_WORDS.has(w) && (w.length >= 3 || w === '3d' || w === 'ux'));
+  const vaguePattern = /\b(my thing|my stuff|look cleaner|make it pop|make it better|something cool|something nice|build a cool site|design something)\b/i.test(b);
+  if (industry === 'unfamiliar' && (substantive.length < 2 || (vaguePattern && substantive.length < 3))) {
+    return {
+      clear: false,
+      industry,
+      missingQuestions: [...UNDERSTANDING_QUESTIONS],
+      reason: 'Brief is too vague or ambiguous — lacks a concrete subject, audience, and problem to solve.',
+    };
+  }
+  if (substantive.length === 0) {
+    return {
+      clear: false,
+      industry,
+      missingQuestions: [...UNDERSTANDING_QUESTIONS],
+      reason: 'Brief contains only generic design words without a concrete subject or task.',
+    };
+  }
+  return {
+    clear: true,
+    industry,
+    missingQuestions: [],
+    reason: industry === 'unfamiliar'
+      ? 'Brief names a concrete but unfamiliar domain — complete the Unfamiliar Industry Research Protocol before designing.'
+      : `Brief identifies a concrete ${industry} task.`,
+  };
+}
+
+function classifyBrief(brief, industry = inferIndustry(brief)) {
+  const b = normalize(brief);
+  const steering = [...new Set(b.match(/\b(bolder|quieter|distill|polish)\b/g) || [])];
+  const rebuild = /\b(from scratch|rebuild|new (?:site|website|app|brand)|change direction|heavy slop|overhaul|rebrand)\b/.test(b);
+  const tweak = /\b(tweak|typo|surgical|fix only|adjust only|just fix|only change|change only)\b|\b(fix|adjust|correct|change)\b.*\b(spacing|padding|contrast|overflow|margin|label|alignment|kerning|button|typo|font size|focus)\b/.test(b);
+  const light = steering.length || /\b(light refresh|refine|clean up|preserve the layout|audit)\b/.test(b);
+  const scope = rebuild ? 'heavy' : tweak ? 'tweak' : light ? 'light' : 'heavy';
+  let mode;
+  if (/\b(landing page|marketing site|campaign|sales page|promotion)\b/.test(b)) mode = 'persuade';
+  else if (GUIDE.test(b) || /\b(docs|documentation|article|reader|reading|manual|knowledge base|longform)\b/.test(b)) mode = 'read';
+  else if (SPATIAL.test(b) || /\b(immersive|editorial|portfolio|storytelling|showcase|exhibition)\b/.test(b)) mode = 'experience';
+  else if (SURFACE.test(b)) mode = 'operate';
+  else if (WEB.test(b) || ['hospitality', 'place', 'retail', 'ecommerce', 'brand'].includes(industry)) mode = 'persuade';
+  else mode = ['editorial', '3d-web'].includes(industry) ? 'experience' : 'operate';
+  return { scope, mode, steering };
+}
+
+function routeCardIds(brief, { stage = 'direction', industry, maxCards = 2 } = {}) {
+  const b = normalize(brief);
+  const ids = new Set();
+  const add = id => ids.add(id);
+  const research = stage === 'research' || RESEARCH.test(b);
+  const review = stage === 'review';
+  const place = PLACE.test(b) || ['place', 'hospitality', 'retail'].includes(industry);
+  const ios = IOS.test(b) || industry === 'mobile-ios';
+  const android = ANDROID.test(b) || industry === 'mobile-android';
+  const both = !ios && !android && (industry === 'mobile' || (MOBILE.test(b) && !WEB.test(b)));
+  if (MODERN_REFS.test(b)) add('14');
+  if (research) add('13');
+  if (/\b(master synthesis|master lessons|distillation)\b/.test(b)) add('09');
+  if (/\b(critique|design review)\b/.test(b)) add('08');
+  if (review) {
+    if (/\b(walkthrough|presentation|scenarios|brand system)\b/.test(b)) add('08');
+    add('05');
+    add('06');
+  }
+  if (GUIDE.test(b) && !review) {
+    if (stage === 'direction' && classifyBrief(b).scope === 'heavy') add('13');
+    if (/\binteractive\b/.test(b)) add('02');
+    add('11');
+  }
+  if (ios || both) add('03');
+  if (android || both) add('04');
+  if (place && stage === 'direction' && classifyBrief(b).scope === 'heavy') add('13');
+  if (/\b(brand system|walkthrough|scenarios|lockup|guidelines|brand sheet)\b/.test(b)) add('08');
+  if (BRAND.test(b) || industry === 'brand') add('12');
+  if (SPATIAL.test(b) || industry === '3d-web') add('01');
+  if (/\b(fonts?|typefaces?|typography|serif|sans|pairing|type scale|kerning|headline)\b/.test(b)) add('11');
+  if (/\b(buttons?|micro-?interactions?|motion|animation|spring|hover|transition|modal|popover|drawer|loading|spinner)\b/.test(b)) add('02');
+  if (/\b(awwwards|award|editorial|portfolio|agency|outside[ -]the[ -]box|art direction|hero|landing page|showcase|creative)\b/.test(b)) add('07');
+  if (/\b(ux|usability|checkout|booking|form|onboarding|signup|flow|navigation|accessibility|wcag|keyboard|plumber|contractor|field service|tabbar)\b/.test(b)) add('06');
+  if (SURFACE.test(b) || /\b(contrast|spacing|layout|redesign|dark mode|light mode)\b/.test(b)) add('05');
+  if (stage === 'direction' && classifyBrief(b).scope === 'heavy') add('13');
+  add('05');
+  add('06');
+  return [...ids].slice(0, Math.max(0, maxCards));
+}
+
+// Canonicalize complete words, never substrings (e.g. "bar" in "sidebar").
+const aliases = new Map();
+for (const group of [
+  'font fonts typeface typefaces typography', 'logo logos wordmark monogram',
+  'color colors colour colours palette', 'image images photo photos photography imagery',
+  'motion animation animations animate', 'button buttons cta', 'mobile phone smartphone',
+  'android kotlin compose', 'ios iphone ipad swiftui', 'accessibility accessible a11y wcag',
+  'checkout payment payments', 'booking reservation reservations', 'dashboard dashboards',
+  'layout layouts', 'contrast legibility readability', 'spacing whitespace padding',
+  'critique audit review', 'feedback usability ux', 'branding identity rebrand',
+  'spatial webgl 3d shaders shader', 'navigation navbar tabbar', 'research competitors competitor',
+]) {
+  const words = group.split(' ');
+  for (const word of words) aliases.set(word, words[0]);
+}
+
+function tokens(text) {
+  return (normalize(text).match(/[a-z0-9]{2,}/g) || [])
+    .filter(w => !STOPWORDS.has(w) && (w.length >= 3 || w === '3d' || w === 'ux'))
+    .map(w => aliases.get(w) || w);
+}
+
+function rankLessons(videos, {
+  brief = '', stage = 'direction', industry = '', topics = [],
+  limit = 15, maxPerVideo = 2, maxPerTopic = 4,
+} = {}) {
+  const b = normalize(brief);
+  const resolved = industry || inferIndustry(brief);
+  const explicit = new Set(String(topics).toLowerCase().split(',').map(t => t.trim()).filter(Boolean));
+  const stageTopics = STAGE_TOPICS[stage] || STAGE_TOPICS.direction;
+  const domain = INDUSTRY_TOPICS[resolved] || [];
+  const query = new Set(tokens(brief));
+  const guide = resolved === 'editorial' && GUIDE.test(brief);
+  const interactive = guide && query.has('interactive');
+  if (guide) {
+    for (const word of tokens('chart data labels reading imagery')) query.add(word);
+    if (interactive) for (const word of tokens('controls keyboard date picker')) query.add(word);
+  }
+  const nonCommercial = ['editorial', 'science', 'unfamiliar'].includes(resolved) || guide;
+  const excludeCommerce = nonCommercial && !COMMERCE_BRIEF.test(b);
+  const excludeStorefront = PURE_SOFTWARE.has(resolved) && !PLACE_BRIEF.test(b);
+
+  const docs = [];
+  const df = new Map();
+  let total = 0;
+  for (const v of videos) {
+    if (v.basis === 'excluded' || !(v.verified?.frames ?? v.frames) || v.verified?.keep?.length === 0) continue;
+    for (const [i, l] of (v.lessons || []).entries()) {
+      const lessonBlob = [v.title, l.when, l.do, l.check].join(' ');
+      if (excludeCommerce && !explicit.has(l.topic) && COMMERCE_LESSON.test(lessonBlob)) continue;
+      if (excludeStorefront && !explicit.has(l.topic) && STOREFRONT_LESSON.test(lessonBlob)) continue;
+      const terms = tokens(lessonBlob);
+      const tf = new Map();
+      for (const t of terms) if (query.has(t)) tf.set(t, (tf.get(t) || 0) + 1);
+      for (const t of tf.keys()) df.set(t, (df.get(t) || 0) + 1);
+      docs.push({ v, i, l, tf, length: terms.length });
+      total += terms.length;
+    }
+  }
+  // Unknown words alone cannot turn the default/unfamiliar domain into relevant evidence.
+  const unfamiliarContextual = resolved === 'unfamiliar' && query.size >= 3;
+  const contextual = Boolean(industry) || (resolved !== 'saas' && resolved !== 'unfamiliar') || unfamiliarContextual || SURFACE.test(b) || !query.size;
+  const avg = total / docs.length || 1;
+  const candidates = [];
+  for (const { v, i, l, tf, length } of docs) {
+    let bm25 = 0;
+    for (const [t, freq] of tf) {
+      const idf = Math.log(1 + (docs.length - df.get(t) + 0.5) / (df.get(t) + 0.5));
+      bm25 += idf * freq * 2.2 / (freq + 1.2 * (0.25 + 0.75 * length / avg));
+    }
+    const reasons = [];
+    const requested = explicit.has(l.topic);
+    const relevant = stageTopics.includes(l.topic) && domain.includes(l.topic);
+    if (bm25 < 0.5 && !requested && !(contextual && relevant)) continue;
+    let score = bm25;
+    if (requested) { score += 5; reasons.push('explicit:' + l.topic); }
+    if (stageTopics.includes(l.topic)) { score += 2; reasons.push('stage:' + stage); }
+    if (domain.includes(l.topic)) { score += 2; reasons.push('industry:' + resolved); }
+    if (bm25) reasons.push('bm25:' + bm25.toFixed(2));
+    score += v.basis === 'both' ? 1 : v.basis === 'visual' ? 0.5 : 0;
+    candidates.push({
+      lessonId: v.id + '#' + (i + 1), videoId: v.id, title: v.title, collection: v.collection,
+      channel: v.source?.channel || v.channel || '',
+      url: v.source?.url || v.url || 'https://www.youtube.com/watch?v=' + v.id,
+      basis: v.basis, topic: l.topic, at: l.at, when: l.when, do: l.do, check: l.check,
+      score: Number(score.toFixed(2)), reasons,
+    });
+  }
+
+  candidates.sort((a, b) => b.score - a.score || a.lessonId.localeCompare(b.lessonId));
+  const lessons = [];
+  const available = c => lessons.length < limit && !lessons.includes(c)
+    && lessons.filter(l => l.videoId === c.videoId).length < maxPerVideo
+    && lessons.filter(l => l.topic === c.topic).length < maxPerTopic;
+  // Keep explicit topics and platform guidance visible even on very short briefs.
+  const platform = domain.filter(t => t === 'ios' || t === 'android');
+  for (const topic of new Set([...explicit, ...platform])) {
+    const hit = candidates.find(c => c.topic === topic && available(c));
+    if (hit) lessons.push(hit);
+  }
+  for (const c of candidates) {
+    if (lessons.length >= limit) break;
+    if (available(c)) lessons.push(c);
+  }
+  return { stage, industry: resolved, brief, count: lessons.length, lessons };
+}
+
+module.exports = { inferIndustry, assessBriefClarity, classifyBrief, routeCardIds, rankLessons };

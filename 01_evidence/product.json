@@ -1,0 +1,989 @@
+[
+  {
+    "id": "n6z0lQVAGhA",
+    "title": "Raphael Schaad on designing a startup through acquisition",
+    "basis": "excluded",
+    "reason": "The transcript loops and mistranslates speech. All sampled frames show an interview with no demonstrable product workflow.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Skip confirmed. Caption repetition is 0.819, and all 24 frames show only the guest or host talking, with no product or slide to inspect."
+    }
+  },
+  {
+    "id": "wPT6AkhedLM",
+    "title": "How product design works at Raycast",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "frames",
+        "when": "A reader must verify an automatically organized meeting brief.",
+        "do": "Show the raw notes alongside the structured brief with matching meeting titles. Separate requirements from next steps with bold headings.",
+        "check": "Locate a requirement in both views without leaving the comparison."
+      },
+      {
+        "topic": "copy",
+        "at": "frames",
+        "when": "Condensing interview notes risks losing buyer commitments.",
+        "do": "Keep exact amounts, units, dates and attributed buyer wording in compact bullets.",
+        "check": "Compare every quantity and commitment against the notes or transcript and flag any unsupported detail."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "Speech is corrupt (0.817), so judged on one frame only: raw notes beside an AI-enhanced brief under the same meeting title, with headcount, a price per employee and quoted buyer wording in bullets. Caveats: the frame appears to be a note-taking product insert, not Raycast's own work. In lesson 1 the requirements and next-steps headings are pale, not bold; the side-by-side comparison is what is supported."
+    }
+  },
+  {
+    "id": "SDI8ubVZi7w",
+    "title": "Marcin Wichary in defense of an old pixel",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "typography",
+        "at": "frames",
+        "when": "A tiny bitmap label loses character or legibility.",
+        "do": "Draw alternate stems and counters within the same pixel grid. Change one pixel at a time and compare repeated glyphs.",
+        "check": "View the specimens at native size. The M retains its inner angles and adjacent I strokes stay separate."
+      },
+      {
+        "topic": "typography",
+        "at": "frames",
+        "when": "Even spacing leaves gaps around angled or overhanging letters.",
+        "do": "Compare grid spacing with optical adjustments for pairs such as VA and To.",
+        "check": "Read both settings in a word at final size and check for collisions and unusually wide gaps."
+      },
+      {
+        "topic": "accessibility",
+        "at": "frames",
+        "when": "A typeface moves between light and dark displays or different resolutions.",
+        "do": "Render the same specimen at each resolution and polarity, then tune perceived weight and contrast.",
+        "check": "Compare the thinnest strokes and smallest interior spaces on each target display."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Speech is corrupt (0.711), so judged on frames: paired pixel alphabets with altered letterforms, M variants on a grid, repeated upright strokes, two spacings of VA/To/Fe, and the same specimen sentence in light, dark, LCD and coarse pixel renderings."
+    }
+  },
+  {
+    "id": "GgP9LEAY1PA",
+    "title": "Joel Lewenstein on pursuing ambitious design ideas",
+    "basis": "excluded",
+    "reason": "Repeated mistranscriptions obscure the discussion. The sampled frames show no interface, slides or prototype to inspect.",
+    "lessons": [],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 0,
+      "heldCount": 0,
+      "note": "Skip confirmed. Caption repetition is 0.824, and every frame is a talking head with no interface, slide or prototype."
+    }
+  },
+  {
+    "id": "sbQCYmnNHVY",
+    "title": "Dustin Senos on designing Dia",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "frames",
+        "when": "A small release card announces one new capability.",
+        "do": "Flank a single illuminated icon with a version label and a short action. Keep the grid faint so it frames the mark.",
+        "check": "At thumbnail size the mark leads and both the version and action remain readable."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 1,
+      "heldCount": 0,
+      "note": "Speech is corrupt (0.784), so judged on one frame: a glowing sparkle icon centred between a version number and a short AI call to action over a faint grid. Caveat: it appears to be an inserted product card, not Dia work, so it should not be credited to the guest."
+    }
+  },
+  {
+    "id": "yI9QVwkk2Go",
+    "title": "Config 2023 product launch keynote",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "color",
+        "at": "14:30",
+        "when": "A design needs several themes or density settings.",
+        "do": "Group semantic variables into collections and switch values by mode.",
+        "check": "Change modes on a populated screen and inspect controls for colors or spacing that failed to update."
+      },
+      {
+        "topic": "interaction",
+        "at": "19:25",
+        "when": "A shopping prototype must handle arbitrary combinations of items.",
+        "do": "Bind quantity controls and subtotal to shared basket state with conditions at the lower limit.",
+        "check": "Add two different products and remove one. Check counts, subtotal and behavior at zero."
+      },
+      {
+        "topic": "handoff",
+        "at": "36:00",
+        "when": "The implementation team needs to reproduce a component across widths.",
+        "do": "Expose padding, margin and border separately in a box diagram and show the named variables in the inspector.",
+        "check": "Compare the rendered box against the diagram and trace each spacing value to its variable."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Speech is corrupt (0.683), so judged on frames: a variables table and differently themed baskets, basket rows with quantity steppers and a subtotal, and an inspector box diagram beside code and variable values. Hold 3: no sampled frame shows a previous and current version compared; the adjacent screens are different designs, and only corrupt captions point to the feature. The minute marks on 1, 2 and 4 fit the frame order but cannot be confirmed from speech, so 'frames' would be safer."
+    }
+  },
+  {
+    "id": "DY5Z-uZ6ZMc",
+    "title": "Katie Dill reviews startup websites",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "imagery",
+        "at": "frames",
+        "when": "An embedded product video occupies the first screen.",
+        "do": "Select a poster frame that shows a meaningful dashboard state at the embedded size.",
+        "check": "Leave playback off and ask what the product does. Key information must clear the play button."
+      },
+      {
+        "topic": "accessibility",
+        "at": "frames",
+        "when": "Bright reflections pass behind a white headline in a 3D hero.",
+        "do": "Move text to a quiet region or adjust the backdrop across the entire text area.",
+        "check": "Pause at the brightest reflection and verify letter contrast at each responsive crop."
+      },
+      {
+        "topic": "branding",
+        "at": "frames",
+        "when": "A technical buyer may read a playful visual style as careless.",
+        "do": "Name the intended brand qualities and compare typography, imagery and accent treatments against them.",
+        "check": "Show alternatives without describing the intent. Compare buyer impressions with the original qualities."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Speech is corrupt (0.729), so judged on frames: a dashboard video with a play button and an on-screen tip about useful thumbnails, a white headline crossing bright 3D reflections, and an on-screen tip to write down desired adjectives plus a founder question about looking unserious to business buyers."
+    }
+  },
+  {
+    "id": "uIYujpFmvo8",
+    "title": "Garry Tan critiques AI startup websites",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "frames",
+        "when": "Visitors cannot tell how a visual workflow turns input into results.",
+        "do": "Offer a small live example with a selectable input, visible processing steps and a structured output.",
+        "check": "Run a second example before signup and trace how the new input changes the result."
+      },
+      {
+        "topic": "imagery",
+        "at": "frames",
+        "when": "The service generates many kinds of creative assets.",
+        "do": "Organize real output samples by use, such as characters, props and environments. Quiet the surrounding borders.",
+        "check": "Ask a visitor to locate a specific asset type and compare two examples at the displayed size."
+      },
+      {
+        "topic": "copy",
+        "at": "frames",
+        "when": "An enterprise product makes a quantified performance claim.",
+        "do": "Pair the claim with the relevant interface state and a verifiable customer example. Explain unfamiliar mechanisms with a familiar analogy.",
+        "check": "Follow the evidence to its source and confirm the figure, scope and attribution before publishing."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Speech is corrupt (0.775), so judged on frames: a live example with chosen input and typed outputs, game assets grouped as characters, props, clothes and environments, and a savings percentage next to a mechanism diagram and a group-buying analogy. The evidence check in lesson 3 is a practical extension."
+    }
+  },
+  {
+    "id": "uEeFsW9343g",
+    "title": "Linear founder Karri Saarinen on brand design",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "frames",
+        "when": "An email form and a full issue table crowd the opening message.",
+        "do": "Try a clear heading, compact supporting line, one action and a partial view of the product window.",
+        "check": "Compare both versions at the same size. Readers should find the action and still recognize the product."
+      },
+      {
+        "topic": "typography",
+        "at": "frames",
+        "when": "A headline contains colored words, italics or underlines.",
+        "do": "Keep emphasis only where it changes the reading. Maintain contrast across the whole highlighted word.",
+        "check": "Read the line in grayscale and at narrow widths. No emphasized word should fade or suggest an unintended link."
+      },
+      {
+        "topic": "branding",
+        "at": "frames",
+        "when": "A new homepage could belong to any competitor.",
+        "do": "Choose a focal object specific to the business, such as a signed sports contract or the actual bottle. Carry its visual language through later sections.",
+        "check": "Remove brand names from competing pages and ask which object identifies the offer and what makes it distinct."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Speech is corrupt (0.804), so judged on frames: an older Linear page with email form and issue table versus a simpler heading and single button, a dark purple underlined headline word that fades into black with an on-screen tip about intentional emphasis, and milk-bottle and signed-contract visuals with a tip about differentiation."
+    }
+  },
+  {
+    "id": "Dkfijg7s76o",
+    "title": "Brian Chesky on leading a design-led company",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "24:19",
+        "when": "A feature spans screens, policies and offline service.",
+        "do": "Storyboard the whole journey on one wall. Mark each handoff and fix existing breaks before adding a step.",
+        "check": "Trace a booking through arrival and a change of plans. Each promise has a screen or person responsible for keeping it."
+      },
+      {
+        "topic": "testing",
+        "at": "10:10",
+        "when": "The team wants an experiment to settle a design dispute.",
+        "do": "Write why the change should alter a specific behavior. Admit only variants the team would willingly ship.",
+        "check": "Before seeing results, reviewers can name the expected change and what would disprove their reasoning."
+      },
+      {
+        "topic": "interaction",
+        "at": "21:26",
+        "when": "A standard profile leaves guests unsure who will host them.",
+        "do": "Prototype a travel document that opens to a real portrait and host details. Test the metaphor before adding a shared component.",
+        "check": "A guest can find the host, inspect their details and close the document without losing the listing."
+      },
+      {
+        "topic": "copy",
+        "at": "19:58",
+        "when": "The value of a new feature takes a long walkthrough to explain.",
+        "do": "Draft the launch story alongside the first flow and use the promised outcome to decide what appears first.",
+        "check": "A newcomer can describe the benefit from the opening screen and demonstrate it in the flow."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Captions confirm a wall storyboard of screens, policies and operations with core fixes first, experiments only with a hypothesis and work the team is proud of, a host passport that opens and closes and was designed before entering the system, and marketing shaping the story at the start. Frames show only the stage interview."
+    }
+  },
+  {
+    "id": "bFHdNb74YDo",
+    "title": "Airbnb 2026 Summer Release",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "7:15",
+        "when": "A traveler adds a rental to an existing trip.",
+        "do": "Carry the dates and location into the rental flow. Show the actual vehicle when the inventory supports that promise.",
+        "check": "Check the selected car and dates against the confirmation. The guest never retypes known trip details."
+      },
+      {
+        "topic": "research",
+        "at": "23:43",
+        "when": "A guest asks whether a property suits a specific activity.",
+        "do": "Match the answer to evidence. Show a listing photo for an amenity, a map for proximity or an attributed review for lived experience.",
+        "check": "Open each supporting item and verify it concerns this property and answers the question."
+      },
+      {
+        "topic": "layout",
+        "at": "28:37",
+        "when": "Guests switch between listings to compare a particular space.",
+        "do": "Keep one favorite pinned and line up matching spaces across alternatives.",
+        "check": "Switch from kitchens to yards. The reference home stays put and missing images leave an explicit gap."
+      },
+      {
+        "topic": "interaction",
+        "at": "19:26",
+        "when": "An address can supply most of a new listing.",
+        "do": "Use it to draft local details and title choices, then show the host an editable review before publishing.",
+        "check": "Correct one proposed amenity and confirm only the approved version appears in the listing."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Captions confirm trip dates and location carried into car rental with the exact car shown (at about 8:26 to 8:56, same segment), home questions answered with reviews, photos or a map, a pinned favourite compared by kitchen or yard, and an address-generated listing the host reviews. Frames show the home question sheet and listing review screens."
+    }
+  },
+  {
+    "id": "Dpy-yyYXhgU",
+    "title": "Katie Dill on the new era of design at Stripe",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "3:12",
+        "when": "A product grid repeats a full feature list in every cell.",
+        "do": "Give each entry a distinctive product preview. Open supporting details in a focused overlay.",
+        "check": "Scan only the images and headings, pick the right product and return from details to the same place."
+      },
+      {
+        "topic": "copy",
+        "at": "4:45",
+        "when": "A short headline could describe several unrelated businesses.",
+        "do": "Spend enough words to state the service, intended customer and outcome in one plain sentence.",
+        "check": "Hide the logo and ask a new reader who would use the service and why."
+      },
+      {
+        "topic": "imagery",
+        "at": "12:03",
+        "when": "A generated campaign image looks convincing at thumbnail size.",
+        "do": "Inspect lighting, contact shadows and geometry at delivery size. Retouch or rebuild inconsistent regions.",
+        "check": "Trace the light source across the scene and check every object meets the surface beneath it."
+      },
+      {
+        "topic": "interaction",
+        "at": "33:07",
+        "when": "A repeated transfer takes a series of forms and drawers.",
+        "do": "Prototype moving value directly between visible balances. Keep familiar controls for routine inputs.",
+        "check": "Run the same transfer in both versions and ask users to predict each resulting balance before confirmation."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Captions confirm a sparse visual product grid with overlay detail, plain wording about what the product does and for whom, critique of lighting and shadows in AI images, and moving money between balances instead of basic forms. Frames show the grid, headline and generated scenes. In lesson 2 the speaker also wants brevity, so 'enough words' should not be read as longer is better."
+    }
+  },
+  {
+    "id": "WxNGjChnRhE",
+    "title": "Evil Rabbit on designing Vercel",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "9:50",
+        "when": "A dashboard sidebar mostly contains filters.",
+        "do": "Try a horizontal route list and compact filters to recover space for the work.",
+        "check": "Count steps from entry to a filtered result and compare usable content width in both layouts."
+      },
+      {
+        "topic": "color",
+        "at": "20:30",
+        "when": "The chrome of a technical tool competes with the work.",
+        "do": "Start with neutral surfaces and strong type contrast. Reserve accent colors for changes the operator needs to see.",
+        "check": "Place a failure beside normal output and check that its label and emphasis stand out immediately."
+      },
+      {
+        "topic": "branding",
+        "at": "19:45",
+        "when": "A team wants to remove its name from a launch graphic.",
+        "do": "Repeat the same geometry and type across products and campaigns before relying on the symbol alone.",
+        "check": "Hide the wordmark and test recognition with the intended audience. Keep the name if recognition fails."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Captions confirm replacing a sidebar with horizontal navigation and filter drop-downs, a neutral product that stays out of the way, and repeated geometry before using the triangle alone. The accent-colour rule in lesson 2 is a practical extension. Hold 4: 30:06 covers a general move from static assets to tools; the portrait generator with contrast and grayscale treatment is at about 32:33 to 32:51, and shared cropping is not stated. Correct and re-time before use. Frames are talking heads."
+    }
+  },
+  {
+    "id": "dsZqOPVQTNg",
+    "title": "Ryo Lu on designing Cursor",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "6:24",
+        "when": "Several commands and panels perform versions of the same job.",
+        "do": "Offer one entry point in the user's language and reveal advanced options within the active task.",
+        "check": "A novice starts without mode selection and an expert can change approach without resupplying context."
+      },
+      {
+        "topic": "testing",
+        "at": "33:22",
+        "when": "A response streams while the user can stop or queue work.",
+        "do": "Build a working timing prototype with realistic delays before choosing the final controls.",
+        "check": "Stop halfway, send a follow-up and verify the partial output and queued request remain distinguishable."
+      },
+      {
+        "topic": "interaction",
+        "at": "20:38",
+        "when": "Multiple agents can change the same project.",
+        "do": "Use a task list for progress and link each item to its proposed changes for review.",
+        "check": "Find a blocked item, inspect a completed change and approve it independently of the others."
+      },
+      {
+        "topic": "layout",
+        "at": "35:05",
+        "when": "An editor panel must work with a mouse and a thumb.",
+        "do": "Reuse the content structure while adapting the container and target sizes to each device.",
+        "check": "Complete the same action in a desktop sidebar and on a phone without accidental neighbor taps."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Captions confirm merging five overlapping agent concepts into one, prototyping stop and queue behaviour with real output, a task list or board where agent changes are reviewed and kept or rejected, and different target sizes for touch and mouse. Shared content structure in lesson 4 is an extension. Frames are mostly talking heads and show none of these screens."
+    }
+  },
+  {
+    "id": "loKm4JcT4U4",
+    "title": "Jhey Tompkins on design engineering at Config 2024",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "2:47",
+        "when": "A composer needs room for long replies.",
+        "do": "Let the text field grow with its content within minimum and maximum line bounds.",
+        "check": "Paste several paragraphs, then delete them. The field shrinks back and the send control remains reachable."
+      },
+      {
+        "topic": "motion",
+        "at": "4:52",
+        "when": "A traveling highlight surges at the corners of a rounded control.",
+        "do": "Move the highlight along the border path at a steady rate instead of spinning a mask.",
+        "check": "Sample equal time intervals on straight and curved sections and compare distance traveled."
+      },
+      {
+        "topic": "interaction",
+        "at": "15:03",
+        "when": "A contextual menu can open against a viewport edge.",
+        "do": "Anchor a native popover to its trigger with fallback placements that flip it into view.",
+        "check": "Open from each corner, resize, then press Escape. The menu stays reachable and closes cleanly."
+      },
+      {
+        "topic": "motion",
+        "at": "8:30",
+        "when": "A progressive photo blur stutters during parallax.",
+        "do": "Compare layered masked blurs with a lighter translucent overlay and keep the cheapest treatment that preserves depth.",
+        "check": "Profile sustained movement on the target device and check foreground text stays legible."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Captions confirm content-sized text areas with line limits, steady movement along an offset path instead of a rotating mask that speeds up at corners, anchored popovers with flip fallbacks, and layered blur versus a cheaper alpha overlay. Frames show the border, blur and anchored menu demos."
+    }
+  },
+  {
+    "id": "xpu-c7a9Zws",
+    "title": "Janum Trivedi on what makes software feel great",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "motion",
+        "at": "1:42",
+        "when": "An object can fly to a destination from many starting points.",
+        "do": "Derive its arc from the endpoints, shadow from height and landing compression from impact speed.",
+        "check": "Throw from near and far. Each shadow follows the object and compression begins at contact."
+      },
+      {
+        "topic": "motion",
+        "at": "28:50",
+        "when": "A person can reverse a transition before it settles.",
+        "do": "Retarget a spring from its current position and velocity. Tune short and full-screen travel separately.",
+        "check": "Reverse repeatedly mid-flight and inspect for a frozen frame, snap or sudden reset of speed."
+      },
+      {
+        "topic": "ios",
+        "at": "31:01",
+        "when": "Experienced users type as the keyboard arrives.",
+        "do": "For a custom keyboard, test early taps against the final key positions during entry.",
+        "check": "Type a familiar word before the slide finishes and compare the first letters with typing after it settles."
+      },
+      {
+        "topic": "color",
+        "at": "12:50",
+        "when": "A background borrows its palette from changing artwork.",
+        "do": "Derive hue, brightness and saturation from each image and filter muddy extremes.",
+        "check": "Cycle through dark, yellow-heavy and low-saturation covers. Check background continuity and title contrast."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Captions confirm an arc solved from start and destination with shadow and squash driven by motion values (detail runs to about 4:36), interruptible retargeting that keeps momentum, early iOS key presses matched to final positions, and tuned artwork colour extraction that rejects some yellows. Frames are talking heads only."
+    }
+  },
+  {
+    "id": "0N7NBLvhhHw",
+    "title": "Teo Connor on how Airbnb innovates with design",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "14:52",
+        "when": "Booking details push the final decision below the fold.",
+        "do": "Keep the total and booking action together at the top. Condense repeated explanations while preserving required terms.",
+        "check": "At the smallest supported width, verify the total and booking control are visible together and terms remain accessible."
+      },
+      {
+        "topic": "ux",
+        "at": "26:59",
+        "when": "A feature tour interrupts someone already working.",
+        "do": "Anchor guidance to their current view and adapt the introduction to prior use.",
+        "check": "Start from two different screens. Each hint points to the right control and dismisses back to the same state."
+      },
+      {
+        "topic": "interaction",
+        "at": "27:53",
+        "when": "A dial selects discrete values on a phone.",
+        "do": "Align a tactile tick with each visible detent and tune the gesture on a real device.",
+        "check": "Turn slowly, fling and reverse. Count feedback against value changes, then repeat with haptics disabled."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Captions confirm price and booking control kept at the top with legal copy condensed, a short welcome tour based on the person's current screen, and a tactile monthly dial with haptics. The detent matching in lesson 3 is a practical test. Hold 4: the one phone frame has a category strip and large room photos, but the upper image is a full-width listing cut off by scrolling, not a small preview."
+    }
+  },
+  {
+    "id": "RO9KwjKIrXI",
+    "title": "Henry Modisett on designing an AI product like Perplexity",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "8:04",
+        "when": "A consumer needs a quick answer but the first screen asks for model choices.",
+        "do": "Choose a working default and lead with the question field. Keep branding quiet during active use.",
+        "check": "An unfamiliar visitor can ask a question without learning model names or opening settings."
+      },
+      {
+        "topic": "strategy",
+        "at": "23:59",
+        "when": "The team has more surfaces than it can refine by hand.",
+        "do": "Cover routine screens with shared components and concentrate custom work on the most valuable user journey.",
+        "check": "Name the task improved by each bespoke treatment and run a basic usability pass on less common screens."
+      },
+      {
+        "topic": "handoff",
+        "at": "1:51",
+        "when": "The product identity is unsettled while interactions are being built.",
+        "do": "Wire buttons, grid, color and type to shared values in the working prototype.",
+        "check": "Swap the typeface and palette once and inspect hover states and narrow layouts for local overrides."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Captions confirm strong defaults with little thinking and a brand that recedes in use, a component-library baseline with extra effort on key experiences, and an early React system built so type and colour could be swapped. Hold 2: the idea is real, but 33:48 is a sponsor passage leading into another topic; the interactive price graph and date picker are at about 38:32 to 39:50. Re-time before use. Frames are talking heads."
+    }
+  },
+  {
+    "id": "rpE2rzKO6L0",
+    "title": "Ivan Zhao introduces Notion’s developer platform",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "2:48",
+        "when": "A team repeatedly copies customer information between tools before an agent can work.",
+        "do": "Bring the relevant live records into one shared editable view and expose where each value comes from.",
+        "check": "Update a customer record and check that the person and agent see the same current value."
+      },
+      {
+        "topic": "interaction",
+        "at": "17:23",
+        "when": "A workflow combines judgment with a fixed sequence of updates.",
+        "do": "Group the predictable steps into one validated operation. Ask the agent to handle the ambiguous decision.",
+        "check": "Submit an invalid request and a valid one. The refusal explains the failure and only the valid request changes records."
+      },
+      {
+        "topic": "testing",
+        "at": "12:37",
+        "when": "A team needs to supervise generated automations.",
+        "do": "Show each isolated run with health, timing and an inspectable execution log.",
+        "check": "Trigger a failed run and locate its failing step and last successful action from the run view."
+      },
+      {
+        "topic": "handoff",
+        "at": "31:30",
+        "when": "Work passes between agents and human reviewers.",
+        "do": "Keep the plan, comments, changes and named reviewer beside the shared task as it moves through stages.",
+        "check": "The next reviewer can reconstruct the decision and find the pending change without a separate chat."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Captions confirm synced data in a shared editable canvas, validated tools that bundle fixed steps, worker health with per-run logs, and staged tasks passed to a chosen human reviewer. The plan and comments for lesson 4 are shown slightly earlier, at about 29:34. Frames show synced customers with sync information, tool code and a shared plan."
+    }
+  },
+  {
+    "id": "z7A0R9fwixg",
+    "title": "Loredana Crisan on Figma and the future of AI design",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "15:02",
+        "when": "A draft is close but a gradient or motion speed needs fine adjustment.",
+        "do": "Expose the relevant sliders and color controls beside the preview so the designer can adjust one parameter at a time.",
+        "check": "Change speed and restore it. Geometry, palette and content should remain unchanged."
+      },
+      {
+        "topic": "branding",
+        "at": "16:59",
+        "when": "A family of generated assets drifts in texture or tone.",
+        "do": "Save the brand constraints and textures in a reusable workflow. Leave the subject and composition open to variation.",
+        "check": "Compare outputs for unrelated subjects and identify the shared brand cues without relying on logos."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 2,
+      "note": "Captions confirm prompting a shader or motion effect and then adjusting its parameters directly, and a reusable workflow that keeps brand intent while inputs vary. Hold 3: 22:26 only covers review as a bottleneck and general canvas use; states laid out with screen-specific comments are at about 27:19. Hold 4: 33:24 is about playgrounds and codebases; evals and incorrect design answers are at about 34:35 to 35:27. Re-time both before use. Frames show no matching workflow."
+    }
+  },
+  {
+    "id": "qCliqmX_TQ4",
+    "title": "Jesper Kouthoofd inside teenage engineering",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "19:34",
+        "when": "A specialist tool depends on movements a designer has never practiced.",
+        "do": "Perform the actual task with its physical controls before deciding what belongs within reach.",
+        "check": "Demonstrate the sequence with a practitioner and mark where hands, feet or attention must change position."
+      },
+      {
+        "topic": "layout",
+        "at": "6:11",
+        "when": "Controls guide a person through a sequence of creative operations.",
+        "do": "Arrange them in working order, as the instrument groups sound creation, recording and mixing from left to right.",
+        "check": "Follow a complete session and mark each time the operator has to hunt backward for the next control."
+      },
+      {
+        "topic": "branding",
+        "at": "25:57",
+        "when": "A hardware brand needs a recognizable identity during use.",
+        "do": "Build the signature around a functional material or light pattern and limit competing accents.",
+        "check": "Cover the printed name and check whether users can recognize the device and explain its light signals."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Captions confirm learning an instrument before designing it, OP-1 controls following sound, recording and mixing order (starting on the left, continuing to about 7:35), and transparency plus rear lights serving as phone branding. Frames show devices and stage talk but no clear layout detail."
+    }
+  },
+  {
+    "id": "RynySryqM_0",
+    "title": "Cursor’s head of design reviews startup websites",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "7:42",
+        "when": "A landing page has one chance to orient a visitor.",
+        "do": "Give a newcomer five seconds with the first viewport, then hide it.",
+        "check": "Ask what the product is, who it serves, what shows it works and why it is credible. Revise the first missing answer."
+      },
+      {
+        "topic": "layout",
+        "at": "9:09",
+        "when": "Badges, community links and signup all compete for attention.",
+        "do": "Give each viewport one primary action and demote supporting links. Let visitors see value before requesting payment.",
+        "check": "Scan headings and leading buttons alone and verify that each leads toward the intended action."
+      },
+      {
+        "topic": "imagery",
+        "at": "28:45",
+        "when": "A full application screenshot makes the key result illegible.",
+        "do": "Crop tightly around the specific action or result each feature describes.",
+        "check": "View on a phone and read the relevant label and result without zooming."
+      },
+      {
+        "topic": "interaction",
+        "at": "31:12",
+        "when": "An agent demo stalls behind several animated indicators.",
+        "do": "Show the actual step under way and surface tool progress or a failure as it occurs.",
+        "check": "Try a slow request and a failing one. A visitor can distinguish ongoing work from a stopped run."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Captions confirm the visitor questions about what, who, whether it works and credibility, one main action per scroll and no early payment demand, tight views of specific features instead of distant screenshots, and showing real agent steps. Frames show the cluttered hero and a failed agent run. The five-second limit in lesson 1 is a practical test, not a stated number."
+    }
+  },
+  {
+    "id": "bWffMLkBQLU",
+    "title": "Thiago Costa on cultivating taste as a designer",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "18:40",
+        "when": "The reference board is full of near-identical competitor interfaces.",
+        "do": "Study a physical object, artwork or film for its light, material and color relationships. Translate one observation into the interface.",
+        "check": "Place the original reference beside the design and identify the specific relationship carried over."
+      },
+      {
+        "topic": "spatial",
+        "at": "23:19",
+        "when": "A recessed wallet or etched control feels flat.",
+        "do": "Choose a light direction. Build the lit rim, darker groove, surface sheen and soft cast shadow around it.",
+        "check": "Trace highlights and shadows back to the same source and verify the card reads as tucked into the pocket."
+      },
+      {
+        "topic": "layout",
+        "at": "frames",
+        "when": "A financial chart shares a dark screen with precise tables.",
+        "do": "Keep background texture faint and reserve stronger contrast for the plotted line and tabular values.",
+        "check": "Follow the entire curve at normal scale and read the adjacent figures without mistaking texture for data."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Captions confirm looking to art and film beyond UI, and matching rims and shadows to a light source. Frames show the wallet with its tucked card and a dark yield-curve panel above a table with a faint background. Hold 3: 29:55 is about wallet stitching; optical logo centring is at about 31:18 and icon alignment with lowercase text at about 32:46. Re-time before use."
+    }
+  },
+  {
+    "id": "YcYH5v5BPoY",
+    "title": "Carl Rivera on design and craft at Shopify",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "16:16",
+        "when": "Planning assumptions are shrinking a promising idea.",
+        "do": "Sketch the unconstrained destination and choose a useful piece the team can deliver in two to four weeks.",
+        "check": "Show which part of the longer journey the near-term release tests and what someone can finish with it today."
+      },
+      {
+        "topic": "strategy",
+        "at": "46:29",
+        "when": "Routine settings and a frequently repeated customer journey compete for design time.",
+        "do": "Give settings dependable shared controls and reserve bespoke interaction work for the repeated journey.",
+        "check": "Complete a shipping change without coaching, then identify where the custom treatment improves the frequent task."
+      },
+      {
+        "topic": "critique",
+        "at": "29:08",
+        "when": "A team presents a persuasive story before showing the product.",
+        "do": "Open the working experience with real data and let reviewers try it before hearing the rationale.",
+        "check": "Record where reviewers hesitate or request explanation and reproduce those moments in the artifact."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Captions confirm an unrestricted north star paired with work deliverable now (the two-to-four-week horizon is at about 18:12), building blocks for ordinary areas with exceptional effort on common journeys, and reviewing the real tool or prototype without a presentation or preamble. Frames are talking heads."
+    }
+  },
+  {
+    "id": "WSwjkVMEGMU",
+    "title": "Ed Bayes on designing ahead at OpenAI",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "frames",
+        "when": "Understanding an answer depends on seeing a process change.",
+        "do": "Embed controls in the explanation. Let readers step through a diagram or pause and vary the speed of an orbit.",
+        "check": "Pause the scene, change speed and resume. The same object continues from the paused position."
+      },
+      {
+        "topic": "ux",
+        "at": "7:09",
+        "when": "An assistant gains the ability to act on local or connected data.",
+        "do": "Show the proposed action and scope before a consequential step. Keep inspection and approval available where reliability is uncertain.",
+        "check": "Decline the request in a test environment and verify that no affected resource changes."
+      },
+      {
+        "topic": "testing",
+        "at": "17:50",
+        "when": "Generated interfaces vary too widely for one reference screen.",
+        "do": "Define shared type, color and icon rules. Repeatedly render a stable set of 10 to 20 representative requests and grade real outputs.",
+        "check": "Compare failures by prompt and model version. Retire a design constraint only after checking the same cases without it."
+      },
+      {
+        "topic": "testing",
+        "at": "29:46",
+        "when": "A polished prototype hides how an assistant handles prior context.",
+        "do": "Test the isolated control first, then exercise it in a development copy with realistic history and live response variation.",
+        "check": "Repeat the same task in an empty and a long conversation. Inspect timing, overflow and retained context."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Frames show an interactive backpropagation diagram and an orbit with speed and pause controls. Captions confirm case-by-case approval of actions (at about 8:41, in the same answer that begins at 7:09), design language in a skill tested on 10 to 20 prompts, and local prototypes for small controls versus realistic chat history for AI behaviour."
+    }
+  },
+  {
+    "id": "jEEbjiC4JE0",
+    "title": "Meaghan Choi on designing Claude Code",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "3:24",
+        "when": "Tool calls and answers scroll together in a terminal.",
+        "do": "Establish distinct visual levels for pending work, completed calls and the answer. Check shortcuts against existing commands.",
+        "check": "Replay a long run and locate the active operation and final result using the keyboard."
+      },
+      {
+        "topic": "ux",
+        "at": "43:34",
+        "when": "Generated content shares a workspace with predictable account tasks.",
+        "do": "Give adaptive results a distinct region. Keep navigation, billing and settings stable across requests.",
+        "check": "Generate several different outputs and confirm that account controls retain their locations and behavior."
+      },
+      {
+        "topic": "handoff",
+        "at": "26:17",
+        "when": "A small visual correction is delegated for implementation.",
+        "do": "Attach matching before and after captures to the draft change, including expanded and collapsed states for settings.",
+        "check": "Verify the unwanted shadow is gone or the advanced options remain reachable, then compare surrounding controls for regressions."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "Captions confirm terminal tool status and shortcut conflicts (the answer runs from about 4:26 to 5:37), stable login, billing and settings beside adaptive UI, and before-and-after screenshots on draft changes. Frames show the shadow fix and the collapsed advanced section. Hold 4: 11:08 only covers sharing HTML output; versioning is at about 12:36 and research, goal, variants and the decision-log idea at about 16:20 to 16:41. Re-time before use."
+    }
+  },
+  {
+    "id": "ypzNhwpmOD4",
+    "title": "How Stripe built its new website",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "spatial",
+        "at": "19:45",
+        "when": "A shader competes with the headline once it reaches the page.",
+        "do": "Tune blur, grain, thickness, rotation and color beside the real type and logos. Save candidate settings for comparison.",
+        "check": "Replay each preset across responsive widths and check where the brightest edge crosses the text."
+      },
+      {
+        "topic": "motion",
+        "at": "14:55",
+        "when": "A series of animated metrics feels abrupt at each handoff.",
+        "do": "Tune line count, speed and easing across the sequence so each movement supports the metric it introduces.",
+        "check": "Cycle through all four states, including the return to the first. Look for jumps and unreadable values."
+      },
+      {
+        "topic": "research",
+        "at": "26:28",
+        "when": "Visitors overlook products hidden behind tabs.",
+        "do": "Expose the range in a compact visual overview and let visitors open detail in place.",
+        "check": "Watch a casual visitor scan the page without prompting. Check which offerings they notice before any click."
+      },
+      {
+        "topic": "critique",
+        "at": "39:40",
+        "when": "A release updates one part of a connected customer journey.",
+        "do": "Walk the live journey with design, product and engineering. Include the screens immediately before and after the change.",
+        "check": "Log mismatched terminology, styling and behavior at each boundary and revisit them in the next walkthrough."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Captions confirm wave controls for blur, grain, rotation, thickness and colour, delaying launch to smooth four animation transitions, user research showing people skip tabs, and walking the live product to find drift between areas. Frames show the control panel beside the real headline, the metric animation and the tested list. Exact line-count and easing settings in lesson 2 are practical detail, not stated."
+    }
+  },
+  {
+    "id": "Sv3G3z6WzxU",
+    "title": "Apple WWDC17 essential design principles",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "9:24",
+        "when": "A person can enter a nested screen from several routes.",
+        "do": "Use a visible title, selected navigation and clear exits to show location and nearby destinations.",
+        "check": "Enter through a deep link. Ask where you are, where you can go, what is there, what is nearby and how to leave."
+      },
+      {
+        "topic": "ios",
+        "at": "14:20",
+        "when": "Recording can continue while someone looks away.",
+        "do": "Pair the active shutter state with elapsed time and a recording indicator. Confirm completion when capture stops.",
+        "check": "Start and stop recording with sound muted. Verify the timer and control communicate each change without relying on red alone."
+      },
+      {
+        "topic": "interaction",
+        "at": "32:00",
+        "when": "A familiar control has been assigned an unfamiliar behavior.",
+        "do": "Preserve the expected mapping or change the form so it signals the new behavior. Place controls near what they affect.",
+        "check": "Ask someone to predict what moving each control will do before trying it, then compare predictions with results."
+      },
+      {
+        "topic": "layout",
+        "at": "49:30",
+        "when": "Secondary commands hide common actions in a complex view.",
+        "do": "Keep frequent actions visible and move occasional ones one level deeper. Retain clear cues that more options exist.",
+        "check": "Finish the common task directly, then find an infrequent action without instruction or a lengthy menu search."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "Captions confirm the wayfinding questions, recording shown by dot, timecode and button state, mismatched faucet expectations (proximity follows at about 35:45), and keeping the most useful actions visible with the rest one step away. Frames show the recording screen, faucet comparison and proximity slide."
+    }
+  }
+]

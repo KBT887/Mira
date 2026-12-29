@@ -1,0 +1,877 @@
+[
+  {
+    "id": "dkKS6aKEC6M",
+    "title": "2nd Pillar of Usability Testing: Appropriate Tasks (video 2 of 3)",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "0:30",
+        "when": "A usability session is being planned and nobody has said which part of the product it should judge",
+        "do": "Pick the product area and the decision the session must inform first, then write tasks only for that area. You give up broad coverage to get evidence you can act on.",
+        "check": "Every task names one product area and one design decision that its result could change."
+      },
+      {
+        "topic": "testing",
+        "at": "1:17",
+        "when": "A draft task names the menu, button or login route the participant should use",
+        "do": "Rewrite it as the outcome the person wants, such as getting money to a friend, and remove interface words. Detours then become findings. Save step-by-step directions for a separate test of whether a known flow can be completed.",
+        "check": "Compare the task text with the screen labels: no label or route is given away, and the first click is recorded."
+      },
+      {
+        "topic": "testing",
+        "at": "2:20",
+        "when": "A task is so open that any result could be called a success",
+        "do": "Add the limits a real person would have, such as recipient, budget or time. Cut background story that does not affect the choice.",
+        "check": "Two observers given the same answer independently agree whether it meets the limits. Opening the right page alone does not pass."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "The speaker ties tasks to study goals, substitutes a money transfer goal for a prescribed login path and gives a gift shopper both a recipient and a budget. The on-screen list reinforces brevity."
+    }
+  },
+  {
+    "id": "LKaCtvvhbcg",
+    "title": "Usability Test Facilitation: 6 Mistakes to Avoid",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "0:16",
+        "when": "A participant goes quiet during a task",
+        "do": "Wait and watch before stepping in, because silence may be reading. Step in when they show they have run out of options, and end a distressing task promptly.",
+        "check": "The log separates the pause, what the person did next and the moment of any help. No pause is labelled confusion without other evidence."
+      },
+      {
+        "topic": "research",
+        "at": "2:39",
+        "when": "You want to know why someone hesitated",
+        "do": "Ask what was happening at that moment without offering a cause. A neutral question may get a vaguer answer, but the answer is theirs.",
+        "check": "Read the moderator's questions back: none contains a suspected problem, feeling or interface fault."
+      },
+      {
+        "topic": "testing",
+        "at": "5:15",
+        "when": "A participant asks whether they are doing it right",
+        "do": "Turn the choice back to them and ask what they would do if alone. Confirming would convert the rest of the task into assisted work.",
+        "check": "Results list unaided completion, assisted completion and abandonment separately, with the point of help marked."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "The demonstration separates quiet reading from prolonged frustration, probes hesitation before registration and turns a request for confirmation back to the participant."
+    }
+  },
+  {
+    "id": "ax0_rqC4v44",
+    "title": "How to Avoid Bias in Card Sorting",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "0:32",
+        "when": "An inventory is too large to put every item into a card sort",
+        "do": "Sample it on purpose and compare the sample with the full inventory. Avoid giving one content type many cards while another is squeezed into one, and keep rare but critical items in.",
+        "check": "A coverage table shows each content type's share of the inventory and of the cards, with a reason for every deliberate mismatch."
+      },
+      {
+        "topic": "research",
+        "at": "1:30",
+        "when": "Participants' groups look like a clear answer to how the menu should be organised",
+        "do": "Ask which cards made those groups possible. Swap or add a few plausible items in a pilot, since neighbours can change where an item seems to belong.",
+        "check": "Compare groups from both card sets. Any category that vanishes or moves is marked provisional."
+      },
+      {
+        "topic": "testing",
+        "at": "2:10",
+        "when": "A balanced card sort has produced category names the team wants to ship",
+        "do": "Treat the groups as a proposal and run a finding task in them, because the card set still carries its author's assumptions. Do not use pile size to set priority.",
+        "check": "Fresh participants look for named items in the proposed structure, and wrong first choices are logged by category."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "Adding a carrot and banana splits the produce pile. The speaker discusses sampling in proportion, piloting the sort and testing whether people can find items afterward."
+    }
+  },
+  {
+    "id": "P0WDO76300Q",
+    "title": "Tree Testing to Evaluate Information Architecture Categories",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "1:04",
+        "when": "The menu has more destinations than one test can cover",
+        "do": "Choose destinations by the cost of not finding them and by business priority, not by which labels are easy to test.",
+        "check": "Each test task cites the priority or risk that earned its place, and untested high-risk destinations are listed."
+      },
+      {
+        "topic": "research",
+        "at": "2:21",
+        "when": "Deciding whether card sorting or tree testing comes first",
+        "do": "For a redesign, test the current tree first to find what is broken. For a new structure, collect people's groupings first and then test the resulting tree.",
+        "check": "The plan states whether a structure already exists and the first method matches. Small samples are reported as possible faults, not success rates."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "A licence renewal task uses a bare hierarchy. The speaker prioritizes business goals and reverses the method order when redesigning. Hold 1 because comparing two groups across different interfaces does not establish visibility as the cause of a miss."
+    }
+  },
+  {
+    "id": "Vp77JWjjaiQ",
+    "title": "Navigation Menus - 5 Tips to Make Them Visible",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "0:52",
+        "when": "A phone layout with a small menu icon is stretched to a wide screen",
+        "do": "Re-plan navigation for the space instead of leaving a tiny trigger in a far corner. Show the main destinations when there is room, and keep the compact trigger for narrow screens where its position is familiar.",
+        "check": "At wide and narrow widths, ask someone to find a named destination and record whether they notice the navigation before scrolling or searching."
+      },
+      {
+        "topic": "imagery",
+        "at": "1:23",
+        "when": "Navigation sits over a photograph, texture or crowded header",
+        "do": "Give links a calm strip or move them so they do not read as captions. The image loses some area, while the route through the site stays findable.",
+        "check": "Measure link contrast over the actual crop at each breakpoint and follow keyboard focus across it. Every link stays readable and visibly interactive."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "The desktop sketch shows the tiny menu trigger, followed by advice on position, graphics, whitespace and contrast. Hold 3 because the speaker warns that weaknesses compound but gives no basis to accept a link with any one unchecked weakness such as unreadable contrast."
+    }
+  },
+  {
+    "id": "LMups3Uj8O0",
+    "title": "How Subpages Harm Mobile Product Pages",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "1:24",
+        "when": "A mobile detail opens on its own subpage and people may use the device Back action",
+        "do": "Make system Back and the on-screen return control lead to the same parent item and scroll position. If that cannot be guaranteed, keep the detail on the parent page.",
+        "check": "Open a detail halfway down the page and return by each method. Both restore the same item, position and any entered values."
+      },
+      {
+        "topic": "layout",
+        "at": "1:50",
+        "when": "Secondary information is too long to show fully on a phone page",
+        "do": "Show a useful overview, a clear way to expand it and the start of the next section in the same flow. Use a separate page only for long material that merits its own reading session.",
+        "check": "From the collapsed view a person can state the key fact, open the rest and tell that more page follows without leaving the item."
+      },
+      {
+        "topic": "ux",
+        "at": "0:35",
+        "when": "Users report that information is missing from a mobile page",
+        "do": "Find out whether they never found it or found it and then lost their place. Add or surface content for the first and repair the return path for the second.",
+        "check": "The session record marks found, not found and lost after finding as different results, and the proposed fix matches the one observed."
+      },
+      {
+        "topic": "interaction",
+        "at": "1:11",
+        "when": "A small chevron is the only sign that a summary opens more detail beside larger, tappable content",
+        "do": "Label the action and make the whole summary row its target, giving up a little space so the route competes with nearby photos and topics.",
+        "check": "Ask people to point to where more detail opens before touching. They choose the row, and tapping its edges works."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "The review summary has a small arrow next to more conspicuous photos. The speaker distinguishes missed details from losing the product page on return. The next examples show in-page sections and a shortened description."
+    }
+  },
+  {
+    "id": "LCQ0YMVu46E",
+    "title": "Analyzing Qualitative User Data in a Spreadsheet to Show Themes",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "0:32",
+        "when": "Interview findings live in notes and only the analyst can explain how a theme was reached",
+        "do": "Build a grid with one specific behaviour or question per row and one participant per column. It takes longer than a summary but exposes each judgment to challenge.",
+        "check": "Pick any theme and trace it from its row to the participant and original example without asking the analyst."
+      },
+      {
+        "topic": "research",
+        "at": "2:22",
+        "when": "Findings come from interviews, observation and other sources",
+        "do": "Compare sources as columns to see where independent evidence agrees or conflicts. Merge reposts of one incident so repetition does not pose as agreement.",
+        "check": "Each major finding shows which source types support it, and duplicate accounts share one record."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "The spreadsheet introduced at 0:32 puts questions down the left and participants across the top, then compares sources in a second grid. Hold 2 because sparse cells indicate frequency only. The proposed severity rule and keyboard example have no support in this passage."
+    }
+  },
+  {
+    "id": "dzdsjiCQaHM",
+    "title": "3 tips for designing user research for neurodivergent users",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "1:29",
+        "when": "A survey uses a bare number scale",
+        "do": "Give the points clear verbal meanings and allow an explanation or another response type. Labels help some people but will not suit everyone.",
+        "check": "Pilot participants explain what neighbouring points mean. If their meanings differ, revise the scale before collecting scores."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 1,
+      "heldCount": 2,
+      "note": "The survey image at 1:29 introduces a numbered scale whose meanings vary, with labels and extra comments recommended at 2:24. Hold 1 because 0:34 introduces exclusion generally. Alternative media and processing time appear at 5:01–5:33. Hold 3 because 2:24 covers scales, with specific wording starting at 2:39 and piloting at 3:57."
+    }
+  },
+  {
+    "id": "q_fdcbwHJKQ",
+    "title": "Synthetic Users: AI “Participants”",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "research",
+        "at": "2:38",
+        "when": "There is no participant access yet and a model could simulate interviews",
+        "do": "Use the model to draft possible situations and interview questions only. This speeds preparation but adds no evidence about how common or true anything is.",
+        "check": "Every simulated idea is labelled as a hypothesis, and participant counts and acceptance decisions contain no model output."
+      },
+      {
+        "topic": "critique",
+        "at": "2:12",
+        "when": "Simulated users give tidy, positive accounts of finishing a task",
+        "do": "Look for the unfinished cases, competing demands and lost interest that a neat story can omit. Seek a field account or observation before designing around ideal follow-through.",
+        "check": "The brief lists at least one observed interruption and how the person resumed, or marks that evidence as unknown."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 0,
+      "note": "The side-by-side course examples contrast a model claiming perfect completion with people who lost interest or ran out of time. The speaker permits using simulations to plan real research."
+    }
+  },
+  {
+    "id": "Ibndy9KLOSQ",
+    "title": "Usability Heuristic 4: Consistency and Standards",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "color",
+        "at": "0:32",
+        "when": "The brand accent already marks clickable items and someone wants it on static headings",
+        "do": "Reserve that treatment for actions and give headings emphasis through size, weight or space. The accent appears less often but keeps its meaning.",
+        "check": "On a still screen, ask someone to point to everything clickable. Static text gets no picks and all actions are found."
+      },
+      {
+        "topic": "strategy",
+        "at": "1:50",
+        "when": "A concept replaces a familiar pattern, such as the expected bag location or a standard gesture",
+        "do": "Make the departure prove a user benefit against the conventional version. Put originality in lettering, imagery or story when the pattern itself has no reason to change.",
+        "check": "Run the same task on both versions. Keep the new pattern only if a named benefit is observed without more wrong turns."
+      },
+      {
+        "topic": "critique",
+        "at": "0:17",
+        "when": "Someone calls a screen inconsistent",
+        "do": "Say whether it breaks a rule inside this product or a convention learned elsewhere. Fix internal conflicts at the shared component, and weigh outside conventions against the user benefit of differing.",
+        "check": "Each consistency finding names the conflicting example and whether it is internal or external."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "The speaker distinguishes product conventions from learned conventions elsewhere. Orange action styling on a heading breaks the former, while an unfamiliar interaction adds learning effort. The shop page illustrates the latter."
+    }
+  },
+  {
+    "id": "cTtc90jCULU",
+    "title": "Usability Heuristic 1: Visibility of System Status",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "0:15",
+        "when": "A user action starts work that takes time or may not succeed",
+        "do": "Answer two questions separately: was the request received, and how far has it got? An instant pressed state must not be worded as confirmation that the job is done.",
+        "check": "Slow the connection and act once. Acceptance, pending and final result are distinguishable, and a second tap creates no duplicate."
+      },
+      {
+        "topic": "ux",
+        "at": "1:32",
+        "when": "The system knows many internal events and could report all of them",
+        "do": "Show only status that changes what the person believes or can do, and leave technical activity to logs. Less detail is calmer, provided failures still surface.",
+        "check": "For each message, name the decision it supports. Remove any with none, then interrupt a request and confirm the failure is visible."
+      },
+      {
+        "topic": "interaction",
+        "at": "0:46",
+        "when": "The same feedback style is used for lasting conditions and for responses to one tap",
+        "do": "Keep an ongoing condition visible while it remains true, and place momentary feedback beside the action that caused it.",
+        "check": "Look away for ten seconds after each event. Current conditions can still be read, while expired tap feedback has not become a false status."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "The elevator diagram shows a lit call button and separate floor dial. The speaker distinguishes persistent signals from action feedback and limits updates to useful information or reassurance."
+    }
+  },
+  {
+    "id": "0TAt9Pln51g",
+    "title": "Usability Heuristic 2: Match Between the System and the Real World",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "copy",
+        "at": "0:31",
+        "when": "A navigation label is clever, internal or could mean two kinds of thing",
+        "do": "Use words that predict the destination, even if they are plainer. Matching link styling cannot rescue a label that sounds like an event when it opens a directory.",
+        "check": "Show the labels without the page and ask what each will open. Rename any whose predicted destination does not match."
+      },
+      {
+        "topic": "interaction",
+        "at": "2:04",
+        "when": "A concept borrows a real object, such as a book or a tape measure",
+        "do": "Borrow the behaviour that helps the task, as with highlighting or turning pages in a digital book. Drop object decoration that performs no useful job.",
+        "check": "Name what the metaphor lets people do or read. Remove it as a mock-up: if no task gets harder, judge it as decoration only."
+      },
+      {
+        "topic": "research",
+        "at": "2:37",
+        "when": "The team is guessing how a trade or audience names and groups its work",
+        "do": "Watch the work and arrange information around what is used together, rather than mirroring the company's departments or database.",
+        "check": "Each main grouping or term links to an observation or user account. Unsupported ones are marked as guesses to test."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "The paired intranet labels make an event sound like an employee lookup. The book example links gestures to highlighting, page turns and bookmarks. The closing recommendation is to observe users and test prototypes."
+    }
+  },
+  {
+    "id": "MXuk-fdbr0A",
+    "title": "Usability Heuristic 3: User Control & Freedom",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "0:17",
+        "when": "Someone can enter a form or change flow by accident",
+        "do": "Provide a clear exit near the main action and leave the original state untouched until commitment. If a draft is kept, say so.",
+        "check": "Change a value, then leave by Cancel, Back and close. The original remains intact and no partial change is submitted."
+      },
+      {
+        "topic": "ux",
+        "at": "1:25",
+        "when": "Undo relies on a hidden gesture such as shaking the device",
+        "do": "Offer a visible undo near the result and keep the gesture only as an extra. It takes some space but does not depend on prior knowledge.",
+        "check": "After a mistaken action, a first-time user can find and use undo without being told a gesture."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "The form pairs cancellation and submission. The toy illustration accompanies an easily missed shake gesture. Hold 3 because the photo filter supports reversible exploration but the passage gives no guidance about recipient checks for irreversible actions."
+    }
+  },
+  {
+    "id": "6glQPp6q4Jc",
+    "title": "Usability Heuristic 6: Recognition vs. Recall in User Interfaces",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "ux",
+        "at": "0:16",
+        "when": "A step asks for a choice that depends on facts shown on an earlier screen",
+        "do": "Carry the needed facts beside the choice, such as service, price and duration next to times. Repeating a little information is better than asking memory to hold it.",
+        "check": "Interrupt someone before the step, then return them directly to it. They can choose and explain the choice without going back."
+      },
+      {
+        "topic": "interaction",
+        "at": "1:19",
+        "when": "A rarely used command is available only through a shortcut or remembered name",
+        "do": "Put it in a labelled menu where it can be recognised. Add a shortcut for frequent use without removing the visible route.",
+        "check": "Ask someone who has not used the command recently to find it from its purpose alone. They reach it without typing its exact name."
+      },
+      {
+        "topic": "copy",
+        "at": "1:08",
+        "when": "A prompt gives too little context for the person to retrieve the right answer",
+        "do": "Add the cues that narrow the choice, such as recent items or a relevant example, and leave out cues that merely lengthen it.",
+        "check": "Compare the bare and cued prompts. The cued one produces fewer wrong or blank answers without steering everyone to the example."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "The diagram compares a capital-city question with and without the city supplied. The menu example shows how to find an infrequent formatting command without recalling its name."
+    }
+  },
+  {
+    "id": "LoTdRTBB8BQ",
+    "title": "Usability Heuristic 7: Flexibility and Efficiency of Use",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "0:15",
+        "when": "Beginners and frequent users need the same action",
+        "do": "Keep one visible route and add faster inputs that call the same action. More routes mean more states to maintain, so add them only for repeated work.",
+        "check": "Complete the action by every route from the same starting state. The saved result, feedback and undo behaviour match."
+      },
+      {
+        "topic": "ux",
+        "at": "1:17",
+        "when": "Onboarding is about to teach every shortcut",
+        "do": "Let people finish the basic task first and reveal an accelerator beside an action they repeat. Early users may discover it later, but they are not made to memorise it.",
+        "check": "A new user finishes with no shortcut lesson, and a repeat user can find the shortcut from the action itself."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "The copy example covers menus and keyboard routes. The speaker advises limiting first-session instruction. Hold 3 because a photo like by double tap illustrates a shortcut and says nothing about authorizing purchases, sending or deletion."
+    }
+  },
+  {
+    "id": "cCun-ReLTFI",
+    "title": "Usability Heuristic 9: Help Users Recognize, Diagnose and Recover from Errors",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "interaction",
+        "at": "0:31",
+        "when": "A form submission contains some invalid fields",
+        "do": "Mark each faulty field with its cause and remedy, and keep every valid entry. A summary can help on a long form but should not replace the local message.",
+        "check": "Submit a mix of valid and invalid values. Each fault is identified beside its field and no valid value is lost."
+      },
+      {
+        "topic": "ux",
+        "at": "1:26",
+        "when": "A search or booking view returns nothing",
+        "do": "Place usable recovery there, such as filters, the next available time or a notification choice. Do not quietly alter a condition the user set to make a result appear.",
+        "check": "Start from an empty result and reach a useful selection without restarting. Any changed condition is stated and chosen by the user."
+      },
+      {
+        "topic": "copy",
+        "at": "0:52",
+        "when": "A page or action fails and the draft message only says that something went wrong",
+        "do": "State what failed in ordinary words and offer the next workable step. Keep technical codes secondary for support use.",
+        "check": "Someone seeing only the message can say what happened and what to do next."
+      },
+      {
+        "topic": "interaction",
+        "at": "1:35",
+        "when": "A mistaken action can be safely reversed",
+        "do": "Offer undo next to its result instead of adding a warning before every use. This keeps routine work quick, but only suits actions the system can fully restore.",
+        "check": "Trigger the mistake and undo it. Content, order and related records return to their earlier state."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "The checkout marks individual missing fields and leaves a completed one visible. The missing-page example offers a return action, the flight screen offers removable filters and the speaker describes undo after sending mail."
+    }
+  },
+  {
+    "id": "RtzeOzZxUmk",
+    "title": "Balance in UX Design: Symmetry, Asymmetry, and Radial Balance",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "layout",
+        "at": "1:54",
+        "when": "A page asks people to compare options that deserve equal consideration",
+        "do": "Organise them around a shared axis with comparable weight. Small ornaments may be uneven, but do not let them make one option look chosen unless that is intended and stated.",
+        "check": "Blur the page. No option dominates by accident, and the same facts align across options."
+      },
+      {
+        "topic": "layout",
+        "at": "2:42",
+        "when": "One story or urgent item matters more than its neighbours",
+        "do": "Use asymmetry: let one large element offset a denser group of smaller ones. Equal tiles look orderly but hide the difference in priority.",
+        "check": "In a blurred screenshot, ask for the strongest shape. It is the item ranked first in the brief."
+      },
+      {
+        "topic": "layout",
+        "at": "3:54",
+        "when": "A circular or radial composition is proposed",
+        "do": "Use it only when a real central value organises the surrounding details, such as current temperature with related weather. Otherwise choose a layout that reads in order.",
+        "check": "Name the centre's meaning and its relation to every surrounding item. If either cannot be named, reject the radial layout."
+      },
+      {
+        "topic": "critique",
+        "at": "4:10",
+        "when": "The team is reviewing detail before agreeing whether the composition works",
+        "do": "Step back or blur the design and judge weight before reading. Repair the hierarchy first, since polish will not fix the wrong focal point.",
+        "check": "Reviewers record the first shape they notice before discussing it, and their answers are compared with the intended priority."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "The insurance grid balances around a vertical line despite uneven ribbon art. A lead image balances several smaller stories and dense type. A watch puts temperature at its centre. The speaker recommends stepping back to judge the whole."
+    }
+  },
+  {
+    "id": "NG7MINxqVE0",
+    "title": "The Aesthetic Usability Effect and Prioritizing Appearance vs. Functionality",
+    "basis": "limited",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "0:15",
+        "when": "Reviewers say an attractive design is easy to use",
+        "do": "Observe important tasks before asking for a preference or ease rating. Report performance and opinion separately, since a pleasant look can soften how failure is described.",
+        "check": "The record shows task outcome first and rating second. A high rating never changes a failed task into a pass."
+      },
+      {
+        "topic": "critique",
+        "at": "0:45",
+        "when": "A visual redesign removes or relocates existing content and controls",
+        "do": "Compare the finished hierarchy with the original needs, not only with the new visual idea. Keep a cleaner view only if necessary features remain findable.",
+        "check": "Map each required need to its new location, then ask someone to find a fee or change a booking. Any missing or missed need blocks approval."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "The presenter explains how appearance can skew ease ratings and how a redesign can hide necessary information. Hold 3 because no passage or frame assesses brand memorability against competing work."
+    }
+  },
+  {
+    "id": "tfkzj5VC9P8",
+    "title": "Web Accessibility Perspectives: Clear Layout and Design",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "accessibility",
+        "at": "0:35",
+        "when": "People may use a page through screen magnification",
+        "do": "Keep labels, values and actions close to the heading that explains them, in a predictable path. Wide scattered compositions can look dramatic but lose meaning when only a part is visible.",
+        "check": "View only the magnified middle of the page. A person can name the current group and get back to its heading."
+      },
+      {
+        "topic": "layout",
+        "at": "0:24",
+        "when": "Menu, offer, social links and promotion all compete over busy photography",
+        "do": "Give the main task one quiet route and place expressive imagery around it. Demote or remove secondary messages instead of making every item louder.",
+        "check": "Ask someone to start the main task from a first view. They take the intended route without first opening a promotion or social link."
+      },
+      {
+        "topic": "strategy",
+        "at": "0:51",
+        "when": "A striking poster composition is being reused as an ordering or booking page",
+        "do": "Separate its atmosphere from its structure: retain the art direction, then rebuild the page around choices and actions. A poster can succeed at attention while failing as a working surface.",
+        "check": "List what a customer must compare, choose and confirm. Each has a clear place and can be reached in order."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 0,
+      "note": "The pizza ordering page crowds links, offers and menu options over a photo. Magnification isolates a fragment. The poster analogy is an application of this visible competition for attention."
+    }
+  },
+  {
+    "id": "1rBwxGMT9ZM",
+    "title": "Web Accessibility Perspectives: Keyboard Compatibility - Audio Described Version",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "accessibility",
+        "at": "0:23",
+        "when": "A custom control such as a date picker works with a pointer",
+        "do": "Design its entry, movement, selection and exit for the keyboard too. Tab stops alone are not enough if a person cannot choose or leave.",
+        "check": "Unplug or ignore the mouse. Select a date, choose another, close the control and continue, with visible focus throughout."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 1,
+      "heldCount": 1,
+      "note": "A calendar requires a mouse, while the alternative allows typing with a calendar visible. Hold 2 as written because the recommendation to switch to radio buttons for fixed times is unrelated to the demonstrated date entry."
+    }
+  },
+  {
+    "id": "a9kNUv6N8Rk",
+    "title": "Web Accessibility Perspectives: Colors with Good Contrast - Audio Described Version",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "testing",
+        "at": "0:53",
+        "when": "The product will be used outdoors or in bright rooms",
+        "do": "Read key screens on actual devices under glare as well as checking ratios. A calculated pass does not show whether the task is comfortable in that setting.",
+        "check": "Someone reads the main message and finds the action on the real device in bright light without shading the screen."
+      },
+      {
+        "topic": "typography",
+        "at": "notes",
+        "when": "Essential supporting text is faded to make the page look calmer",
+        "do": "Create quiet hierarchy with spacing, size or weight and keep the text readable. Use dimming only where the content is not needed for a decision.",
+        "check": "List facts needed to finish the task and measure each. None relies on failing contrast to look secondary."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "The map control gains contrast, and the sequence beginning with the older viewer at 0:53 shows glare on the phone at 1:09. The speaker stresses readability of important content. Hold 1 because testing only the lightest and darkest backgrounds can miss an intermediate patch identical to the foreground."
+    }
+  },
+  {
+    "id": "65G_twR47OQ",
+    "title": "Web Accessibility Perspectives: Large Links, Buttons, and Controls - Audio Described Version",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "accessibility",
+        "at": "0:43",
+        "when": "Radio buttons or checkboxes have small visible marks",
+        "do": "Enlarge the control and make its whole label select it. The row takes more height but no longer demands fine aim.",
+        "check": "Tap the label's four edges on a narrow phone. The intended option changes each time."
+      },
+      {
+        "topic": "layout",
+        "at": "0:25",
+        "when": "A needed action is a tiny control in a screen corner",
+        "do": "Give it a larger target and reconsider whether the corner suits how the device is held. Moving it may break a familiar position, so compare both placements.",
+        "check": "People using one hand hit it on the first try in the chosen position, without triggering an adjacent control."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "The close control sits in the overlay corner and the deposit options change from tiny circles to larger ones. Hold 2 because the clip does not show overlapping targets and a tap in a safe gap need not activate either neighbour."
+    }
+  },
+  {
+    "id": "rbiI65Jcz5s",
+    "title": "Web Accessibility Perspectives: Customizable Text",
+    "basis": "visual",
+    "lessons": [
+      {
+        "topic": "accessibility",
+        "at": "0:33",
+        "when": "Users can enlarge text or change its font and spacing",
+        "do": "Let containers grow and content reflow instead of fixing their height. The composition will shift, so protect reading order and label-value pairs rather than exact line breaks.",
+        "check": "Apply larger text, wider spacing and a different font. Nothing clips or overlaps, and every value remains beside or below its label."
+      },
+      {
+        "topic": "typography",
+        "at": "0:29",
+        "when": "An expressive type choice is planned for longer reading text",
+        "do": "Treat it as the default, not a condition of use. Allow reader settings to replace it and keep hierarchy working through structure and size.",
+        "check": "Override the font across the page. Headings, paragraphs and actions remain identifiable and readable."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 2,
+      "heldCount": 1,
+      "note": "At 0:29 the reader controls include typeface and size. At 0:33 larger text wraps into shorter lines. Hold 3 because the frames demonstrate adjusting existing text with no example of essential facts embedded in artwork."
+    }
+  },
+  {
+    "id": "Gb8VLfX140o",
+    "title": "Data viz makeover | tell a story with this line and table combo",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "1:15",
+        "when": "A chart is accurate but its point is unclear",
+        "do": "Write the claims the data can support before restyling it, then choose the one the view must make visible. Other claims may need a separate view.",
+        "check": "A reader who has not been briefed states the same main claim after viewing the chart, and the underlying numbers support it."
+      },
+      {
+        "topic": "layout",
+        "at": "0:28",
+        "when": "Splitting years into separate groups hides a change between them",
+        "do": "Rework the axis and grouping around the comparison that matters. A continuous timeline shows a reversal, while overlaid years suit month-by-month seasonal questions.",
+        "check": "Name the comparison, then point to it on the chart without jumping between panels or adding values mentally."
+      },
+      {
+        "topic": "color",
+        "at": "2:43",
+        "when": "Every series already has a strong colour",
+        "do": "Remove colour first, then return it only to the evidence that supports the claim. Context recedes, so keep it labelled and readable.",
+        "check": "In the finished chart, each strong colour maps to a stated point. The chart still makes sense in greyscale through labels and position."
+      },
+      {
+        "topic": "copy",
+        "at": "5:21",
+        "when": "A chart will be read without a presenter",
+        "do": "Annotate the important change beside the data and state the next step or open question. Do not write an unknown cause as fact, and keep exact values available for checking.",
+        "check": "A solo reader can say what changed, what is unknown and what should happen next, then reconcile one value with the table."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 4,
+      "heldCount": 0,
+      "note": "The 0:28 chart overlays separate years. A written set of findings precedes directly labelled grey lines. The presenter explains the continuous axis at 3:05 and annotates the later rise with a recommendation. The original table is available for verification but removed from the final slide."
+    }
+  },
+  {
+    "id": "p6SkfMIREHA",
+    "title": "Quick Tips for Selecting Color Combinations Using Harmonies",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "color",
+        "at": "0:27",
+        "when": "A palette has a starting hue but no reason for the colours around it",
+        "do": "Choose a hue relationship for the job. Try a local complementary contrast where people need to notice something and a close hue family where they read continuously.",
+        "check": "State the job of each added hue. Compare the page with it removed, and cut it if that job is unchanged."
+      },
+      {
+        "topic": "color",
+        "at": "1:11",
+        "when": "Colour variety is hiding weak hierarchy",
+        "do": "Build a monochrome version so differences in lightness must do the work, then add hue. You may lose early excitement but reveal which levels are too close.",
+        "check": "In greyscale, the title, body, action and surface remain distinguishable in the intended order."
+      },
+      {
+        "topic": "strategy",
+        "at": "3:08",
+        "when": "A harmony rule offers several plausible palettes",
+        "do": "Start from the audience and one justified hue, then expand from there. Treat what colours mean to that audience as something to check, not a universal rule.",
+        "check": "The rationale names the audience evidence behind the starting hue, and each alternative is shown on the same real layout."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "The wheel diagrams contrast opposite and neighbouring colours, a greyscale portrait shows tonal variation, and brand geography informs the first hue. Hold 3 because no example tests text luminance or a contrast standard."
+    }
+  },
+  {
+    "id": "RSKS2dlsnKo",
+    "title": "Transform a busy graph into a simple communication | data viz example",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "strategy",
+        "at": "2:53",
+        "when": "One graph is trying to answer two different questions",
+        "do": "Write the questions separately and give each its own encoding. Two simple charts take more space but stop one question from hiding the other.",
+        "check": "Each chart has one question written above or beside it, and a reader can answer it from that chart alone."
+      },
+      {
+        "topic": "layout",
+        "at": "3:47",
+        "when": "Data labels make a stacked or mirrored chart seem understandable",
+        "do": "Hide the labels to see whether position still supports the comparison. If not, align the bars to a common baseline or try connected dots before restoring labels.",
+        "check": "With values hidden, readers can rank the key items correctly in the revised chart."
+      },
+      {
+        "topic": "critique",
+        "at": "6:48",
+        "when": "Small groups appear unchanged beside much larger ones",
+        "do": "Compare an absolute view with an indexed view. Absolute shows size of change and indexed shows relative change, so choose by the decision and state what the other would reveal.",
+        "check": "The axis names count or index and its base. Reviewers can say what the chosen view hides, including small starting counts."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "The brief separates city changes from room mix. Hiding values exposes the mirrored bars. The 6:48 plot compresses smaller sites before the 7:20 discussion of relative change and the percentage slope chart. Hold 4 because the presenter uses two-year charts throughout and gives no rule to replace them with standalone counts."
+    }
+  },
+  {
+    "id": "eXcKOqviLE0",
+    "title": "How to Apply a Color Palette to Your Design — Tutorial",
+    "basis": "both",
+    "lessons": [
+      {
+        "topic": "color",
+        "at": "1:51",
+        "when": "A reference has an appealing palette but copied colours look wrong on the page",
+        "do": "Estimate how much area each colour covers and where it appears, then carry over those proportions. The same swatches in equal amounts make a different design.",
+        "check": "Reduce the reference and page to colour blocks. Dominant, supporting and accent areas have the intended relationship."
+      },
+      {
+        "topic": "color",
+        "at": "4:25",
+        "when": "Text, links and buttons must work across several coloured sections",
+        "do": "Try the real controls on every background before approving the palette. Limit the allowed pairings if some fail, even if that uses fewer combinations.",
+        "check": "A pairing sheet covers each real control and state on each background, with contrast measured rather than judged by eye."
+      },
+      {
+        "topic": "color",
+        "at": "11:49",
+        "when": "The button colour also appears in illustrations and small decorations",
+        "do": "Take that colour out of nearby decoration and spend it on the action. The illustration loses some brightness while the control gains a clear signal.",
+        "check": "Blur the page and point to the strongest accent. It lands on the primary action, not a decorative detail."
+      }
+    ],
+    "verified": {
+      "auditedAt": "2026-12-28",
+      "frames": true,
+      "keptCount": 3,
+      "heldCount": 1,
+      "note": "The poster is broken down by area. The designer tests type, links and buttons against four backgrounds, then removes competing pink from snack illustrations. Hold 4 because the landing page also loses its bright introductory background, and no checkout or evidence for the proposed colour split appears."
+    }
+  }
+]
