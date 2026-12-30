@@ -1,0 +1,25 @@
+# Skill benchmark map
+
+Run `node --test _tools/*.test.mjs` from the root. Set `MIRA_REQUIRE_BROWSER=1` for a full run. Treat skips as missing evidence. The 14 cases in [skills-bench.test.mjs](skills-bench.test.mjs) check selection and inclusion of the expected card and the clarification stop. A new active card needs a case. The prompts deliberately cover known domains. These checks do not score finished designs.
+
+## Adapted ideas
+
+The revisions below identify upstream snapshots checked on 30 December 2026. They are comparison points for future reviews. Mira implements selected ideas locally and does not import these projects as packages. See [credits](../CREDITS.md) for attribution.
+
+| Source | Reviewed revision | What to run and inspect |
+| --- | --- | --- |
+| design.md | 326ec860e51f | [Token handoff](tokens.test.mjs) checks generated direction, voice, omissions, repeatability and overwrite protection. No upstream schema certification. |
+| Impeccable | 98b3a9d307d5 | [Skill probes](skills-bench.test.mjs) cover four modes, four steering verbs, accent borders and the required cold-review field. The field cannot prove review order. |
+| ux-ui-agent-skills | 615d3196cb8d | [Tokens](tokens.test.mjs) and [verification](verify.test.mjs) exercise three tiers, contrast thresholds, rendered checks and invalidation after file changes. |
+| Hallmark | 04977e15f3df | [Detector pairs](detector-bench.test.mjs), [audit](audit.test.mjs) and [verification](verify.test.mjs) check static patterns and text against actual pixels. |
+| unslop-anything | dbb3a331f2d9 | [Skill probes](skills-bench.test.mjs) remove one styling trigger at a time. [Regression tests](regressions.test.mjs) exercise working and ineffective controls. No comparison of wiring between releases. |
+| taste-skill | 033b4aa63209 | [Detector pairs](detector-bench.test.mjs) and [copy regressions](regressions.test.mjs) check specific phrases. Ordinary prose can trigger the same rules. Review the evidence before rewriting. Heading background variation is a measurement, not a readability verdict. |
+| ui-ux-pro-max | c5bf3c9af749 | [Skill probes](skills-bench.test.mjs) test rare terms and six synonym pairs. [Evidence checks](evidence.test.mjs) exercise freshness and invalid records. |
+| designer-skills | 42241ae6e1f7 | [Skill probes](skills-bench.test.mjs) duplicate each of five direction axes, then remove each critique field independently. They test required structure, not the quality of a critique. |
+| unslop | 86c7e48a902b | [Skill probes](skills-bench.test.mjs) and [routing tests](routing.test.mjs) check heavy, light and tweak scopes. |
+| open-ui | 0893fb620189 | [Reference tests](references.test.mjs) exercise local interaction lookup, ranking and optional absence. They do not play the linked video. |
+| awesome-design-md | 990a5dcc995d | [Reference tests](references.test.mjs) exercise brand matching, missing files and ambiguous names. |
+
+## Updating this map
+
+Compare the new upstream revision with the recorded one. Recheck the specific idea used here and its paired control. Keep external libraries outside this repository. For a design outcome claim, use [independent paired judging](../04_review/benchmark.md), with the same model, brief, assets and budget. Report the tested tasks and losses alongside wins.
