@@ -1,0 +1,577 @@
+/**
+ * Field Director registry, blind context firewall packet builder, tally gate,
+ * and deterministic next-step state machine for Mira's fortified workflow.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { REPO_ROOT } from './evidence.mjs';
+import { DIRECTORS, assessBriefClarity, classifyBrief, routeDirector } from './routing.cjs';
+import {
+  NON_NEGOTIABLE_BANNED_FLAGS,
+  checkCreation,
+  checkDirection,
+  checkReview,
+  isSelfReviewer,
+} from './gates.mjs';
+
+export const DIRECTORS_DIR = path.join(REPO_ROOT, 'directors');
+
+const KEEP_KINDS = new Set(['fact', 'asset', 'proof_order', 'constraint']);
+const KILL_SCOPES = new Set(['slop_ban', 'restart_probe']);
+const MAX_ALLOWED_RESTARTS = 2;
+const BOILERPLATE_TELL = /^(?:(?:i|we|there|were|been|have|has|did|can|cannot|could|would|see|find|detect|spot|anything|anywhere|error|errors|flaw|flaws|no|none|n\/a|na|nothing|zero|not|any|ai|generated|slop|tell|tells|issue|issues|problem|problems|defect|defects|visible|obvious|clear|noticeable|apparent|evident|major|minor|real|all|this|it|everything|looks?|look|is|are|was|seems?|appears?|very|really|honestly|overall|pretty|quite|so|far|good|great|clean|fine|nice|solid|okay|ok|found|here|detected|seen|spotted|wrong|bad|to|me|us|report|at|for|now)\b\s*)+$/i;
+
+const BENCHMARK_KEYS = [
+  'understanding',
+  'peopleProblem',
+  'nextDecision',
+  'sources',
+  'competitors',
+  'modernReferences',
+  'thesis',
+  'paletteOrigin',
+  'placeCheck',
+  'toolCheck',
+  'domainCheck',
+  'unfamiliarResearch',
+];
+
+function normId(value) {
+  return typeof value === 'string'
+    ? value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
+    : '';
+}
+
+function normProbePath(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim().replace(/\\/g, '/').replace(/\/+/g, '/');
+  if (!trimmed) return '';
+  return process.platform === 'win32' ? trimmed.toLowerCase() : trimmed;
+}
+
+function canonicalModelFamily(value) {
+  const s = typeof value === 'string'
+    ? value.normalize('NFKC').toLowerCase().replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2').trim()
+    : '';
+  if (!s) return '';
+  if (/\b(claude|anthropic|sonnet|opus|haiku|fable)\b/.test(s)) return 'claude';
+  if (/\b(gemini|google|neon|carbon|helium|hydrogen)\b/.test(s)) return 'gemini';
+  if (/\b(gpt|chatgpt|openai|codex|astra|sol|terra|luna|o\s*[134])\b/.test(s)) return 'openai';
+  if (/\b(grok|xai)\b/.test(s)) return 'grok';
+  if (/\b(llama|meta)\b/.test(s)) return 'llama';
+  if (/\b(qwen|alibaba)\b/.test(s)) return 'qwen';
+  if (/\b(deepseek)\b/.test(s)) return 'deepseek';
+  if (/\b(mistral)\b/.test(s)) return 'mistral';
+  return s.replace(/[\d._-]+.*$/, '').replace(/[^\p{L}]+/gu, '') || normId(s);
+}
+
+function isBoilerplateTell(text) {
+  const cleaned = text.toLowerCase().replace(/[^a-z0-9\s/]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return !cleaned || BOILERPLATE_TELL.test(cleaned);
+}
+
+function resolveScope(job) {
+  const raw = job?.scope ?? job?.triage ?? job?.direction?.triage ?? 'heavy';
+  return String(raw).trim().toLowerCase();
+}
+
+function validStringList(items, { minCount, minLen, distinct = false, rejectBoilerplate = false }) {
+  if (!Array.isArray(items)) return { ok: false, count: 0, values: [] };
+  const cleaned = items
+    .filter((item) => typeof item === 'string')
+    .map((item) => item.trim())
+    .filter((item) => item.length >= minLen && (!rejectBoilerplate || !isBoilerplateTell(item)));
+  const values = distinct
+    ? [...new Map(cleaned.map((item) => [item.toLowerCase(), item])).values()]
+    : cleaned;
+  return { ok: values.length >= minCount, count: values.length, values };
+}
+
+function blockingIntakeGaps(job) {
+  const gaps = job?.direction?.intake?.blockingGaps;
+  if (!Array.isArray(gaps)) return [];
+  return gaps.filter((item) => typeof item === 'string' && item.trim().length > 0).map((item) => item.trim());
+}
+
+export function listDirectors(directorsDir = DIRECTORS_DIR) {
+  if (!fs.existsSync(directorsDir)) return [];
+  return fs.readdirSync(directorsDir)
+    .filter((f) => f.endsWith('.md') && f !== 'CONTEXT.md' && !f.startsWith('_'))
+    .sort()
+    .map((f) => {
+      const id = f.replace(/\.md$/, '');
+      const meta = DIRECTORS[id];
+      const full = path.join(directorsDir, f);
+      const raw = fs.readFileSync(full, 'utf8').trim();
+      const lines = raw.split(/\r?\n/).length;
+      const heading = raw.split(/\r?\n/).find((l) => l.startsWith('# ')) || id;
+      return {
+        ...(meta || { id, label: heading.replace(/^#\s+/, ''), file: `directors/${f}`, proofLane: 'dom', loadsCards: [] }),
+        title: heading.replace(/^#\s+/, ''),
+        lines,
+        chars: raw.length,
+      };
+    });
+}
+
+export function loadDirectorCard(id, directorsDir = DIRECTORS_DIR) {
+  const key = String(id || '').trim().toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(DIRECTORS, key)) {
+    throw new Error(`Unknown director id "${id}". Expected one of: ${Object.keys(DIRECTORS).join(', ')}.`);
+  }
+  const full = path.join(directorsDir, `${key}.md`);
+  if (!fs.existsSync(full)) {
+    throw new Error(`Missing director card file: ${full}`);
+  }
+  return {
+    ...DIRECTORS[key],
+    content: fs.readFileSync(full, 'utf8').trim(),
+  };
+}
+
+export function buildDirectorPacket(job, { directorsDir = DIRECTORS_DIR } = {}) {
+  const safeJob = job && typeof job === 'object' ? job : {};
+  const brief = typeof safeJob.brief === 'string' ? safeJob.brief : '';
+  const industry = safeJob.industry || safeJob.direction?.industry || '';
+  const explicitMedium = safeJob.director?.id || safeJob.medium || '';
+  const directorRoute = routeDirector(brief, { industry, medium: explicitMedium });
+  const card = loadDirectorCard(directorRoute.id, directorsDir);
+  const plan = classifyBrief(brief, directorRoute.industry);
+  const d = safeJob.direction && typeof safeJob.direction === 'object' ? safeJob.direction : {};
+
+  const benchmarkPacket = {};
+  for (const key of BENCHMARK_KEYS) {
+    if (d[key] !== undefined) benchmarkPacket[key] = structuredClone(d[key]);
+  }
+
+  const probeIn = safeJob.director?.probe && typeof safeJob.director.probe === 'object'
+    ? safeJob.director.probe
+    : {};
+
+  return {
+    brief,
+    scope: resolveScope(safeJob),
+    mode: safeJob.mode || plan.mode,
+    industry: directorRoute.industry,
+    medium: directorRoute.id,
+    director: {
+      id: directorRoute.id,
+      file: directorRoute.file,
+      label: directorRoute.label,
+      proofLane: directorRoute.proofLane,
+      loadsCards: [...directorRoute.loadsCards],
+      cardText: card.content,
+      overlay: safeJob.director?.overlay ? structuredClone(safeJob.director.overlay) : null,
+    },
+    coreBans: [...NON_NEGOTIABLE_BANNED_FLAGS],
+    intake: d.intake ? structuredClone(d.intake) : null,
+    benchmarkPacket,
+    probe: {
+      path: typeof probeIn.path === 'string' ? probeIn.path : '',
+      screenshots: probeIn.screenshots ? structuredClone(probeIn.screenshots) : null,
+    },
+    requiredTallyFields: [
+      'probePath',
+      'reviewer',
+      'modelFamily',
+      'independentContext',
+      'blindFirewallConfirmed',
+      'prescanPassed',
+      'canaryChecked',
+      'canaryPassedDecoy',
+      'aiTells',
+      'items',
+      'verdict',
+    ],
+    firewall: {
+      blind: true,
+      strippedFields: [
+        'creation.roughs',
+        'creation.directionChallenge',
+        'creation.author',
+        'creation.slopFlags',
+        'review',
+      ],
+    },
+  };
+}
+
+export function checkTally(job, { directorsDir = DIRECTORS_DIR } = {}) {
+  const failures = [];
+  const warnings = [];
+  const summary = { keep: 0, fix: 0, kill: 0, unresolvedRestarts: 0 };
+
+  if (!job || typeof job !== 'object' || Array.isArray(job)) {
+    return { ok: false, stage: 'tally', directorId: null, summary, failures: ['Job must be a valid JSON object.'], warnings };
+  }
+
+  const dirObj = job.director;
+  if (!dirObj || typeof dirObj !== 'object' || Array.isArray(dirObj)) {
+    return { ok: false, stage: 'tally', directorId: null, summary, failures: ['Missing job.director object.'], warnings };
+  }
+
+  const directorId = String(dirObj.id || '').trim().toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(DIRECTORS, directorId)) {
+    failures.push(`Invalid director.id "${dirObj.id || ''}" (expected one of: ${Object.keys(DIRECTORS).join(', ')}).`);
+  } else if (!fs.existsSync(path.join(directorsDir, `${directorId}.md`))) {
+    failures.push(`Director card file missing: directors/${directorId}.md.`);
+  }
+
+  const scope = resolveScope(job);
+  const industry = String(job.industry || job.direction?.industry || '').trim().toLowerCase();
+  const requireOverlay = scope === 'heavy' || industry === 'unfamiliar';
+  const overlay = dirObj.overlay;
+  if (requireOverlay) {
+    if (!overlay || typeof overlay !== 'object' || Array.isArray(overlay)) {
+      failures.push('Dynamic Niche Overlay (director.overlay) is required on heavy and unfamiliar-domain jobs.');
+    } else {
+      if (typeof overlay.niche !== 'string' || overlay.niche.trim().length < 3) {
+        failures.push('director.overlay.niche must name the sub-niche (>=3 chars).');
+      }
+      if (!validStringList(overlay.leadersCited, { minCount: 3, minLen: 6, distinct: true }).ok) {
+        failures.push('director.overlay.leadersCited requires >=3 distinct real leaders (>=6 chars each).');
+      }
+      if (!validStringList(overlay.nicheLaws, { minCount: 3, minLen: 12, distinct: true }).ok) {
+        failures.push('director.overlay.nicheLaws requires >=3 distinct concrete laws (>=12 chars each).');
+      }
+      if (!validStringList(overlay.nicheSlopTells, { minCount: 3, minLen: 10, distinct: true }).ok) {
+        failures.push('director.overlay.nicheSlopTells requires >=3 distinct visible slop tells (>=10 chars each).');
+      }
+      if (!validStringList(overlay.mustCarryFacts, { minCount: 1, minLen: 6, distinct: true }).ok) {
+        failures.push('director.overlay.mustCarryFacts requires >=1 mandatory domain fact (>=6 chars).');
+      }
+    }
+  }
+
+  const probe = dirObj.probe;
+  if (!probe || typeof probe !== 'object' || Array.isArray(probe)) {
+    failures.push('Missing or invalid director.probe object.');
+  } else {
+    if (scope !== 'tweak' && (typeof probe.path !== 'string' || !probe.path.trim())) {
+      failures.push('director.probe.path is required before running check-tally.');
+    }
+    const maxRestarts = probe.maxRestarts === undefined ? 1 : probe.maxRestarts;
+    const restartsUsed = probe.restartsUsed === undefined ? 0 : probe.restartsUsed;
+    if (!Number.isInteger(maxRestarts) || maxRestarts < 0 || maxRestarts > MAX_ALLOWED_RESTARTS) {
+      failures.push(`director.probe.maxRestarts must be an integer between 0 and ${MAX_ALLOWED_RESTARTS}.`);
+    }
+    if (!Number.isInteger(restartsUsed) || restartsUsed < 0) {
+      failures.push('director.probe.restartsUsed must be a non-negative integer.');
+    } else if (Number.isInteger(maxRestarts) && maxRestarts >= 0 && restartsUsed > maxRestarts) {
+      failures.push('Probe restart cap exceeded — escalate to user before retrying.');
+    }
+  }
+
+  const tally = dirObj.tally;
+  if (!tally || typeof tally !== 'object' || Array.isArray(tally)) {
+    failures.push('Missing director.tally object.');
+    return { ok: false, stage: 'tally', directorId: directorId || null, summary, failures, warnings };
+  }
+
+  if (scope !== 'tweak') {
+    const probeNorm = probe && typeof probe === 'object' && !Array.isArray(probe) ? normProbePath(probe.path) : '';
+    const tallyProbeNorm = normProbePath(tally.probePath);
+    if (!tallyProbeNorm) {
+      failures.push('director.tally.probePath is required and must match director.probe.path.');
+    } else if (probeNorm && tallyProbeNorm !== probeNorm) {
+      failures.push('director.tally.probePath does not match current director.probe.path — re-run Field Director tally on the new probe.');
+    }
+  }
+
+  const authorNorm = normId(job.creation?.author);
+  const reviewerNorm = normId(tally.reviewer);
+  if (typeof tally.reviewer !== 'string' || !tally.reviewer.trim() || !reviewerNorm) {
+    failures.push('Missing director.tally.reviewer identifier.');
+  } else if (isSelfReviewer(tally.reviewer) || (authorNorm && reviewerNorm === authorNorm)) {
+    failures.push(`Field Director ("${tally.reviewer}") cannot be the builder or Mira (author: "${job.creation?.author || 'unspecified'}").`);
+  }
+
+  if (tally.independentContext !== true) {
+    failures.push('director.tally.independentContext must be true (fresh context with no builder history).');
+  }
+  if (tally.blindFirewallConfirmed !== true) {
+    failures.push('director.tally.blindFirewallConfirmed must be true (use director-packet to strip build reasoning).');
+  }
+
+  const directorFamily = canonicalModelFamily(tally.modelFamily);
+  const authorFamily = canonicalModelFamily(job.creation?.authorModelFamily);
+  if (typeof job.creation?.authorModelFamily !== 'string' || job.creation.authorModelFamily.trim().length < 2 || !authorFamily) {
+    failures.push('creation.authorModelFamily must name the builder model family (>=2 chars) to enforce cross-model review.');
+  }
+  if (typeof tally.modelFamily !== 'string' || tally.modelFamily.trim().length < 2 || !directorFamily) {
+    failures.push('director.tally.modelFamily must name the Field Director model family (>=2 chars).');
+  } else if (authorFamily && directorFamily === authorFamily) {
+    failures.push(`director.tally.modelFamily ("${tally.modelFamily}") must differ from creation.authorModelFamily ("${job.creation.authorModelFamily}").`);
+  }
+
+  if (tally.prescanPassed !== true) {
+    failures.push('director.tally.prescanPassed must be true (run deterministic pre-scan before visual judgment).');
+  }
+  if (tally.canaryChecked !== true) {
+    failures.push('director.tally.canaryChecked must be true (blind line-up must include rejected slop decoy(s)).');
+  }
+  if (tally.canaryPassedDecoy === true) {
+    failures.push('Canary failed: Field Director passed a rejected slop decoy. Void this tally and re-run with a different model.');
+  } else if (tally.canaryPassedDecoy !== false) {
+    failures.push('director.tally.canaryPassedDecoy must be explicitly false (boolean).');
+  }
+
+  const aiTells = validStringList(tally.aiTells, { minCount: 3, minLen: 12, distinct: true, rejectBoilerplate: true });
+  if (!aiTells.ok) {
+    failures.push('director.tally.aiTells requires >=3 distinct concrete AI-made tells (>=12 chars each, no boilerplate like "none" or "looks good").');
+  }
+
+  const items = tally.items;
+  if (!Array.isArray(items) || items.length < 1) {
+    failures.push('director.tally.items must be a non-empty array of keep / fix / kill entries.');
+  } else {
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        failures.push(`director.tally.items[${i}] must be an object.`);
+        continue;
+      }
+      const verdict = String(item.verdict || '').trim().toLowerCase();
+      if (!['keep', 'fix', 'kill'].includes(verdict)) {
+        failures.push(`director.tally.items[${i}].verdict must be "keep", "fix", or "kill".`);
+        continue;
+      }
+      if (typeof item.locus !== 'string' || item.locus.trim().length < 3) {
+        failures.push(`director.tally.items[${i}].locus must identify the visible region or element (>=3 chars).`);
+      }
+      if (typeof item.evidence !== 'string' || item.evidence.trim().length < 10) {
+        failures.push(`director.tally.items[${i}].evidence must provide concrete proof (>=10 chars).`);
+      }
+      if (item.locksLayout !== undefined && item.locksLayout !== false) {
+        failures.push(`director.tally.items[${i}] cannot set locksLayout — tally protects facts, assets, proof order, or constraints, never layout geometry.`);
+      }
+      if (verdict === 'keep') {
+        summary.keep++;
+        if (!KEEP_KINDS.has(item.kind)) {
+          failures.push(`director.tally.items[${i}].kind must be "fact", "asset", "proof_order", or "constraint" (layout cannot be locked).`);
+        }
+      } else if (verdict === 'fix') {
+        summary.fix++;
+        if (typeof item.check !== 'string' || item.check.trim().length < 8) {
+          failures.push(`director.tally.items[${i}].check must state an observable verification check (>=8 chars).`);
+        }
+      } else {
+        summary.kill++;
+        if (typeof item.banRule !== 'string' || item.banRule.trim().length < 8) {
+          failures.push(`director.tally.items[${i}].banRule must state the banned slop rule (>=8 chars).`);
+        }
+        if (!KILL_SCOPES.has(item.scope)) {
+          failures.push(`director.tally.items[${i}].scope must be "slop_ban" or "restart_probe".`);
+        } else if (item.scope === 'restart_probe' && item.resolved !== true) {
+          summary.unresolvedRestarts++;
+          failures.push('Unresolved restart_probe kill item — restart Stage 3 probe instead of patching slop.');
+        }
+      }
+    }
+    if (summary.keep < 1) {
+      failures.push('director.tally.items must include at least 1 KEEP item protecting verified facts, assets, proof order, or constraints.');
+    }
+  }
+
+  if (tally.verdict === 'restart_probe') {
+    failures.push('Tally verdict is restart_probe — discard probe and restart Stage 3 (do not patch slop).');
+  } else if (tally.verdict !== 'proceed') {
+    failures.push('director.tally.verdict must be "proceed" after resolving blocking items.');
+  }
+
+  return {
+    ok: failures.length === 0,
+    stage: 'tally',
+    directorId: directorId || null,
+    summary,
+    failures,
+    warnings,
+  };
+}
+
+export function computeNextStep(job, { evidenceDir, directorsDir = DIRECTORS_DIR } = {}) {
+  const safeJob = job && typeof job === 'object' ? job : {};
+  const brief = typeof safeJob.brief === 'string' ? safeJob.brief : '';
+  const clarity = assessBriefClarity(brief);
+  const scope = resolveScope(safeJob);
+  const director = routeDirector(brief, {
+    industry: safeJob.industry || safeJob.direction?.industry || '',
+    medium: safeJob.director?.id || safeJob.medium || '',
+  });
+  const base = { scope, medium: director.id, director: director.file, proofLane: director.proofLane };
+  const gaps = blockingIntakeGaps(safeJob);
+
+  if (!clarity.clear || gaps.length > 0) {
+    return {
+      ...base,
+      state: 'BLOCKED_INTAKE',
+      owner: 'human',
+      action: 'Clarify the brief and resolve missing load-bearing intake facts before researching or designing.',
+      command: 'node _tools/mira.mjs init-job "<clarified prompt>" --out <private-job.json> --force',
+      requiredInputs: !clarity.clear ? clarity.missingQuestions : gaps,
+      blockers: [
+        ...(!clarity.clear ? [clarity.reason] : []),
+        ...gaps.map((g) => `Blocking intake gap: ${g}`),
+      ],
+      hostHint: {
+        multiAgent: 'Pause parallel workers until the human answers the missing facts.',
+        singleAgent: 'Ask the human directly and update direction.intake before continuing.',
+      },
+    };
+  }
+
+  const dirRes = checkDirection(safeJob, { evidenceDir });
+  if (!dirRes.ok) {
+    return {
+      ...base,
+      state: 'DIRECTION_RESEARCH',
+      owner: 'agent',
+      action: 'Complete Stage 2 research, benchmark packet, and Dynamic Niche Overlay until check-direction passes.',
+      command: 'node _tools/mira.mjs check-direction <private-job.json>',
+      requiredInputs: ['direction.understanding', 'direction.sources', 'direction.appliedLessons', 'director.overlay'],
+      blockers: dirRes.failures,
+      hostHint: {
+        multiAgent: 'Run research and live leader scraping in parallel, then merge into job.json.',
+        singleAgent: 'Complete research, write job.json, then run check-direction before building.',
+      },
+    };
+  }
+
+  if (scope !== 'tweak') {
+    const tallyRes = checkTally(safeJob, { directorsDir });
+    if (!tallyRes.ok) {
+      const probeObj = safeJob.director?.probe && typeof safeJob.director.probe === 'object' && !Array.isArray(safeJob.director.probe)
+        ? safeJob.director.probe
+        : {};
+      const probeNorm = normProbePath(probeObj.path);
+      const tallyProbeNorm = normProbePath(safeJob.director?.tally?.probePath);
+      const hasTallyItems = Array.isArray(safeJob.director?.tally?.items) && safeJob.director.tally.items.length > 0;
+      const restartsUsed = Number.isInteger(probeObj.restartsUsed) ? probeObj.restartsUsed : 0;
+      const maxRestarts = Number.isInteger(probeObj.maxRestarts) && probeObj.maxRestarts >= 0 && probeObj.maxRestarts <= MAX_ALLOWED_RESTARTS
+        ? probeObj.maxRestarts
+        : 1;
+      const verdict = safeJob.director?.tally?.verdict;
+      const isStaleTallyForNewProbe = Boolean(probeNorm && tallyProbeNorm !== probeNorm && (tallyProbeNorm || restartsUsed > 0));
+      const needsRestart = !isStaleTallyForNewProbe && (verdict === 'restart_probe' || tallyRes.summary.unresolvedRestarts > 0);
+
+      if (restartsUsed > maxRestarts || (needsRestart && restartsUsed >= maxRestarts)) {
+        return {
+          ...base,
+          state: 'ESCALATE_HUMAN',
+          owner: 'human',
+          action: 'Probe restart cap reached after repeated slop verdicts. Escalate to the human for direction reset.',
+          command: 'node _tools/mira.mjs check-tally <private-job.json>',
+          requiredInputs: ['Human decision on direction, references, or constraints'],
+          blockers: [`Restart cap reached (${restartsUsed}/${maxRestarts}).`, ...tallyRes.failures],
+          hostHint: {
+            multiAgent: 'Stop all retries and present the probe and tally findings to the human.',
+            singleAgent: 'Do not retry automatically; show the blocker and ask the human how to proceed.',
+          },
+        };
+      }
+
+      if (needsRestart) {
+        return {
+          ...base,
+          state: 'DIAGNOSTIC_PROBE',
+          owner: 'agent',
+          action: 'Discard the rejected probe, increment director.probe.restartsUsed, save the new director.probe.path, reset director.tally.verdict to "pending" (and clear old items), then emit a new director-packet.',
+          command: 'node _tools/mira.mjs director-packet <private-job.json>',
+          requiredInputs: ['new director.probe.path', 'incremented director.probe.restartsUsed', 'director.overlay'],
+          blockers: ['Previous probe failed with restart_probe; build a fresh probe before re-tallying.'],
+          hostHint: {
+            multiAgent: 'Have the builder agent create a fresh disposable probe comp, then hand off via director-packet.',
+            singleAgent: 'Build a fresh comp, update director.probe.path, clear old tally state, run director-packet, and reset context.',
+          },
+        };
+      }
+
+      if (!probeNorm && !hasTallyItems) {
+        return {
+          ...base,
+          state: 'DIAGNOSTIC_PROBE',
+          owner: 'agent',
+          action: 'Build or capture the probe artifact, record director.probe.path, then emit a blind packet for the Field Director.',
+          command: 'node _tools/mira.mjs director-packet <private-job.json>',
+          requiredInputs: ['director.probe.path', 'director.overlay'],
+          blockers: ['Stage 3 diagnostic probe has not been recorded yet.'],
+          hostHint: {
+            multiAgent: 'Have the builder agent create only the disposable probe comp, then hand off via director-packet.',
+            singleAgent: 'Build only the first comp, save director.probe.path, run director-packet, and reset context.',
+          },
+        };
+      }
+
+      return {
+        ...base,
+        state: 'DIRECTOR_TALLY',
+        owner: 'independent-director',
+        action: 'Run an independent Field Director audit from the blind packet and pass check-tally.',
+        command: 'node _tools/mira.mjs check-tally <private-job.json>',
+        requiredInputs: ['director-packet JSON', 'director.tally.probePath', 'director.tally (reviewer, modelFamily, aiTells, items, verdict)'],
+        blockers: tallyRes.failures,
+        hostHint: {
+          multiAgent: 'Invoke a fresh subagent on a different model family with ONLY the director-packet output.',
+          singleAgent: 'Start a fresh turn/session or compact context, load ONLY the director-packet JSON, and record tally.',
+        },
+      };
+    }
+  }
+
+  const createRes = checkCreation(safeJob, { evidenceDir });
+  if (!createRes.ok) {
+    const heavy = scope === 'heavy';
+    return {
+      ...base,
+      state: heavy ? 'ANCHOR_BREAK_AND_CREATE' : 'APPLY_REPAIR',
+      owner: 'agent',
+      action: heavy
+        ? 'Discard the probe layout and build 3 isolated divergent directions fed only by Benchmark, KEEP, and KILL.'
+        : 'Apply the surgical repair respecting locked KEEP truths and pass check-creation.',
+      command: 'node _tools/mira.mjs check-creation <private-job.json>',
+      requiredInputs: heavy
+        ? ['creation.roughs (3 distinct skeletons)', 'creation.directionChallenge', 'DESIGN.md & tokens', 'verification receipt']
+        : ['targeted edit', 'DESIGN.md & tokens', 'verification receipt'],
+      blockers: createRes.failures,
+      hostHint: {
+        multiAgent: heavy
+          ? 'Spawn 3 isolated workers in parallel, one per archetype, without passing Stage 3 layout code.'
+          : 'Run one focused builder pass and verify affected states.',
+        singleAgent: heavy
+          ? 'Draft A, B, and C separately from the benchmark and tally rules without reusing probe markup.'
+          : 'Apply the minimal fix, verify, and record outputs in job.json.',
+      },
+    };
+  }
+
+  const reviewRes = checkReview(safeJob, { evidenceDir });
+  if (!reviewRes.ok) {
+    return {
+      ...base,
+      state: 'INDEPENDENT_REVIEW',
+      owner: 'independent-reviewer',
+      action: 'Run cold blind review (separate from the builder and tally co-fixer), seal review-proof, and pass check-review.',
+      command: 'node _tools/mira.mjs check-review <private-job.json>',
+      requiredInputs: ['review.proof', 'review.observations', 'review.keepSelectors', 'review.findings'],
+      blockers: reviewRes.failures,
+      hostHint: {
+        multiAgent: 'Dispatch a fresh reviewer model separate from Stage 3 and Stage 4 to run cold read then verify.',
+        singleAgent: 'Start a clean review session with only rendered screens, primary sources, and review.md.',
+      },
+    };
+  }
+
+  return {
+    ...base,
+    state: 'READY_TO_PRESENT',
+    owner: 'human',
+    action: 'All Phase 1 gates pass. Present the vetted output and record the human selection.',
+    command: 'node _tools/mira.mjs check-learning',
+    requiredInputs: [],
+    blockers: [],
+    hostHint: {
+      multiAgent: 'Lead with finished screens first, honest limits, and trade-offs.',
+      singleAgent: 'Present finished screens first, honest limits, and trade-offs.',
+    },
+  };
+}

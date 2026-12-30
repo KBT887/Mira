@@ -11,18 +11,27 @@ Existing brands keep their established marks unless a rebrand is requested. For 
 4. **Stress-test across real scenarios:** Ship an inline `currentColor` SVG lockup family (primary horizontal, stacked, compact/icon) verified on dark, light, phone screen, and at least one real-world object/signage scenario.
 5. **Derive the visual system from the mark & photography:** Palette, typography, grid rhythm, and motion verb flow naturally from the mark and verified world photography — never bolted on afterward.
 
-## 2. Safeguard 4 — Challenge Your Own Creative Direction (Three Distinct Roughs)
+## 2. Safeguard 4 — Challenge Your Own Creative Direction (Diagnostic Probe, Anchor-Break & Three Distinct Directions)
 
-For `Heavy` triage builds, produce **three rough first screens in separate, isolated contexts** before building the final site or app. Directions must diverge on **5 Behavioural Divergence Axes** *(from `Owl-Listener/designer-skills`)* — not just paint:
-1. **Sequence:** Order in which information, proof, and action appear.
-2. **Unit of interaction:** Full-item focus, side-by-side comparison, step-by-step flow, or live canvas.
-3. **Division of labour:** What the page/system auto-fills or calculates vs. what the user configures.
-4. **Entry point:** Door/place first, direct tool/search first, live sample first, or narrative problem first.
-5. **Commitment point:** Where the user commits (browse -> reserve, test -> save, configure -> checkout).
+For `Heavy` triage builds, avoid turning one early draft into three paint-swaps:
+1. **Disposable Diagnostic Probe (`director.probe.path`):** Build **one fast first-screen or poster comp** strictly to expose niche slop and hierarchy flaws. Do not build full secondary pages yet. Hand it through `director-packet` to the Field Director ([directors/CONTEXT.md](../directors/CONTEXT.md)).
+2. **Anchor-Break Cut:** After `check-tally` passes, **discard the probe's layout code and geometry**. Feed each Stage 5 context ONLY the Stage 2 Benchmark Packet, `KEEP` items (facts, real assets, proof order, constraints — never layout), and `KILL` bans.
+3. **Three isolated rough/comp directions:** Produce **three distinct first screens or poster comps in separate, isolated contexts** before full-building the winner:
+   - **Interactive (Web/App) — 5 Behavioural Divergence Axes** *(from `Owl-Listener/designer-skills`)*:
+     1. **Sequence:** Order in which information, proof, and action appear.
+     2. **Unit of interaction:** Full-item focus, side-by-side comparison, step-by-step flow, or live canvas.
+     3. **Division of labour:** What the page/system auto-fills or calculates vs. what the user configures.
+     4. **Entry point:** Door/place first, direct tool/search first, live sample first, or narrative problem first.
+     5. **Commitment point:** Where the user commits (browse -> reserve, test -> save, configure -> checkout).
+   - **Static Visual (Flyer/Poster/Deck/Brand) — 3 Archetype Slots:**
+     1. **Full-Bleed Focal Hero:** Subject photography or focal visual owns the canvas.
+     2. **Typographic Architecture:** Type hierarchy and generous negative space carry the piece.
+     3. **Modular Editorial Grid:** Structured multi-beat rhythm built on a distinct layout axis.
 
 Strip color, custom fonts and photography. Save a 390px-wide PNG of each rough and record its absolute `skeletonPath` in `creation.roughs`. The gate rejects duplicate PNG content. Compare the layouts visually as well.
 - **Hard rule:** Two concepts with the same user steps in the same order or the same layout skeleton are **ONE direction** — kill one and redraw from a different structural and behavioural thesis.
 - **Mandatory self-challenge (`weakness` per rough):** Every one of the 3 rough directions MUST record its own concrete **`weakness`** (how it breaks down, hides critical proof, slows a rushed visitor, or introduces friction). Never present three roughs as equally flawless.
+- **15-second Pick-or-Blend Board (Winner-Only Full Build):** Present the vetted options side-by-side with plain-language trade-offs (**1-line Thesis**, **Best for**, **Biggest risk**) so the owner can pick A, B, C — or blend elements — in 15 seconds. Full-build responsive pages, tokens, and interactive wiring **only for the chosen winner**.
 - **Mandatory selection & subtraction pass:** The winning choice MUST record both:
   - `whyItWinsAgainstObjectives` — specifically how it outperforms the other two against Safeguard 1's objectives and Safeguard 2's domain research, AND
   - **`whatWasRemoved`** — an explicit **subtraction pass** naming everything cut out (redundant cards, vanity widgets, decorative chrome, extra steps) so the chosen screen stays focused.

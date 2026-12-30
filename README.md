@@ -85,6 +85,7 @@ My project: a website for a neighbourhood vinyl listening bar
 
 - **860 design lessons with sources.** Each says when to use it, what to do and how to check it, and links to the video it came from. They come from 265 design talks and tutorials.
 - **14 active playbook cards.** Short guides on layout, type, color, logos, motion, iOS, Android, Three.js and more. The agent loads only the ones it needs.
+- **7 Field Directors + Dynamic Niche Overlay.** Medium specialists ([directors/CONTEXT.md](directors/CONTEXT.md)) for print/flyers, web, product UI, mobile, brand, campaigns/decks, and 3D, paired with additive per-job niche rules to tally slop before building three distinct directions.
 - **Checks that can fail.** Mira flags stock AI phrases and layouts, buttons that do nothing, low contrast, and pages that break on a phone.
 - **A design handoff.** One color file becomes a `DESIGN.md`, `tokens.css` and `tokens.json`, so later screens match the first.
 
@@ -120,6 +121,10 @@ Run these from the Mira folder as `node _tools/mira.mjs <command>`.
 | `lint-copy <folder>` | Flags stock AI wording |
 | `verify <folder> --browser --receipt ../proof.json` | Tests the page in a browser and saves a receipt |
 | `verify-receipt ../proof.json <folder>` | Confirms nothing changed since that test |
+| `director "<project>"` | Routes and prints the matched Field Director card (`--list` lists all 7) |
+| `director-packet ../job.json --out ../packet.json` | Emits a blind-firewalled audit packet outside this repo |
+| `check-tally ../job.json` | Passes or fails the Field Director's `keep / fix / kill` tally |
+| `next ../job.json` | Reports the next permitted step, owner, command and blockers |
 | `check-direction ../job.json` | Passes or fails the research and idea |
 | `check-creation ../job.json` | Passes or fails the build |
 | `review-proof ../job.json` | Prints the [cold review record](04_review/review.md) for `review.proof` |

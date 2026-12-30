@@ -341,6 +341,14 @@ export function checkDirection(job, { evidenceDir } = {}) {
   const competitors = checkedEntries(d.competitors, 'direction.competitors', failures);
   const applied = Array.isArray(d.appliedLessons) ? d.appliedLessons : [];
 
+  // Intake hard stop (enforced only when direction.intake is present for backwards compatibility)
+  if (d.intake && typeof d.intake === 'object' && !Array.isArray(d.intake) && Array.isArray(d.intake.blockingGaps)) {
+    const gaps = d.intake.blockingGaps.filter((g) => typeof g === 'string' && g.trim().length > 0).map((g) => g.trim());
+    if (gaps.length > 0) {
+      failures.push(`Intake hard stop: resolve direction.intake.blockingGaps before designing (${gaps.join('; ')}).`);
+    }
+  }
+
   // Guardrails that apply across every triage level
   if (d.placeCheck && d.placeCheck.stockUsedAsPlaceProof !== false) {
     failures.push('Stock or AI imagery may NEVER be used as proof of a real storefront, entrance, or interior.');
@@ -693,7 +701,7 @@ export function checkCreation(job, { evidenceDir } = {}) {
 const identity = value => typeof value === 'string' ? value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '') : '';
 
 export function isSelfReviewer(value) {
-  return /^(?:the)?(?:mira|self|builder|author|sameagent)(?:v?\d|ai|review(?:er)?|agent)*$/.test(identity(value));
+  return /^(?:the)?(?:mira|self|builder|author|sameagent)(?:v?\d|ai|review(?:er)?|agent|field|director|tally)*$/.test(identity(value));
 }
 
 function validateColdRead(job, failures) {

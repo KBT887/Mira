@@ -15,7 +15,21 @@ Never claim a build is complete from code inspection or unit tests alone. Every 
 | **5. Visual consistency (`DESIGN.md`/tokens + zero slop tells)** | Confirm rendered output matches `DESIGN.md` and 3-tier OKLCH `tokens.css`/`tokens.json`, passes `lint-copy`, contains zero 1st/2nd-gen AI slop tells (`03_create/craft.md` §6), and holds a valid SHA-256 hash-bound `verify --browser --receipt`. |
 | **6. Independent design critique** | Record a blind A-before-B cold `390-first` read BEFORE `mira.mjs verify` JSON, an unlabelled A/B comparison beside real published category leaders, an `Observation / Problem / Fix` table, and a Locked `Keep` selector list by a reviewer with zero shared builder history. |
 
-## 2. Blind A-before-B Critique (Cold First-Fold Before Verifier Output)
+## 2. Field Director Tally (`check-tally`, Pre-Branch Audit)
+
+On `Heavy` and `Light` jobs (skipped on `Tweak`), run a **blind Field Director tally** ([directors/CONTEXT.md](../directors/CONTEXT.md)) on the Stage 3 disposable probe before Stage 5 builds the three isolated directions:
+1. **Blind context firewall:** Generate the audit input with `node _tools/mira.mjs director-packet <private-job.json> --out <outside-packet.json>`. The Field Director runs in a fresh context on a **different model family** from `creation.authorModelFamily`, receiving only the probe renders, Stage 2 benchmark packet, 1 matched medium director card, and `director.overlay` (zero chat history or builder excuses).
+2. **Silent pre-scan, then blind cold read + canary line-up:** Run deterministic checks (`verify`, `lint-copy`, banned fonts, or raster bounds) before visual judging — keep tool scores hidden during the cold read. Mix the probe unlabelled beside real niche leaders and rejected slop decoys; if the Director passes a decoy (`canaryPassedDecoy: true`), the tally is void and must rerun on a different model.
+3. **Three concrete AI tells & probe binding:** Record `director.tally.probePath` matching the audited `director.probe.path` (stale or missing `probePath` fails `check-tally`), plus at least three distinct visible things that read as AI-made (`director.tally.aiTells`; boilerplate like `"none"` or `"no AI tells found"` fails).
+4. **Structured `keep / fix / kill` tally:**
+   - `keep` locks only `fact`, `asset`, `proof_order`, or `constraint` — never layout geometry (`locksLayout` must stay false).
+   - `fix` names a visible defect (`locus`), `evidence`, and observable `check`.
+   - `kill` records a `slop_ban` carried into all three Stage 5 directions, or `restart_probe` (capped by `director.probe.maxRestarts`, default `1`; hitting the cap escalates to the human).
+5. **Conflict-of-interest separation:** A Field Director who contributes Stage 4 fixes/bans never acts as the sole final approver. Final sign-off still requires the fresh `check-review` pass below.
+
+Run `node _tools/mira.mjs check-tally <private-job.json>` before leaving Stage 4.
+
+## 3. Blind A-before-B Critique (Cold First-Fold Before Verifier Output)
 
 1. **Assessment A (Human/Visual Cold Read First):** Open ONLY the first-screen mobile render (`390-first.png`) with zero explanation and **BEFORE reading `mira.mjs verify` JSON output** (automated numbers must never anchor visual judgment).
 2. Lock in writing before viewing any tool output or desktop file:
@@ -32,14 +46,14 @@ Never claim a build is complete from code inspection or unit tests alone. Every 
 
 4. Fill `review.observations` with the task the chosen surface supports, an actual rendered value compared with its token, and the observed loading, empty, error, retry and done states. Give reproduction steps or explain an inapplicable state. For light, tweak or steered work, record the neighbouring sections compared and any differences in `scope`. Check the actual evidence for each observation. Once inspection ends, set `review.completedAt` to the current ISO timestamp and record the verdict.
 
-## 3. Factual, Source & Honesty Verification
+## 4. Factual, Source & Honesty Verification
 
 Verify every claim visible in the rendered pixels against the dated primary sources in `job.json`:
 - **Zero fabricated facts:** No invented quotes, ratings, reviews, awards, equipment claims, walking times, opening hours, prices, or live-sync promises.
 - **Conflict & gap honesty:** If primary sources conflicted (e.g., mismatched hours or prices), verify the screen withholds the unverified claim or presents an honest fallback.
 - **Image truth:** Confirm real place photos actually show the current tenant/location (not stale Street View or generic stock passed off as real).
 
-## 4. Technical, Accessibility, Zoom & Placebo-Control Break-Testing
+## 5. Technical, Accessibility, Zoom & Placebo-Control Break-Testing
 
 Run automated and interactive break checks across all target widths:
 - **Zero console/page errors** and zero horizontal overflow at `320px`, `390px`, `768px`, `1440px`, **`90%` / `110%` browser zoom**, and **`200%` text zoom**.
@@ -50,7 +64,7 @@ Run automated and interactive break checks across all target widths:
 - **Reduced motion:** `prefers-reduced-motion: reduce` preserves full content order and usability without trapping users behind scroll-triggered animations.
 - **Placebo-Control Testing:** Test every search input, filter, sort menu, save button, tab, and export control to verify it **mutates real UI/application state** — zero fake toast-only or dead placebo controls. Trigger bad input, empty/0-hit states, failed loads (must show retryable errors, never empty-state illusions), and destructive Undo/confirmations; for mobile/field tools, test offline/interruption/relaunch/duplicate-retry behavior.
 
-## 5. Blind Benchmark, `Observation / Problem / Fix` & Locked `Keep` List
+## 6. Blind Benchmark, `Observation / Problem / Fix` & Locked `Keep` List
 
 1. Place the unlabelled design beside real published category leaders (or a plain control) in randomized A/B order and ask:
    - **Which looks machine-made / AI-slop vs human-directed?**
@@ -64,7 +78,7 @@ Run automated and interactive break checks across all target widths:
 | `keep` | `.hero-visit-card` shows entrance photo + hours clearly at `390px` | — | **Keep untouched** across polish passes |
 | `major` | Clicking "Filter" pops toast with unchanged row count | Placebo control does not filter state | Bind filter predicate to rendered list + empty state |
 
-## 6. Failure Routing (Never Patch Slop)
+## 7. Failure Routing (Never Patch Slop)
 
 | Failure type | Mandatory route |
 | --- | --- |
@@ -80,7 +94,7 @@ Run the review gate to enforce independence, valid browser receipt, all 6 observ
 node _tools/mira.mjs check-review <path-to-private-job.json>
 ```
 
-## 7. Presenting to the Owner & Safeguard 7 — Continuous Learning Loop
+## 8. Presenting to the Owner & Safeguard 7 — Continuous Learning Loop
 
 When `verify --browser --receipt` and `check-review` pass, present the finished work in systematic order:
 1. **Finished screens first** (lead with desktop + mobile rendered screens).

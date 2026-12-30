@@ -3,10 +3,14 @@
  * Mira CLI — portable design-agent engine for any human or LLM.
  *
  * Usage:
- *   node _tools/mira.mjs brief "<prompt>" [--stage direction|create|review] [--industry <name>] [--json]
+ *   node _tools/mira.mjs brief "<prompt>" [--stage direction|create|review] [--industry <name>] [--medium <id>] [--json]
+ *   node _tools/mira.mjs director "<prompt>" [--industry <name>] [--medium <id>] [--json] | --list
+ *   node _tools/mira.mjs director-packet <job.json> [--out <path-outside-repo.json>] [--force]
+ *   node _tools/mira.mjs check-tally <job.json>
+ *   node _tools/mira.mjs next <job.json>
  *   node _tools/mira.mjs references "<prompt>" [--industry <name>] [--stack html|react] [--library-db <path>] [--ui-catalog <path>] [--open-ui <path>] [--design-md <path>] [--json]
  *   node _tools/mira.mjs benchmark <url1> [url2 ...] [--out <dir>]
- *   node _tools/mira.mjs init-job "<prompt>" [--industry <name>] [--out <path-outside-repo.json>] [--force]
+ *   node _tools/mira.mjs init-job "<prompt>" [--industry <name>] [--medium <id>] [--out <path-outside-repo.json>] [--force]
  *   node _tools/mira.mjs verify <dir-or-url> [--browser] [--baseline <prior-receipt.json>] [--receipt <path>]
  *   node _tools/mira.mjs verify-receipt <receipt.json> [target]
  *   node _tools/mira.mjs lint-copy <target>
@@ -30,7 +34,8 @@ import { selectLessons } from './lib/select.mjs';
 import { captureReviewProof, checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
 import { writeTraceIndex } from './lib/trace.mjs';
 import { listCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
-import { assessBriefClarity } from './lib/routing.cjs';
+import { assessBriefClarity, routeDirector } from './lib/routing.cjs';
+import { listDirectors, loadDirectorCard, buildDirectorPacket, checkTally, computeNextStep } from './lib/director.mjs';
 import { validateLedger, appendLearningEntry, LEDGER_PATH } from './lib/learning-loop.mjs';
 
 import { verifyStatic, verifyTarget, verifyReceipt, writeReceipt } from './lib/verify.mjs';
@@ -46,7 +51,7 @@ function parseFlags(argv) {
     if (a.startsWith('--')) {
       const k = a.slice(2);
       const next = argv[i + 1];
-      if (k === 'force' || k === 'browser' || k === 'strict-tests' || !next || next.startsWith('--')) {
+      if (k === 'force' || k === 'browser' || k === 'strict-tests' || k === 'list' || k === 'json' || !next || next.startsWith('--')) {
         flags[k] = true;
       } else {
         flags[k] = next;
@@ -62,8 +67,24 @@ function parseFlags(argv) {
 const [cmd, ...rest] = process.argv.slice(2);
 const { flags, pos } = parseFlags(rest);
 
+function writeOutsideRepo(outPath, text, force = false, label = 'Output') {
+  const out = path.resolve(outPath);
+  const parent = path.dirname(out);
+  let ancestor = parent;
+  while (!fs.existsSync(ancestor) && ancestor !== path.dirname(ancestor)) ancestor = path.dirname(ancestor);
+  const inside = (file) => {
+    const rel = path.relative(REPO_ROOT, file);
+    return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + path.sep);
+  };
+  if (inside(out) || inside(fs.realpathSync(ancestor))) throw new Error(`Private ${label.toLowerCase()} files must stay outside Mira.`);
+  fs.mkdirSync(parent, { recursive: true });
+  const existing = fs.lstatSync(out, { throwIfNoEntry: false });
+  if (existing && (!existing.isFile() || existing.nlink > 1)) throw new Error('Refusing to replace linked or non-file output.');
+  fs.writeFileSync(out, text, { flag: force === true && existing ? 'w' : 'wx' });
+}
+
 if (!cmd || cmd === 'help' || cmd === '--help') {
-  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|review-proof|check-review|check-learning|log-learning|validate|stats|trace> [options]');
+  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|director|director-packet|check-tally|next|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|review-proof|check-review|check-learning|log-learning|validate|stats|trace> [options]');
   process.exit(0);
 }
 
@@ -162,6 +183,7 @@ if (cmd === 'brief') {
     brief: prompt,
     stage: flags.stage || 'direction',
     industry: flags.industry || '',
+    medium: typeof flags.medium === 'string' ? flags.medium : '',
     topics: flags.topics ? String(flags.topics).split(',') : [],
     maxCards: flags.cards ? Number(flags.cards) : 2,
     lessonLimit: flags.limit ? Number(flags.limit) : 8,
@@ -170,25 +192,86 @@ if (cmd === 'brief') {
   process.exit(0);
 }
 
+if (cmd === 'director') {
+  if (flags.list === true && !flags.brief && !pos.length) {
+    console.log(JSON.stringify(listDirectors(), null, 2));
+    process.exit(0);
+  }
+  const prompt = flags.brief || pos.join(' ');
+  const route = routeDirector(prompt, {
+    industry: typeof flags.industry === 'string' ? flags.industry : '',
+    medium: typeof flags.medium === 'string' ? flags.medium : '',
+  });
+  const card = loadDirectorCard(route.id);
+  if (flags.json) {
+    console.log(JSON.stringify({ ...route, cardText: card.content }, null, 2));
+  } else {
+    console.log(card.content);
+  }
+  process.exit(0);
+}
+
+if (cmd === 'director-packet') {
+  const file = pos[0];
+  if (!file || !fs.existsSync(file)) {
+    console.error(`Missing job JSON file: ${file || '(none)'}`);
+    process.exit(2);
+  }
+  let packet;
+  try {
+    packet = buildDirectorPacket(readJson(file));
+  } catch (err) {
+    console.error(err.message);
+    process.exit(2);
+  }
+  const jsonText = JSON.stringify(packet, null, 2) + '\n';
+  if (typeof flags.out === 'string') {
+    try {
+      writeOutsideRepo(flags.out, jsonText, flags.force === true, 'director packet');
+    } catch (err) {
+      console.error(err.code === 'EEXIST' ? 'Packet already exists. Use --force to replace it.' : err.message);
+      process.exit(1);
+    }
+    console.log(`Wrote director packet to ${flags.out}`);
+  } else {
+    console.log(jsonText);
+  }
+  process.exit(0);
+}
+
+if (cmd === 'check-tally') {
+  const file = pos[0];
+  if (!file || !fs.existsSync(file)) {
+    console.error(`Missing job JSON file: ${file || '(none)'}`);
+    process.exit(2);
+  }
+  const res = checkTally(readJson(file));
+  console.log(JSON.stringify(res, null, 2));
+  process.exit(res.ok ? 0 : 1);
+}
+
+if (cmd === 'next') {
+  const file = pos[0];
+  if (!file || !fs.existsSync(file)) {
+    console.error(`Missing job JSON file: ${file || '(none)'}`);
+    process.exit(2);
+  }
+  const res = computeNextStep(readJson(file));
+  console.log(JSON.stringify(res, null, 2));
+  process.exit(0);
+}
+
 if (cmd === 'init-job') {
   const prompt = flags.brief || pos.join(' ');
-  const tmpl = createJobTemplate({ brief: prompt, industry: flags.industry || '' });
+  const tmpl = createJobTemplate({
+    brief: prompt,
+    industry: flags.industry || '',
+    medium: typeof flags.medium === 'string' ? flags.medium : '',
+  });
   const jsonText = JSON.stringify(tmpl, null, 2) + '\n';
   if (flags.out) {
     try {
-      const out = path.resolve(flags.out);
-      const parent = path.dirname(out);
-      let ancestor = parent;
-      while (!fs.existsSync(ancestor) && ancestor !== path.dirname(ancestor)) ancestor = path.dirname(ancestor);
-      const inside = file => {
-        const rel = path.relative(REPO_ROOT, file);
-        return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + path.sep);
-      };
-      if (inside(out) || inside(fs.realpathSync(ancestor))) throw new Error('Private job files must stay outside Mira.');
-      fs.mkdirSync(parent, { recursive: true });
-      const existing = fs.lstatSync(out, { throwIfNoEntry: false });
-      if (existing && (!existing.isFile() || existing.nlink > 1)) throw new Error('Refusing to replace linked or non-file output.');
-      fs.writeFileSync(out, jsonText, { flag: flags.force === true && existing ? 'w' : 'wx' });
+      writeOutsideRepo(flags.out, jsonText, flags.force === true, 'job');
     } catch (err) {
       console.error(err.code === 'EEXIST' ? 'Job already exists. Use --force to replace it.' : err.message);
       process.exit(1);
