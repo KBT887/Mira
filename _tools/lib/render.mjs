@@ -99,9 +99,15 @@ export async function inspectPage(page, touch, { auditOnly = false } = {}) {
         }
       }
       if (!n) continue;
+      // L* spread is a review cue. A busy backdrop can pass the minimum ratio.
+      const heading = el.closest('h1');
+      const lightnessSD = heading ? Math.sqrt(Math.max(0, square/n-(sum/n)**2)) : 0;
+      const busy = lightnessSD >= 20;
       if (auditOnly) {
         const rect = range.getBoundingClientRect();
         const bounds = { x: rect.x + scrollX, y: rect.y + scrollY, width: rect.width, height: rect.height };
+        if (busy) annotations.push({ ...bounds, rule: 'busy_heading', detail: 'High background variation behind ' + text,
+          fix: 'Check reading at actual size. Move the heading to a calmer area or add a solid backing.' });
         if (size < 12) annotations.push({ ...bounds, rule: 'tiny_text', detail: text + ' at ' + size + 'px',
           fix: 'Review readability and increase the text size where possible.' });
         const minimum = big ? 3 : 4.5;
@@ -110,7 +116,8 @@ export async function inspectPage(page, touch, { auditOnly = false } = {}) {
         continue;
       }
       samples += n;
-      if (el.closest('h1')) headings.push({ text, lightnessSD: Math.sqrt(Math.max(0, square/n-(sum/n)**2)), meanLabB: warmth/n });
+      if (heading) headings.push({ text, lightnessSD, meanLabB: warmth/n });
+      if (busy) issues.push(['busy_heading', 'Check readability over the varied background behind ' + text, 'warn']);
       if (big) large = Math.min(large, worst);
       else body = Math.min(body, worst);
       if (worst < (big ? 3 : 4.5)) issues.push(['wcag_contrast_failure', text + ' at ' + trunc(worst) + ':1']);
@@ -133,8 +140,10 @@ export async function inspectPage(page, touch, { auditOnly = false } = {}) {
     for (const el of (modal || document).querySelectorAll(selector)) {
       const rect = el.getBoundingClientRect(), st = getComputedStyle(el);
       if (!rect.width || !rect.height || !el.checkVisibility({ opacityProperty:true, visibilityProperty:true })) continue;
-      const label = (el.getAttribute('aria-label') || el.textContent || el.name || el.tagName).trim().slice(0, 45);
-      wiring.push([el.localName, label, el.getAttribute('href') || el.type || '', el.disabled || false]);
+      const fullLabel = (el.getAttribute('aria-label') || el.textContent || el.name || el.tagName).trim().replace(/\s+/g, ' ');
+      const label = fullLabel.slice(0, 45);
+      const disabled = el.matches(':disabled') || !!el.closest('[inert],[aria-disabled="true" i]');
+      wiring.push([el.localName, fullLabel, el.getAttribute('href') || el.type || '', disabled]);
       if (el.matches(':disabled') || el.closest('[inert]')) continue;
       if (el.tabIndex < 0 && (!el.matches('a[href],button,input,select,textarea,summary,[role=button],[role=link]') ||
           el.closest('[role=tablist],[role=grid],[role=toolbar],[role=menu]'))) continue;

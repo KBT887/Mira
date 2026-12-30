@@ -1,4 +1,4 @@
-import { artifacts, critique } from './proof-fixture.mjs';
+import { checkedFlags, roughPaths, artifacts, sealReview, critique } from './proof-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -32,7 +32,7 @@ function sampleWebProof(t) {
   fs.writeFileSync(targetFiles, '<main id="visit"><p id="hours">Opening hours</p><p id="open">Noon</p></main>');
   const reports = {};
   const interactiveChecks = { checked: 0, passed: 0, failed: 0, controls: [] };
-  for (const [width, height] of [[320, 256], [390, 844], [1440, 900]]) {
+  for (const [width, height] of [[320, 256], [390, 844], [768, 1024], [1440, 900]]) {
     reports[width] = { width, height, samples: 10, horizontalOverflowPx: 0, errors: [],
       interactiveChecks, wiring: [], minTextRatio: 21, minLargeTextRatio: null, minUiRatio: null,
       focusExpected: 0, focusChecked: 0, minFocusRatio: null };
@@ -47,7 +47,8 @@ function sampleWebProof(t) {
 
 function makePassingPlaceJob(t) {
   const ids = sampleValidLessonIds(3);
-  return {
+  const paths = roughPaths(t);
+  return sealReview({
     industry: 'hospitality',
     brief: 'Redesign website for a neighbourhood record bar',
     direction: {
@@ -124,7 +125,7 @@ function makePassingPlaceJob(t) {
         { name: 'C', skeleton: 'editorial-broadsheet-schedule-first', greySkeletonChecked: true,
           weakness: 'The schedule pushes the entrance photo below the fold.',
           sequence: 'scan, filter, save', unitOfInteraction: 'schedule', divisionOfLabour: 'filter by date', entryPoint: 'lineup', commitmentPoint: 'save date' },
-      ],
+      ].map((rough, i) => ({ ...rough, skeletonPath: paths[i] })),
       directionChallenge: {
         chosenRough: 'A',
         whyItWinsAgainstObjectives: 'It pairs the current entrance with confirmed hours on the first screen.',
@@ -140,7 +141,7 @@ function makePassingPlaceJob(t) {
       typography: { families: ['Fraunces', 'Instrument Sans'] },
       interactiveStates: { hover: true, focus: true, loading: true, empty: true, error: true, retry: true, done: true },
       reducedMotionChecked: true,
-      slopFlags: { verified: true },
+      slopFlags: checkedFlags(),
       ...sampleWebProof(t), ...artifacts(t),
     },
     review: {
@@ -158,7 +159,7 @@ function makePassingPlaceJob(t) {
       promotedPreferences: [],
       verdict: 'pass',
     },
-  };
+  });
 }
 
 test('Evidence library passes full schema, unique-ID, timestamp and privacy validation', () => {

@@ -20,7 +20,7 @@ For `Heavy` triage builds, produce **three rough first screens in separate, isol
 4. **Entry point:** Door/place first, direct tool/search first, live sample first, or narrative problem first.
 5. **Commitment point:** Where the user commits (browse -> reserve, test -> save, configure -> checkout).
 
-Strip color, custom fonts, and photography for the **grayscale structural skeleton check**:
+Strip color, custom fonts and photography. Save a 390px-wide PNG of each rough and record its absolute `skeletonPath` in `creation.roughs`. The gate rejects duplicate PNG content. Compare the layouts visually as well.
 - **Hard rule:** Two concepts with the same user steps in the same order or the same layout skeleton are **ONE direction** — kill one and redraw from a different structural and behavioural thesis.
 - **Mandatory self-challenge (`weakness` per rough):** Every one of the 3 rough directions MUST record its own concrete **`weakness`** (how it breaks down, hides critical proof, slows a rushed visitor, or introduces friction). Never present three roughs as equally flawless.
 - **Mandatory selection & subtraction pass:** The winning choice MUST record both:
@@ -101,6 +101,8 @@ node _tools/mira.mjs check-creation <path-to-private-job.json>
 ```
 Pass `verify` and `check-creation` before handing off to `04_review/`.
 
-For a web build, record absolute paths in `creation.receiptPath` (the receipt outside the target) and `creation.targetFiles` (the local build). Set `creation.slopFlags.verified` only after inspecting the results.
+For a web build, record absolute paths in `creation.receiptPath` (the receipt outside the target) and `creation.targetFiles` (the local build). Record a boolean for each ban in `creation.slopFlags`. Set `verified` only after inspecting the results.
+
+For web revisions, save a passing browser receipt outside the build before editing. Run `node _tools/mira.mjs verify ../project/dist --baseline ../before.json --receipt ../proof.json` afterward. This compares visible controls, labels, destinations and disabled state at each width and theme. Review intentional changes explicitly. If the old build fails, document the failed checks and exercise the affected interactions manually. Compare neighbouring sections before and after any scoped edit. Recreate old receipts that lack 768px measurements.
 
 Use absolute paths in `creation.designMdPath`, `tokensCssPath` and `tokensJsonPath`. Store each named view above as a separate PNG at CSS pixel width in `creation.screenshots.light` and `creation.screenshots.dark` (for example `creation.screenshots.light["390-first"]`). Set `creation.darkModeSupported` to `false` only for a single light theme. Include the 768px overflow measurement and the retry state.

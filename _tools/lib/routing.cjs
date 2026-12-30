@@ -31,6 +31,8 @@ const STOPWORDS = new Set([
   'about', 'design', 'website', 'site', 'page', 'app', 'make', 'build', 'create',
   'need', 'want', 'should', 'must', 'will', 'have', 'been', 'they', 'their', 'what',
   'when', 'where', 'which', 'how', 'some', 'more', 'very', 'just', 'like', 'good',
+  'home', 'new', 'who', 'why', 'without', 'during', 'through', 'between',
+  'plan', 'improve', 'can', 'while', 'before', 'after', 'our', 'keep', 'get', 'use', 'uses',
 ]);
 
 const GENERIC_BRIEF_WORDS = new Set([
@@ -230,6 +232,7 @@ for (const group of [
   'checkout payment payments', 'booking reservation reservations', 'dashboard dashboards',
   'layout layouts', 'contrast legibility readability', 'spacing whitespace padding',
   'critique audit review', 'feedback usability ux', 'branding identity rebrand',
+  'test tests testing', 'participant participants', 'filter filters filtering', 'form forms', 'chart charts',
   'spatial webgl 3d shaders shader', 'navigation navbar tabbar', 'research competitors competitor',
 ]) {
   const words = group.split(' ');
@@ -252,6 +255,9 @@ function rankLessons(videos, {
   const stageTopics = STAGE_TOPICS[stage] || STAGE_TOPICS.direction;
   const domain = INDUSTRY_TOPICS[resolved] || [];
   const query = new Set(tokens(brief));
+  // Families seeking a service and directions to a place are not type or art direction cues.
+  if (!query.has('font')) query.delete('families');
+  if (!/\b(art|creative|visual|brand|identity|logo|design directions)\b/.test(b)) query.delete('directions');
   const guide = resolved === 'editorial' && GUIDE.test(brief);
   const interactive = guide && query.has('interactive');
   if (guide) {
@@ -272,23 +278,26 @@ function rankLessons(videos, {
       if (excludeCommerce && !explicit.has(l.topic) && COMMERCE_LESSON.test(lessonBlob)) continue;
       if (excludeStorefront && !explicit.has(l.topic) && STOREFRONT_LESSON.test(lessonBlob)) continue;
       const terms = tokens(lessonBlob);
+      const trigger = new Set(tokens(l.when));
       const tf = new Map();
       for (const t of terms) if (query.has(t)) tf.set(t, (tf.get(t) || 0) + 1);
       for (const t of tf.keys()) df.set(t, (df.get(t) || 0) + 1);
-      docs.push({ v, i, l, tf, length: terms.length });
+      docs.push({ v, i, l, tf, trigger, length: terms.length });
       total += terms.length;
     }
   }
   // Unknown words alone cannot turn the default/unfamiliar domain into relevant evidence.
-  const unfamiliarContextual = resolved === 'unfamiliar' && query.size >= 3;
-  const contextual = Boolean(industry) || (resolved !== 'saas' && resolved !== 'unfamiliar') || unfamiliarContextual || SURFACE.test(b) || !query.size;
+  const contextual = resolved === 'unfamiliar'
+    ? query.size >= 3 && df.size > 0
+    : Boolean(industry) || resolved !== 'saas' || SURFACE.test(b) || !query.size;
   const avg = total / docs.length || 1;
   const candidates = [];
-  for (const { v, i, l, tf, length } of docs) {
+  for (const { v, i, l, tf, trigger, length } of docs) {
     let bm25 = 0;
     for (const [t, freq] of tf) {
       const idf = Math.log(1 + (docs.length - df.get(t) + 0.5) / (df.get(t) + 0.5));
-      bm25 += idf * freq * 2.2 / (freq + 1.2 * (0.25 + 0.75 * length / avg));
+      // A lesson's stated use case is stronger evidence than a passing mention in its source title.
+      bm25 += (trigger.has(t) ? 2 : 1) * idf * freq * 2.2 / (freq + 1.2 * (0.25 + 0.75 * length / avg));
     }
     const reasons = [];
     const requested = explicit.has(l.topic);

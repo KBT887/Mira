@@ -8,6 +8,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { NON_NEGOTIABLE_BANNED_FLAGS } from './gates.mjs';
 import { REPO_ROOT } from './evidence.mjs';
 import { selectLessons, inferIndustry } from './select.mjs';
 import { classifyBrief, routeCardIds, assessBriefClarity, domainsFor, makesLogo } from './routing.cjs';
@@ -137,7 +138,8 @@ export function buildPortableBrief({
   md.push('- **Verification (Safeguard 5):** Confirm `review.interactiveControlsVerified` and `review.visualConsistencyChecked` before passing.');
   md.push('1. `node _tools/mira.mjs check-direction <private-job.json>`');
   md.push('2. `node _tools/mira.mjs check-creation <private-job.json>`');
-  md.push('3. `node _tools/mira.mjs check-review <private-job.json>`');
+  md.push('3. `node _tools/mira.mjs review-proof <private-job.json>` after the cold 390px read. Save the output in `review.proof` while the verdict is pending.');
+  md.push('4. `node _tools/mira.mjs check-review <private-job.json>` after recording observations and `review.completedAt`.');
 
   return {
     brief,
@@ -254,7 +256,7 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
       isNewBrand: resolvedIndustry === 'brand' || makesLogo(brief),
       ...(heavy ? {
         roughs: ['A', 'B', 'C'].map(name => ({
-          name, skeleton: '', greySkeletonChecked: false, sequence: '', unitOfInteraction: '',
+          name, skeleton: '', skeletonPath: '', greySkeletonChecked: false, sequence: '', unitOfInteraction: '',
           divisionOfLabour: '', entryPoint: '', commitmentPoint: '', weakness: '',
         })),
         directionChallenge: {
@@ -279,7 +281,7 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
       typography: { families: [] },
       interactiveStates: { hover: false, focus: false, loading: false, empty: false, error: false, retry: false, done: false },
       reducedMotionChecked: false,
-      slopFlags: null,
+      slopFlags: { verified: false, ...Object.fromEntries(NON_NEGOTIABLE_BANNED_FLAGS.map(key => [key, null])) },
     },
     review: {
       reviewer: '',
@@ -291,6 +293,9 @@ export function createJobTemplate({ brief = '', industry = '', evidenceDir } = {
       firstThingSeen: '',
       purposeUnderstood: '',
       nextActionObvious: '',
+      observations: { surface: '', tokens: '', loading: '', empty: '', error: '', retry: '', done: '', scope: '' },
+      proof: null,
+      completedAt: '',
       factsVerifiedAgainstSources: false,
       interactiveControlsVerified: false,
       visualConsistencyChecked: false,

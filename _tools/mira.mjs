@@ -7,7 +7,7 @@
  *   node _tools/mira.mjs references "<prompt>" [--industry <name>] [--stack html|react] [--library-db <path>] [--ui-catalog <path>] [--open-ui <path>] [--design-md <path>] [--json]
  *   node _tools/mira.mjs benchmark <url1> [url2 ...] [--out <dir>]
  *   node _tools/mira.mjs init-job "<prompt>" [--industry <name>] [--out <path-outside-repo.json>] [--force]
- *   node _tools/mira.mjs verify <dir-or-url> [--browser] [--receipt <path>]
+ *   node _tools/mira.mjs verify <dir-or-url> [--browser] [--baseline <prior-receipt.json>] [--receipt <path>]
  *   node _tools/mira.mjs verify-receipt <receipt.json> [target]
  *   node _tools/mira.mjs lint-copy <target>
  *   node _tools/mira.mjs build-tokens|emit-design-md <palette.json> --out <directory>
@@ -15,6 +15,7 @@
  *   node _tools/mira.mjs select --brief "..." [--stage direction|create|review] [--industry hospitality] [--topics research,logo] [--limit 15]
  *   node _tools/mira.mjs check-direction <job.json>
  *   node _tools/mira.mjs check-creation <job.json>
+ *   node _tools/mira.mjs review-proof <job.json>
  *   node _tools/mira.mjs check-review <job.json>
  *   node _tools/mira.mjs check-learning [--strict-tests] [--ledger <path>]
  *   node _tools/mira.mjs log-learning <entry.json> [--strict-tests] [--ledger <path>]
@@ -26,7 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT, validateEvidence, readJson } from './lib/evidence.mjs';
 import { selectLessons } from './lib/select.mjs';
-import { checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
+import { captureReviewProof, checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
 import { writeTraceIndex } from './lib/trace.mjs';
 import { listCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
 import { assessBriefClarity } from './lib/routing.cjs';
@@ -62,7 +63,7 @@ const [cmd, ...rest] = process.argv.slice(2);
 const { flags, pos } = parseFlags(rest);
 
 if (!cmd || cmd === 'help' || cmd === '--help') {
-  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|check-review|check-learning|log-learning|validate|stats|trace> [options]');
+  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|review-proof|check-review|check-learning|log-learning|validate|stats|trace> [options]');
   process.exit(0);
 }
 
@@ -123,8 +124,9 @@ if (['verify', 'verify-receipt', 'lint-copy', 'build-tokens', 'emit-design-md'].
     if (!input) throw new Error('Supply an input path or URL.');
     let result;
     if (cmd === 'verify') {
-      const required = !!flags.browser || process.env.MIRA_REQUIRE_BROWSER === '1';
-      result = await verifyTarget(input, { requireBrowser: required, skipBrowser: !required });
+      const required = !!flags.browser || !!flags.baseline || process.env.MIRA_REQUIRE_BROWSER === '1';
+      if (flags.baseline === true) throw new Error('Supply --baseline <prior-receipt.json>.');
+      result = await verifyTarget(input, { requireBrowser: required, skipBrowser: !required, baseline: flags.baseline });
       if (flags.receipt) {
         const file = flags.receipt === true ? 'mira-receipt.json' : flags.receipt;
         if (path.extname(file) !== '.json') throw new Error('Use a .json receipt path.');
@@ -221,6 +223,16 @@ if (cmd === 'select') {
     limit: flags.limit ? Number(flags.limit) : 15,
   });
   console.log(JSON.stringify(res, null, 2));
+  process.exit(0);
+}
+
+if (cmd === 'review-proof') {
+  try {
+    console.log(JSON.stringify(captureReviewProof(readJson(pos[0])), null, 2));
+  } catch (error) {
+    console.error(error.message);
+    process.exit(2);
+  }
   process.exit(0);
 }
 

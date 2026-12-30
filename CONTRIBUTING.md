@@ -9,6 +9,8 @@ Bug reports and small fixes are welcome. For a larger change, open an issue firs
 3. For a bug, add a test that fails before your fix and passes after it.
 4. Open a pull request into `dev` and paste the test results.
 
+For automatic local checks before pushing, run `git config --local core.hooksPath .githooks` once in a clone without custom hooks. The [pre-push hook](.githooks/pre-push) runs the suite with Chromium required and validates evidence and learning records. Push from the clean checkout you tested. The hook checks the working tree.
+
 ## Suggest a design lesson
 
 A lesson needs a public source, a time in the video, and three parts: when it applies, what to do, and how to check it. See the [lesson format](_shared/lesson.md). Write it in your own words and leave out anything the source doesn't show.

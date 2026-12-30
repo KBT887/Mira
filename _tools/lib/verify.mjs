@@ -37,6 +37,7 @@ const PLACEHOLDER_URL_RE = /\b(?:https?:\/\/)?(?:picsum\.photos|via\.placeholder
 const BROWSER_VIEWPORTS = [
   { width: 320, height: 256, touch: true },
   { width: 390, height: 844, touch: true },
+  { width: 768, height: 1024, touch: true },
   { width: 1440, height: 900, touch: false },
 ];
 
@@ -152,51 +153,39 @@ function collectSourceFiles(targetDirOrFile) {
   return { rootDir: abs, isDir: true, target: abs, entries };
 }
 
-/**
- * Parse flat CSS declaration blocks (including blocks nested inside @media/@layer/@supports).
- * Returns [{ selector, body, line, bodyStartOffset }].
- */
+// Group direct declarations by selector within each nesting scope. A child
+// selector or conditional rule must never leak its declarations into a parent.
 function parseCssBlocks(css, baseLineOffset = 0) {
-  const clean = stripCssComments(css);
+  const clean = stripCssComments(css).replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, blankPreservingNewlines);
   const blocks = [];
-  const stack = [];
+  const stack = [{ children: new Map() }];
   let segStart = 0;
-  let quote = null;
+  let parens = 0;
 
   for (let i = 0; i < clean.length; i++) {
     const ch = clean[i];
-    if (quote) {
-      if (ch === '\\') { i++; continue; }
-      if (ch === quote) quote = null;
-      continue;
-    }
-    if (ch === '"' || ch === "'") {
-      quote = ch;
-      continue;
-    }
+    if (ch === '\\') { i++; continue; }
+    if (ch === '(') parens++;
+    if (ch === ')' && parens) parens--;
+    if (parens || !'{};'.includes(ch)) continue;
+    const frame = stack.at(-1);
+    const segment = clean.slice(segStart, i).trim();
     if (ch === '{') {
-      const header = clean.slice(segStart, i).trim();
-      const headerLine = baseLineOffset + lineNumberAt(clean, segStart);
-      if (stack.length > 0) stack[stack.length - 1].hasNested = true;
-      stack.push({ selector: header, bodyStart: i + 1, line: headerLine, hasNested: false });
-      segStart = i + 1;
-    } else if (ch === '}') {
-      const frame = stack.pop();
-      if (frame && !frame.hasNested) {
-        const body = clean.slice(frame.bodyStart, i);
-        blocks.push({
-          selector: frame.selector,
-          body,
-          line: frame.line,
-          bodyStartOffset: frame.bodyStart,
-        });
+      let block = frame.children.get(segment);
+      if (!block) {
+        const line = baseLineOffset + lineNumberAt(clean, clean.indexOf(segment, segStart));
+        block = { selector: segment, line, body: '' };
+        frame.children.set(segment, block);
+        blocks.push(block);
       }
-      segStart = i + 1;
-    } else if (ch === ';' && stack.length === 0) {
-      segStart = i + 1;
+      stack.push({ block, children: new Map() });
+    } else if (frame.block) {
+      if (segment) frame.block.body += segment + ';';
+      if (ch === '}') stack.pop();
     }
+    segStart = i + 1;
   }
-  return blocks;
+  return blocks.filter(block => block.body);
 }
 
 function extractStyleTags(markup) {
@@ -333,6 +322,18 @@ function isTintedSmallIconTile(cls) {
   return false;
 }
 
+function accentStripe(body) {
+  const border = /\bborder-(?:left|inline-start)\s*:\s*(?:[3-6]px|0?\.(?:18|2|25|3)rem)\s+solid\b/i.exec(body);
+  if (border) return border[0];
+  const reversed = /\bborder-(?:left|inline-start)\s*:\s*solid\s+[3-6]px\b/i.exec(body);
+  if (reversed) return reversed[0];
+  const leftOnly = /\bborder-width\s*:\s*(?:0(?:px)?\s+){3}[3-6]px\b/i.exec(body);
+  if (leftOnly && /\bborder(?:-style)?\s*:[^;]*\bsolid\b/i.test(body)) return leftOnly[0];
+  const width = /\b(border-(?:left|inline-start))-width\s*:\s*[3-6]px\b/i.exec(body);
+  if (width && new RegExp(width[1] + '-style\\s*:\\s*solid\\b', 'i').test(body)) return width[0];
+  return /box-shadow\s*:\s*(?:[^;]*,\s*)?inset\s+[3-6]px\s+0(?:px)?(?:\s+0(?:px)?){0,2}\s+(?:#|[a-z])/i.exec(body)?.[0];
+}
+
 function scanCssContent(cssText, relPath, baseLineOffset, addFinding, projectSignals) {
   const clean = stripCssComments(cssText);
 
@@ -458,21 +459,14 @@ function scanCssContent(cssText, relPath, baseLineOffset, addFinding, projectSig
     const sel = blk.selector.trim();
     const body = blk.body;
 
-    // Tracked uppercase eyebrows: text-transform: uppercase + letter-spacing >= 0.06em
-    const hasUpper = /text-transform\s*:\s*uppercase\b|font-variant\s*:\s*(?:all-)?small-caps\b/i.test(body);
-    const lsMatch = /letter-spacing\s*:\s*([^;{}]+)/i.exec(body);
-    if (hasUpper && lsMatch) {
-      const em = parseLetterSpacingEm(lsMatch[1]);
-      if (em !== null && em >= 0.06) {
-        addFinding({
-          file: relPath,
-          rule: 'tracked_caps_eyebrows',
-          severity: 'error',
-          line: blk.line,
-          match: `${sel.slice(0, 48)} { text-transform: uppercase; letter-spacing: ${lsMatch[1].trim()} }`,
-          detail: 'Tracked uppercase eyebrow/label (letter-spacing >= 0.06em + uppercase) is a banned AI slop tell.',
-        });
-      }
+    for (const color of body.matchAll(/#(?:f4f1ea|d97757)\b/gi)) {
+      projectSignals.palette.set(color[0].toLowerCase(), { file: relPath, line: blk.line });
+    }
+    const simpleClass = /^\.([\w-]+)$/.exec(sel)?.[1];
+    const spacing = [...body.matchAll(/letter-spacing\s*:\s*([^;]+)/gi)].at(-1)?.[1];
+    if (spacing && parseLetterSpacingEm(spacing) > 0.03) {
+      const upper = /text-transform\s*:\s*uppercase\b|font-variant\s*:\s*(?:all-)?small-caps\b/i.test(body);
+      if (upper || simpleClass) projectSignals.tracked.push({ upper, simpleClass, file: relPath, line: blk.line, match: sel.slice(0, 48) });
     }
 
     // Raw 100vh without 100svh / 100dvh fallback in same block
@@ -489,14 +483,14 @@ function scanCssContent(cssText, relPath, baseLineOffset, addFinding, projectSig
     }
 
     // Side-tab accent borders on cards (exclude pure blockquote selectors)
-    const sideTabMatch = /border-left\s*:\s*(?:[3-6]px|0?\.(?:18|2|25|3)rem)\s+solid\b/i.exec(body);
+    const sideTabMatch = accentStripe(body);
     if (sideTabMatch && !/^blockquote\b/i.test(sel)) {
       addFinding({
         file: relPath,
         rule: 'side_tab_accent_border',
         severity: 'error',
         line: blk.line,
-        match: `${sel.slice(0, 40)} { ${sideTabMatch[0]} }`,
+        match: `${sel.slice(0, 40)} { ${sideTabMatch} }`,
         detail: 'Side-tab left accent stripe on a card/box is an AI dashboard tell; remove the accent bar.',
       });
     }
@@ -517,8 +511,10 @@ function scanCssContent(cssText, relPath, baseLineOffset, addFinding, projectSig
     if (/\.(?:card|tile|panel|feature)\b/i.test(sel) && /background(?:-color)?\s*:\s*(?:#fff(?:fff)?|white|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))/i.test(body)) {
       projectSignals.hasWhiteCard = true;
     }
-    if (/\.(?:icon-tile|icon-box|icon-badge|feature-icon)\b/i.test(sel) && /border-radius\s*:/i.test(body) && /background(?:-color)?\s*:/i.test(body)) {
-      projectSignals.tintedIconTileLocations.push({ file: relPath, line: blk.line, match: sel.slice(0, 50) });
+    if (/border-radius\s*:/i.test(body) && /background(?:-color)?\s*:/i.test(body)) {
+      const loc = { file: relPath, line: blk.line, match: sel.slice(0, 50) };
+      if (/\.(?:icon-tile|icon-box|icon-badge|feature-icon)\b/i.test(sel)) projectSignals.tintedIconTileLocations.push(loc);
+      else if (simpleClass) projectSignals.roundedFills.set(simpleClass, loc);
     }
   }
 }
@@ -578,7 +574,8 @@ function scanMarkupContent(raw, relPath, ext, addFinding, projectSignals) {
     const line = lineNumberAt(clean, cm.index);
 
     // Tracked uppercase eyebrow in Tailwind
-    if (/\buppercase\b/.test(cls) && (/\btracking-(?:wider|widest)\b/.test(cls) || /\btracking-\[0?\.(?:0[6-9]|[1-9]\d*)em\]/.test(cls))) {
+    const tracking = /\btracking-\[([\d.]+em)\]/.exec(cls)?.[1];
+    if (/\buppercase\b/.test(cls) && (/\btracking-(?:wider|widest)\b/.test(cls) || parseLetterSpacingEm(tracking) > 0.03)) {
       const smallOrLabel = /\btext-(?:xs|sm|\[(?:1[0-4]|[0-9])px\])\b/.test(cls) || /\b(?:eyebrow|kicker|overline|label|badge|pill)\b/i.test(cls) || /\btracking-widest\b/.test(cls);
       if (smallOrLabel) {
         addFinding({
@@ -620,7 +617,7 @@ function scanMarkupContent(raw, relPath, ext, addFinding, projectSignals) {
     }
 
     // Tailwind purple gradient
-    if (/\b(?:from|via|to)-(?:purple|violet|indigo)-\d+\b/.test(cls) && /\bbg-gradient-to-/.test(cls)) {
+    if (/\b(?:from|via|to)-(?:purple|violet|indigo|fuchsia)-\d+\b/.test(cls) && /\bbg-(?:gradient|linear)-to-/.test(cls)) {
       addFinding({
         file: relPath,
         rule: 'purple_gradient_slop',
@@ -683,7 +680,7 @@ function scanMarkupContent(raw, relPath, ext, addFinding, projectSignals) {
     }
 
     // Side-tab border-l-3/4/etc.
-    const sideTabTw = /\bborder-l-(?:[3-8]|\[[3-8]px\])\b/.exec(cls);
+    const sideTabTw = /\bborder-[ls]-(?:[3-8]|\[[3-8]px\])(?=\s|$)/.exec(cls);
     if (sideTabTw) {
       // Check enclosing tag isn't <blockquote>
       const tagStart = clean.lastIndexOf('<', cm.index);
@@ -757,8 +754,17 @@ function scanMarkupContent(raw, relPath, ext, addFinding, projectSignals) {
       }
       continue;
     }
-    const clsM = /\b(?:class|className)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*`([^`]*)`\s*\})/.exec(attrs);
-    const cls = clsM ? (clsM[1] ?? clsM[2] ?? clsM[3] ?? '') : '';
+    const clsM = /\b(?:class|className)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*`([^`]*)`\s*\}|([^\s"'<>]+))/.exec(attrs);
+    const cls = clsM ? (clsM[1] ?? clsM[2] ?? clsM[3] ?? clsM[4] ?? '') : '';
+    if (cls && /^(?:i|svg)$/.test(tagName)) {
+      for (const name of cls.split(/\s+/)) projectSignals.iconClasses.add(name);
+    }
+    if (cls && /^(?:p|small|span|label)$/.test(tagName)) {
+      const label = noScriptStyle.slice(tagScanRe.lastIndex, tagScanRe.lastIndex + 80).split('<')[0].trim();
+      if (/^[A-Z][A-Z\d &/-]{2,48}$/.test(label) && /[A-Z].*[A-Z]/.test(label)) {
+        for (const name of cls.split(/\s+/)) projectSignals.upperClasses.add(name);
+      }
+    }
     const isCard = isCardClassName(cls);
     if (isCard && stack.some((item) => item.isCard)) {
       addFinding({
@@ -915,6 +921,11 @@ export function verifyStatic(targetDirOrFile, opts = {}) {
     firstInterLocation: null,
     hasWhiteCard: false,
     tintedIconTileLocations: [],
+    palette: new Map(),
+    tracked: [],
+    upperClasses: new Set(),
+    roundedFills: new Map(),
+    iconClasses: new Set(),
   };
 
   for (const entry of collected.entries) {
@@ -982,6 +993,21 @@ export function verifyStatic(targetDirOrFile, opts = {}) {
         copyFindings.push(f);
       }
     }
+  }
+
+  if (projectSignals.palette.size === 2) {
+    addFinding({ ...projectSignals.palette.get('#d97757'), rule: 'cream_terracotta_default', severity: 'error',
+      match: '#F4F1EA + #D97757', detail: 'Default cream and terracotta pairing. Derive the palette from the subject.' });
+  }
+  for (const { upper, simpleClass, ...loc } of projectSignals.tracked) {
+    if (upper || projectSignals.upperClasses.has(simpleClass)) {
+      addFinding({ ...loc, rule: 'tracked_caps_eyebrows', severity: 'error',
+        detail: 'Uppercase label with letter spacing above 0.03em.' });
+    }
+  }
+  for (const name of projectSignals.iconClasses) {
+    const loc = projectSignals.roundedFills.get(name);
+    if (loc) projectSignals.tintedIconTileLocations.push(loc);
   }
 
   // Project-wide checks: missing prefers-reduced-motion
@@ -1081,12 +1107,37 @@ function resolveBrowserUrl(targetUrlOrFile) {
   return pathToFileURL(abs).href;
 }
 
-/**
- * Optional Playwright browser DOM verifier.
- * Dynamically imports playwright ONLY if installed; gracefully skips unless requireBrowser / MIRA_REQUIRE_BROWSER=1.
- */
+// The original files may already have changed. Compare against the saved measurements.
+function readBaseline(file) {
+  const receipt = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!receipt.ok || receipt.receiptSha256 !== computeReceiptSha256(receipt) ||
+      receipt.browser?.browserStatus !== 'passed' || !['full','rendered'].includes(receipt.mode))
+    throw new Error('Expected a passing browser baseline with its original receipt digest.');
+  for (const scheme of ['light','dark']) {
+    for (const {width} of BROWSER_VIEWPORTS) {
+      if (!Array.isArray(receipt.browser.schemes?.[scheme]?.[width]?.wiring))
+        throw new Error('Missing baseline controls at ' + width + 'px.');
+    }
+  }
+  return receipt;
+}
+
+function checkWiring(before, after, issues) {
+  const available = new Map();
+  for (const row of after) {
+    const key = JSON.stringify(row);
+    available.set(key, (available.get(key) || 0) + 1);
+  }
+  for (const row of before) {
+    const key = JSON.stringify(row);
+    if (available.get(key)) available.set(key, available.get(key) - 1);
+    else issues.push(['wiring_regression', 'Missing or changed control: ' + key]);
+  }
+}
+
 export async function verifyRendered(targetUrlOrFile, opts = {}) {
-  const requireBrowser = Boolean(opts.requireBrowser) || process.env.MIRA_REQUIRE_BROWSER === '1';
+  const baseline = opts.baseline && readBaseline(opts.baseline);
+  const requireBrowser = Boolean(opts.baseline || opts.requireBrowser) || process.env.MIRA_REQUIRE_BROWSER === '1';
   const url = resolveBrowserUrl(targetUrlOrFile);
 
   if (!url) {
@@ -1151,10 +1202,15 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
           .filter(el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
           .flatMap(el => [...(el.id ? ['#' + el.id] : []), ...Array.from(el.classList, c => '.' + c)]));
         for (const selector of visibleSelectors) selectors.add(selector);
+        const visibleCopy = await page.evaluate(() => document.body.innerText);
         const { issues, ...metrics } = await inspectPage(page, touch);
+        for (const { rule, match, severity } of lintCopy(visibleCopy).findings) {
+          issues.push([rule, 'Rendered copy: ' + match, severity]);
+        }
         if (url.startsWith('file:') && page.url() !== url) errors.push('Local entry navigated away from its verified file.');
         page.off('console', log);
         page.off('pageerror', error);
+        if (baseline) checkWiring(baseline.browser.schemes[colorScheme][width].wiring, metrics.wiring, issues);
         reports[width] = { width, height, ...metrics, errors };
         for (const ctrl of metrics.interactiveChecks?.controls || []) {
           interactiveChecks.checked++;
@@ -1251,6 +1307,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
       browserStatus,
       url,
       schemes,
+      ...(baseline && { baselineSha256: baseline.receiptSha256 }),
       selectors: [...selectors],
       cssStrip320OverflowPx: strippedOverflowPx,
       reducedMotionVisible: reducedMotionHidden.length === 0,
@@ -1321,6 +1378,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
  * Combined static + optional rendered verification for a local directory/file or live URL.
  */
 export async function verifyTarget(target, opts = {}) {
+  if (opts.baseline && opts.skipBrowser) throw new Error('Cannot skip browser checks with a baseline.');
   if (/^https?:\/\//i.test(target) || /^file:\/\//i.test(target)) {
     return verifyRendered(target, opts);
   }
@@ -1338,7 +1396,7 @@ export async function verifyTarget(target, opts = {}) {
     : { browserStatus: 'skipped', reason: 'skipBrowser option set' };
 
   const browserFailed = browser.browserStatus === 'failed';
-  const requireBrowser = Boolean(opts.requireBrowser) || process.env.MIRA_REQUIRE_BROWSER === '1';
+  const requireBrowser = Boolean(opts.baseline || opts.requireBrowser) || process.env.MIRA_REQUIRE_BROWSER === '1';
   const browserOk = !browserFailed && (!requireBrowser || browser.browserStatus === 'passed');
 
   const ok = staticRes.ok && browserOk;

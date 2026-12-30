@@ -24,10 +24,13 @@ Never claim a build is complete from code inspection or unit tests alone. Every 
    - What is the **obvious next action**?
    - For a place-based business: can a first-time visitor **picture the venue, recognize the entrance/atmosphere, and decide whether to go**?
    - For a tool/app: can the user perform the **primary job with one hand without accidental taps**?
+   Have the coordinator enter the reviewer ID, `independentContext`, `cold390FirstChecked` and the three answers in `review`. While `verdict` is `pending` and `completedAt` is empty, run `node _tools/mira.mjs review-proof ../job.json`. Store the resulting JSON object in `review.proof`. Keep the brief and other files hidden from the reviewer until then. Changes to the answers, reviewer, author, brief, build files, captures or handoff invalidate the record. The digest records consistency and timing. It cannot authenticate a person or prove what they opened.
 3. **Assessment B (Full Inspection + Tool Proof):** Only after locking Assessment A, inspect full mobile (`390.png`), narrow reflow (`320.png`), desktop (`1440-first.png`, `1440.png`), light & dark themes, the colour-stripped skeleton (`1440-stripped.png`), and run:
    ```bash
    node _tools/mira.mjs verify ../project/dist --browser --receipt ../proof.json
    ```
+
+4. Fill `review.observations` with the task the chosen surface supports, an actual rendered value compared with its token, and the observed loading, empty, error, retry and done states. Give reproduction steps or explain an inapplicable state. For light, tweak or steered work, record the neighbouring sections compared and any differences in `scope`. Check the actual evidence for each observation. Once inspection ends, set `review.completedAt` to the current ISO timestamp and record the verdict.
 
 ## 3. Factual, Source & Honesty Verification
 
@@ -43,6 +46,7 @@ Run automated and interactive break checks across all target widths:
 - **`4x` SVG check:** Inspect custom/inline SVG marks and icons zoomed at `4x` for clipped paths, jagged strokes, or collapsing counters.
 - **Measured contrast (never rounded up):** `>= 4.5:1` normal text, `>= 3.0:1` large text and interactive control edges (including text over photos/scrims).
 - **Keyboard & focus:** Full Tab/Shift+Tab/Enter/Escape walkthrough; real rendered `:focus-visible` ring (`0ms`) never hidden behind sticky headers; focus returns cleanly when dialogs close.
+- **Tables on phones** — Compare the shortest and longest variant codes at 320px and 390px. Check padding on both sides at 200% zoom. Verify that urgency, row selection and the primary action remain distinct without colour. Sort by keyboard and confirm focus and selection stay with the right item.
 - **Reduced motion:** `prefers-reduced-motion: reduce` preserves full content order and usability without trapping users behind scroll-triggered animations.
 - **Placebo-Control Testing:** Test every search input, filter, sort menu, save button, tab, and export control to verify it **mutates real UI/application state** — zero fake toast-only or dead placebo controls. Trigger bad input, empty/0-hit states, failed loads (must show retryable errors, never empty-state illusions), and destructive Undo/confirmations; for mobile/field tools, test offline/interruption/relaunch/duplicate-retry behavior.
 

@@ -16,6 +16,7 @@
       "independentVerification": {
         "verified": true,
         "verifiedBy": "independent-review",
+        "evidence": "_tools/regressions.test.mjs",
         "verifiedAt": "2026-12-28"
       },
       "permanentLesson": "Place-based work must prove real entrance, room, offerings, current tenant, and conflict-checked hours from primary sources and never pass stock media off as place evidence."
@@ -35,6 +36,7 @@
       "independentVerification": {
         "verified": true,
         "verifiedBy": "independent-review",
+        "evidence": "_tools/regressions.test.mjs",
         "verifiedAt": "2026-12-28"
       },
       "permanentLesson": "Routing must block cross-domain contamination so non-commercial and educational guides never inherit SaaS pricing or booking prescriptions."
@@ -54,6 +56,7 @@
       "independentVerification": {
         "verified": true,
         "verifiedBy": "independent-review",
+        "evidence": "_tools/regressions.test.mjs",
         "verifiedAt": "2026-12-28"
       },
       "permanentLesson": "Keyboard accessibility verification must detect actual rendered pixel changes on focus so hidden outlines cannot pass."
@@ -73,6 +76,7 @@
       "independentVerification": {
         "verified": true,
         "verifiedBy": "independent-review",
+        "evidence": "_tools/regressions.test.mjs",
         "verifiedAt": "2026-12-28"
       },
       "permanentLesson": "Never accept self-attested booleans for web QA; require a tamper-evident browser receipt bound to the target file hashes across schemes and viewports."
@@ -93,6 +97,7 @@
       "independentVerification": {
         "verified": true,
         "verifiedBy": "independent-review",
+        "evidence": "_tools/regressions.test.mjs",
         "verifiedAt": "2026-12-28"
       },
       "permanentLesson": "Surface unfamiliar domains and ambiguous briefs explicitly and complete custom domain research before choosing lessons or layout directions."
@@ -113,6 +118,7 @@
       "independentVerification": {
         "verified": true,
         "verifiedBy": "independent-review",
+        "evidence": "_tools/regressions.test.mjs",
         "verifiedAt": "2026-12-28"
       },
       "permanentLesson": "Every heavy build must record each rough's weakness, state what was subtracted, clear static plus copy-tell and rendered checks, and pass independent blind review."
@@ -134,6 +140,7 @@
       "independentVerification": {
         "verified": true,
         "verifiedBy": "independent-review",
+        "evidence": "_tools/regressions.test.mjs",
         "verifiedAt": "2026-12-28"
       },
       "permanentLesson": "Never design contemporary web or mobile interfaces from classic talks alone; require live leader scraping, Mobbin or curated visual references, stack-matched UI libraries, and an era check before building."

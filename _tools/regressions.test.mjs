@@ -1,4 +1,4 @@
-import { artifacts, captureScreens, critique } from './proof-fixture.mjs';
+import { checkedFlags, roughPaths, artifacts, sealReview, captureScreens, critique } from './proof-fixture.mjs';
 import test from 'node:test';
 import { hasBrowser } from './lib/browser.mjs';
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createJobTemplate, buildPortableBrief } from './lib/brief.mjs';
-import { checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
+import { captureReviewProof, checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
 import { inferIndustry, assessBriefClarity } from './lib/routing.cjs';
 import { selectLessons } from './lib/select.mjs';
 import { verifyStatic, verifyTarget, verifyReceipt, writeReceipt } from './lib/verify.mjs';
@@ -72,7 +72,9 @@ function heavyJob(brief = venue) {
 function completeCreation(t, job) {
   const c = job.creation;
   Object.assign(c, artifacts(t));
-  for (const rough of c.roughs) {
+  const paths = roughPaths(t);
+  for (const [i, rough] of c.roughs.entries()) {
+    rough.skeletonPath = paths[i];
     const axis = { A: 'entrance', B: 'menu', C: 'hours' }[rough.name];
     Object.assign(rough, {
       skeleton: axis, greySkeletonChecked: true, sequence: axis + ' first',
@@ -90,7 +92,7 @@ function completeCreation(t, job) {
   c.typography.families = ['Arial'];
   for (const state of Object.keys(c.interactiveStates)) c.interactiveStates[state] = true;
   c.reducedMotionChecked = true;
-  c.slopFlags = { verified: true };
+  c.slopFlags = checkedFlags();
 }
 
 function rejects(result, reason) {
@@ -153,8 +155,9 @@ test('R-03 Keyboard focus must change visible pixels', { skip: !browser }, async
     assert.equal(result.ok, visible, JSON.stringify(result.browser.findings));
     assert.equal(result.browser.findings.some(f => f.rule === 'focus_invisible'), !visible);
     for (const scheme of ['light', 'dark']) {
-      for (const width of [320, 390, 1440]) {
+      for (const width of [320, 390, 768, 1440]) {
         const report = result.browser.schemes[scheme][width];
+        assert.ok(report, 'Missing browser report for ' + scheme + ' at ' + width);
         assert.equal(report.focusExpected, 1);
         assert.equal(report.focusChecked, 1);
         assert.equal(report.minFocusRatio, visible ? 21 : 1);
@@ -215,7 +218,7 @@ function reviewedJob(t, job) {
     factsVerifiedAgainstSources: true, interactiveControlsVerified: true,
     visualConsistencyChecked: true, blindBenchmarkDone: true, verdict: 'pass',
   });
-  return job;
+  return sealReview(job);
 }
 
 test('R-06 Lessons earn relevance, roughs face challenges and reviewers exercise controls', t => {
@@ -361,12 +364,16 @@ test('R-09 Receipts expire when delivered data changes', { skip: !browser }, asy
   Object.assign(job.creation, { targetFiles: site, receiptPath: receipt });
   for (let i = 0; i < 2; i++) {
     writeReceipt(await verifyTarget(site, { requireBrowser: true }), receipt);
+    if (i === 0) sealReview(job);
     assert.deepEqual(checkReview(job).failures, []);
   }
   writeFileSync(menu, '{"price":17}');
   const results = [verifyReceipt(receipt, site), checkReview(job)];
   assert.deepEqual(results.map(r => r.ok), [false, false]);
   rejects(results[0], /menu.json/);
+  writeReceipt(await verifyTarget(site, { requireBrowser: true }), receipt);
+  assert.ok(verifyReceipt(receipt, site).ok);
+  rejects(checkReview(job), /review\.proof/);
   writeFileSync(menu, '{"price":12}');
   mkdirSync(join(site, 'dist'));
   writeFileSync(join(site, 'dist', 'data'), 'new');
@@ -391,18 +398,80 @@ test('R-10 Filters and inputs must change results beyond a toast', { skip: !brow
   const bad = await run(false);
   writeReceipt(bad, receipt);
   const checks = bad.browser.interactiveChecks;
-  assert.deepEqual([checks.checked, checks.failed, checkReview(job).ok], [12, 12, false]);
+  assert.deepEqual([checks.checked, checks.failed, checkReview(job).ok], [16, 16, false]);
   assert.ok(bad.browser.findings.some(f => f.rule === 'placebo_control'));
   const good = await run(true);
   assert.deepEqual(good.browser.findings.filter(f => f.severity === 'error'), []);
-  assert.equal(good.browser.interactiveChecks.passed, 12);
+  assert.equal(good.browser.interactiveChecks.passed, 16);
   writeReceipt(good, receipt);
+  sealReview(job);
   assert.deepEqual(checkReview(job).failures, []);
+});
+
+test('Review rejects builder aliases', t => {
+  const job = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
+  for (const reviewer of ['Mira v2', 'Mira AI', 'Mira (2)', 'the builder', 'mira-2', 'Mira reviewer', 'SELF reviewer', 'builder_03', 'same.agent.2']) {
+    rejects(checkReview({ ...job, review: { ...job.review, reviewer } }), /cannot approve/);
+  }
+});
+
+test('Generic direction and empty handoffs fail', t => {
+  const job = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
+  const source = job.direction.modernReferences.scrapedLeaders[0];
+  source.whatNotToCopy = 'a clean, modern look';
+  job.direction.thesis = 'A modern, clean, premium look';
+  rejects(checkDirection(job), /whatNotToCopy/);
+  rejects(checkDirection(job), /thesis/i);
+  source.whatNotToCopy = 'modern, clean, premium';
+  rejects(checkDirection(job), /whatNotToCopy/);
+  job.direction.thesis = 'modern, clean, premium';
+  rejects(checkDirection(job), /thesis/i);
+  writeFileSync(job.creation.designMdPath, '# Brand\n## Empty');
+  rejects(checkCreation(job), /designMdPath/);
+  writeFileSync(job.creation.designMdPath, 'x');
+  rejects(checkCreation(job), /designMdPath/);
+});
+
+test('Cold review must precede the verdict and still match the submitted files and answers', t => {
+  const job = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
+  assert.deepEqual(checkReview(job).failures, []);
+  for (const [key, value] of [
+    ['proof', null], ['reviewer', 'Different critic'], ['firstThingSeen', 'Revised after seeing desktop'],
+    ['completedAt', '2020-01-01T00:00:00Z'],
+  ]) {
+    rejects(checkReview({ ...job, review: { ...job.review, [key]: value } }), /review\.(proof|completedAt)/);
+  }
+  assert.throws(() => captureReviewProof(job), /before the verdict/);
+  const tampered = structuredClone(job);
+  tampered.review.proof.recordedAt = '2019-01-01T00:00:00Z';
+  rejects(checkReview(tampered), /review\.proof/);
+  const replacement = artifacts(t);
+  writeFileSync(replacement.designMdPath, '# Redesign\n## Direction\nDifferent layout\n## Colors\nBlue');
+  job.creation.designMdPath = replacement.designMdPath;
+  rejects(checkReview(job), /review\.proof/);
+});
+
+test('Approval needs distinct rough captures, explicit bans and concrete review observations', t => {
+  const job = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
+  const c = job.creation;
+  const bad = structuredClone(job);
+  bad.creation.roughs[1].skeletonPath = c.roughs[0].skeletonPath;
+  rejects(checkCreation(bad), /skeletonPath/);
+  delete c.slopFlags.empty_status_pills;
+  rejects(checkCreation(job), /empty_status_pills/);
+  for (const field of ['surface', 'tokens', 'loading', 'empty', 'error', 'retry', 'done']) {
+    const edited = structuredClone(job);
+    if (edited.review.observations) delete edited.review.observations[field];
+    rejects(checkReview(edited), /observations/);
+  }
+  job.scope = 'tweak';
+  rejects(checkReview(job), /observations.scope/);
 });
 
 test('R-11 Review rejects self approval and unresolved blockers', t => {
   const job = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
   job.creation.author = 'Build Agent';
+  sealReview(job);
   for (const reviewer of [' Self ', 'builder', 'same-agent', 'same_agent', 'build agent', 'Mira', {}]) {
     rejects(checkReview({ ...job, review: { ...job.review, reviewer } }), /reviewer/i);
   }
@@ -423,6 +492,7 @@ test('R-12 Review requires all six evidence pillars even with a live receipt', {
   Object.assign(job.creation, { targetFiles: target, receiptPath: receipt });
   await captureScreens(target, job.creation.screenshots);
   writeReceipt(await verifyTarget(target, { requireBrowser: true }), receipt);
+  sealReview(job);
   assert.deepEqual(checkReview(job).failures, []);
   for (const field of ['screenshots', 'designMdPath', 'tokensCssPath', 'tokensJsonPath']) {
     const bad = structuredClone(job);
