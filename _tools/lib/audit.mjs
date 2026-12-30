@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launchBrowser } from './browser.mjs';
+import { inspectPage } from './render.mjs';
 import { detectPatterns } from './patterns.mjs';
 
 export function pageURL(target) {
@@ -38,13 +39,26 @@ function measure() {
 
 function layoutIssues() {
   const issues = [];
-  for (const el of document.querySelectorAll('img,button,a[href],input,h1,h2,p,table,pre')) {
+  let previousLevel = 0;
+  for (const el of document.querySelectorAll('img,button,a[href],input,h1,h2,h3,h4,h5,h6,[role="heading"],p,table,pre')) {
     const rect = el.getBoundingClientRect();
-    if (!rect.width || !rect.height || getComputedStyle(el).visibility !== 'visible') continue;
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const broken = el.matches('img') && el.complete && !el.naturalWidth && (el.currentSrc || el.hasAttribute('src') || el.srcset);
+    if ((!rect.width || !rect.height) && !broken) continue;
     const note = (rule, detail, fix) => issues.push({ rule, detail, fix,
-      x: rect.x + scrollX, y: rect.y + scrollY, width: rect.width, height: rect.height });
+      x: rect.x + scrollX, y: rect.y + scrollY, width: rect.width || 1, height: rect.height || 1 });
     if (rect.right > innerWidth + 1 && document.documentElement.scrollWidth > innerWidth + 1)
       note('overflow', 'Content extends beyond the viewport.', 'Check fixed widths and wrapping on this element and its parents.');
+    if (broken)
+      note('broken_image', 'The browser could not load or decode this image.', 'Check the selected source, response and image format.');
+    if (el.matches('h1,h2,h3,h4,h5,h6,[role="heading"]') && !el.closest('[aria-hidden="true"]') &&
+        !el.matches('[role="none"],[role="presentation"]')) {
+      const level = Number(el.getAttribute('aria-level')) || Number(el.tagName[1]) || 2;
+      if (previousLevel && level > previousLevel + 1)
+        note('skipped_heading', 'Heading level jumps from ' + previousLevel + ' to ' + level + '.',
+          'Check the document outline and use the next heading level for a subsection.');
+      previousLevel = level;
+    }
     if (el.matches('img:not([alt])')) note('missing_alt', 'Image lacks an alt attribute.', 'Describe its purpose or set empty alt for decoration.');
     if (el.matches('button,a') && !el.innerText.trim() && !el.querySelector('img[alt]:not([alt=""])') &&
         !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby') && !el.title)
@@ -79,9 +93,21 @@ export async function audit(target, out, perfOnly = false) {
         throw new Error('Page returned invalid timing data.');
       const screen = { width, metrics, warnings: budgetWarnings(metrics) };
       if (!perfOnly) {
-        await page.evaluate(() => document.getAnimations().forEach(a => a.pause()));
+        // Load below-fold images only after sampling the initial page performance.
+        await page.evaluate(async () => {
+          const lazy = [...document.images].filter(img => img.loading === 'lazy' && !img.complete && img.checkVisibility());
+          if (lazy.length) {
+            const loads = lazy.map(img => {
+              img.loading = 'eager';
+              return img.decode();
+            });
+            await Promise.race([Promise.allSettled(loads), new Promise(resolve => setTimeout(resolve, 3000))]);
+          }
+          document.getAnimations().forEach(a => a.pause());
+        });
         screen.findings = [...await page.evaluate(layoutIssues), ...await page.evaluate(detectPatterns)];
         const png = await page.screenshot({ fullPage: true });
+        screen.findings.push(...await inspectPage(page, false, { auditOnly: true }));
         screen.pixelWidth = png.readUInt32BE(16);
         screen.pixelHeight = png.readUInt32BE(20);
         screen.image = png.toString('base64');

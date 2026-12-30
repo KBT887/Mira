@@ -13,7 +13,11 @@ Open `report.html` offline. Select a numbered region to find its suggestion and 
 
 Both commands sample 390×844 and 1440×900 in separate browser contexts. They wait for load, then fonts (up to three seconds), then one second. Performance warnings use local budgets of 2500 ms for largest contentful paint, 0.1 for the sum of layout shifts without recent input and 200 ms for long-task time above 50 ms per task. Unavailable measurements are null. Transfer bytes can omit cached or cross-origin data. These are single-load diagnostics. Use repeated runs on comparable hardware for decisions. No interaction latency or field Core Web Vitals are inferred.
 
-The audit checks overflow, missing image alternatives and potentially unnamed controls. It also flags clipped or gradient headings, competing actions, badge clusters, repeated feature cards and vague repeated links. Review each in context. A pattern cannot establish who made the page. Run `node --test _tools/patterns.test.mjs` to measure precision and recall on the 18 labeled examples. Keep [full verification](../04_review/review.md) separate.
+The audit checks overflow, missing image alternatives, potentially unnamed controls and images that finished loading with no usable pixels. After sampling initial performance the audit requests laid-out native lazy images and waits up to three seconds. Pending images are excluded. It flags jumps over heading levels in the visible document outline, including explicit ARIA headings. Text below 12 CSS pixels gets a readability warning, not a conformance verdict.
+
+The audit samples rendered text against background pixels using the same masks as browser verification. It flags ratios below 4.5:1 for ordinary text or 3:1 for large text. Review text filled with background artwork separately. The audit skips those fills, SVG text and unsampled glyphs. It does not exercise controls or keyboard focus.
+
+The audit also flags clipped or gradient headings, competing actions, badge clusters, repeated feature cards and vague repeated links. Review each in context. A pattern cannot establish who made the page. Run `node --test _tools/patterns.test.mjs` to measure precision and recall on the 18 labeled examples. Keep [full verification](../04_review/review.md) separate.
 
 ## Iterate locally
 

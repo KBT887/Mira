@@ -40,6 +40,40 @@ test('audit links viewport-specific findings to embedded screenshots', {skip}, a
   assert.ok(screens.every(s=>s.metrics.loadMs >= 0));
 });
 
+test('standalone audit reports text, heading and image defects without flagging controls', {skip}, async t => {
+  const { html, dir } = fixture(t);
+  fs.writeFileSync(html, `<!doctype html><h1>Orders</h1><h2 hidden>Hidden</h2>
+    <h3>Shipping</h3><h2>Returns</h2><div role="heading" aria-level="3">Policy</div>
+    <p style="color:#ddd">Low contrast</p><p style="font-size:9px">Tiny</p>
+    <p style="font-size:12px">Boundary</p><span hidden style="font-size:8px">Hidden</span>
+    <p style="font-size:24px;color:#888">Large text</p>
+    <img src="missing.png" alt="Unavailable" width="90" height="60">
+    <img hidden src="also-missing.png" alt=""><img alt="Logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'/%3E">`);
+  for (const {findings} of await audit(html,dir)) {
+    assert.deepEqual(findings.map(f=>f.rule).sort(),
+      ['broken_image','skipped_heading','tiny_text','wcag_contrast_failure']);
+    assert.match(findings.find(f=>f.rule === 'wcag_contrast_failure').detail, /Low contrast.*:1/);
+    assert.ok(findings.every(f=>f.width > 0 && f.height > 0 && f.fix));
+  }
+});
+
+test('audit can measure text under image CSP and locate a collapsed broken image', {skip}, async t => {
+  const { html, dir } = fixture(t);
+  fs.writeFileSync(html, `<meta http-equiv="Content-Security-Policy" content="img-src 'self'">
+    <p style="color:#ccc">Receipt</p><img alt="" src="missing.png">
+    <img hidden alt="" src="hidden.png">`);
+  for (const screen of await audit(html,dir))
+    assert.deepEqual(screen.findings.map(f=>f.rule).sort(), ['broken_image','wcag_contrast_failure']);
+});
+
+test('audit checks offscreen lazy images and excludes disabled control contrast', {skip}, async t => {
+  const {html,dir} = fixture(t);
+  fs.writeFileSync(html, `<h1>Draft</h1><button disabled>Save draft</button>
+    <div style="height:9000px"></div><img loading="lazy" src="missing.png" alt="Cover" width="90" height="60">`);
+  for (const screen of await audit(html,dir))
+    assert.deepEqual(screen.findings.map(f=>f.rule), ['broken_image']);
+});
+
 test('published example reproduces both findings and repairs at both widths', {skip}, async t => {
   const {dir} = fixture(t);
   const guide = new URL('../docs/audits/guide.html', import.meta.url);
