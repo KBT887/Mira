@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>North Quay · Open studios</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:780px;background:#ffefc9;color:#2b2018;font:17px/1.4 Arial,sans-serif}
+header{padding:26px;background:#ab3219;color:#fff3d2}
+svg{display:block;width:92px;margin-bottom:36px}
+h1{font:700 clamp(60px,10vw,76px)/.98 Georgia,serif;letter-spacing:-.05em;margin:10px 0 24px}
+.before h1{overflow:hidden;white-space:nowrap}
+main{padding:24px 26px}h2{font:700 32px/1.1 Georgia;margin:0 0 20px}
+article{border-top:1px solid;display:grid;grid-template-columns:1fr auto;gap:6px;padding:17px 0}
+a{color:#802508;text-underline-offset:4px;grid-column:1/-1;width:fit-content}
+dialog{background:#ffefc9;max-width:min(90%,450px);color:inherit}button{font:inherit;padding:8px 20px}
+</style>
+<header>
+<svg aria-hidden="true" viewBox="0 0 96 52" fill="none" stroke="currentColor" stroke-width="6">
+<path d="M4 48V24L26 6v18L48 6v18L70 6v18h20v24zM17 47V34m14 13V34m14 13V34m14 13V34m14 13V34"/>
+</svg>
+North Quay &nbsp; / &nbsp; Saturday 14 June
+<h1>Open studio weekend</h1>
+11 am – 6 pm &nbsp; · &nbsp; Free entry</header>
+<main><h2>Workshop guide</h2>
+<article><strong>Letterpress</strong>11 am<a href="#print">Visit the print shop</a></article>
+<article><strong>Stoneware</strong>1 pm<a href="#kiln">Find the kiln room</a></article>
+<article><strong>Natural dyes</strong>3 pm<a href="#garden">Explore the dye garden</a></article>
+</main>
+<dialog><p></p><form method="dialog"><button>Close</button></form></dialog>
+<script>
+const before = location.search === '?before';
+document.body.classList.toggle('before',before);
+const venues = {print:'Print shop, ground floor. Set your initials in wooden type.',kiln:'Kiln room, east courtyard. Watch a wheel throwing demonstration.',garden:'Garden, south gate. Bring a cotton scrap for the dye bath.'};
+const dialog = document.querySelector('dialog');
+for (const link of document.links) {
+  if (before) link.textContent = 'Learn more';
+  link.onclick = e => {
+    e.preventDefault();
+    dialog.querySelector('p').textContent = venues[link.hash.slice(1)];
+    dialog.showModal();
+  };
+}
+</script></html>

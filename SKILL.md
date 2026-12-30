@@ -20,6 +20,8 @@ Use this repository whenever you are asked to design, polish, or review a websit
 
 ## Quick Start (Any LLM, Any Prompt)
 
+For a standalone page review, run `node _tools/mira.mjs audit <file-or-url> --out <fresh-folder>`. Read [the command guide](_tools/auditor.md) for performance samples, live CSS, checks on save and blind comparisons. Keep private reports outside this repository. A quick audit cannot approve delivery.
+
 1. **Understand, triage scope & lock Surface Mode (`cards/core.md`, `02_direction/method.md`):**
    - Answer the **6 pre-design questions** first; stop on ambiguity before selecting lessons.
    - **Triage:** `Heavy` (new brand/site or heavy slop -> full Direction + 3 roughs) · `Light` (sound layout needing visual/state cleanup -> keep working wiring, fix audited defects) · `Tweak` (surgical fix -> touch only what is broken).

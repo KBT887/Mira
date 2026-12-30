@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { launchBrowser } from './browser.mjs';
 import { inspectPage, stripResponsiveRules } from './render.mjs';
 import { lintCopy } from './copy-tells.mjs';
 
@@ -1113,50 +1114,6 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
     return res;
   }
 
-  let playwrightMod = null;
-  try {
-    playwrightMod = await import(process.env.MIRA_PLAYWRIGHT_PATH
-      ? pathToFileURL(process.env.MIRA_PLAYWRIGHT_PATH).href : 'playwright');
-  } catch {
-    try {
-      playwrightMod = await import('playwright-core');
-    } catch {
-      playwrightMod = null;
-    }
-  }
-
-  if (!playwrightMod || !playwrightMod.chromium) {
-    const reason = 'Playwright is not installed; browser render checks skipped.';
-    const browser = {
-      browserStatus: requireBrowser ? 'failed' : 'skipped',
-      reason,
-      findings: requireBrowser
-        ? [{ rule: 'browser_required', severity: 'error', detail: `${reason} (requireBrowser / MIRA_REQUIRE_BROWSER=1 is set).` }]
-        : [],
-    };
-    const res = {
-      ok: !requireBrowser,
-      mode: 'rendered',
-      target: url,
-      verifiedAt: new Date().toISOString(),
-      files: [],
-      staticFindings: [],
-      copyFindings: [],
-      browser,
-      summary: {
-        filesChecked: 0,
-        staticErrors: 0,
-        staticWarnings: 0,
-        copyErrors: 0,
-        copyWarnings: 0,
-        browserStatus: browser.browserStatus,
-      },
-      receiptSha256: '',
-    };
-    res.receiptSha256 = computeReceiptSha256(res);
-    return res;
-  }
-
   let browserInstance = null;
   const findings = [];
   const schemes = { light: {}, dark: {} };
@@ -1176,7 +1133,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
     controls: [],
   };
   try {
-    browserInstance = await playwrightMod.chromium.launch({ headless: true });
+    browserInstance = await launchBrowser();
     const context = await browserInstance.newContext();
     const page = await context.newPage();
     for (const [colorScheme, reports] of Object.entries(schemes)) {

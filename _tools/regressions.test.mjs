@@ -1,5 +1,6 @@
 import { artifacts, captureScreens, critique } from './proof-fixture.mjs';
 import test from 'node:test';
+import { hasBrowser } from './lib/browser.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,7 +13,7 @@ import { verifyStatic, verifyTarget, verifyReceipt, writeReceipt } from './lib/v
 import { lintCopy } from './lib/copy-tells.mjs';
 import { validateLedger } from './lib/learning-loop.mjs';
 
-const browser = process.env.MIRA_PLAYWRIGHT_PATH || process.env.MIRA_REQUIRE_BROWSER === '1';
+const browser = await hasBrowser();
 const venue = 'Design a restaurant website for guests checking opening hours';
 
 function heavyJob(brief = venue) {
@@ -320,7 +321,7 @@ test('Adversarial bypasses closed: S1 ambiguous zero lessons, S2-S4 strict check
   rejects(checkReview(noBlind), /blindBenchmarkDone/i);
 
   // S5: Plain <button> with no-op handler caught as placebo_control in Chromium
-  if (process.env.MIRA_PLAYWRIGHT_PATH || process.env.MIRA_REQUIRE_BROWSER === '1') {
+  if (browser) {
     const dir = mkdtempSync(join(tmpdir(), 'mira-plain-btn-'));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     const html = join(dir, 'index.html');

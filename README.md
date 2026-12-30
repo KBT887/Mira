@@ -107,6 +107,11 @@ Run these from the Mira folder as `node _tools/mira.mjs <command>`.
 
 | Command | What it does |
 | --- | --- |
+| `audit <file-or-url> --out <folder>` | [Annotated mobile and desktop reports](./_tools/auditor.md) ? [Before and after](./docs/audits/README.md) |
+| `perf <file-or-url>` | Sample load performance and flag budget overruns |
+| `live <file-or-url> --out <new.css>` | Preview CSS changes and export a patch |
+| `watch <source-folder>` | Check each source file on save |
+| `compare prepare` / `compare score` | [Judge two builds blind](./04_review/benchmark.md) |
 | `brief "<project>"` | Prints the brief, research list and matching lessons |
 | `init-job "<project>" --out ../job.json` | Starts a project record, kept outside this folder |
 | `references "<project>"` | Suggests where to look for real examples |
@@ -119,7 +124,7 @@ Run these from the Mira folder as `node _tools/mira.mjs <command>`.
 | `check-creation ../job.json` | Passes or fails the build |
 | `check-review ../job.json` | Passes or fails the review |
 
-`benchmark` and `verify --browser` need Playwright:
+`audit`, `perf`, `live`, `benchmark` and `verify --browser` use Playwright and Chromium. If needed, install them locally.
 
 ```bash
 npm install --no-save playwright

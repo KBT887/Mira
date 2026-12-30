@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { hasBrowser } from './lib/browser.mjs';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import fs from 'node:fs';
@@ -15,7 +16,7 @@ import { benchmarkSites } from './lib/scrape-benchmark.mjs';
 import { createJobTemplate, routeCards, buildPortableBrief } from './lib/brief.mjs';
 import { checkDirection } from './lib/gates.mjs';
 
-const hasBrowser = Boolean(process.env.MIRA_PLAYWRIGHT_PATH || process.env.MIRA_REQUIRE_BROWSER === '1');
+const browser = await hasBrowser();
 
 test('R-07: Safeguard 8 blocks heavy jobs missing live scraped leaders, visual references, UI libraries, or contemporary era check', () => {
   const job = createJobTemplate({ brief: 'Design an interactive Moon guide app for phones' });
@@ -122,7 +123,7 @@ test('R-07: Local SQLite design library search, UI catalog parser, and card 14 r
   assert.match(brief.markdown, /mira\.mjs benchmark/);
 });
 
-test('R-07: Live benchmark extractor captures computed fonts, colors, screenshots, and 390px overflow on a real browser page', { skip: !hasBrowser }, async (t) => {
+test('R-07: Live benchmark extractor captures computed fonts, colors, screenshots, and 390px overflow on a real browser page', { skip: !browser }, async (t) => {
   const dir = fs.mkdtempSync(path.join(tmpdir(), 'mira-bench-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const htmlPath = path.join(dir, 'sample.html');
@@ -185,7 +186,7 @@ test('R-08: open-ui interaction recordings and brand DESIGN.md library are searc
   assert.equal(bare.brandDesignSystems.configured, false);
 });
 
-test('R-15 Error pages cannot count as benchmarks', { skip: !hasBrowser }, async t => {
+test('R-15 Error pages cannot count as benchmarks', { skip: !browser }, async t => {
   const server = createServer((req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/html' });
     res.end('<h1>Missing page</h1>');
