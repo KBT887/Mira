@@ -143,9 +143,13 @@ function validateEntry(entry, { repoRoot, prefix, ledgerPath } = {}) {
         errors.push(`${prefix}: independentVerification.verifiedBy cannot be "${verifier}" (independent reviewer required)`);
       }
       const proof = resolveRepoRelativePath(repoRoot, iv.evidence);
-      const file = proof.ok && fs.statSync(proof.fullPath, { throwIfNoEntry: false })?.isFile()
-        ? fs.realpathSync(proof.fullPath) : null;
-      if (!file || file === LEDGER_PATH || file === path.resolve(ledgerPath) ||
+      const stat = proof.ok ? fs.statSync(proof.fullPath, { throwIfNoEntry: false }) : null;
+      const file = stat?.isFile() && fs.realpathSync(proof.fullPath);
+      const isLedger = candidate => {
+        const ledger = fs.statSync(candidate, { throwIfNoEntry: false });
+        return ledger && ledger.dev === stat.dev && ledger.ino === stat.ino;
+      };
+      if (!file || isLedger(LEDGER_PATH) || isLedger(ledgerPath) ||
           !resolveRepoRelativePath(repoRoot, path.relative(repoRoot, file)).ok ||
           !fs.readFileSync(file, 'utf8').match(/\bR-\d+\b/g)?.includes(entry.regressionTestId)) {
         errors.push(prefix + ': independentVerification.evidence must link a repository file containing the regression ID.');
