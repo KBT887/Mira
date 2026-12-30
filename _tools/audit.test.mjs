@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { audit, budgetWarnings, pageURL } from './lib/audit.mjs';
+import { editor, watch } from './lib/workflow.mjs';
+import { hasBrowser, launchBrowser } from './lib/browser.mjs';
+
+const skip = !await hasBrowser();
+function fixture(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-review-'));
+  t.after(() => fs.rmSync(dir, { force:true, recursive:true }));
+  const html = path.join(dir,'index.html');
+  fs.writeFileSync(html, '<h1 style="width:500px">News</h1><button></button>');
+  return { html, dir };
+}
+
+test('local page addresses preserve fragments and query strings', t => {
+  const {html} = fixture(t);
+  assert.match(pageURL(html + '#x'), /index.html#x$/);
+  assert.match(pageURL(html + '?q=one?two#x'), /index.html\?q=one\?two#x$/);
+});
+
+test('budgets distinguish missing, threshold and over-budget samples', () => {
+  assert.deepEqual(budgetWarnings({ lcpMs:null, layoutShiftSum:0.1, blockingMs:200 }), []);
+  assert.equal(budgetWarnings({ lcpMs:2600, layoutShiftSum:0.2, blockingMs:220 }).length, 3);
+  assert.throws(() => pageURL('javascript:alert(1)'));
+});
+
+test('audit links viewport-specific findings to embedded screenshots', {skip}, async t => {
+  const { html,dir } = fixture(t);
+  const screens = await audit(html,dir);
+  assert.deepEqual(screens.map(s=>s.findings.map(f=>f.rule)), [['overflow','check_name'],['check_name']]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'audit.json'))), screens);
+  const report = fs.readFileSync(path.join(dir,'report.html'),'utf8');
+  await assert.rejects(audit(html,dir), /fresh report folder/);
+  assert.match(report,/href="#note-390-0"/);
+  assert.match(report,/data:image\/png;base64,iVBOR/);
+  assert.ok(screens.every(s=>s.metrics.loadMs >= 0));
+});
+
+test('published example reproduces both findings and repairs at both widths', {skip}, async t => {
+  const {dir} = fixture(t);
+  const guide = new URL('../docs/audits/guide.html', import.meta.url);
+  const { fileURLToPath } = await import('node:url');
+  for (const variant of ['before','after']) {
+    const screens = await audit(fileURLToPath(guide) + '?' + variant, path.join(dir,variant));
+    for (const screen of screens) {
+      assert.deepEqual(screen.findings.map(f => f.rule), variant === 'before' ? ['clipped_heading','vague_link_labels'] : []);
+    }
+  }
+});
+
+test('preview applies, resets, resizes and exports CSS without editing the original', {skip}, async t => {
+  const { html,dir } = fixture(t);
+  const out = path.join(dir,'patch.css');
+  const browser = await launchBrowser();
+  try {
+    const {preview,panel} = await editor(browser,pageURL(html),out);
+    const css = 'h1 { color: red }';
+    await panel.fill('textarea',css);
+    await panel.selectOption('select','390');
+    await preview.waitForFunction(() => innerWidth === 390 && getComputedStyle(document.querySelector('h1')).color === 'rgb(255, 0, 0)');
+    await panel.click('text=Save CSS');
+    await panel.waitForSelector('text=Saved');
+    assert.equal(fs.readFileSync(out,'utf8'),css);
+    await panel.click('text=Reset');
+    await preview.waitForFunction(() => !document.querySelector('[data-mira-preview]').textContent);
+    assert.doesNotMatch(fs.readFileSync(html,'utf8'), /red/);
+  } finally { await browser.close(); }
+});
+
+test('watch checks changed source on save', {timeout:5000}, async t => {
+  const {dir,html} = fixture(t);
+  const {promise,resolve} = Promise.withResolvers();
+  const watcher = watch(dir,resolve);
+  t.after(()=>watcher.close());
+  fs.writeFileSync(html,'<div style="background:linear-gradient(#7c3aed,#6366f1)">x</div>');
+  const result = JSON.parse(await promise);
+  assert.equal(result.file,'index.html');
+  assert.ok(result.findings.length);
+});

@@ -9,23 +9,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { launchBrowser } from './browser.mjs';
 import { execFileSync } from 'node:child_process';
-
-async function loadPlaywright() {
-  const custom = process.env.MIRA_PLAYWRIGHT_PATH;
-  if (custom && fs.existsSync(custom)) {
-    const mod = await import(pathToFileURL(path.resolve(custom)).href);
-    return mod.default || mod;
-  }
-  for (const pkg of ['playwright', 'playwright-core']) {
-    try {
-      const mod = await import(pkg);
-      return mod.default || mod;
-    } catch {}
-  }
-  return null;
-}
 
 function slugFromUrl(rawUrl) {
   try {
@@ -66,8 +51,10 @@ export async function benchmarkUrl(url, { outDir = '', timeoutMs = 20000 } = {})
   const httpFailure = status => Number.isInteger(status) && status >= 200 && status < 300
     ? null : { ok: false, url, slug, status, fetchedAt: new Date().toISOString(), error: 'HTTP ' + status };
   if (outDir) fs.mkdirSync(outDir, { recursive: true });
-  const pw = await loadPlaywright();
-  if (!pw?.chromium) {
+  let browser;
+  try {
+    browser = await launchBrowser();
+  } catch (cause) {
     const fb = scraplingFallback(url);
     if (fb) {
       return httpFailure(fb.status) || {
@@ -85,10 +72,9 @@ export async function benchmarkUrl(url, { outDir = '', timeoutMs = 20000 } = {})
         copyingBoundary: 'Study hierarchy, typography scale, and conversion mechanics only. Never copy brand, wording, assets, or layout.',
       };
     }
-    throw new Error('Playwright Chromium is unavailable (set MIRA_PLAYWRIGHT_PATH) and Scrapling fallback failed.');
+    throw new Error('Playwright Chromium is unavailable (set MIRA_PLAYWRIGHT_PATH) and Scrapling fallback failed.', { cause });
   }
 
-  const browser = await pw.chromium.launch({ headless: true });
   try {
     const ctx = await browser.newContext({
       viewport: { width: 1440, height: 900 },

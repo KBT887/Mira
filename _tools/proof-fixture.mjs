@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { launchBrowser } from './lib/browser.mjs';
 import { emitDesignMd } from './lib/tokens.mjs';
 
 // Chromium captures of a three-bar layout for synchronous, browser-free unit tests.
@@ -31,9 +32,7 @@ export function artifacts(t) {
 }
 
 export async function captureScreens(target, screenshots) {
-  const { chromium } = await import(process.env.MIRA_PLAYWRIGHT_PATH
-    ? pathToFileURL(process.env.MIRA_PLAYWRIGHT_PATH).href : 'playwright');
-  const browser = await chromium.launch();
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage();
     for (const [colorScheme, shots] of Object.entries(screenshots)) {

@@ -62,11 +62,36 @@ const [cmd, ...rest] = process.argv.slice(2);
 const { flags, pos } = parseFlags(rest);
 
 if (!cmd || cmd === 'help' || cmd === '--help') {
-  console.log('Usage: node _tools/mira.mjs <brief|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|check-review|check-learning|log-learning|validate|stats|trace> [options]');
+  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|check-review|check-learning|log-learning|validate|stats|trace> [options]');
   process.exit(0);
 }
 
-if (cmd === 'references') {
+const workflowCommand = ['audit', 'perf', 'live', 'watch', 'compare'].includes(cmd);
+if (workflowCommand) {
+  try {
+    const [target] = pos;
+    if (cmd === 'compare') {
+      const { compare } = await import('./lib/compare.mjs');
+      console.log(JSON.stringify(await compare(rest), null, 2));
+    } else if (cmd === 'audit' || cmd === 'perf') {
+      const { audit } = await import('./lib/audit.mjs');
+      const out = flags.out ?? 'mira-audit';
+      const result = await audit(target, out, cmd === 'perf');
+      console.log(JSON.stringify(result, null, 2));
+      if (cmd === 'audit') console.error('Report: ' + path.resolve(out, 'report.html'));
+    } else {
+      const { watch, live } = await import('./lib/workflow.mjs');
+      if (cmd === 'live') await live(target, flags.out ?? 'mira-patch.css');
+      else {
+        watch(target);
+        console.error('Checking saved source files. Press Ctrl+C to stop.');
+      }
+    }
+  } catch (err) {
+    console.error(err.message);
+    process.exitCode = 2;
+  }
+} else if (cmd === 'references') {
   const prompt = flags.brief || pos.join(' ');
   const pack = buildModernReferencePack(prompt, {
     industry: flags.industry || '',
@@ -238,5 +263,7 @@ if (cmd === 'trace') {
   process.exit(0);
 }
 
-console.error(`Unknown command: ${cmd}`);
-process.exit(2);
+if (!workflowCommand) {
+  console.error(`Unknown command: ${cmd}`);
+  process.exit(2);
+}

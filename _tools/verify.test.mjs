@@ -1,5 +1,6 @@
 import { artifacts, captureScreens } from './proof-fixture.mjs';
 import test from 'node:test';
+import { hasBrowser } from './lib/browser.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -113,7 +114,7 @@ test('CLI lints visible copy and binds static results', t => {
   assert.equal(run('lint-copy', site).status, 1);
 });
 
-const browser = process.env.MIRA_PLAYWRIGHT_PATH || process.env.MIRA_REQUIRE_BROWSER === '1';
+const browser = await hasBrowser();
 test('linked local styles are included in the stripped and reduced-motion checks', { skip: !browser }, async t => {
   const { site, index } = project(t);
   writeFileSync(index, '<!doctype html><link rel="stylesheet" href="style.css"><main>A guide</main>');
