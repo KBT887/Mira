@@ -9,7 +9,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { loadAllEvidence } from './evidence.mjs';
+import { screenshot } from './compare.mjs';
 import { verifyReceipt } from './verify.mjs';
 import { getRequiredResearchFields, getResearchProfile, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
 import { domainsFor } from './routing.cjs';
@@ -36,7 +38,7 @@ const GENERIC_WHY_PATTERNS = [
   /^(just\s+)?(best\s+practice|good\s+design|makes?\s+it\s+better|improves?\s+(the\s+)?(ux|ui|design))\.?$/i,
 ];
 
-const NON_NEGOTIABLE_BANNED_FLAGS = [
+export const NON_NEGOTIABLE_BANNED_FLAGS = [
   'tracked_caps_eyebrows',
   'decorative_section_numbers',
   'empty_status_pills',
@@ -230,6 +232,11 @@ function validateAppliedLessons(applied, minRequired, evidenceDir, failures) {
   }
 }
 
+function specificText(value, min) {
+  return typeof value === 'string' && value.trim().length >= min &&
+    /\p{L}/u.test(value.replace(/\b(modern|clean|minimal|premium|sleek|beautiful|bold|elegant|professional|and|a|the|an|look|feel|design|style|layout|site|website|page|ui|app|with|for|to|use|avoid|do|not|copy)\b/gi, ''));
+}
+
 function validateModernReferences(mr, failures) {
   if (!mr || typeof mr !== 'object' || Array.isArray(mr)) {
     failures.push('Safeguard 8: Heavy work requires direction.modernReferences (scrapedLeaders >=2, visualReferences >=2, uiLibraries >=1, aestheticEraCheck).');
@@ -244,7 +251,7 @@ function validateModernReferences(mr, failures) {
     if (!evidenceKey({ url: s.url })) failures.push(`Safeguard 8: scrapedLeaders[${i}].url is required.`);
     if (!s.typographyObserved || String(s.typographyObserved).trim().length < 8) failures.push(`Safeguard 8: scrapedLeaders[${i}].typographyObserved is required.`);
     if (!s.whyItWorks || String(s.whyItWorks).trim().length < 12) failures.push(`Safeguard 8: scrapedLeaders[${i}].whyItWorks must explain why the site works (>=12 chars).`);
-    if (!s.whatNotToCopy || String(s.whatNotToCopy).trim().length < 8) failures.push(`Safeguard 8: scrapedLeaders[${i}].whatNotToCopy must state what not to copy.`);
+    if (!specificText(s.whatNotToCopy, 8)) failures.push(`Safeguard 8: scrapedLeaders[${i}].whatNotToCopy must state what not to copy.`);
   }
   const visuals = Array.isArray(mr.visualReferences) ? mr.visualReferences : [];
   if (new Set(visuals.map(v => String(v?.source).trim().toLowerCase() + ':' + evidenceKey(v?.titleOrQuery))).size < 2) {
@@ -444,7 +451,7 @@ export function checkDirection(job, { evidenceDir } = {}) {
     failures.push('Heavy work requires five distinct real-world comparisons.');
   }
   // 5. Graphic thesis (Swap Test) & color-from-world
-  if (!d.thesis || String(d.thesis).trim().length < 20) {
+  if (!specificText(d.thesis, 20)) {
     failures.push('Missing 1-sentence Swap-Test graphic thesis in direction.thesis.');
   }
   if (d.swapTestPassed !== true) {
@@ -465,6 +472,8 @@ export function checkDirection(job, { evidenceDir } = {}) {
 
 function validateArtifacts(c, failures) {
   const seen = new Set();
+  const hashes = {};
+  const hash = bytes => createHash('sha256').update(bytes).digest('hex');
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark' && c.darkModeSupported === false) continue;
     for (const view of ['320', '390-first', '390', '1440-first', '1440', '1440-stripped']) {
@@ -472,20 +481,44 @@ function validateArtifacts(c, failures) {
       try {
         if (!path.isAbsolute(file)) throw new Error();
         const real = fs.realpathSync(file);
-        const png = fs.readFileSync(real);
-        if (seen.has(real) || png.length < 45 || png.toString('hex', 0, 8) !== '89504e470d0a1a0a' ||
-            png.readUInt32BE(16) !== parseInt(view, 10) || !png.readUInt32BE(20)) throw new Error();
+        if (seen.has(real)) throw new Error();
+        const png = screenshot(real, parseInt(view, 10));
         seen.add(real);
+        hashes[theme + '/' + view] = hash(png);
       } catch {
         failures.push(`creation.screenshots.${theme}.${view} needs a distinct absolute PNG path at the recorded width.`);
       }
     }
   }
+  // Re-running verification can change timings. Bind the reviewed build to its file hashes.
+  if (c.receiptPath) {
+    try {
+      const { target, files } = JSON.parse(fs.readFileSync(c.receiptPath, 'utf8'));
+      hashes.build = hash(JSON.stringify([target, files]));
+    } catch {
+      failures.push('Cannot read creation.receiptPath for the review record.');
+    }
+  }
+  const roughs = new Set();
+  for (const [i, rough] of (Array.isArray(c.roughs) ? c.roughs : []).entries()) {
+    try {
+      if (!path.isAbsolute(rough.skeletonPath)) throw new Error();
+      const digest = hash(screenshot(rough.skeletonPath, 390));
+      if (roughs.has(digest)) throw new Error();
+      roughs.add(digest);
+      hashes['rough/' + i] = digest;
+    } catch {
+      failures.push('creation.roughs[' + i + '].skeletonPath needs a distinct 390px stripped PNG.');
+    }
+  }
   for (const [key, name] of Object.entries({ designMdPath: 'DESIGN.md', tokensCssPath: 'tokens.css', tokensJsonPath: 'tokens.json' })) {
     try {
       if (!path.isAbsolute(c[key]) || path.basename(c[key]) !== name) throw new Error();
-      const text = fs.readFileSync(c[key], 'utf8').trim();
+      const bytes = fs.readFileSync(c[key]);
+      const text = bytes.toString('utf8').trim();
       if (!text) throw new Error();
+      hashes[name] = hash(bytes);
+      if (name === 'DESIGN.md' && (!/^#\s+\S/m.test(text) || !/^##[ \t]+\S[^\n]*\n\s*[^#\s]/m.test(text))) throw new Error();
       const tiers = ['primitive', 'semantic', 'component'];
       if (name === 'tokens.css' && (!text.includes('oklch(') || tiers.some(t => !text.includes('--' + t + '-')))) throw new Error();
       if (name === 'tokens.json') {
@@ -497,6 +530,7 @@ function validateArtifacts(c, failures) {
       failures.push(`creation.${key} requires an absolute path to a valid ${name} handoff file.`);
     }
   }
+  return hash(JSON.stringify(hashes));
 }
 
 export function checkCreation(job, { evidenceDir } = {}) {
@@ -576,7 +610,7 @@ export function checkCreation(job, { evidenceDir } = {}) {
   }
 
   // 3. Viewports designed separately & measured zero overflow (no honor-system nulls)
-  validateArtifacts(c, failures);
+  const artifactSha256 = validateArtifacts(c, failures);
   const vp = c.viewports || {};
   for (const w of ['320', '390', '768', '1440']) {
     if (!vp[w] || vp[w].checked !== true) {
@@ -624,7 +658,9 @@ export function checkCreation(job, { evidenceDir } = {}) {
       failures.push('creation.slopFlags.verified must be true after inspection.');
     }
     for (const ban of NON_NEGOTIABLE_BANNED_FLAGS) {
-      if (c.slopFlags[ban] === true) {
+      if (typeof c.slopFlags[ban] !== 'boolean') {
+        failures.push('Record creation.slopFlags.' + ban + ' after inspection.');
+      } else if (c.slopFlags[ban] === true) {
         failures.push(`Triggered non-negotiable slop ban: ${ban} — restart direction, do not patch.`);
       }
     }
@@ -651,7 +687,51 @@ export function checkCreation(job, { evidenceDir } = {}) {
     }
   }
 
-  return { ok: failures.length === 0, stage: 'creation', failures, warnings };
+  return { ok: failures.length === 0, stage: 'creation', failures, warnings, artifactSha256 };
+}
+
+const identity = value => typeof value === 'string' ? value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '') : '';
+
+export function isSelfReviewer(value) {
+  return /^(?:the)?(?:mira|self|builder|author|sameagent)(?:v?\d|ai|review(?:er)?|agent)*$/.test(identity(value));
+}
+
+function validateColdRead(job, failures) {
+  const r = job?.review || {};
+  const author = identity(job?.creation?.author);
+  const reviewer = identity(r.reviewer);
+  if (!author) failures.push('Missing creation.author identifier.');
+  if (!reviewer) failures.push('Missing review.reviewer identifier.');
+  else if (isSelfReviewer(reviewer) || reviewer === author) {
+    failures.push(`Reviewer ("${reviewer}") cannot approve Mira's work (author: "${author || 'unspecified'}"). Mira never approves her own work.`);
+  }
+  if (r.independentContext !== true) failures.push('review.independentContext must be true.');
+  if (r.cold390FirstChecked !== true) {
+    failures.push('Independent reviewer must inspect 390-first.png cold before seeing desktop screens or notes.');
+  }
+  if ([r.firstThingSeen, r.purposeUnderstood, r.nextActionObvious].some(s => typeof s !== 'string' || !s.trim())) {
+    failures.push('Cold inspection must record firstThingSeen, purposeUnderstood, and nextActionObvious.');
+  }
+}
+
+function coldDigest(job, recordedAt, artifactSha256) {
+  const r = job?.review || {};
+  return createHash('sha256').update(JSON.stringify([
+    recordedAt, artifactSha256, job?.brief, job?.creation?.author, r.reviewer,
+    r.firstThingSeen, r.purposeUnderstood, r.nextActionObvious,
+  ])).digest('hex');
+}
+
+export function captureReviewProof(job) {
+  const failures = [];
+  validateColdRead(job, failures);
+  if (job?.review?.verdict !== 'pending' || job.review.completedAt) {
+    failures.push('Record the cold read before the verdict, while review.verdict is pending.');
+  }
+  const artifactSha256 = validateArtifacts(job?.creation || {}, failures);
+  if (failures.length) throw new Error(failures.join('\n'));
+  const recordedAt = new Date().toISOString();
+  return { recordedAt, sha256: coldDigest(job, recordedAt, artifactSha256) };
 }
 
 export function checkReview(job, { evidenceDir } = {}) {
@@ -664,20 +744,16 @@ export function checkReview(job, { evidenceDir } = {}) {
   }
 
   const r = job?.review || {};
-  const identity = value => typeof value === 'string' ? value.toLowerCase().replace(/[\s._-]+/g, '') : '';
-  const author = identity(job?.creation?.author);
-  const reviewer = identity(r.reviewer);
-
-  // 1. Strict independence: Mira never approves her own work
-  if (!reviewer) {
-    failures.push('Missing review.reviewer identifier.');
-  } else if (['mira', 'self', 'builder', 'author', 'sameagent', 'selfreview'].includes(reviewer) || reviewer === author) {
-    failures.push(`Reviewer ("${reviewer}") cannot approve Mira's work (author: "${author || 'unspecified'}"). Mira never approves her own work.`);
+  validateColdRead(job, failures);
+  const stamp = r.proof?.recordedAt;
+  if (typeof stamp !== 'string' || !Number.isFinite(Date.parse(stamp)) ||
+      r.proof.sha256 !== coldDigest(job, stamp, createResult.artifactSha256)) {
+    failures.push('review.proof is missing or stale. Repeat the cold read and run review-proof before full inspection.');
   }
-
-  for (const field of ['independentContext', 'keyboardChecked']) {
-    if (r[field] !== true) failures.push(`review.${field} must be true.`);
+  if (typeof r.completedAt !== 'string' || !(Date.parse(r.completedAt) >= Date.parse(stamp)) || Date.parse(r.completedAt) > Date.now()) {
+    failures.push('review.completedAt must record a real completion time after the cold inspection.');
   }
+  if (r.keyboardChecked !== true) failures.push('review.keyboardChecked must be true.');
   for (const key of ['browser90', 'browser110', 'text200', 'svg4x']) {
     if (r.zoom?.[key] !== true) failures.push(`review.zoom.${key} must be verified.`);
   }
@@ -687,12 +763,12 @@ export function checkReview(job, { evidenceDir } = {}) {
     failures.push('review.keepSelectors must lock 3-5 distinct class or ID selectors.');
   }
 
-  // 2. Cold 390-first task inspection
-  if (r.cold390FirstChecked !== true) {
-    failures.push('Independent reviewer must inspect 390-first.png cold before seeing desktop screens or notes.');
-  }
-  if ([r.firstThingSeen, r.purposeUnderstood, r.nextActionObvious].some(s => typeof s !== 'string' || !s.trim())) {
-    failures.push('Cold inspection must record firstThingSeen, purposeUnderstood, and nextActionObvious.');
+  const observations = ['surface', 'tokens', 'loading', 'empty', 'error', 'retry', 'done'];
+  if (resolveTriage(job) !== 'heavy' || job?.steering?.length) observations.push('scope');
+  for (const key of observations) {
+    if (!specificText(r.observations?.[key], 12)) {
+      failures.push('review.observations.' + key + ' must describe what the reviewer observed.');
+    }
   }
 
   // 3. Factual, functional, visual & blind comparison checks

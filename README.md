@@ -122,6 +122,7 @@ Run these from the Mira folder as `node _tools/mira.mjs <command>`.
 | `verify-receipt ../proof.json <folder>` | Confirms nothing changed since that test |
 | `check-direction ../job.json` | Passes or fails the research and idea |
 | `check-creation ../job.json` | Passes or fails the build |
+| `review-proof ../job.json` | Prints the [cold review record](04_review/review.md) for `review.proof` |
 | `check-review ../job.json` | Passes or fails the review |
 
 `audit`, `perf`, `live`, `benchmark` and `verify --browser` use Playwright and Chromium. If needed, install them locally.

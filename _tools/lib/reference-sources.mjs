@@ -283,6 +283,7 @@ export function searchInteractionReferences(brief, {
   if (!indexFile || !fs.existsSync(indexFile)) return { configured: false, openUiPath: openUiPath || null, totalEntries: 0, entries: [] };
   const tokens = [...new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).filter(searchable).map((t) => t.replace(/s$/, '')))];
   const explicit = wordSet(brief);
+  if (!/\b(home screen|home page|google home)\b/i.test(brief)) explicit.delete('home');
   // The whole expansion can contribute at most two points per token.
   const directWeight = 2 * tokens.length + 1;
   const { entries = {} } = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
@@ -298,7 +299,7 @@ export function searchInteractionReferences(brief, {
       const match = titleWords.has(token) ? 2 : allWords.has(token) ? 1 : 0;
       return sum + match * (explicit.has(token) ? directWeight : 1);
     }, 0);
-    if (!score) continue;
+    if (score < directWeight) continue;
     const rec = (text.match(/\[Play recording\]\(\.\.\/\.\.\/\.\.\/([^)]+)\)/) || [])[1];
     scored.push({ code, title, score, guide: path.join(openUiPath, rel), recording: rec ? `https://github.com/21ar/open-ui/blob/main/${rec}` : null });
   }
@@ -325,6 +326,7 @@ export function searchBrandDesignSystems(brief, {
   const readme = designMdPath ? path.join(designMdPath, 'README.md') : '';
   if (!readme || !fs.existsSync(readme)) return { configured: false, designMdPath: designMdPath || null, totalEntries: 0, entries: [] };
   const tokens = new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).map((t) => t.replace(/s$/, '')));
+  const explicit = wordSet(brief);
   const words = String(brief).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
   function mentions(brand) {
     const key = brand.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
@@ -340,7 +342,9 @@ export function searchBrandDesignSystems(brief, {
     if (!fs.existsSync(file)) continue;
     total += 1;
     const namedInBrief = mentions(name) || mentions(slug);
-    const score = (namedInBrief ? 10 : 0) + [...wordSet(note)].filter((w) => tokens.has(w)).length;
+    const overlap = [...wordSet(note)].filter(w => tokens.has(w));
+    if (!namedInBrief && !overlap.some(w => explicit.has(w))) continue;
+    const score = (namedInBrief ? 10 : 0) + overlap.length;
     if (score >= 2) rows.push({ brand: name, score, namedInBrief, file, note }); // one shared word ("cards") is noise
   }
   rows.sort((a, b) => b.score - a.score || a.brand.localeCompare(b.brand));

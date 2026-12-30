@@ -39,7 +39,7 @@ For a standalone page review, run `node _tools/mira.mjs audit <file-or-url> --ou
      ```bash
      node _tools/mira.mjs check-direction ../mira-job.json
      ```
-   - **Create (`03_create/craft.md`):** New brands prove their mark in pure black at `16px` & `32px` first. In `Heavy` mode, build **3 rough first screens** in separate contexts diverging on the **5 Behavioural Axes**, pass the grey skeleton test, record each rough's `weakness`, and document `whyItWinsAgainstObjectives` + `whatWasRemoved`. Craft `320px`, `390px`, and `1440px` separately with WCAG 2.2 AA contrast (`>= 4.5:1` text / `>= 3:1` UI), niche fonts, real photography, all interactive states, and zero 1st/2nd-gen AI slop. Use scoped steering (`bolder`, `quieter`, `distill`, `polish`), emit `DESIGN.md` + OKLCH tokens, lint, verify, and pass:
+   - **Create (`03_create/craft.md`):** New brands prove their mark in pure black at `16px` & `32px` first. In `Heavy` mode, build **3 rough first screens** in separate contexts diverging on the **5 Behavioural Axes**, pass the grey skeleton test, record each rough's `weakness`, and document `whyItWinsAgainstObjectives` + `whatWasRemoved`. Craft `320px`, `390px`, `768px` and `1440px` separately with WCAG 2.2 AA contrast (`>= 4.5:1` text / `>= 3:1` UI), niche fonts, real photography, all interactive states, and zero 1st/2nd-gen AI slop. Use scoped steering (`bolder`, `quieter`, `distill`, `polish`), emit `DESIGN.md` + OKLCH tokens, lint, verify, and pass:
      ```bash
      node _tools/mira.mjs emit-design-md ../project/palette.json --out ../project
      node _tools/mira.mjs build-tokens ../project/palette.json --out ../project
@@ -48,7 +48,7 @@ For a standalone page review, run `node _tools/mira.mjs audit <file-or-url> --ou
      node _tools/mira.mjs check-creation ../mira-job.json
      ```
    - For web builds, set `creation.targetFiles` to the absolute local build path and `creation.receiptPath` to the external proof file. Prepare the palette as described in `_tools/TOKENS.md`.
-   - **Independent Review & Learning (`04_review/review.md`, `05_learning/CONTEXT.md`):** Never approve your own work. Have a fresh independent reviewer run a **blind A-before-B cold `390-first` read BEFORE reading `mira.mjs verify` JSON**, lock all **6 observable evidence pillars** (light & dark screens, no placebo controls, real rendered focus, verified facts, `DESIGN.md`/tokens + zero slop, independent critique), check `90%/110%/200%` zoom + `4x` SVG, lock a `Keep` selector list, log `Observation / Problem / Fix` findings, compare unlabelled beside real competitors, and pass:
+   - **Independent Review & Learning (`04_review/review.md`, `05_learning/CONTEXT.md`):** Never approve your own work. Have a fresh independent reviewer run a **blind A-before-B cold `390-first` read BEFORE reading `mira.mjs verify` JSON**, save the `review-proof` result in `review.proof` while the verdict is pending, lock all **6 observable evidence pillars** (light & dark screens, no placebo controls, real rendered focus, verified facts, `DESIGN.md`/tokens + zero slop, independent critique), check `90%/110%/200%` zoom + `4x` SVG, lock a `Keep` selector list, log `Observation / Problem / Fix` findings, compare unlabelled beside real competitors, and pass:
      ```bash
      node _tools/mira.mjs verify ../project/dist --browser --receipt ../proof.json
      node _tools/mira.mjs check-review ../mira-job.json

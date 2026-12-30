@@ -19,7 +19,7 @@ import { checkDirection } from './lib/gates.mjs';
 
 const browser = await hasBrowser();
 
-test('an explicit interaction outranks inferred industry terms in a short query', t => {
+test('explicit interactions rank title before anatomy and exclude industry-only hits', t => {
   const openUiPath = fs.mkdtempSync(path.join(tmpdir(), 'mira-rank-'));
   t.after(() => fs.rmSync(openUiPath, { recursive: true, force: true }));
   fs.mkdirSync(path.join(openUiPath, 'guides'));
@@ -29,7 +29,7 @@ test('an explicit interaction outranks inferred industry terms in a short query'
   fs.writeFileSync(path.join(openUiPath, entries.b), '# Menu Dropdown');
   fs.writeFileSync(path.join(openUiPath, entries.c), '# Menu\n## Interaction anatomy\nDropdown');
   const result = searchInteractionReferences('dropdown', { openUiPath, industry: 'saas' });
-  assert.deepEqual(result.entries.map(x => x.code), ['b', 'c', 'a']);
+  assert.deepEqual(result.entries.map(x => x.code), ['b', 'c']);
 });
 
 test('R-07: Safeguard 8 blocks heavy jobs missing live scraped leaders, visual references, UI libraries, or contemporary era check', () => {

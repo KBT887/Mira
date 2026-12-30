@@ -16,7 +16,7 @@ Every verified failure or owner correction becomes a permanent safeguard through
 3. State the general principle that prevents the full class of error.
 4. Implement the safeguard in code, gates, or playbook cards and record every touched repo-relative path.
 5. Lock the safeguard with a named regression test (`R-XX`).
-6. Require independent verification (`verifiedBy` must not be `self` or `mira`).
+6. Record the independent reviewer and date. Link `independentVerification.evidence` to a repository file containing the regression ID. The seven original records link to reproducible tests. Those links do not authenticate the original reviewer.
 7. Capture the permanent lesson so future runs inherit the rule automatically.
 
 ## Makes

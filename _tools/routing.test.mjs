@@ -36,7 +36,8 @@ test('select the surface by user task and keep light and tweak jobs proportionat
   }
   assert.equal(heavy.direction.sources[0].status, 'unverified');
   assert.equal(heavy.direction.sources[0].observedAt, '');
-  assert.equal(heavy.creation.slopFlags, null);
+  assert.equal(heavy.creation.slopFlags.verified, false);
+  assert.equal(heavy.creation.slopFlags.empty_status_pills, null);
   assert.equal(heavy.creation.viewports['390'].horizontalOverflowPx, null);
   const light = createJobTemplate({ brief: 'Polish the existing dashboard and make it quieter' });
   assert.equal(light.mode, 'operate');

@@ -42,12 +42,27 @@ for (const [id, brief] of Object.entries(tasks)) {
       return;
     }
     assert.equal(result.clarity.clear, true);
+    assert.ok(result.markdown.indexOf('mira.mjs review-proof') > result.markdown.indexOf('mira.mjs check-creation'));
+    assert.ok(result.markdown.indexOf('mira.mjs check-review') > result.markdown.indexOf('mira.mjs review-proof'));
     assert.ok(result.routedCards.includes(id), result.routedCards.join(', '));
     assert.ok(result.lessonIds.length);
     const content = fs.readFileSync(new URL('../cards/' + id + '.md', import.meta.url), 'utf8');
     assert.ok(result.markdown.includes(content.trim()));
   });
 }
+
+test('table, payment, type and research guidance retains its task-specific checks', () => {
+  const checks = {
+    '05': [/row ID/i, /quantity/i, /aria-sort/, /focus after sorting/i, /align.*variant/i],
+    '06': [/decline/i, /address/i, /status before retry/i, /never store card/i, /unknown progress/i],
+    '11': [/Ắ.*ễ.*ộ.*ự.*Đ/u, /tabular prices/i, /wrap names/i, /fallback/i],
+    '13': [/source URL/i, /conflicts/i, /marked unknown/i, /directions.*entrance/i],
+  };
+  for (const [id, patterns] of Object.entries(checks)) {
+    const card = fs.readFileSync(new URL('../cards/' + id + '.md', import.meta.url), 'utf8');
+    for (const pattern of patterns) assert.match(card, pattern, id + ' lacks ' + pattern);
+  }
+});
 
 test('triage, surface mode and steering stay independent', () => {
   for (const [brief, scope, mode, steering] of [
