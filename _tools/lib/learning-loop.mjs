@@ -9,6 +9,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { isSelfReviewer } from './gates.mjs';
 import { REPO_ROOT, readJson } from './evidence.mjs';
 
 export const LEDGER_PATH = path.join(REPO_ROOT, '05_learning', 'ledger.json');
@@ -26,7 +27,6 @@ export const REQUIRED_STAGES = [
 const ENTRY_ID_RE = /^L-\d{2,}$/;
 const REGRESSION_ID_RE = /^R-\d{2,}$/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const SELF_VERIFIERS = new Set(['self', 'mira']);
 
 const PRIVACY_PATTERNS = [
   { label: 'Windows user path', re: /[A-Za-z]:[\\/]Users[\\/]/i },
@@ -76,7 +76,7 @@ function resolveRepoRelativePath(repoRoot, relPath) {
   return { ok: true, fullPath, normalized: trimmed };
 }
 
-function validateEntry(entry, { repoRoot = REPO_ROOT, prefix = 'entry' } = {}) {
+function validateEntry(entry, { repoRoot, prefix, ledgerPath } = {}) {
   const errors = [];
 
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
@@ -139,8 +139,16 @@ function validateEntry(entry, { repoRoot = REPO_ROOT, prefix = 'entry' } = {}) {
       const verifier = typeof iv.verifiedBy === 'string' ? iv.verifiedBy.trim() : '';
       if (!verifier) {
         errors.push(`${prefix}: independentVerification.verifiedBy must be a non-empty string`);
-      } else if (SELF_VERIFIERS.has(verifier.toLowerCase())) {
+      } else if (isSelfReviewer(verifier)) {
         errors.push(`${prefix}: independentVerification.verifiedBy cannot be "${verifier}" (independent reviewer required)`);
+      }
+      const proof = resolveRepoRelativePath(repoRoot, iv.evidence);
+      const file = proof.ok && fs.statSync(proof.fullPath, { throwIfNoEntry: false })?.isFile()
+        ? fs.realpathSync(proof.fullPath) : null;
+      if (!file || file === LEDGER_PATH || file === path.resolve(ledgerPath) ||
+          !resolveRepoRelativePath(repoRoot, path.relative(repoRoot, file)).ok ||
+          !fs.readFileSync(file, 'utf8').match(/\bR-\d+\b/g)?.includes(entry.regressionTestId)) {
+        errors.push(prefix + ': independentVerification.evidence must link a repository file containing the regression ID.');
       }
       if (!isValidIsoDate(iv.verifiedAt)) {
         errors.push(`${prefix}: independentVerification.verifiedAt must be a valid YYYY-MM-DD date`);
@@ -240,7 +248,7 @@ export function validateLedger(ledgerPath = LEDGER_PATH, { repoRoot = REPO_ROOT,
   for (let i = 0; i < ledger.entries.length; i++) {
     const entry = ledger.entries[i];
     const prefix = `entries[${i}](${entry?.id || 'no-id'})`;
-    const entryErrors = validateEntry(entry, { repoRoot, prefix });
+    const entryErrors = validateEntry(entry, { repoRoot, prefix, ledgerPath });
     errors.push(...entryErrors);
 
     if (typeof entry?.id === 'string' && ENTRY_ID_RE.test(entry.id)) {
@@ -288,7 +296,7 @@ export function appendLearningEntry(entry, ledgerPath = LEDGER_PATH, { repoRoot 
   }
 
   const entryPrefix = `entry(${entry?.id || 'no-id'})`;
-  errors.push(...validateEntry(entry, { repoRoot, prefix: entryPrefix }));
+  errors.push(...validateEntry(entry, { repoRoot, prefix: entryPrefix, ledgerPath }));
 
   if (typeof entry?.id === 'string' && ledger.entries.some((e) => e?.id === entry.id)) {
     errors.push(`${entryPrefix}: duplicate entry id "${entry.id}" already exists in ledger`);

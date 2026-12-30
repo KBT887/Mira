@@ -9,18 +9,22 @@ const nonempty = s => typeof s === 'string' && s.trim().length > 0;
 const write = (file, value) => fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
 
 // Keep pixel data, palette and colour information, dropping attribution and timestamps.
-function screenshot(file, width) {
+export function screenshot(file, width) {
   const data = fs.readFileSync(file);
   if (data.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || data.readUInt32BE(16) !== width)
     throw new Error(`Expected a ${width}px PNG at ${file}`);
+  if (data.toString('ascii', 12, 16) !== 'IHDR' || !data.readUInt32BE(20))
+    throw new Error('Missing PNG header or height.');
   const chunks = [data.subarray(0, 8)];
+  let pixels = false;
   for (let i = 8; i + 12 <= data.length;) {
     const end = i + data.readUInt32BE(i) + 12;
     const type = data.toString('ascii', i + 4, i + 8);
     if (end > data.length) break;
     if (['IHDR', 'PLTE', 'tRNS', 'sRGB', 'gAMA', 'cHRM', 'IDAT', 'IEND'].includes(type))
       chunks.push(data.subarray(i, end));
-    if (type === 'IEND') return Buffer.concat(chunks);
+    if (type === 'IDAT' && end > i + 12) pixels = true;
+    if (type === 'IEND' && pixels) return Buffer.concat(chunks);
     i = end;
   }
   throw new Error(`Incomplete PNG at ${file}`);

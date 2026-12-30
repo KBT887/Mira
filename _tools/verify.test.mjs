@@ -1,4 +1,4 @@
-import { artifacts, captureScreens } from './proof-fixture.mjs';
+import { checkedFlags, artifacts, captureScreens } from './proof-fixture.mjs';
 import test from 'node:test';
 import { hasBrowser } from './lib/browser.mjs';
 import assert from 'node:assert/strict';
@@ -50,7 +50,7 @@ function webJob() {
       contrast: { minTextRatio: 21, minUiRatio: 21 },
       typography: { families: ['Georgia'] },
       interactiveStates: { hover: true, focus: true, loading: true, empty: true, error: true, retry: true, done: true },
-      reducedMotionChecked: true, slopFlags: { verified: true },
+      reducedMotionChecked: true, slopFlags: checkedFlags(),
     },
   };
 }
@@ -176,7 +176,7 @@ test('Chromium measures image pixels, OKLCH, focus, CSS stripping and both schem
   const good = await run('button:focus-visible{outline:3px solid black;outline-offset:3px}');
   assert.equal(good.ok, true, JSON.stringify(good.browser));
   for (const scheme of ['light','dark']) {
-    for (const width of [320,390,1440]) {
+    for (const width of [320,390,768,1440]) {
       const report = good.browser.schemes[scheme][width];
       assert.equal(report.minTextRatio, 21);
       assert.equal(report.minUiRatio, 21);
@@ -200,6 +200,7 @@ test('Chromium measures image pixels, OKLCH, focus, CSS stripping and both schem
     b => { delete b.schemes.dark[320].minTextRatio; },
     b => { b.schemes.light[320].errors.push('failed script'); },
     b => { delete b.schemes.light[390]; },
+    b => { delete b.schemes.dark[768]; },
     b => { b.schemes.dark[390].minTextRatio = 4.49; },
     b => { b.schemes.light[320].minUiRatio = 2.99; },
     b => { b.schemes.dark[1440].focusChecked = 0; },

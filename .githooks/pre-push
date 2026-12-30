@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+export MIRA_REQUIRE_BROWSER=1
+node --test
+node _tools/mira.mjs validate --strict
+node _tools/mira.mjs check-learning --strict-tests >/dev/null
