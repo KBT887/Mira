@@ -24,7 +24,7 @@ export function stripResponsiveRules(css) {
 }
 
 // Chromium supplies both the CSS color conversion and the pixels behind glyphs.
-export async function inspectPage(page, touch) {
+export async function inspectPage(page, touch, { auditOnly = false } = {}) {
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const shot = async color => (await page.screenshot({
     fullPage: true, animations: 'disabled', scale: 'css',
@@ -33,17 +33,18 @@ export async function inspectPage(page, touch) {
   const background = await shot('transparent');
   // Two masks keep white text on white detectable without sampling empty parts of the line.
   const black = await shot('black'), white = await shot('white');
-  const inspection = await page.evaluateHandle(async ({ background, black, white, touch }) => {
+  const inspection = await page.evaluateHandle(async ({ background, black, white, touch, auditOnly }) => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     async function decode(data) {
-      const img = new Image();
-      img.src = 'data:image/png;base64,' + data;
-      await img.decode();
+      // Decode in memory so a site's image policy cannot block our own screenshots.
+      const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(data) : Uint8Array.from(atob(data), c => c.charCodeAt(0));
+      const img = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
       canvas.width = img.width;
       canvas.height = img.height;
       ctx.drawImage(img, 0, 0);
-      return ctx.getImageData(0, 0, img.width, img.height).data;
+      img.close();
+      return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     }
     const bg = await decode(background), dark = await decode(black), light = await decode(white);
     const width = canvas.width, height = canvas.height;
@@ -59,6 +60,7 @@ export async function inspectPage(page, touch) {
     const ratio = (a,b) => (Math.max(a,b) + .05) / (Math.min(a,b) + .05);
     const trunc = n => Number.isFinite(n) ? Math.floor(n * 100) / 100 : null;
     const offset = (x,y) => 4 * (Math.floor(y) * width + Math.floor(x));
+    const annotations = [];
     const issues = [], headings = [], wiring = [];
     let body = Infinity, ui = Infinity, large = Infinity, samples = 0;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -68,6 +70,8 @@ export async function inspectPage(page, touch) {
       const text = node.textContent.trim().slice(0, 45);
       if (!text || !el.checkVisibility({ opacityProperty:true, visibilityProperty:true }) || el.closest('svg,option')) continue;
       const st = getComputedStyle(el), size = parseFloat(st.fontSize);
+      // A transparent fill reveals the background artwork, not a solid text colour.
+      if (auditOnly && st.backgroundClip === 'text') continue;
       const big = size >= 24 || (size >= 18.66 && Number(st.fontWeight) >= 700);
       const [r,g,b,a] = rgba(st.webkitTextFillColor || st.color);
       let alpha = a / 255;
@@ -75,8 +79,8 @@ export async function inspectPage(page, touch) {
       let worst = Infinity, n = 0, sum = 0, square = 0, warmth = 0;
       range.selectNodeContents(node);
       for (const rect of range.getClientRects()) {
-        for (let y = Math.max(0, Math.floor(rect.top)); y < Math.min(height, rect.bottom); y++) {
-          for (let x = Math.max(0, Math.floor(rect.left)); x < Math.min(width, rect.right); x++) {
+        for (let y = Math.max(0, Math.floor(rect.top + scrollY)); y < Math.min(height, rect.bottom + scrollY); y++) {
+          for (let x = Math.max(0, Math.floor(rect.left + scrollX)); x < Math.min(width, rect.right + scrollX); x++) {
             const i = offset(x,y);
             if (light[i] - dark[i] < 8) continue;
             const R = bg[i], G = bg[i+1], B = bg[i+2];
@@ -95,12 +99,23 @@ export async function inspectPage(page, touch) {
         }
       }
       if (!n) continue;
+      if (auditOnly) {
+        const rect = range.getBoundingClientRect();
+        const bounds = { x: rect.x + scrollX, y: rect.y + scrollY, width: rect.width, height: rect.height };
+        if (size < 12) annotations.push({ ...bounds, rule: 'tiny_text', detail: text + ' at ' + size + 'px',
+          fix: 'Review readability and increase the text size where possible.' });
+        const minimum = big ? 3 : 4.5;
+        if (worst < minimum && !el.closest(':disabled,[aria-disabled="true"]')) annotations.push({ ...bounds, rule: 'wcag_contrast_failure',
+          detail: text + ' at ' + trunc(worst) + ':1', fix: 'Increase contrast to at least ' + minimum + ':1.' });
+        continue;
+      }
       samples += n;
       if (el.closest('h1')) headings.push({ text, lightnessSD: Math.sqrt(Math.max(0, square/n-(sum/n)**2)), meanLabB: warmth/n });
       if (big) large = Math.min(large, worst);
       else body = Math.min(body, worst);
       if (worst < (big ? 3 : 4.5)) issues.push(['wcag_contrast_failure', text + ' at ' + trunc(worst) + ':1']);
     }
+    if (auditOnly) return annotations;
     if (!samples) issues.push(['contrast_unmeasured','No visible text sampled.']);
     const selector = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[tabindex]';
     const modal = document.querySelector('dialog:modal,[aria-modal=true]:not([hidden])');
@@ -184,7 +199,11 @@ export async function inspectPage(page, touch) {
       minUiRatio:trunc(ui), horizontalOverflowPx:Math.max(0,document.documentElement.scrollWidth-innerWidth),
       focusExpected:pending.size, focusChecked:0, minFocusRatio:null,
     } };
-  }, { background, black, white, touch });
+  }, { background, black, white, touch, auditOnly });
+  if (auditOnly) {
+    try { return await inspection.jsonValue(); }
+    finally { await inspection.dispose(); }
+  }
   const report = await inspection.evaluate(s => s.report);
   if (report.horizontalOverflowPx) report.issues.push(['viewport_horizontal_overflow', report.horizontalOverflowPx + 'px']);
   for (let i = 0; i <= report.wiring.length; i++) {
