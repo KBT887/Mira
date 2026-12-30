@@ -44,11 +44,15 @@ For a standalone page review, run `node _tools/mira.mjs audit <file-or-url> --ou
      node _tools/mira.mjs director-packet ../mira-job.json --out ../director-packet.json
      node _tools/mira.mjs check-tally ../mira-job.json
      ```
-   - **Create (`03_create/craft.md`):** New brands prove their mark in pure black at `16px` & `32px` first. In `Heavy` mode, build **3 rough first screens** in separate contexts diverging on the **5 Behavioural Axes**, pass the grey skeleton test, record each rough's `weakness`, and document `whyItWinsAgainstObjectives` + `whatWasRemoved`. Craft `320px`, `390px`, `768px` and `1440px` separately with WCAG 2.2 AA contrast (`>= 4.5:1` text / `>= 3:1` UI), niche fonts, real photography, all interactive states, and zero 1st/2nd-gen AI slop. Use scoped steering (`bolder`, `quieter`, `distill`, `polish`), emit `DESIGN.md` + OKLCH tokens, lint, verify, and pass:
+   - **Create (`03_create/craft.md`):** New brands prove their mark in pure black at `16px` & `32px` first. In `Heavy` mode, build **3 rough first screens** in separate contexts diverging on the **5 Behavioural Axes**, pass the 32x32 wireframe divergence gate (`check-divergence`, `<= 70%` overlap), record each rough's `weakness`, and run Stage 6 (`final-gate-packet` + `check-final-gate`, separate from builder and Stage 4 director, Pick-or-Blend selection before full build). Craft `320px`, `390px`, `768px` and `1440px` separately with WCAG 2.2 AA contrast (`>= 4.5:1` text / `>= 3:1` UI), niche fonts, real photography, all interactive states, and zero 1st/2nd-gen AI slop. Use scoped steering (`bolder`, `quieter`, `distill`, `polish`), emit `DESIGN.md` + OKLCH tokens, lint, verify (or `verify-print` for print/raster), and pass:
      ```bash
+     node _tools/mira.mjs check-divergence ../mira-job.json                                    # heavy only
+     node _tools/mira.mjs final-gate-packet ../mira-job.json --out ../final-gate-packet.json  # heavy only
+     node _tools/mira.mjs check-final-gate ../mira-job.json --require-selection               # heavy only
      node _tools/mira.mjs emit-design-md ../project/palette.json --out ../project
      node _tools/mira.mjs build-tokens ../project/palette.json --out ../project
      node _tools/mira.mjs lint-copy ../project/dist
+     node _tools/mira.mjs verify-print ../project/poster.html --width 1080 --height 1350 --job ../mira-job.json --receipt ../print-proof.json  # print/raster only
      node _tools/mira.mjs verify ../project/dist --browser --receipt ../proof.json
      node _tools/mira.mjs check-creation ../mira-job.json
      ```

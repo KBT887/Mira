@@ -28,7 +28,7 @@ For `Heavy` triage builds, avoid turning one early draft into three paint-swaps:
      2. **Typographic Architecture:** Type hierarchy and generous negative space carry the piece.
      3. **Modular Editorial Grid:** Structured multi-beat rhythm built on a distinct layout axis.
 
-Strip color, custom fonts and photography. Save a 390px-wide PNG of each rough and record its absolute `skeletonPath` in `creation.roughs`. The gate rejects duplicate PNG content. Compare the layouts visually as well.
+Strip color, custom fonts and photography. Save a 390px-wide PNG of each rough and record its absolute `skeletonPath` in `creation.roughs`. The gate rejects duplicate PNG content, and `node _tools/mira.mjs check-divergence <private-job.json>` decodes each PNG in pure Node to reject color/theme-swapped clones exceeding **70%** 32x32 structural wireframe overlap alongside distinct archetypes and Stage 4 `KEEP` retention. Compare the layouts visually as well.
 - **Hard rule:** Two concepts with the same user steps in the same order or the same layout skeleton are **ONE direction** — kill one and redraw from a different structural and behavioural thesis.
 - **Mandatory self-challenge (`weakness` per rough):** Every one of the 3 rough directions MUST record its own concrete **`weakness`** (how it breaks down, hides critical proof, slows a rushed visitor, or introduces friction). Never present three roughs as equally flawless.
 - **15-second Pick-or-Blend Board (Winner-Only Full Build):** Present the vetted options side-by-side with plain-language trade-offs (**1-line Thesis**, **Best for**, **Biggest risk**) so the owner can pick A, B, C — or blend elements — in 15 seconds. Full-build responsive pages, tokens, and interactive wiring **only for the chosen winner**.
@@ -105,6 +105,8 @@ Never ship:
 Record all build artifacts, viewport screenshots (`320`, `390-first`, `390`, `1440-first`, `1440`, `1440-stripped`), verified contrast ratios, interaction states, `whyItWinsAgainstObjectives`, `whatWasRemoved`, and `DESIGN.md` / token paths in `job.json`, then run verification and the creation gate:
 ```bash
 node _tools/mira.mjs lint-copy ../project/dist
+node _tools/mira.mjs check-divergence <path-to-private-job.json>
+node _tools/mira.mjs verify-print ../project/poster.html --width 1080 --height 1350 --job <path-to-private-job.json> --receipt ../print-proof.json
 node _tools/mira.mjs verify ../project/dist --browser --receipt ../proof.json
 node _tools/mira.mjs check-creation <path-to-private-job.json>
 ```

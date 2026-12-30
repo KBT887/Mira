@@ -13,6 +13,8 @@ import {
   checkReview,
   isSelfReviewer,
 } from './gates.mjs';
+import { checkFinalGate } from './final-gate.mjs';
+import { hasPopulatedDirections } from './divergence.mjs';
 
 export const DIRECTORS_DIR = path.join(REPO_ROOT, 'directors');
 
@@ -21,7 +23,7 @@ const KILL_SCOPES = new Set(['slop_ban', 'restart_probe']);
 const MAX_ALLOWED_RESTARTS = 2;
 const BOILERPLATE_TELL = /^(?:(?:i|we|there|were|been|have|has|did|can|cannot|could|would|see|find|detect|spot|anything|anywhere|error|errors|flaw|flaws|no|none|n\/a|na|nothing|zero|not|any|ai|generated|slop|tell|tells|issue|issues|problem|problems|defect|defects|visible|obvious|clear|noticeable|apparent|evident|major|minor|real|all|this|it|everything|looks?|look|is|are|was|seems?|appears?|very|really|honestly|overall|pretty|quite|so|far|good|great|clean|fine|nice|solid|okay|ok|found|here|detected|seen|spotted|wrong|bad|to|me|us|report|at|for|now)\b\s*)+$/i;
 
-const BENCHMARK_KEYS = [
+export const BENCHMARK_KEYS = [
   'understanding',
   'peopleProblem',
   'nextDecision',
@@ -36,20 +38,20 @@ const BENCHMARK_KEYS = [
   'unfamiliarResearch',
 ];
 
-function normId(value) {
+export function normId(value) {
   return typeof value === 'string'
     ? value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
     : '';
 }
 
-function normProbePath(value) {
+export function normProbePath(value) {
   if (typeof value !== 'string') return '';
   const trimmed = value.trim().replace(/\\/g, '/').replace(/\/+/g, '/');
   if (!trimmed) return '';
   return process.platform === 'win32' ? trimmed.toLowerCase() : trimmed;
 }
 
-function canonicalModelFamily(value) {
+export function canonicalModelFamily(value) {
   const s = typeof value === 'string'
     ? value.normalize('NFKC').toLowerCase().replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2').trim()
     : '';
@@ -65,8 +67,8 @@ function canonicalModelFamily(value) {
   return s.replace(/[\d._-]+.*$/, '').replace(/[^\p{L}]+/gu, '') || normId(s);
 }
 
-function isBoilerplateTell(text) {
-  const cleaned = text.toLowerCase().replace(/[^a-z0-9\s/]+/g, ' ').replace(/\s+/g, ' ').trim();
+export function isBoilerplateTell(text) {
+  const cleaned = String(text || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\s/]+/gu, ' ').replace(/\s+/g, ' ').trim();
   return !cleaned || BOILERPLATE_TELL.test(cleaned);
 }
 
@@ -513,6 +515,80 @@ export function computeNextStep(job, { evidenceDir, directorsDir = DIRECTORS_DIR
         hostHint: {
           multiAgent: 'Invoke a fresh subagent on a different model family with ONLY the director-packet output.',
           singleAgent: 'Start a fresh turn/session or compact context, load ONLY the director-packet JSON, and record tally.',
+        },
+      };
+    }
+  }
+
+  if (scope === 'heavy') {
+    const hasStage5Attempt =
+      hasPopulatedDirections(safeJob.finalGate?.directions) ||
+      (Array.isArray(safeJob.creation?.roughs) && safeJob.creation.roughs.some((r) => typeof r?.skeletonPath === 'string' && r.skeletonPath.trim().length > 0)) ||
+      Boolean(safeJob.creation?.receiptPath);
+
+    if (!hasStage5Attempt) {
+      return {
+        ...base,
+        state: 'ANCHOR_BREAK_AND_CREATE',
+        owner: 'agent',
+        action: 'Discard the probe layout and build 1-3 isolated divergent comps into finalGate.directions, then run check-divergence and final-gate-packet.',
+        command: 'node _tools/mira.mjs check-divergence <private-job.json>',
+        requiredInputs: ['finalGate.directions (1-3 comps with distinct archetypes, skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps)'],
+        blockers: ['Stage 5 isolated comps have not been built yet.'],
+        hostHint: {
+          multiAgent: 'Spawn 3 isolated workers in parallel, one per archetype, without passing Stage 3 layout code.',
+          singleAgent: 'Draft A, B, and C separately from the benchmark and tally rules without reusing probe markup.',
+        },
+      };
+    }
+
+    const fgRes = checkFinalGate(safeJob, { requireSelection: false, directorsDir });
+    if (fgRes.summary.retryCapExceeded || fgRes.summary.allDropped) {
+      return {
+        ...base,
+        state: 'ESCALATE_HUMAN',
+        owner: 'human',
+        action: fgRes.summary.allDropped
+          ? 'All Stage 6 directions dropped — escalate to the human before building or restarting Stage 5.'
+          : 'Stage 6 polish retry cap exceeded — escalate to the human or drop the failing direction slot.',
+        command: 'node _tools/mira.mjs check-final-gate <private-job.json>',
+        requiredInputs: ['Human decision on resetting Stage 5 directions or dropping failing slot(s)'],
+        blockers: fgRes.failures,
+        hostHint: {
+          multiAgent: 'Stop polish retries and escalate the Stage 6 report to the human.',
+          singleAgent: 'Do not retry automatically; show the Stage 6 blockers and ask the human how to proceed.',
+        },
+      };
+    }
+    if (!fgRes.summary.judgePassed) {
+      return {
+        ...base,
+        state: 'FINAL_GATE',
+        owner: 'independent-judge',
+        action: 'Run the Stage 6 Final Slop & Divergence Gate on the 1-3 isolated comps using final-gate-packet (separate from builder and Stage 4 director).',
+        command: 'node _tools/mira.mjs check-final-gate <private-job.json>',
+        requiredInputs: ['final-gate-packet JSON', 'finalGate (judge, modelFamily, directions with 32x32 skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps, prescanPassed)'],
+        blockers: fgRes.judgeFailures,
+        hostHint: {
+          multiAgent: 'Dispatch a fresh judge separate from Stage 3 and Stage 4 with ONLY the final-gate-packet JSON and comp renders.',
+          singleAgent: 'Reset context, load ONLY final-gate-packet JSON and comp renders, and record finalGate.',
+        },
+      };
+    }
+
+    const selRes = checkFinalGate(safeJob, { requireSelection: true, directorsDir });
+    if (!selRes.ok) {
+      return {
+        ...base,
+        state: 'AWAIT_USER_SELECTION',
+        owner: 'human',
+        action: 'Present the 15-second Pick-or-Blend Board (thesis, bestFor, biggestRisk) and record the human selection before full-building ONLY the winner.',
+        command: 'node _tools/mira.mjs check-final-gate <private-job.json> --require-selection',
+        requiredInputs: ['finalGate.selection (by, mode, selectedIds, userWords, blendNotes if blend)', 'finalGate.verdict: "selected"'],
+        blockers: selRes.selectionFailures.length ? selRes.selectionFailures : selRes.failures,
+        hostHint: {
+          multiAgent: 'Wait for the human Pick-or-Blend decision before launching the full production build.',
+          singleAgent: 'Present the vetted directions side-by-side and wait for the human decision before full-building.',
         },
       };
     }

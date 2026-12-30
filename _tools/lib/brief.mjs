@@ -139,11 +139,21 @@ export function buildPortableBrief({
   md.push('## Direction Challenge & Required Gates Before Finishing');
   md.push('- **Direction Challenge (Safeguard 4):** Every rough in `creation.roughs` must state a concrete `weakness`, and `creation.directionChallenge` must record `chosenRough`, `whyItWinsAgainstObjectives`, and `whatWasRemoved`.');
   md.push('- **Verification (Safeguard 5):** Confirm `review.interactiveControlsVerified` and `review.visualConsistencyChecked` before passing.');
-  md.push('1. `node _tools/mira.mjs check-direction <private-job.json>`');
-  md.push('2. `node _tools/mira.mjs director-packet <private-job.json>` then `node _tools/mira.mjs check-tally <private-job.json>` (skip tally on `tweak`)');
-  md.push('3. `node _tools/mira.mjs check-creation <private-job.json>`');
-  md.push('4. `node _tools/mira.mjs review-proof <private-job.json>` after the cold 390px read. Save the output in `review.proof` while the verdict is pending.');
-  md.push('5. `node _tools/mira.mjs check-review <private-job.json>` after recording observations and `review.completedAt`. (Use `node _tools/mira.mjs next <private-job.json>` at any step.)');
+  const gateSteps = ['`node _tools/mira.mjs check-direction <private-job.json>`'];
+  if (plan.scope === 'heavy') {
+    gateSteps.push('`node _tools/mira.mjs director-packet <private-job.json>` then `node _tools/mira.mjs check-tally <private-job.json>`');
+    gateSteps.push('`node _tools/mira.mjs check-divergence <private-job.json>`' + (director.proofLane === 'raster' ? ' and `verify-print`' : ''));
+    gateSteps.push('`node _tools/mira.mjs final-gate-packet <private-job.json>` then `node _tools/mira.mjs check-final-gate <private-job.json>`');
+  } else if (plan.scope === 'light') {
+    gateSteps.push('`node _tools/mira.mjs director-packet <private-job.json>` then `node _tools/mira.mjs check-tally <private-job.json>`');
+    if (director.proofLane === 'raster') {
+      gateSteps.push('`node _tools/mira.mjs verify-print <html-or-image>`');
+    }
+  }
+  gateSteps.push('`node _tools/mira.mjs check-creation <private-job.json>`');
+  gateSteps.push('`node _tools/mira.mjs review-proof <private-job.json>` after the cold 390px read. Save the output in `review.proof` while the verdict is pending.');
+  gateSteps.push('`node _tools/mira.mjs check-review <private-job.json>` after recording observations and `review.completedAt`. (Use `node _tools/mira.mjs next <private-job.json>` at any step.)');
+  gateSteps.forEach((step, idx) => md.push(`${idx + 1}. ${step}`));
 
   return {
     brief,
@@ -295,6 +305,40 @@ export function createJobTemplate({ brief = '', industry = '', medium = '', evid
         verdict: 'pending',
       },
     },
+    ...(heavy ? {
+      finalGate: {
+        judge: '',
+        modelFamily: '',
+        independentContext: false,
+        blindFirewallConfirmed: false,
+        canaryChecked: false,
+        canaryPassedDecoy: false,
+        maxPolishRetries: 2,
+        directions: ['A', 'B', 'C'].map((id) => ({
+          id,
+          archetype: '',
+          skeletonPath: '',
+          renderPaths: [],
+          proofPath: '',
+          retainedKeeps: [],
+          thesis: '',
+          bestFor: '',
+          biggestRisk: '',
+          prescanPassed: false,
+          polishRetriesUsed: 0,
+          status: 'pending',
+          droppedReason: '',
+        })),
+        selection: {
+          by: '',
+          mode: '',
+          selectedIds: [],
+          blendNotes: '',
+          userWords: '',
+        },
+        verdict: 'pending',
+      },
+    } : {}),
     creation: {
       author: 'mira',
       authorModelFamily: '',

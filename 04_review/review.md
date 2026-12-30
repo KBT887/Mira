@@ -29,6 +29,16 @@ On `Heavy` and `Light` jobs (skipped on `Tweak`), run a **blind Field Director t
 
 Run `node _tools/mira.mjs check-tally <private-job.json>` before leaving Stage 4.
 
+## 2b. Stage 6 Final Slop & Divergence Gate (`check-final-gate`)
+
+On `Heavy` jobs, after Stage 5 creates 1–3 isolated comps, run a **fresh Stage 6 judge** before full-building the winner:
+1. **3-way independence:** Build a blind packet with `node _tools/mira.mjs final-gate-packet <private-job.json> --out <outside-packet.json>`. The Stage 6 judge must be separate from BOTH `creation.author` (and `authorModelFamily`) AND `director.tally.reviewer` (the Stage 4 co-fixer).
+2. **Canary decoy, pre-scan & receipt integrity:** Record `canaryChecked: true`, `canaryPassedDecoy: false`, `prescanPassed: true` per passing slot, and valid `proofPath` receipts (`verify` or `verify-print`).
+3. **32x32 wireframe divergence & never pad to 3:** Passing slots must use distinct archetypes, retain every Stage 4 `KEEP` item in `retainedKeeps`, stay at or under **70%** 32x32 structural overlap, and stay within `maxPolishRetries` (max `2`). Failed slots are dropped honestly with `droppedReason` — never pad back to 3.
+4. **15-second Pick-or-Blend selection:** Record `finalGate.selection` (`by: "user"` or `"owner"`, `mode: "pick"` or `"blend"`, passing `selectedIds`, `userWords`, and `blendNotes` for blends) before full-building only the chosen winner.
+
+Run `node _tools/mira.mjs check-final-gate <private-job.json>` (and `--require-selection` after owner choice).
+
 ## 3. Blind A-before-B Critique (Cold First-Fold Before Verifier Output)
 
 1. **Assessment A (Human/Visual Cold Read First):** Open ONLY the first-screen mobile render (`390-first.png`) with zero explanation and **BEFORE reading `mira.mjs verify` JSON output** (automated numbers must never anchor visual judgment).

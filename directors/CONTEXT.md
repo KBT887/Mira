@@ -34,4 +34,6 @@ Medium-specific directors that audit a disposable Stage 3 diagnostic probe befor
 ## Check
 
 - Run `node _tools/mira.mjs check-tally <private-job.json>` to verify director routing, overlay completeness, blind independence, canary check, three AI tells, and `keep` / `fix` / `kill` rules.
+- Run `node _tools/mira.mjs check-divergence <private-job.json>` (or `png1 png2 ...`) to reject paint-swapped clones over 70% 32x32 structural wireframe overlap, and `node _tools/mira.mjs verify-print <html-or-image>` for print, poster, or flat raster checks.
+- Run `node _tools/mira.mjs final-gate-packet <private-job.json>` and `node _tools/mira.mjs check-final-gate <private-job.json>` (`--require-selection` after Pick-or-Blend choice) for Stage 6 sign-off before full build.
 - Run `node _tools/mira.mjs next <private-job.json>` to see the next permitted step and blockers.

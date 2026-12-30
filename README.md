@@ -124,6 +124,10 @@ Run these from the Mira folder as `node _tools/mira.mjs <command>`.
 | `director "<project>"` | Routes and prints the matched Field Director card (`--list` lists all 7) |
 | `director-packet ../job.json --out ../packet.json` | Emits a blind-firewalled audit packet outside this repo |
 | `check-tally ../job.json` | Passes or fails the Field Director's `keep / fix / kill` tally |
+| `check-divergence ../job.json` | Checks 32x32 wireframe overlap (`<= 70%`), archetypes, `KEEP` retention and Pick-or-Blend cards (also accepts 2+ PNGs) |
+| `verify-print <file>` | Checks HTML print/poster layouts in Chromium or flat PNG/JPEG/WebP dimensions honestly (no OCR) |
+| `final-gate-packet ../job.json --out ../fg.json` | Emits a blind-firewalled Stage 6 judge packet outside this repo |
+| `check-final-gate ../job.json` | Passes or fails Stage 6 3-way independence, retries, honest drops, divergence and `--require-selection` |
 | `next ../job.json` | Reports the next permitted step, owner, command and blockers |
 | `check-direction ../job.json` | Passes or fails the research and idea |
 | `check-creation ../job.json` | Passes or fails the build |

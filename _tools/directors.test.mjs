@@ -5,6 +5,7 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import zlib from 'node:zlib';
 import { REPO_ROOT, EVIDENCE_DIR, loadAllEvidence } from './lib/evidence.mjs';
 import { DIRECTORS, inferMedium, routeDirector } from './lib/routing.cjs';
 import {
@@ -128,9 +129,73 @@ function makeValidTally() {
   };
 }
 
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    c ^= buf[i];
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type, data) {
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length, 0);
+  const typeBuf = Buffer.from(type, 'ascii');
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
+  return Buffer.concat([len, typeBuf, data, crc]);
+}
+
+function makeDistinctSkeletons(t) {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'mira-dir-skel-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const W = 64;
+  const H = 64;
+  const paint = (name, fn) => {
+    const raw = Buffer.alloc(H * (1 + W * 3));
+    for (let y = 0; y < H; y++) {
+      const row = y * (1 + W * 3);
+      raw[row] = 0;
+      for (let x = 0; x < W; x++) {
+        const [r, g, b] = fn(x, y);
+        raw[row + 1 + x * 3] = r;
+        raw[row + 1 + x * 3 + 1] = g;
+        raw[row + 1 + x * 3 + 2] = b;
+      }
+    }
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(W, 0);
+    ihdr.writeUInt32BE(H, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 2;
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      pngChunk('IHDR', ihdr),
+      pngChunk('IDAT', zlib.deflateSync(raw)),
+      pngChunk('IEND', Buffer.alloc(0)),
+    ]);
+    const file = path.join(dir, `${name}.png`);
+    fs.writeFileSync(file, png);
+    return file;
+  };
+  return [
+    paint('a', (x, y) => (y < 32 ? [25, 25, 25] : [245, 245, 245])),
+    paint('b', (x, y) => (x < 18 ? [25, 25, 25] : (y >= 16 && y < 24 && x >= 24 && x < 56 ? [90, 90, 90] : [245, 245, 245]))),
+    paint('c', (x, y) => (
+      (x >= 34 && x < 60 && y >= 4 && y < 24) ||
+      (x >= 4 && x < 28 && y >= 36 && y < 60) ||
+      (x >= 36 && x < 60 && y >= 36 && y < 60)
+        ? [35, 35, 35]
+        : [245, 245, 245]
+    )),
+  ];
+}
+
 function makeDirectorJob(t, { withCreation = true, withReview = true } = {}) {
   const ids = validLessonIds(3);
   const paths = roughPaths(t);
+  const distinctSkels = makeDistinctSkeletons(t);
   const job = createJobTemplate({ brief: 'Redesign website for a neighbourhood vinyl bar' });
   job.industry = 'hospitality';
   job.medium = 'web';
@@ -205,6 +270,76 @@ function makeDirectorJob(t, { withCreation = true, withReview = true } = {}) {
     tally: makeValidTally(),
   };
 
+  const proof = withCreation ? makeWebProof(t) : null;
+  const compA = makeWebProof(t);
+  const compB = makeWebProof(t);
+  const compC = makeWebProof(t);
+
+  job.finalGate = {
+    judge: 'stage6-judge-openai',
+    modelFamily: 'openai',
+    independentContext: true,
+    blindFirewallConfirmed: true,
+    canaryChecked: true,
+    canaryPassedDecoy: false,
+    maxPolishRetries: 2,
+    directions: [
+      {
+        id: 'A',
+        archetype: 'atmosphere-story',
+        skeletonPath: distinctSkels[0],
+        renderPaths: [compA.targetFiles],
+        proofPath: compA.receiptPath,
+        retainedKeeps: ['event date and door time'],
+        thesis: 'Step through the full-bleed blue entrance straight into tonight listening schedule.',
+        bestFor: 'First-time guests deciding whether to walk in tonight.',
+        biggestRisk: 'Large doorway photograph pushes the cocktail list below the fold.',
+        prescanPassed: true,
+        polishRetriesUsed: 0,
+        status: 'pass',
+        droppedReason: '',
+      },
+      {
+        id: 'B',
+        archetype: 'direct-utility',
+        skeletonPath: distinctSkels[1],
+        renderPaths: [compB.targetFiles],
+        proofPath: compB.receiptPath,
+        retainedKeeps: ['event date and door time'],
+        thesis: 'Open immediately to a sidebar schedule and quick tap table-booking bar.',
+        bestFor: 'Regulars checking tonight DJ set and open hours in seconds.',
+        biggestRisk: 'Narrow sidebar feels cramped on 320px phone widths.',
+        prescanPassed: true,
+        polishRetriesUsed: 0,
+        status: 'pass',
+        droppedReason: '',
+      },
+      {
+        id: 'C',
+        archetype: 'asymmetric-proof',
+        skeletonPath: distinctSkels[2],
+        renderPaths: [compC.targetFiles],
+        proofPath: compC.receiptPath,
+        retainedKeeps: ['event date and door time'],
+        thesis: 'Pair room proof cards asymmetrically alongside owner-confirmed prices and hours.',
+        bestFor: 'Skeptical planners comparing atmosphere and drink prices before traveling.',
+        biggestRisk: 'Staggered cards delay the single clearest entrance cue.',
+        prescanPassed: true,
+        polishRetriesUsed: 0,
+        status: 'pass',
+        droppedReason: '',
+      },
+    ],
+    selection: {
+      by: 'owner',
+      mode: 'pick',
+      selectedIds: ['A'],
+      blendNotes: '',
+      userWords: 'Pick A for the real doorway first.',
+    },
+    verdict: 'selected',
+  };
+
   if (withCreation) {
     Object.assign(job.creation, {
       author: 'mira',
@@ -243,7 +378,7 @@ function makeDirectorJob(t, { withCreation = true, withReview = true } = {}) {
       interactiveStates: { hover: true, focus: true, loading: true, empty: true, error: true, retry: true, done: true },
       reducedMotionChecked: true,
       slopFlags: checkedFlags(),
-      ...makeWebProof(t),
+      ...proof,
       ...artifacts(t),
     });
   } else {
@@ -547,6 +682,35 @@ test('computeNextStep walks every state and bypasses tally on tweak', (t) => {
   lightNoProbe.director.probe.path = '';
   lightNoProbe.director.tally.items = [];
   assert.equal(computeNextStep(lightNoProbe).state, 'DIAGNOSTIC_PROBE');
+
+  // 6b. Stage 6 fresh init-job after tally -> ANCHOR_BREAK_AND_CREATE (never ESCALATE_HUMAN)
+  const freshAfterTally = structuredClone(job);
+  const tpl = createJobTemplate({ brief: job.brief });
+  freshAfterTally.finalGate = tpl.finalGate;
+  freshAfterTally.creation = tpl.creation;
+  freshAfterTally.creation.authorModelFamily = 'gemini';
+  freshAfterTally.review = tpl.review;
+  assert.equal(computeNextStep(freshAfterTally).state, 'ANCHOR_BREAK_AND_CREATE');
+
+  // Stage 6 FINAL_GATE & AWAIT_USER_SELECTION (heavy only)
+  const missingFinalGate = structuredClone(job);
+  delete missingFinalGate.finalGate;
+  assert.equal(computeNextStep(missingFinalGate).state, 'FINAL_GATE');
+
+  const awaitingSelection = structuredClone(job);
+  awaitingSelection.finalGate.verdict = 'ready_for_selection';
+  awaitingSelection.finalGate.selection = { by: '', mode: '', selectedIds: [], blendNotes: '', userWords: '' };
+  assert.equal(computeNextStep(awaitingSelection).state, 'AWAIT_USER_SELECTION');
+
+  const partialSelection = structuredClone(job);
+  partialSelection.finalGate.verdict = 'ready_for_selection';
+  partialSelection.finalGate.selection = { by: 'owner' };
+  assert.equal(computeNextStep(partialSelection).state, 'AWAIT_USER_SELECTION');
+
+  const lightNoFinalGate = structuredClone(missingFinalGate);
+  lightNoFinalGate.scope = 'light';
+  lightNoFinalGate.review.observations.scope = 'Preserved existing navigation and layout; updated only target visit elements.';
+  assert.equal(computeNextStep(lightNoFinalGate).state, 'READY_TO_PRESENT');
 
   // 7. ANCHOR_BREAK_AND_CREATE
   const badCreate = structuredClone(job);

@@ -7,6 +7,10 @@
  *   node _tools/mira.mjs director "<prompt>" [--industry <name>] [--medium <id>] [--json] | --list
  *   node _tools/mira.mjs director-packet <job.json> [--out <path-outside-repo.json>] [--force]
  *   node _tools/mira.mjs check-tally <job.json>
+ *   node _tools/mira.mjs check-divergence <job.json | png1 png2 ...> [--max-overlap 0.70]
+ *   node _tools/mira.mjs verify-print <html-or-image> [--width 1080] [--height 1350] [--bleed 0] [--safe-margin 36] [--require-text "..."] [--job <job.json>] [--receipt <path-outside-repo.json>] [--force]
+ *   node _tools/mira.mjs final-gate-packet <job.json> [--out <path-outside-repo.json>] [--force]
+ *   node _tools/mira.mjs check-final-gate <job.json> [--require-selection] [--max-overlap 0.70]
  *   node _tools/mira.mjs next <job.json>
  *   node _tools/mira.mjs references "<prompt>" [--industry <name>] [--stack html|react] [--library-db <path>] [--ui-catalog <path>] [--open-ui <path>] [--design-md <path>] [--json]
  *   node _tools/mira.mjs benchmark <url1> [url2 ...] [--out <dir>]
@@ -36,6 +40,9 @@ import { writeTraceIndex } from './lib/trace.mjs';
 import { listCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
 import { assessBriefClarity, routeDirector } from './lib/routing.cjs';
 import { listDirectors, loadDirectorCard, buildDirectorPacket, checkTally, computeNextStep } from './lib/director.mjs';
+import { checkDivergence, compareSkeletons } from './lib/divergence.mjs';
+import { verifyPrint, writePrintReceipt, verifyPrintReceipt } from './lib/print-verify.mjs';
+import { buildFinalGatePacket, checkFinalGate } from './lib/final-gate.mjs';
 import { validateLedger, appendLearningEntry, LEDGER_PATH } from './lib/learning-loop.mjs';
 
 import { verifyStatic, verifyTarget, verifyReceipt, writeReceipt } from './lib/verify.mjs';
@@ -45,14 +52,50 @@ import { benchmarkSites } from './lib/scrape-benchmark.mjs';
 
 function parseFlags(argv) {
   const flags = {};
+  const missingValueFlags = new Set();
+  const invalidBoolFlags = new Map();
   const pos = [];
+  const boolFlags = new Set(['force', 'browser', 'strict-tests', 'list', 'json', 'require-selection']);
+  const arrayFlags = new Set(['require-text']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a.startsWith('--')) {
+      const eq = a.indexOf('=');
+      if (eq !== -1) {
+        const k = a.slice(2, eq);
+        const v = a.slice(eq + 1);
+        if (boolFlags.has(k)) {
+          const low = v.trim().toLowerCase();
+          if (low === 'true' || low === '1') {
+            flags[k] = true;
+          } else if (low === 'false' || low === '0') {
+            flags[k] = false;
+          } else {
+            flags[k] = v;
+            invalidBoolFlags.set(k, v);
+          }
+          continue;
+        }
+        if (arrayFlags.has(k)) {
+          if (!Array.isArray(flags[k])) flags[k] = [];
+          flags[k].push(v);
+        } else {
+          flags[k] = v;
+        }
+        if (v === '') missingValueFlags.add(k);
+        continue;
+      }
       const k = a.slice(2);
       const next = argv[i + 1];
-      if (k === 'force' || k === 'browser' || k === 'strict-tests' || k === 'list' || k === 'json' || !next || next.startsWith('--')) {
+      if (boolFlags.has(k)) {
         flags[k] = true;
+      } else if (!next || next.startsWith('--')) {
+        flags[k] = true;
+        missingValueFlags.add(k);
+      } else if (arrayFlags.has(k)) {
+        if (!Array.isArray(flags[k])) flags[k] = [];
+        flags[k].push(next);
+        i++;
       } else {
         flags[k] = next;
         i++;
@@ -61,11 +104,37 @@ function parseFlags(argv) {
       pos.push(a);
     }
   }
-  return { flags, pos };
+  return { flags, missingValueFlags, invalidBoolFlags, pos };
+}
+
+function assertFlags(flags, missingValueFlags, { allowed, valueRequired = [] }) {
+  const allowedSet = new Set(allowed);
+  for (const key of Object.keys(flags)) {
+    if (!allowedSet.has(key)) {
+      throw new Error(`Unknown option: --${key}`);
+    }
+    if (invalidBoolFlags.has(key)) {
+      throw new Error(`Invalid boolean value for --${key}: ${invalidBoolFlags.get(key)}`);
+    }
+  }
+  for (const key of valueRequired) {
+    if (missingValueFlags.has(key) || flags[key] === true || flags[key] === '') {
+      throw new Error(`Missing value for --${key}`);
+    }
+  }
+}
+
+function parseFiniteFlag(flags, key, fallback) {
+  if (flags[key] === undefined) return fallback;
+  const n = Number(flags[key]);
+  if (typeof flags[key] === 'boolean' || String(flags[key]).trim() === '' || !Number.isFinite(n)) {
+    throw new Error(`Invalid numeric value for --${key}: ${flags[key]}`);
+  }
+  return n;
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
-const { flags, pos } = parseFlags(rest);
+const { flags, missingValueFlags, invalidBoolFlags, pos } = parseFlags(rest);
 
 function writeOutsideRepo(outPath, text, force = false, label = 'Output') {
   const out = path.resolve(outPath);
@@ -84,7 +153,7 @@ function writeOutsideRepo(outPath, text, force = false, label = 'Output') {
 }
 
 if (!cmd || cmd === 'help' || cmd === '--help') {
-  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|director|director-packet|check-tally|next|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|review-proof|check-review|check-learning|log-learning|validate|stats|trace> [options]');
+  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|director|director-packet|check-tally|check-divergence|verify-print|final-gate-packet|check-final-gate|next|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|review-proof|check-review|check-learning|log-learning|validate|stats|trace> [options]');
   process.exit(0);
 }
 
@@ -154,7 +223,15 @@ if (['verify', 'verify-receipt', 'lint-copy', 'build-tokens', 'emit-design-md'].
         writeReceipt(result, file);
       }
     } else if (cmd === 'verify-receipt') {
-      result = verifyReceipt(input, target);
+      let parsedKind = null;
+      try {
+        if (fs.existsSync(input)) {
+          parsedKind = JSON.parse(fs.readFileSync(input, 'utf8').replace(/^\uFEFF/, ''))?.kind || null;
+        }
+      } catch {}
+      result = parsedKind === 'mira-print-receipt'
+        ? verifyPrintReceipt(input, target)
+        : verifyReceipt(input, target);
     } else if (cmd === 'lint-copy') {
       const { copyFindings: findings } = verifyStatic(input);
       result = { ok: !findings.some(f => f.severity === 'error'), findings };
@@ -245,9 +322,146 @@ if (cmd === 'check-tally') {
     console.error(`Missing job JSON file: ${file || '(none)'}`);
     process.exit(2);
   }
-  const res = checkTally(readJson(file));
-  console.log(JSON.stringify(res, null, 2));
-  process.exit(res.ok ? 0 : 1);
+  try {
+    const res = checkTally(readJson(file));
+    console.log(JSON.stringify(res, null, 2));
+    process.exit(res.ok ? 0 : 1);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(2);
+  }
+}
+
+if (cmd === 'check-divergence') {
+  if (!pos.length) {
+    console.error('Supply a job JSON file or 2+ PNG paths: node _tools/mira.mjs check-divergence <job.json | png1 png2 ...> [--max-overlap 0.70]');
+    process.exit(2);
+  }
+  try {
+    assertFlags(flags, missingValueFlags, { allowed: ['max-overlap'], valueRequired: ['max-overlap'] });
+    const maxOverlap = parseFiniteFlag(flags, 'max-overlap', 0.70);
+    let res;
+    if (pos.length === 1 && path.extname(pos[0]).toLowerCase() === '.json') {
+      if (!fs.existsSync(pos[0])) {
+        throw new Error(`Missing job JSON file: ${pos[0]}`);
+      }
+      res = checkDivergence(readJson(pos[0]), { maxOverlap });
+    } else {
+      res = compareSkeletons(pos, { maxOverlap });
+    }
+    console.log(JSON.stringify(res, null, 2));
+    process.exit(res.ok ? 0 : 1);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(2);
+  }
+}
+
+if (cmd === 'verify-print') {
+  const target = pos[0];
+  if (!target) {
+    console.error('Supply an HTML file, directory, URL, or raster image path.');
+    process.exit(2);
+  }
+  try {
+    assertFlags(flags, missingValueFlags, {
+      allowed: ['width', 'height', 'bleed', 'safe-margin', 'require-text', 'job', 'receipt', 'force'],
+      valueRequired: ['width', 'height', 'bleed', 'safe-margin', 'require-text', 'job', 'receipt'],
+    });
+    if (Array.isArray(flags['require-text']) && flags['require-text'].some((s) => !String(s).trim())) {
+      throw new Error('Missing value for --require-text');
+    }
+    const opts = {
+      width: parseFiniteFlag(flags, 'width', undefined),
+      height: parseFiniteFlag(flags, 'height', undefined),
+      bleed: parseFiniteFlag(flags, 'bleed', undefined),
+      safeMargin: parseFiniteFlag(flags, 'safe-margin', undefined),
+      requireText: Array.isArray(flags['require-text']) ? flags['require-text'] : [],
+      jobPath: typeof flags.job === 'string' ? flags.job : '',
+    };
+    const res = await verifyPrint(target, opts);
+    if (flags.receipt) {
+      const file = String(flags.receipt);
+      if (!file || path.extname(file).toLowerCase() !== '.json') {
+        throw new Error('Supply --receipt <path-outside-repo.json> with a .json extension.');
+      }
+      const out = path.resolve(file);
+      const tmpResult = { ...res, kind: 'mira-print-receipt' };
+      const parent = path.dirname(out);
+      let ancestor = parent;
+      while (!fs.existsSync(ancestor) && ancestor !== path.dirname(ancestor)) ancestor = path.dirname(ancestor);
+      const inside = (p) => {
+        const rel = path.relative(REPO_ROOT, p);
+        return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + path.sep);
+      };
+      if (inside(out) || inside(fs.realpathSync(ancestor))) {
+        throw new Error('Private receipt files must stay outside Mira.');
+      }
+      const existing = fs.lstatSync(out, { throwIfNoEntry: false });
+      if (existing && (!existing.isFile() || existing.nlink > 1)) {
+        throw new Error('Refusing to replace linked or non-file output.');
+      }
+      if (existing && flags.force !== true) {
+        throw new Error('Receipt already exists. Use --force to replace it.');
+      }
+      writePrintReceipt(tmpResult, out);
+    }
+    console.log(JSON.stringify(res, null, 2));
+    process.exit(res.ok ? 0 : 1);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(2);
+  }
+}
+
+if (cmd === 'final-gate-packet') {
+  const file = pos[0];
+  if (!file || !fs.existsSync(file)) {
+    console.error(`Missing job JSON file: ${file || '(none)'}`);
+    process.exit(2);
+  }
+  let packet;
+  try {
+    assertFlags(flags, missingValueFlags, { allowed: ['out', 'force'], valueRequired: ['out'] });
+    packet = buildFinalGatePacket(readJson(file));
+  } catch (err) {
+    console.error(err.message);
+    process.exit(2);
+  }
+  const jsonText = JSON.stringify(packet, null, 2) + '\n';
+  if (typeof flags.out === 'string') {
+    try {
+      writeOutsideRepo(flags.out, jsonText, flags.force === true, 'final gate packet');
+    } catch (err) {
+      console.error(err.code === 'EEXIST' ? 'Packet already exists. Use --force to replace it.' : err.message);
+      process.exit(1);
+    }
+    console.log(`Wrote final gate packet to ${flags.out}`);
+  } else {
+    console.log(jsonText);
+  }
+  process.exit(0);
+}
+
+if (cmd === 'check-final-gate') {
+  const file = pos[0];
+  if (!file || !fs.existsSync(file)) {
+    console.error(`Missing job JSON file: ${file || '(none)'}`);
+    process.exit(2);
+  }
+  try {
+    assertFlags(flags, missingValueFlags, { allowed: ['require-selection', 'max-overlap'], valueRequired: ['max-overlap'] });
+    const maxOverlap = parseFiniteFlag(flags, 'max-overlap', 0.70);
+    const res = checkFinalGate(readJson(file), {
+      requireSelection: flags['require-selection'] === true,
+      maxOverlap,
+    });
+    console.log(JSON.stringify(res, null, 2));
+    process.exit(res.ok ? 0 : 1);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(2);
+  }
 }
 
 if (cmd === 'next') {
@@ -256,9 +470,14 @@ if (cmd === 'next') {
     console.error(`Missing job JSON file: ${file || '(none)'}`);
     process.exit(2);
   }
-  const res = computeNextStep(readJson(file));
-  console.log(JSON.stringify(res, null, 2));
-  process.exit(0);
+  try {
+    const res = computeNextStep(readJson(file));
+    console.log(JSON.stringify(res, null, 2));
+    process.exit(0);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(2);
+  }
 }
 
 if (cmd === 'init-job') {

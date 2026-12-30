@@ -114,7 +114,7 @@ function stripJsComments(code) {
   return out;
 }
 
-function collectSourceFiles(targetDirOrFile) {
+export function collectSourceFiles(targetDirOrFile) {
   const abs = path.resolve(targetDirOrFile);
   if (!fs.existsSync(abs)) {
     throw new Error(`Target does not exist: ${targetDirOrFile}`);
