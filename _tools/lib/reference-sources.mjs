@@ -282,6 +282,9 @@ export function searchInteractionReferences(brief, {
   const indexFile = openUiPath ? path.join(openUiPath, 'guides', 'index.json') : '';
   if (!indexFile || !fs.existsSync(indexFile)) return { configured: false, openUiPath: openUiPath || null, totalEntries: 0, entries: [] };
   const tokens = [...new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).filter(searchable).map((t) => t.replace(/s$/, '')))];
+  const explicit = wordSet(brief);
+  // The whole expansion can contribute at most two points per token.
+  const directWeight = 2 * tokens.length + 1;
   const { entries = {} } = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
   const scored = [];
   for (const [code, rel] of Object.entries(entries)) {
@@ -291,7 +294,10 @@ export function searchInteractionReferences(brief, {
     const anatomy = (text.match(/## Interaction anatomy([\s\S]*?)(?:\n## |$)/) || [])[1] || '';
     const titleWords = wordSet(title);
     const allWords = wordSet(`${title} ${anatomy}`);
-    const score = tokens.reduce((s, t) => s + (titleWords.has(t) ? 2 : allWords.has(t) ? 1 : 0), 0);
+    const score = tokens.reduce((sum, token) => {
+      const match = titleWords.has(token) ? 2 : allWords.has(token) ? 1 : 0;
+      return sum + match * (explicit.has(token) ? directWeight : 1);
+    }, 0);
     if (!score) continue;
     const rec = (text.match(/\[Play recording\]\(\.\.\/\.\.\/\.\.\/([^)]+)\)/) || [])[1];
     scored.push({ code, title, score, guide: path.join(openUiPath, rel), recording: rec ? `https://github.com/21ar/open-ui/blob/main/${rec}` : null });

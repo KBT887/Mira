@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import {
   searchLocalDesignLibrary,
+  searchInteractionReferences,
   parseUiCatalogMarkdown,
   buildModernReferencePack,
 } from './lib/reference-sources.mjs';
@@ -17,6 +18,19 @@ import { createJobTemplate, routeCards, buildPortableBrief } from './lib/brief.m
 import { checkDirection } from './lib/gates.mjs';
 
 const browser = await hasBrowser();
+
+test('an explicit interaction outranks inferred industry terms in a short query', t => {
+  const openUiPath = fs.mkdtempSync(path.join(tmpdir(), 'mira-rank-'));
+  t.after(() => fs.rmSync(openUiPath, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(openUiPath, 'guides'));
+  const entries = { a: 'photos.md', b: 'menu.md', c: 'action.md' };
+  fs.writeFileSync(path.join(openUiPath, 'guides/index.json'), JSON.stringify({ entries }));
+  fs.writeFileSync(path.join(openUiPath, entries.a), '# AI Dashboard Analytics Dark Mode');
+  fs.writeFileSync(path.join(openUiPath, entries.b), '# Menu Dropdown');
+  fs.writeFileSync(path.join(openUiPath, entries.c), '# Menu\n## Interaction anatomy\nDropdown');
+  const result = searchInteractionReferences('dropdown', { openUiPath, industry: 'saas' });
+  assert.deepEqual(result.entries.map(x => x.code), ['b', 'c', 'a']);
+});
 
 test('R-07: Safeguard 8 blocks heavy jobs missing live scraped leaders, visual references, UI libraries, or contemporary era check', () => {
   const job = createJobTemplate({ brief: 'Design an interactive Moon guide app for phones' });
