@@ -1,10 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { routeCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
-import { inferIndustry } from './lib/select.mjs';
+import { inferIndustry, selectLessons } from './lib/select.mjs';
 import { assessBriefClarity, rankLessons } from './lib/routing.cjs';
 
 const routes = (brief, options) => routeCards(brief, options).map(c => c.id);
+
+test('framework titles use existing craft cards without adding a second playbook', () => {
+  for (const [title, card] of [
+    ['Refactoring UI', '05'], ['On Web Typography', '11'], ['Don’t Make Me Think', '06'],
+    ['The Design of Everyday Things', '06'], ['Apple Human Interface Guidelines', '03'],
+    ['Microinteractions', '02'], ['Top Design: award-winning web techniques', '07'],
+    ['Lean UX', '06'], ['Steve Jobs Design Review', '08'],
+  ]) assert.equal(routes(title)[0], card, title);
+  assert.ok(routes("Don't Make Me Think").includes('06'));
+  assert.equal(routes('Top Design')[0], '07');
+  assert.equal(routes('steve-jobs-design-review')[0], '08');
+  const [experiment] = selectLessons({ brief: 'Lean UX' }).lessons;
+  assert.match(experiment.check, /disprove/);
+  assert.ok(!routes('Brand guidelines for an orchard').includes('03'));
+});
 
 test('platform-neutral mobile includes both platforms, specific prompts respect the platform', () => {
   assert.deepEqual(routes('make a killer mobile app UI'), ['03', '04']);
