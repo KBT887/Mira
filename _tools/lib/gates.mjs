@@ -15,7 +15,7 @@ import { verifyReceipt, sha256Buffer as hash } from './verify.mjs';
 import { getRequiredResearchFields, getResearchProfile, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
 import { inspectRasterImage, verifyPrintReceipt } from './print-verify.mjs';
 import { DIRECTORS, domainsFor, requestedOutputs } from './routing.cjs';
-import { checkTally } from './director.mjs';
+import { checkTally, resolveScope } from './director.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
 import { checkPolish } from './craft-polish.mjs';
@@ -65,11 +65,6 @@ function validLessonIdSet(evidenceDir) {
     }
   }
   return ids;
-}
-
-function resolveTriage(job) {
-  const raw = job?.scope ?? job?.triage ?? job?.direction?.triage ?? 'heavy';
-  return String(raw).trim().toLowerCase();
 }
 
 function evidenceKey(source) {
@@ -332,7 +327,7 @@ export function checkDirection(job, { evidenceDir } = {}) {
     return { ok: false, stage: 'direction', triage: 'heavy', failures: ['Job must be a valid JSON object'], warnings };
   }
 
-  const triage = resolveTriage(job);
+  const triage = resolveScope(job);
   if (!VALID_TRIAGES.has(triage)) {
     failures.push(`Invalid job.triage "${triage}" (must be "heavy", "light", or "tweak").`);
     return { ok: false, stage: 'direction', triage, failures, warnings };
@@ -593,7 +588,7 @@ function usesDirectorWorkflow(job) {
 }
 
 export function needsPolish(job, requirePolish = false) {
-  if (resolveTriage(job) === 'tweak') return false;
+  if (resolveScope(job) === 'tweak') return false;
   const p = job?.creation?.polish;
   if (requirePolish || job?.workflowVersion >= 4 || p === null || Array.isArray(p)) return true;
   if (p === undefined) return false;
@@ -868,7 +863,7 @@ export function checkReview(job, { evidenceDir, requirePolish = false } = {}) {
   }
 
   const observations = ['surface', 'tokens', 'loading', 'empty', 'error', 'retry', 'done'];
-  if (resolveTriage(job) !== 'heavy' || job?.steering?.length) observations.push('scope');
+  if (resolveScope(job) !== 'heavy' || job?.steering?.length) observations.push('scope');
   for (const key of observations) {
     if (!specificText(r.observations?.[key], 12)) {
       failures.push('review.observations.' + key + ' must describe what the reviewer observed.');
