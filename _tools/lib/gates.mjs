@@ -14,8 +14,8 @@ import { loadAllEvidence } from './evidence.mjs';
 import { screenshot } from './compare.mjs';
 import { verifyReceipt } from './verify.mjs';
 import { getRequiredResearchFields, getResearchProfile, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
-import { verifyPrintReceipt } from './print-verify.mjs';
-import { DIRECTORS, domainsFor, routeDirector } from './routing.cjs';
+import { inspectRasterImage, verifyPrintReceipt } from './print-verify.mjs';
+import { DIRECTORS, domainsFor, requestedOutputs } from './routing.cjs';
 import { checkTally } from './director.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
@@ -274,7 +274,7 @@ function validateModernReferences(mr, failures) {
   }
   for (let i = 0; i < libs.length; i++) {
     const l = libs[i] || {};
-    if (!l.library || !l.stack || !l.use || !l.licenseNote) {
+    if (![l.library, l.stack, l.use, l.licenseNote].every(value => typeof value === 'string' && value.trim())) {
       failures.push(`Safeguard 8: uiLibraries[${i}] must record library, stack, use, and licenseNote.`);
     }
   }
@@ -483,31 +483,49 @@ export function checkDirection(job, { evidenceDir } = {}) {
   return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
 }
 
-const outputFormats = {
-  typeface: /\.(otf|ttf|woff2?)$/i,
-  mascot: /\.(svg|html|json|gif|webp|mp4|webm|mov)$/i,
-  'line-art': /\.(html|svg|js|mjs|jsx|tsx|vue|svelte)$/i,
-  dimensions: /\.(fig|sketch|svg|pen|html|xd)$/i,
-  'device-photo': /\.(jpe?g|png|webp|avif|heic|tiff?)$/i,
-  'launch-film': /\.(mp4|webm|mov|m4v)$/i,
-};
+// Check the container before accepting a file. Playback and craft still need review.
+function outputHash(file, id, hash) {
+  const ext = path.extname(file).toLowerCase();
+  if (['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
+    const image = inspectRasterImage(file);
+    if (!image.ok) throw new Error();
+    return image.files[0].sha256;
+  }
+  const bytes = fs.readFileSync(file);
+  if (!bytes.some(byte => byte > 32)) throw new Error();
+  if (['.mp4', '.mov', '.m4v', '.avif', '.heic'].includes(ext) &&
+      (bytes.length < 16 || bytes.toString('latin1', 4, 8) !== 'ftyp' || bytes.readUInt32BE(0) > bytes.length)) throw new Error();
+  if (['.mp4', '.mov', '.m4v'].includes(ext) &&
+      (!bytes.includes('moov') || !bytes.includes('mdat') || !bytes.includes('vide'))) throw new Error();
+  if (ext === '.webm' && (bytes.readUInt32BE(0) !== 0x1a45dfa3 || !bytes.includes('V_'))) throw new Error();
+  if (ext === '.svg') {
+    const svg = bytes.toString();
+    if (!/<svg\b/i.test(svg) || (id === 'mascot' && !/<(?:animate|set\b|script\b)|animation\s*[:\-]|@keyframes/i.test(svg))) throw new Error();
+  }
+  if (ext === '.json') {
+    const animation = JSON.parse(bytes);
+    if (![animation?.layers, animation?.frames].some(list => Array.isArray(list) && list.length)) throw new Error();
+  }
+  const fonts = { '.otf': 'OTTO', '.ttf': '\x00\x01\x00\x00', '.woff': 'wOFF', '.woff2': 'wOF2' };
+  if (fonts[ext] && (bytes.length < 12 || bytes.toString('latin1', 0, 4) !== fonts[ext])) throw new Error();
+  if (ext === '.otf' || ext === '.ttf') {
+    const tables = bytes.readUInt16BE(4);
+    if (!tables || 12 + tables * 16 > bytes.length) throw new Error();
+  }
+  return hash(bytes);
+}
 
 function validateArtifacts(job, failures) {
   const c = job?.creation || {};
   const seen = new Set();
   const hashes = {};
   const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-  for (const { id, check } of routeDirector(job?.brief).outputs || []) {
+  for (const { id, check, formats } of requestedOutputs(job?.brief)) {
     const output = c.outputs?.[id];
     try {
       if (!specificText(output?.observed, 20) || !path.isAbsolute(output.path) ||
-          !outputFormats[id].test(output.path)) throw new Error();
-      const bytes = fs.readFileSync(output.path);
-      if (!bytes.length || !bytes.some(byte => byte > 32)) throw new Error();
-      // A renamed still is not a video. Playback remains a reviewer check.
-      if (id === 'launch-film' && !(bytes.toString('ascii', 4, 8) === 'ftyp' ||
-          bytes.subarray(0, 4).toString('hex') === '1a45dfa3')) throw new Error();
-      hashes['output/' + id] = [hash(bytes), output.path, output.observed];
+          !formats.test(output.path)) throw new Error();
+      hashes['output/' + id] = [outputHash(output.path, id, hash), output.path, output.observed];
     } catch {
       failures.push('creation.outputs.' + id + ' needs an absolute path to the finished file and an observed result (>=20 chars). ' + check);
     }
