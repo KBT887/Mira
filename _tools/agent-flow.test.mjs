@@ -4,6 +4,10 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT, readJson } from './lib/evidence.mjs';
+import { buildAgentBrief, createJobTemplate } from './lib/brief.mjs';
+import { agentNext, readGuide } from './lib/agent-guide.mjs';
+import { computeNextStep } from './lib/director.mjs';
+import { addPairedViews, makeCompleteHeavyJob } from './phase4-fixture.mjs';
 import { makeTempDir } from './temp-fixture.mjs';
 
 const cli = path.join(REPO_ROOT, '_tools', 'mira.mjs');
@@ -59,6 +63,37 @@ test('agent intake stops on ambiguity and will not replace a private job', t => 
   assert.equal(run('brief', large, '--agent=false').stdout, run('brief', large).stdout);
 });
 
+test('agent intake points builders to core, their director and the actual rules for locked inputs', () => {
+  for (const brief of [large, 'Polish the existing dashboard and preserve the layout.']) {
+    const job = createJobTemplate({ brief });
+    const info = buildAgentBrief({ brief });
+    assert.equal(info.core, 'cards/core.md');
+    assert.equal(info.director, job.director.card);
+    assert.equal(info.overlay, 'directors/_overlay.md');
+    for (const file of [info.core, info.director, info.overlay]) assert.ok(fs.existsSync(path.join(REPO_ROOT, file)));
+    const next = agentNext(computeNextStep(job));
+    const [, guide, ...sections] = next.read.split(' ');
+    const rules = readGuide(guide, sections);
+    for (const term of ['lockedFacts', 'lockedAssets', 'director.overlay', 'Surface Mode']) assert.ok(rules.includes(term), term);
+    assert.ok(next.blockers.some(line => line.includes('understanding')));
+    assert.ok(next.blockers.filter(line => line.includes('competitors[')).length <= 1);
+  }
+});
+
+test('agent guidance distinguishes sketching, building the chosen winner and light repairs', t => {
+  const dir = makeTempDir(t, 'mira-winner-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  addPairedViews(job, dir);
+  job.creation.polish = { required: true };
+  delete job.creation.targetFiles;
+  const build = computeNextStep(job);
+  assert.equal(build.state, 'ANCHOR_BREAK_AND_CREATE');
+  assert.match(build.command, /check-creation/);
+  assert.equal(agentNext(build).read, 'guide craft 1 3 4 6 7');
+  assert.equal(agentNext({ ...build, command: 'node _tools/mira.mjs check-divergence job.json' }).read, 'guide craft 2 3');
+  assert.equal(agentNext({ ...build, scope: 'light', state: 'APPLY_REPAIR' }).read, 'guide craft 3 4 6 7');
+});
+
 test('agent flag values cannot become part of the saved brief', t => {
   const dir = makeTempDir(t, 'mira-bool-');
   for (const value of ['false', '0', 'true', '1']) {
@@ -101,6 +136,7 @@ test('a compact next action preserves responsibility and an explicit route to th
   const blocked = data('next', file, '--agent');
   assert.equal(blocked.owner, 'human');
   assert.deepEqual(blocked.blockers, data('next', file).blockers);
+  assert.doesNotMatch(blocked.command, /--force|init-job/);
 });
 
 test('read-only field selection keeps unrelated job data out of view and refuses missing paths', t => {

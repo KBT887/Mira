@@ -16,7 +16,9 @@ export function agentProof(result, { command, receipt } = {}) {
         f === 'Source file set changed.' || f.startsWith('New or changed file: '))) {
     const previous = agentProof(report, { command: report.kind ? 'verify-print' : 'verify', receipt });
     if (previous !== report) {
+      const matched = new Set(result.checkedFiles.filter(file => file.matched).map(file => file.path));
       return { ok: false, receipt, failures: result.failures, warnings: result.warnings,
+        recorded: report.files.filter(file => !matched.has(file.path)),
         unmatched: result.checkedFiles.filter(file => !file.matched) };
     }
   }
@@ -66,7 +68,7 @@ export function agentProof(result, { command, receipt } = {}) {
   const requested = browser.requestedScheme ?? 'both';
   if (!['both', 'light', 'dark'].includes(requested) ||
       schemes.join() !== (requested === 'both' ? 'light,dark' : requested)) return result;
-  let interactions = 0;
+  let interactions = 0, focusChecked = 0, focusExpected = 0;
   const ratios = { minTextRatio: null, minLargeTextRatio: null, minUiRatio: null, minFocusRatio: null };
   for (const scheme of schemes) {
     const views = browser.schemes[scheme];
@@ -79,9 +81,13 @@ export function agentProof(result, { command, receipt } = {}) {
         if (Number.isFinite(view[key])) ratios[key] = Math.min(ratios[key] ?? Infinity, view[key]);
       }
       interactions += view.interactiveChecks.checked;
+      focusChecked += view.focusChecked;
+      focusExpected += view.focusExpected;
     }
   }
   if (interactions !== interactiveChecks.checked) return result;
-  return { ...proof, browserStatus, schemes, widths, interactions, maxOverflowPx: 0, ...ratios,
+  return { ...proof, verifiedAt: report.verifiedAt, browserStatus, schemes, widths, interactions, focusChecked, focusExpected,
+    reducedMotionVisible: browser.reducedMotionVisible, cssStrip320OverflowPx: browser.cssStrip320OverflowPx,
+    maxOverflowPx: 0, ...ratios,
     ...(baselineSha256 && { baselineSha256 }) };
 }

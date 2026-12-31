@@ -89,6 +89,27 @@ test('raster keeps cold-read requirements and its recheck warning', async t => {
   assert.equal(agentProof(check, { command: 'verify-receipt', receipt }), check);
 });
 
+test('compact proof includes focus and motion evidence and both sides of stale file changes', t => {
+  const dir = makeTempDir(t, 'mira-focus-');
+  const { receiptPath: receipt } = makeDomReceiptForFile(dir, 'page.html');
+  const report = verifyReceipt(receipt).receipt;
+  Object.assign(report.summary, { browserStatus: 'passed', browserErrors: 0, browserWarnings: 0 });
+  Object.assign(report.browser.schemes.dark[390], { focusChecked: 2, focusExpected: 2, minFocusRatio: 4 });
+  writeReceipt(report, receipt);
+  const opts = { command: 'verify-receipt', receipt };
+  const proof = agentProof(verifyReceipt(receipt), opts);
+  assert.equal(proof.verifiedAt, report.verifiedAt);
+  assert.equal(proof.focusChecked, 2);
+  assert.equal(proof.focusExpected, 2);
+  assert.equal(proof.reducedMotionVisible, true);
+  assert.equal(proof.cssStrip320OverflowPx, 0);
+  writeFileSync(report.target, '<p>Updated hours</p>');
+  const stale = agentProof(verifyReceipt(receipt), opts);
+  assert.equal(stale.ok, false);
+  assert.deepEqual(stale.recorded, report.files);
+  assert.notEqual(stale.unmatched[0].sha256, stale.recorded[0].sha256);
+});
+
 const browser = await hasBrowser();
 test('real browser coverage includes actual interactions, schemes and a distinct receipt recheck', { skip: !browser }, async t => {
   const dir = makeTempDir(t, 'mira-agent-');

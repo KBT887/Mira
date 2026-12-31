@@ -194,11 +194,13 @@ export function buildAgentBrief({
   }).lessons;
   const action = stage === 'review' ? 'Independent cold read first. Seal review-proof before seeing results. See 04_review/review.md.'
     : stage === 'create' ? 'Use the approved direction and current gate. See 03_create/craft.md.'
-    : plan.scope === 'tweak' ? 'Record direction.peopleProblem and defectScope. Preserve unrelated behavior. Test the affected states.'
-    : 'Complete direction intake and research in 02_direction/method.md. Respect supplied facts and assets.';
+    : plan.scope === 'tweak' ? 'Record direction.peopleProblem (20+ chars), defectScope and one justified lesson. Test affected states only and preserve other behavior.'
+    : 'Separate locked facts and assets from inspiration. Complete intake and research in 02_direction/method.md.';
   return {
     ...plan, stage, industry, medium: director.id, proofLane: director.proofLane,
     ...(director.outputs && { outputs: director.outputs }),
+    core: 'cards/core.md',
+    ...(plan.scope !== 'tweak' && { director: director.file, overlay: 'directors/_overlay.md' }),
     cards: routeCardIds(brief, { stage, industry, maxCards }).map(id => 'cards/' + id + '.md'),
     action,
     lessons: lessons.map(({ lessonId, when, do: apply, check }) => ({ lessonId, when, do: apply, check })),
