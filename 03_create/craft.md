@@ -50,7 +50,7 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 
 ### Layout & Hierarchy
 - **One focal point per viewport**, at most one filled primary CTA per view; hierarchy must survive blur and grayscale checks.
-- **Space groups first:** Outer gap between groups `>= 2x` inner gap within a group; boxes size cleanly to their content; nested radii obey `outer = inner + padding`.
+- **Space groups first:** Outer gap between groups `>= 2x` inner gap within a group; boxes size cleanly to their content; for concentric corners use `outer radius = inner radius + inset + border width`. Align full-width actions with the content gutters.
 - **Varied section rhythm:** Every section gets the layout its real content demands — never stack repeating identical card grids down the page.
 - **Design viewports separately:** Craft **320px** (reflow), **390px** (mobile-first primary), and **1440px** (desktop) deliberately — mobile is never a squished desktop page.
 - Give a raised surface one elevation cue. Choose a border or a soft offset shadow, never both.
@@ -68,6 +68,7 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 - Use OKLCH/HCT 60-30-10 discipline derived from verified subject photography and physical materials; dark-mode surfaces lighten as elevation rises.
 - **Measured contrast (never rounded up):** `>= 4.5:1` for body/small text, `>= 3.0:1` for large text and UI boundaries/focus rings, verified in every supported theme.
 - Never set dim grey text on dark or colored surfaces. Choose a light or dark ink that clears the measured threshold, including for secondary labels.
+- When a pale image disappears into its background, add a thin neutral inner edge. Check the crop still reads in both themes.
 - **Photography & atmosphere:** For hospitality, venues, food, craft, or physical products, real high-resolution photography (or explicitly labelled art-directed scenes when conceptual) is mandatory. Unify color temperature, pair with smooth multi-stop easing scrims (never flat muddy grey overlays) so overlaid type clears `>= 4.5:1`–`6:1`.
 
 ### Interactions, Motion & Platform Craft
@@ -77,11 +78,13 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 - **Platform fidelity:** Native iOS (bottom-third Tab Bar 3–5 items, Safe Areas, detent sheets, Dynamic Type, springs); Native Android (Material 3 Expressive Spatial vs Effects springs, HCT `surfaceContainerLowest..Highest`, predictive back); Three.js/WebGL ONLY when interactive 3D/shader state earns the GPU budget (`dpr <= 2`, HDR IBL, tone mapping, clean `.dispose()`, zero WebGL on ordinary editorial/SaaS pages).
 
 ### Component changes
-- Use a real import and its supported options to compare variants in their actual containers. Show minimal, long, pending, failed and permission-limited states where relevant. For shared components check detached instances, unbound variables and local overrides before proposing a new variant.
+- Use a real import and its supported options to compare variants in a narrow rail and wide column at the same viewport. Show minimal, long, pending, failed and permission-limited states where relevant. For shared components check detached instances, unbound variables and local overrides before proposing a new variant.
 - For consequential actions specify who owns the value, what persists, how competing input resolves and how to recover. For retained AI preferences and delegated permissions, provide inspection, correction and revocation.
-- For concentric corners subtract the inset and border from the outer radius. Inspect populated text and icon edges separately. Keep translated sentences whole. Animate joined scripts by shaped words or lines and check glyph connections mid-transition.
+- Inspect populated text and icon edges separately. Where the icon set supports paired states, use outlines at rest and a filled shape for selection. Crossfade a changed glyph or label within a stable box when motion helps recognition. Keep the full label accessible if secondary text fades at the edge.
+- Keep translated sentences whole. Animate joined scripts by shaped words or lines and check glyph connections mid-transition.
 
 ### Coordinated motion
+- For simple toggles use a reversible ease-out transition. Keep menu exits brief with a fade and little travel. Use a flat translucent scrim behind blocking web dialogs unless the measured design calls for a costlier effect.
 - Move related elements together. Stagger only to explain order. Wait only for a dependency. Derive secondary effects from the same progress value so reversing the main action reverses the whole group. On interruption cancel queued entrances and keep departing controls out of the tab order.
 - Discard stale velocity after a pause. A decisive reverse flick cancels dismissal even beyond the distance threshold. For a timed hold, show elapsed time linearly. Leaving the target or releasing early resets the timer.
 - When a notification tracks a job, update one message by job ID through completion or failure. Pause expiry during interaction and while the tab is hidden. Keep actions keyboard reachable above overlays.
