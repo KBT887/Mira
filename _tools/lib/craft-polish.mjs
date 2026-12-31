@@ -442,6 +442,8 @@ export function checkPolish(job, { directorsDir } = {}) {
             (previous ??= renderDigests([...ordinary, ...prior])).has(detail.digest)) {
           failures.push('Include a distinct 390px task view in creation.screenshots.' + theme + '["390-task"] and polish.inspectedViews.' +
             (blend ? '' : ' If no alternate state exists, explain why in polish.staticReason.'));
+        } else {
+          previous.add(detail.digest);
         }
       }
     }
