@@ -37,6 +37,9 @@ Audits websites, landing pages, venues, storefronts, portfolios, and reading gui
 
 ## Proof Captures
 
+- On indexable pages check crawl access, a single canonical and route-specific sharing metadata with absolute preview URLs. Check essential tasks with optional browser features unavailable.
+- Compare costs over the same billing period. Show limits and cancellation terms beside the choice. Compare clicks, default choices and consequences for accepting, declining and cancelling.
+
 - `390-first`, `390`, `320`, `768`, `1440-first`, `1440`, `1440-stripped` PNGs (light/dark if supported).
 - `verify --browser` output (cold first) + Winner Polish (`390`+`1440`).
 

@@ -35,14 +35,20 @@ From the Mira root, run one command.
 node _tools/mira.mjs emit-design-md ../project/palette.json --out ../project
 ```
 
-This creates `DESIGN.md`, `tokens.css` and `tokens.json`. Regenerate the handoff after changing the palette. Mira refuses to overwrite a hand-written design document. Generated files are replaced, so record durable decisions in the palette. A direction can include specific reference paths such as `@components/departure.html` and typography, spacing or interaction notes. The Markdown is human-readable guidance with a separate token export.
+This creates `DESIGN.md`, `tokens.css` and `tokens.json`. Regenerate the handoff after changing the palette. Mira refuses to overwrite a hand-written design document. New documents record both token file hashes. The creation check rejects a changed or mixed token pair. Earlier unstamped documents retain structural checks until regenerated. Generated files are replaced, so record durable decisions in the palette. A direction can include specific reference paths such as `@components/departure.html` and typography, spacing or interaction notes. The Markdown is human-readable guidance with a separate token export.
 
 For a token-only export, omit the prose fields and run `node _tools/mira.mjs build-tokens ../project/palette.json --out ../project`. This leaves any design document unchanged.
+
+## Updating an existing design
+
+Start with the named product and its current design document. Compare its approved decisions with the active theme, component imports and rendered states. Keep a source path or URL for each decision. Treat a public-site reconstruction as a draft. Confirm computed values against loaded styles or a second template and keep local overrides scoped to their component. Leave undocumented intent unknown.
+
+Before changing a shared token, inspect its consumers. Match by purpose, then try the change on one reversible example. Diff the previous handoff against the new one and preserve accepted decisions unless superseded. Check a real component in each supported theme against the exported values, including focus and failure states. Record unresolved differences in the job.
 
 ## Optional decisions
 
 - `spacing` and `radii` map names to nonnegative pixel values. Both commands write CSS variables such as `--spacing-row` and `--radii-button` and dimension tokens in `tokens.json`. The handoff also lists the values in `DESIGN.md`.
-- `typography` and `rules` appear only in `DESIGN.md`. Each type role needs a single-line family name, positive pixel size, weight from 1 to 1000 and positive unitless line height. Write each rule as one line of plain text.
+- `typography` exports named roles in all three files. Use `--type-departure-family`, `-size`, `-weight` and `-line-height` for the example above. Only `DESIGN.md` contains the prose `rules`. Each type role needs a single-line family name, positive pixel size, weight from 1 to 1000 and positive unitless line height. Write each rule as one line of plain text.
 - Leave out unused groups. Both commands reject unknown palette fields and type role fields before writing files.
 
 ## Contract

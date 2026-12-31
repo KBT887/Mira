@@ -76,6 +76,11 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 - **Every interactive state real and tested:** hover, focus, active, loading (fixed button width, delayed spinner), empty, error (human fixable message), done, and [recovery and destructive actions](../cards/06.md#complex-flows-ai--key-niches). Respect `prefers-reduced-motion`.
 - **Platform fidelity:** Native iOS (bottom-third Tab Bar 3–5 items, Safe Areas, detent sheets, Dynamic Type, springs); Native Android (Material 3 Expressive Spatial vs Effects springs, HCT `surfaceContainerLowest..Highest`, predictive back); Three.js/WebGL ONLY when interactive 3D/shader state earns the GPU budget (`dpr <= 2`, HDR IBL, tone mapping, clean `.dispose()`, zero WebGL on ordinary editorial/SaaS pages).
 
+### Component changes
+- Use a real import and its supported options to compare variants in their actual containers. Show minimal, long, pending, failed and permission-limited states where relevant. For shared components check detached instances, unbound variables and local overrides before proposing a new variant.
+- For consequential actions specify who owns the value, what persists, how competing input resolves and how to recover. For retained AI preferences and delegated permissions, provide inspection, correction and revocation.
+- For concentric corners subtract the inset and border from the outer radius. Inspect populated text and icon edges separately. Keep translated sentences whole. Animate joined scripts by shaped words or lines and check glyph connections mid-transition.
+
 ### Coordinated motion
 - Move related elements together. Stagger only to explain order. Wait only for a dependency. Derive secondary effects from the same progress value so reversing the main action reverses the whole group. On interruption cancel queued entrances and keep departing controls out of the tab order.
 - Discard stale velocity after a pause. A decisive reverse flick cancels dismissal even beyond the distance threshold. For a timed hold, show elapsed time linearly. Leaving the target or releasing early resets the timer.

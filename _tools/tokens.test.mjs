@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { makeTempDir } from './temp-fixture.mjs';
 import path from 'node:path';
-import { buildTokens, emitDesignMd } from './lib/tokens.mjs';
+import { buildTokens, emitDesignMd, matchesHandoff } from './lib/tokens.mjs';
 
 function fixture(t) {
   const dir = makeTempDir(t, 'mira-tokens-');
@@ -48,6 +48,12 @@ test('named dimensions survive both builds and the handoff includes type and rul
   for (const emit of [buildTokens, emitDesignMd]) {
     emit(design, dir);
     const tokens = JSON.parse(read('tokens.json'));
+    const role = tokens.typography.body;
+    assert.deepEqual(role.size.$value, { value: 16, unit: 'px' });
+    assert.equal(role.family.$value, body.family);
+    assert.equal(role.weight.$value, 400);
+    assert.equal(role.lineHeight.$value, 1.5);
+    assert.match(read('tokens.css'), /--type-body-family: "Example Sans";/);
     for (const [group, name, value] of [['spacing', 'group', 24], ['spacing', 'flush', 0], ['radii', 'panel', 12.5]]) {
       assert.deepEqual(tokens[group][name], { $type: 'dimension', $value: { value, unit: 'px' } });
       assert.ok(read('tokens.css').includes(`--${group}-${name}: ${value}px;`));
@@ -59,6 +65,14 @@ test('named dimensions survive both builds and the handoff includes type and rul
   assert.match(md, /body.*Example Sans.*16px.*400.*1\.5/);
   assert.match(md, /One action per view\./);
   assert.doesNotMatch(md, /\[Link\]\(url\)|<b>/);
+});
+
+test('legacy handoffs remain readable and new bundles detect token drift', t => {
+  const { input, dir, read } = fixture(t);
+  emitDesignMd(input, dir);
+  const doc = read('DESIGN.md');
+  assert.ok(matchesHandoff(doc.replace(/^<!-- Tokens: .* -->\n/m, ''), {}));
+  assert.equal(matchesHandoff(doc, {}), false);
 });
 
 test('each rule stays a literal bullet even when it begins with a Markdown marker', t => {

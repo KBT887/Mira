@@ -9,6 +9,8 @@ Mira adapts ideas from the following projects. See [benchmark coverage and revie
 - **CC-BY-4.0:** [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir Sokolovsky (`@heydamir`) — attribution credit for the adapted **Heavy / Light / Tweak** redesign triage model.
 - **Reference data, read from local clones and not stored here (MIT):** [`21ar/open-ui`](https://github.com/21ar/open-ui) (recorded real-app interactions, `MIRA_OPEN_UI_PATH`) · [`VoltAgent/awesome-design-md`](https://github.com/VoltAgent/awesome-design-md) (brand `DESIGN.md` benchmarks, `MIRA_DESIGN_MD_PATH`).
 
+- [UI Skills](https://www.ui-skills.com/) by Julien Thibeaut supplies catalog identifiers and publisher links. See the [catalog license](https://github.com/ibelick/ui-skills/blob/57ab9d0af39e4bc22bd46aae34e085b3a99cc15c/LICENSE). Individual skills retain their own terms.
+
 ## Pictures and lettering
 
 - The Moon in the README example comes from [NASA's Scientific Visualization Studio](https://svs.gsfc.nasa.gov/5587/).

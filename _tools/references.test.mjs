@@ -228,6 +228,27 @@ function brandLibrary(t, names) {
   return dir;
 }
 
+test('DESIGN.md briefs route to the existing reference card', () => {
+  assert.ok(routeCards('Create DESIGN.md from our product').some(c => c.id === '14'));
+});
+
+test('UI Skills resolves catalog aliases once and enriches existing brand matches', t => {
+  const designMdPath = brandLibrary(t, ['Vercel']);
+  const pack = buildModernReferencePack('Vercel create DESIGN.md', { designMdPath });
+  assert.equal(pack.uiSkills[0].slug, 'ibelick/create-design-md');
+  const vercel = pack.brandDesignSystems.entries.filter(e => e.brand === 'Vercel');
+  assert.equal(vercel.length, 1);
+  assert.ok(vercel[0].file);
+  assert.equal(vercel[0].sourceUrl, 'https://vercel.com/design.md');
+  const alias = buildModernReferencePack('accesslint/link-purpose accesslint/use-of-color', { designMdPath: '' });
+  assert.equal(alias.uiSkills.filter(e => e.slug.startsWith('accesslint/')).length, 1);
+  assert.deepEqual(buildModernReferencePack('how it works').uiSkills, []);
+  const id = 'vercel/next-cache-components-optimizer';
+  assert.deepEqual(buildModernReferencePack(id).uiSkills.map(s => s.slug), [id]);
+  assert.equal(buildModernReferencePack('Apple design').uiSkills.length, 1);
+  assert.equal(buildModernReferencePack('Atlassian', { designMdPath: '' }).brandDesignSystems.entries[0].brand, 'Atlassian');
+});
+
 test('R-16 Brand lookup matches full names across punctuation and spaces', t => {
   const names = ['Hugging Face', 'Saint Laurent', 'The Verge'];
   const designMdPath = brandLibrary(t, [...names, 'Face', 'Verge', 'Line']);
