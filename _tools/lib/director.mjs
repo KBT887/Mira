@@ -75,7 +75,7 @@ export function isBoilerplateTell(text) {
   return !cleaned || BOILERPLATE_TELL.test(cleaned);
 }
 
-function resolveScope(job) {
+export function resolveScope(job) {
   const raw = job?.scope ?? job?.triage ?? job?.direction?.triage ?? 'heavy';
   return String(raw).trim().toLowerCase();
 }
