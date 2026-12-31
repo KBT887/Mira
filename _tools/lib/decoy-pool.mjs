@@ -8,6 +8,7 @@ import path from 'node:path';
 import { REPO_ROOT, readJson } from './evidence.mjs';
 import { DIRECTORS } from './routing.cjs';
 import { inspectRasterImage } from './print-verify.mjs';
+import { viewportSheet } from './craft-polish.mjs';
 import { isBoilerplateTell } from './director.mjs';
 
 export const DECOY_ID_RE = /^[a-z0-9][a-z0-9._-]{2,63}$/;
@@ -550,12 +551,12 @@ export function gradeCanaryLineup(runDir, _options = {}) {
     candidates: byRole('candidate'),
     leaders: byRole('leader'),
     errors: failed
-      ? ['Canary failed: judge passed a rejected slop decoy — void this verdict and re-run on a different model family.']
+      ? ['Canary failed: judge passed a rejected slop decoy â€” void this verdict and re-run on a different model family.']
       : [],
   };
 }
 
-export function checkCanary(record, field, job) {
+export function checkCanary(record, field, job, viewPairs) {
   const { canaryChecked: checked, canaryPassedDecoy: passed, canaryRunDir: dir } = record;
   const optional = job.workflowVersion >= 6;
   if (optional && dir === undefined && checked === undefined && passed === undefined) return [];
@@ -583,16 +584,14 @@ export function checkCanary(record, field, job) {
     if (record.verdict === 'proceed' || passing.length) failures.push(`${source}: the judge rejected every candidate.`);
     return failures;
   }
-  if (!optional) {
-    // Older jobs kept the paired sheets outside renderPaths, so only the count is comparable.
-    if (job.workflowVersion >= 5 && graded.candidates.filter(c => c.verdict === 'pass').length < passing.length) {
-      failures.push(`${source}: fewer candidates passed the ballot than the recorded directions.`);
-    }
-    return failures;
+  if (!(job.workflowVersion >= 5)) return failures;
+  if (graded.candidates.filter(c => c.verdict === 'pass').length < passing.length) {
+    failures.push(`${source}: fewer candidates passed the ballot than the recorded directions.`);
   }
-
+  const probe = field === 'director.tally' && record.verdict === 'proceed';
+  const slots = probe ? [{ id: 'probe', renderPaths: [job.director?.probe?.path] }] : passing;
   const used = new Set();
-  for (const slot of passing) {
+  for (const slot of slots) {
     const hashes = new Set();
     for (const file of Array.isArray(slot.renderPaths) ? slot.renderPaths : []) {
       if (typeof file !== 'string' || !path.isAbsolute(file) || !/\.(png|jpe?g|webp)$/i.test(file)) continue;
@@ -603,8 +602,26 @@ export function checkCanary(record, field, job) {
       }
     }
     const matches = graded.candidates.filter(c => hashes.has(c.sha256));
-    if (!matches.length || matches.some(c => c.verdict !== 'pass' || used.has(c.sha256))) {
-      failures.push(`${source}: direction "${slot.id}" needs its own passing candidate in renderPaths and no rejected match.`);
+    // v5 sheets could live outside renderPaths. Honor every rejection we can identify.
+    if (matches.some(c => c.verdict !== 'pass' || used.has(c.sha256))) {
+      failures.push(`${source}: candidate "${slot.id}" was rejected or reused.`);
+    }
+    if (optional) {
+      let expected;
+      if (probe) expected = matches[0]?.sha256;
+      else {
+        const pair = viewPairs?.get(String(slot.id).trim());
+        if (pair) {
+          try {
+            expected = sha256(stripPngMetadata(viewportSheet(...pair).png));
+          } catch (err) {
+            failures.push(`${source}: cannot compose candidate "${slot.id}": ${err.message}`);
+          }
+        }
+      }
+      if (!expected || !matches.some(c => c.sha256 === expected && c.verdict === 'pass')) {
+        failures.push(`${source}: candidate "${slot.id}" needs a passing vote on its probe image or paired sheet in renderPaths.`);
+      }
     }
     for (const match of matches) used.add(match.sha256);
   }

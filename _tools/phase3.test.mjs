@@ -737,7 +737,7 @@ test('v6 binds each passing direction to a passing canary image, including sheet
   const [a, b, c] = fg.directions;
   const sheet = path.join(dir, 'sheet.png');
   composeViewportSheet(a.renderPaths[1], a.renderPaths[2], sheet);
-  const photo = writePng(path.join(dir, 'photo.png'), 73, { text: SECRET });
+  const photo = composeViewportSheet(b.renderPaths[1], b.renderPaths[2], path.join(dir, 'b.png')).outPath;
   const rejected = c.renderPaths[1];
   const decoyDir = path.join(dir, 'pool');
   addTestDecoy(dir, decoyDir, 'neon-overlay');
@@ -770,6 +770,42 @@ test('v6 binds each passing direction to a passing canary image, including sheet
   b.renderPaths.push(writePng(photo, 74));
   assert.match(errors(), /canaryRunDir.*"B"/);
 });
+
+for (const scenario of ['rejected probe', 'omitted rejected sheet', 'swapped v5 vote']) {
+  test('ballot rejects ' + scenario, t => {
+    const dir = makeTempDir(t, 'mira-votes-');
+    const { job } = makeCompleteHeavyJob(t, dir);
+    job.workflowVersion = scenario === 'swapped v5 vote' ? 5 : 6;
+    job.scope = 'light';
+    addPairedViews(job, dir);
+    const [a, b, c] = job.finalGate.directions;
+    for (const slot of [b, c]) {
+      slot.status = 'drop';
+      slot.droppedReason = 'The schedule is illegible over the stock image.';
+    }
+    const rejected = scenario === 'omitted rejected sheet'
+      ? composeViewportSheet(a.renderPaths[1], a.renderPaths[2], path.join(dir, 'a.png')).outPath : a.renderPaths[1];
+    const other = b.renderPaths[1];
+    const decoyDir = path.join(dir, 'pool');
+    addTestDecoy(dir, decoyDir, 'neon-overlay');
+    const run = prepareCanaryLineup({ candidateImages: [other, rejected], decoyDir, outDir: path.join(dir, 'vote') });
+    fillBallot(run.outDir);
+    const ballot = readJsonFile(run.ballotPath);
+    ballot.slots[readJsonFile(run.keyPath).slots.findIndex(s => s.label === path.basename(rejected))].verdict = 'fail';
+    writeJsonFile(run.ballotPath, ballot);
+    if (scenario === 'rejected probe') {
+      job.director.tally.canaryRunDir = run.outDir;
+      job.director.probe.path = job.director.tally.probePath = rejected;
+      assert.match(checkTally(job).failures.join(' '), /canaryRunDir/);
+      job.director.probe.path = job.director.tally.probePath = other;
+      assert.deepEqual(checkTally(job).failures, []);
+    } else {
+      job.finalGate.canaryRunDir = run.outDir;
+      if (scenario === 'omitted rejected sheet') a.renderPaths.push(other);
+      assert.match(checkFinalGate(job).judgeFailures.join(' '), /canaryRunDir/);
+    }
+  });
+}
 
 test('READY_TO_PRESENT sends the owner verdict to calibrate-log', (t) => {
   const dir = makeTempDir(t, 'mira-ready-');

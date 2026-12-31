@@ -403,6 +403,7 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
     },
     review: {
       reviewer: '',
+      ...(plan.scope === 'light' && { modelFamily: '' }),
       independentContext: false,
       keyboardChecked: false,
       zoom: { browser90: false, browser110: false, text200: false, svg4x: false },

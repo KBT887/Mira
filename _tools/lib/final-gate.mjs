@@ -106,10 +106,9 @@ function inspectRender(file) {
   }
 }
 
-function checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id) {
+function checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id, pairs) {
   const { description, first, second } = PAIRED_VIEWS[proofLane];
-  let firstView = false;
-  let secondView = false;
+  let firstView, secondView;
   const failures = [];
   for (const file of renderPaths) {
     if (!/\.png$/i.test(file)) continue;
@@ -125,10 +124,12 @@ function checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id) {
       continue;
     }
     seenRenders.set(digest, id);
-    firstView ||= isFirst;
-    secondView ||= isSecond;
+    if (isFirst) firstView ||= file;
+    if (isSecond) secondView ||= file;
   }
-  if (!firstView || !secondView) {
+  if (firstView && secondView) {
+    pairs.set(id, [firstView, secondView]);
+  } else {
     failures.push(`Direction "${id}" lacks ${description} in renderPaths. Supply both source PNGs.`);
   }
   return failures;
@@ -268,7 +269,7 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
     warnings.push(`Stage 6 judge shares model family "${judgeFamily}" with Stage 4 Field Director; prefer a third model family when available.`);
   }
 
-  judgeFailures.push(...checkCanary(fg, 'finalGate', job));
+  const viewPairs = new Map();
 
   // Retry budget
   const maxPolishRetries = fg.maxPolishRetries === undefined ? MAX_POLISH_RETRIES : fg.maxPolishRetries;
@@ -375,7 +376,7 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
           }
           if (rc.warnings?.length) warnings.push(...rc.warnings.map((w) => `Direction "${id}": ${w}`));
         }
-        const pairFailures = checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id);
+        const pairFailures = checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id, viewPairs);
         if (pairFailures.length) {
           allPassingHavePairedViews = false;
           (enforcePairs ? judgeFailures : warnings).push(...pairFailures);
@@ -407,6 +408,8 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
       warnings.push(...divRes.warnings);
     }
   }
+
+  judgeFailures.push(...checkCanary(fg, 'finalGate', job, viewPairs));
 
   // Verdict parity
   const verdict = typeof fg.verdict === 'string' ? fg.verdict.trim().toLowerCase() : '';

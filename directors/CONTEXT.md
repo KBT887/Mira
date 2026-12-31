@@ -22,7 +22,7 @@ Use a fresh blind judge independent of the builders and any prior reviewer. For 
 
 Use original PNGs in each passing direction's `renderPaths`. Pair 390 and 1440 for web, 320 and 390 for native, or thumbnail and full resolution for artwork. Check both web color schemes.
 
-For an optional private judge test in v6, run `compose-sheet` on each pair. Keep the candidate sheet in its direction's `renderPaths` alongside the source PNGs. Use matching private decoy sheets and `canary-prepare`. Inspect both sides, run `canary-grade` and save the absolute `finalGate.canaryRunDir`. Never claim an unrun test passed.
+For an optional private judge test in v6, run `compose-sheet` with default settings on the first eligible pair in each direction, smaller view first. If testing a probe, submit the probe image itself. Keep the candidate sheet in its direction's `renderPaths` alongside the source PNGs. Use matching private decoy sheets and `canary-prepare`. Inspect both sides, run `canary-grade` and save the absolute `finalGate.canaryRunDir`. Never claim an unrun test passed.
 
 ### Stage 6.5 — Winner Visual Polish Pass
 

@@ -17,7 +17,7 @@ Never claim a build is complete from code inspection or unit tests alone. Every 
 
 ## 2. Existing probe and tally jobs
 
-Older jobs and any submitted probe still require `check-tally`. Give a fresh reviewer from another model family only the `director-packet` and probe. Match its path, record the visible defects and apply the [shared rules](../directors/CONTEXT.md#tally-rules). Honor every rejection and restart cap. Keep this reviewer separate from final approval. New jobs use the matched card on real drafts.
+Older jobs and any submitted probe still require `check-tally`. Give a fresh reviewer from another model family only the `director-packet` and probe. Match its path, record the visible defects and apply the [shared rules](../directors/CONTEXT.md#tally-rules). Honor every rejection and restart cap. Keep this reviewer separate from final approval. New jobs use the matched card on real drafts. For v6 Light work, record `review.modelFamily` and check that it differs from `creation.authorModelFamily`. Verify any static-only exception against the actual task.
 
 ## 2b. Stage 6 Final Slop & Divergence Gate (`check-final-gate`)
 

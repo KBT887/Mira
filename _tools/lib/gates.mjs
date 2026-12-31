@@ -15,7 +15,7 @@ import { verifyReceipt, sha256Buffer as hash } from './verify.mjs';
 import { getRequiredResearchFields, getResearchProfile, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
 import { inspectRasterImage, verifyPrintReceipt } from './print-verify.mjs';
 import { DIRECTORS, domainsFor, requestedOutputs } from './routing.cjs';
-import { checkTally, directorIssues, needsTally, normId, resolveScope } from './director.mjs';
+import { canonicalModelFamily, checkTally, directorIssues, needsTally, normId, resolveScope } from './director.mjs';
 import { needsConcepts, needsNewMark, validateConceptIntake } from './concepts.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
@@ -777,24 +777,14 @@ export function checkCreation(job, { evidenceDir, requirePolish = false } = {}) 
     }
   }
 
-  // 8. Director workflow enforcement (additive: triggers when job uses Stage 4/6 fields)
-  if (usesDirectorWorkflow(job) || (polishRequired && triage === 'heavy') || (job.workflowVersion >= 6 && needsTally(job))) {
-    if (needsTally(job) && (job.director || needsConcepts(job))) {
-      const tallyRes = checkTally(job);
-      if (!tallyRes.ok) {
-        for (const f of tallyRes.failures) {
-          failures.push(`Stage 4 tally: ${f}`);
-        }
-      }
-    }
-    if (triage === 'heavy') {
-      const fgRes = checkFinalGate(job, { requireSelection: true, requirePairedViews: polishRequired });
-      if (!fgRes.ok) {
-        for (const f of fgRes.failures) {
-          failures.push(`Stage 6 final gate: ${f}`);
-        }
-      }
-    }
+  // 8. Keep standalone gates in step with next, including pending v5 Light probes.
+  const directed = usesDirectorWorkflow(job);
+  if (needsTally(job) && (job.workflowVersion >= 5 || (directed && job.director))) {
+    for (const f of checkTally(job).failures) failures.push('Stage 4 tally: ' + f);
+  }
+  if (triage === 'heavy' && (directed || polishRequired)) {
+    const gate = checkFinalGate(job, { requireSelection: true, requirePairedViews: polishRequired });
+    for (const f of gate.failures) failures.push('Stage 6 final gate: ' + f);
   }
 
   // 9. Craft polish: only when required or the job has started recording it.
@@ -864,6 +854,13 @@ export function checkReview(job, { evidenceDir, requirePolish = false } = {}) {
 
   const r = job?.review || {};
   validateColdRead(job, failures);
+  if (job?.workflowVersion >= 6 && resolveScope(job) === 'light') {
+    const builder = canonicalModelFamily(job.creation?.authorModelFamily);
+    const reviewer = canonicalModelFamily(r.modelFamily);
+    if (!builder || !reviewer || builder === reviewer) {
+      failures.push('Light work needs review.modelFamily different from creation.authorModelFamily.');
+    }
+  }
   const stage4Reviewer = identity(job?.director?.tally?.reviewer);
   if (stage4Reviewer && identity(r.reviewer) === stage4Reviewer) {
     failures.push('Final reviewer cannot be the same Stage 4 Field Director who contributed fixes/bans.');

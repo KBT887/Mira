@@ -305,6 +305,7 @@ test('preserve the supplied identity, keep the blind comparison, and bind the bu
   assert.equal(computeNextStep(job).state, 'READY_TO_PRESENT');
   const fresh = structuredClone(job);
   fresh.workflowVersion = 6;
+  fresh.creation.darkModeSupported = false;
   delete fresh.director.probe;
   delete fresh.director.tally;
   delete fresh.finalGate.canaryChecked;
@@ -373,6 +374,7 @@ test('a blend requires a distinct task capture in polish and seals it in the ind
   job.workflowVersion = 6;
   job.creation.polish = makeValidDomPolish(dir).polish;
   job.finalGate.selection.mode = 'blend';
+  job.creation.darkModeSupported = false;
   const shots = job.creation.screenshots.light;
   const views = job.creation.polish.inspectedViews;
   assert.match(checkPolish(job).failures.join(' '), /390-task/);
@@ -405,5 +407,64 @@ test('independent review needs a visual decision and blocks a major unresolved m
   job.review.looksMachineMade = false;
   job.review.observations.imagery = 'The doorway stays photographic at both scales. The blue trim is intact.';
   job.review.findings[1].resolved = true;
+  job.creation.polish.staticReason = 'Only the printed hours changed. There is no secondary view.';
+  job.review.modelFamily = 'Google';
+  assert.match(checkReview(job).failures.join(' '), /review.modelFamily/);
+  job.review.modelFamily = 'OpenAI';
   assert.deepEqual(checkReview(job).failures, []);
+});
+
+test('v5 light cannot skip the pending probe in standalone gates', t => {
+  const dir = makeTempDir(t, 'mira-light-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  job.workflowVersion = 5;
+  job.scope = 'light';
+  delete job.finalGate;
+  job.director.probe = { path: '' };
+  job.director.tally = { verdict: 'pending' };
+  job.creation.polish = makeValidDomPolish(dir).polish;
+  assert.equal(computeNextStep(job).state, 'DIAGNOSTIC_PROBE');
+  for (const check of [checkCreation, checkReview]) assert.match(check(job).failures.join(' '), /Stage 4/);
+});
+
+test('raw unfamiliar industries require the same light overlay as the resolved profile', () => {
+  const job = makeDirectedJob();
+  Object.assign(job, { workflowVersion: 6, scope: 'light', industry: 'beekeeping' });
+  job.director.overlay = {};
+  assert.match(checkDirection(job).failures.join(' '), /director.overlay/);
+});
+
+test('picks need a changed view unless the task is static', t => {
+  const dir = makeTempDir(t, 'mira-pick-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  job.workflowVersion = 6;
+  job.creation.polish = makeValidDomPolish(dir).polish;
+  assert.match(checkPolish(job).failures.join(' '), /390-task/);
+  job.creation.polish.staticReason = 'Only the printed hours changed. There is no secondary view.';
+  assert.deepEqual(checkPolish(job).failures, []);
+  job.finalGate.selection.mode = 'blend';
+  assert.match(checkPolish(job).failures.join(' '), /390-task/);
+});
+
+test('a task cannot duplicate ordinary or pre-edit pixels even with different metadata', t => {
+  const dir = makeTempDir(t, 'mira-copy-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  job.workflowVersion = 6;
+  const p = job.creation.polish = makeValidDomPolish(dir).polish;
+  const shots = job.creation.screenshots.light;
+  const dims = { width: 390, height: 844, shade: 13 };
+  const ordinary = writePngFile(shots[390], dims);
+  const task = writePngFile(path.join(dir, 'changed.png'), { ...dims, extraChunks: [['tEXt', Buffer.from('note')]] });
+  shots['390-task'] = task;
+  p.inspectedViews.push(task);
+  job.creation.darkModeSupported = false;
+  assert.match(checkPolish(job).failures.join(' '), /390-task/);
+  shots[390] = p.inspectedViews[0];
+  p.beforeRenderPaths = [ordinary];
+  assert.match(checkPolish(job).failures.join(' '), /390-task/);
+  p.beforeRenderPaths = [];
+  shots['390-task'] = task.replaceAll('\\', '/');
+  assert.deepEqual(checkPolish(job).failures, []);
+  job.creation.darkModeSupported = true;
+  assert.match(checkPolish(job).failures.join(' '), /dark.*390-task/);
 });

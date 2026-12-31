@@ -14,6 +14,7 @@ import {
   isSelfReviewer,
   needsPolish,
 } from './gates.mjs';
+import { getResearchProfile } from './research-profiles.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { checkConcepts, needsConcepts } from './concepts.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
@@ -249,7 +250,8 @@ export function directorIssues(job, directorsDir = DIRECTORS_DIR) {
 
   const scope = resolveScope(job);
   const industry = String(job.industry || job.direction?.industry || '').trim().toLowerCase();
-  const requireOverlay = scope === 'heavy' || industry === 'unfamiliar';
+  const requireOverlay = scope === 'heavy' || industry === 'unfamiliar' ||
+    (job.workflowVersion >= 6 && getResearchProfile(industry).id === 'unfamiliar');
   const overlay = dirObj.overlay;
   if (requireOverlay) {
     if (!overlay || typeof overlay !== 'object' || Array.isArray(overlay)) {
@@ -605,7 +607,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
           ? 'Continue each worker’s own concept with verified constraints and plan matching imagery across all views. Build three isolated comps, then run check-divergence and final-gate-packet.'
           : 'Build 1-3 isolated divergent comps into finalGate.directions, then run check-divergence and final-gate-packet.',
         command: 'node _tools/mira.mjs check-divergence <private-job.json>',
-        requiredInputs: ['finalGate.directions (1-3 comps with distinct archetypes, skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps)'],
+        requiredInputs: ['finalGate.directions (1-3 comps with distinct archetypes, skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps for recorded KEEP items)'],
         blockers: ['Stage 5 isolated comps have not been built yet.'],
         hostHint: independent ? {
           multiAgent: 'Return each worker only its own proposal and the verified constraints. No shared invented assets or geometry.',
@@ -645,7 +647,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
         action: 'Judge the real drafts blind with final-gate-packet. Reject mismatched or unconvincing product imagery.'
           + (polishRequired ? ` Inspect paired source PNGs for each comp (${views}).` : ''),
         command: `node _tools/mira.mjs check-final-gate <private-job.json>${pairedFlag}`,
-        requiredInputs: ['final-gate-packet JSON', 'finalGate (judge, modelFamily, directions with 32x32 skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps, prescanPassed)'],
+        requiredInputs: ['final-gate-packet JSON', 'finalGate (judge, modelFamily, directions with 32x32 skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps for recorded KEEP items, prescanPassed)'],
         blockers: fgRes.judgeFailures.length ? fgRes.judgeFailures : ['Set finalGate.verdict to ready_for_selection after judging.'],
         hostHint: {
           multiAgent: 'Dispatch a fresh judge separate from Stage 3 and Stage 4 with ONLY the final-gate-packet JSON and comp renders.',
@@ -720,7 +722,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
       state: heavy ? 'ANCHOR_BREAK_AND_CREATE' : 'APPLY_REPAIR',
       owner: 'agent',
       action: heavy
-        ? 'Build only the selected winner or blend. Keep verified facts and compare matching product views. Include the changed state in creation.screenshots.light["390-task"] and polish.inspectedViews for web blends.'
+        ? 'Build only the selected winner or blend. Keep verified facts and compare matching product views. Capture the changed web state in screenshots and polish.inspectedViews for each supported theme.'
         : 'Apply the surgical repair respecting locked KEEP truths and pass check-creation.',
       command: `node _tools/mira.mjs check-creation <private-job.json>${polishFlag}`,
       requiredInputs: [heavy ? 'selected winner' : 'targeted edit', 'creation.targetFiles', 'DESIGN.md & tokens', 'verification receipt'],
