@@ -847,6 +847,8 @@ export function captureReviewProof(job) {
   return { recordedAt, sha256: coldDigest(job, recordedAt, artifactSha256) };
 }
 
+export const COLD_READ_REQUIRED = 'review.proof is missing or stale. Repeat the cold read and run review-proof before full inspection.';
+
 export function checkReview(job, { evidenceDir, requirePolish = false } = {}) {
   const createResult = checkCreation(job, { evidenceDir, requirePolish });
   const failures = [];
@@ -865,7 +867,7 @@ export function checkReview(job, { evidenceDir, requirePolish = false } = {}) {
   const stamp = r.proof?.recordedAt;
   if (typeof stamp !== 'string' || !Number.isFinite(Date.parse(stamp)) ||
       r.proof.sha256 !== coldDigest(job, stamp, createResult.artifactSha256)) {
-    failures.push('review.proof is missing or stale. Repeat the cold read and run review-proof before full inspection.');
+    failures.push(COLD_READ_REQUIRED);
   }
   if (typeof r.completedAt !== 'string' || !(Date.parse(r.completedAt) >= Date.parse(stamp)) || Date.parse(r.completedAt) > Date.now()) {
     failures.push('review.completedAt must record a real completion time after the cold inspection.');

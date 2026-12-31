@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { routeCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
 import { inferIndustry, selectLessons } from './lib/select.mjs';
-import { assessBriefClarity, rankLessons } from './lib/routing.cjs';
+import { assessBriefClarity, inferMedium, rankLessons, routeDirector } from './lib/routing.cjs';
 
 const routes = (brief, options) => routeCards(brief, options).map(c => c.id);
 
@@ -30,6 +30,144 @@ test('platform-neutral mobile includes both platforms, specific prompts respect 
   assert.equal(inferIndustry('Fix the search bar on the dashboard'), 'saas');
   assert.equal(inferIndustry('Adjust the email field by one pixel'), 'saas');
   assert.equal(inferIndustry('A café site'), 'hospitality');
+});
+
+test('mobile web apps use DOM proof even with a platform in the brief', () => {
+  for (const brief of [
+    'Fix only the mobile web app filter button contrast.',
+    'Fix only the mobile-web app filter button contrast on iPhone.',
+    'Fix only the iOS web app filter button contrast.',
+    'Fix only the web app for Android.',
+  ]) {
+    const director = routeDirector(brief);
+    assert.equal(director.id, 'product-ui', brief);
+    assert.equal(director.proofLane, 'dom', brief);
+    assert.equal(director.industry, 'saas', brief);
+  }
+});
+
+test('mobile browser context does not request native cards or lessons', () => {
+  for (const brief of [
+    'Fix only the mobile-web header spacing on iPhone for our cafe menu page.',
+    'Fix only the input focus ring and sticky header overflow on iOS Safari mobile-web.',
+    'Fix only the input focus ring on Safari on iPhone.',
+    'Fix only the iOS Safari dashboard button.',
+    'Fix only the mobile Safari header spacing.',
+    'Fix only the mobile web app button contrast on the Android browser.',
+  ]) {
+    const { industry, proofLane } = routeDirector(brief);
+    assert.equal(proofLane, 'dom', brief);
+    assert.doesNotMatch(industry, /^mobile/, brief);
+    assert.ok(!routes(brief, { industry, maxCards: 8 }).some(id => ['03', '04'].includes(id)), brief);
+    const { lessons } = selectLessons({ brief, industry, limit: 8 });
+    assert.ok(lessons.length > 0, brief);
+    assert.ok(!lessons.some(l => ['ios', 'android'].includes(l.topic)), brief);
+  }
+});
+
+test('excluded browser work does not reroute native screens or remove platform lessons', () => {
+  for (const [brief, platform, card] of [
+    ['Design iPad kiosk screens for a museum, no browser', 'ios', '03'],
+    ['Design a native iPhone checkout, not a website', 'ios', '03'],
+    ['Design Android onboarding without a web app', 'android', '04'],
+  ]) {
+    const route = routeDirector(brief);
+    assert.equal(route.proofLane, 'native', brief);
+    assert.equal(route.industry, 'mobile-' + platform, brief);
+    assert.equal(routes(brief)[0], card, brief);
+    assert.equal(selectLessons({ brief, limit: 1 }).lessons[0].topic, platform, brief);
+  }
+});
+
+test('a missing website is context for building one, including on phone browsers', () => {
+  for (const [brief, industry] of [
+    ['Our bakery has no website. Design one that works well on iPhone and Android.', 'hospitality'],
+    ['The restaurant has no website yet. Create one for customers ordering on iPhone.', 'hospitality'],
+    ['Our plumbing company operates without a website. Build one with a booking form.', 'trade'],
+    ['Our bakery has no website. Design one for iPhone, not a native app.', 'hospitality'],
+    ['Our bakery has no website. Design one for iPhone, no native app.', 'hospitality'],
+    ['Our bakery has no website. Design one for iPhone, without an Android app.', 'hospitality'],
+    ['Our bakery has no website or mobile app. Design a website for customers.', 'hospitality'],
+    ['Our gym has no website. Create one that promotes our mobile app.', 'hospitality'],
+  ]) {
+    const route = routeDirector(brief);
+    assert.deepEqual([route.industry, route.id, route.proofLane], [industry, 'web', 'dom'], brief);
+    assert.ok(!routes(brief).some(id => ['03', '04'].includes(id)), brief);
+  }
+});
+
+test('a missing website does not override an explicit app or native framework', () => {
+  for (const [brief, platforms] of [
+    ['Our bakery has no website. Design an iPhone app for ordering.', ['03']],
+    ['Our bakery has no website. Design a simple mobile app for ordering.', ['03', '04']],
+    ['Our bakery has no website. Design an iOS and Android app.', ['03', '04']],
+    ['Our bakery has no website. Design a mobile app and then a website.', ['03', '04']],
+    ['The restaurant has no website. Build an Android app for customers.', ['04']],
+    ['Our gym has no website. Design a mobile app for members.', ['03', '04']],
+    ['Our bakery has no website yet. Build a React Native ordering screen.', ['03', '04']],
+    ['Our gym operates without a website. Build an Expo app.', ['03', '04']],
+    ['There is no mobile app, only a website. Build an Android app.', ['04']],
+    ['We run a gym without a mobile app, just a website. Design an iPhone app.', ['03']],
+  ]) {
+    const route = routeDirector(brief);
+    assert.deepEqual([inferMedium(brief), route.id, route.proofLane], ['mobile', 'mobile', 'native'], brief);
+    assert.deepEqual(routes(brief).filter(id => ['03', '04'].includes(id)), platforms, brief);
+  }
+});
+
+test('excluding a website keeps both platforms for a generic native app', () => {
+  for (const prompt of ['Design a mobile app for tracking habits', 'Design a React Native app for runners']) {
+    const brief = prompt + ', not a website';
+    assert.deepEqual(routeDirector(brief), routeDirector(prompt));
+    assert.deepEqual(routes(brief), ['03', '04']);
+    assert.deepEqual(selectLessons({ brief, limit: 2 }).lessons, selectLessons({ brief: prompt, limit: 2 }).lessons);
+  }
+});
+
+test('an explicit mobile medium keeps the requested platform when a website is mentioned', () => {
+  const brief = 'Design the iOS checkout for the website';
+  const medium = 'mobile';
+  const job = createJobTemplate({ brief, medium });
+  assert.equal(job.industry, 'mobile-ios');
+  assert.equal(buildPortableBrief({ brief, medium }).industry, job.industry);
+  assert.equal(routeDirector(brief, { medium }).proofLane, 'native');
+  assert.equal(routes(brief, { medium })[0], '03');
+  assert.equal(selectLessons({ brief, medium, limit: 1 }).lessons[0].topic, 'ios');
+  assert.equal(routeDirector(brief).proofLane, 'dom');
+});
+
+test('native requests remain native and mixed work preserves deliverable order', () => {
+  const native = 'Design an iOS booking app and a mobile-web site';
+  assert.equal(routeDirector(native).proofLane, 'native');
+  assert.equal(routes(native)[0], '03');
+  assert.equal(selectLessons({ brief: native, limit: 1 }).lessons[0].topic, 'ios');
+  assert.equal(routeDirector('Design a mobile-web header and an iOS booking app').id, 'web');
+  assert.equal(routeDirector('Design a website for a gym that has no website. Build an Android app too.').id, 'web');
+  assert.equal(routeDirector('Design a poster for a mobile web app').id, 'print');
+  assert.equal(routeDirector('Design an Android browser app').proofLane, 'native');
+});
+
+const refresh = 'Light refresh for our existing Toronto bakery website: refine typography, contrast, and spacing while keeping our current logo and preserving the layout.';
+
+test('a retained mark leaves room for craft cards', () => {
+  assert.deepEqual(routes(refresh), ['11', '05']);
+  assert.ok(!routes('Polish our website and retain the logo.').includes('12'));
+});
+
+test('a retained mark excludes replacement advice across lesson topics', () => {
+  for (const prompt of [refresh, 'Redesign our existing bakery website. Keep our logo, colors and fonts.']) {
+    const { lessons } = selectLessons({ brief: prompt, limit: 8 });
+    assert.ok(lessons.length >= 3);
+    assert.ok(!lessons.some(l => /rebuild the logo|replace an existing logo/i.test(l.when + ' ' + l.do)));
+  }
+});
+
+test('explicit replacement and naming requests still get brand guidance', () => {
+  const brief = 'Redesign our bakery website and replace the current logo.';
+  assert.ok(routes(brief).includes('12'));
+  assert.ok(selectLessons({ brief }).lessons.some(l => /replace an existing logo/i.test(l.when)));
+  assert.ok(routes('Help with naming our studio. Keep our logo.').includes('12'));
+  assert.ok(routes('Keep our existing logo and design a new wordmark.').includes('12'));
 });
 
 test('research, creation and review are distinct, limited, and specialized', () => {
