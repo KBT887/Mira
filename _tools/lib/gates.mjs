@@ -512,6 +512,7 @@ function validateArtifacts(job, failures) {
     if (theme === 'dark' && c.darkModeSupported === false) continue;
     const views = ['320', '390-first', '390', '1440-first', '1440', '1440-stripped'];
     if (c.screenshots?.[theme]?.['390-task'] !== undefined) views.push('390-task');
+    if (job.workflowVersion >= 8 && c.screenshots?.[theme]?.['1440-task'] !== undefined) views.push('1440-task');
     for (const view of views) {
       const file = c.screenshots?.[theme]?.[view];
       try {
