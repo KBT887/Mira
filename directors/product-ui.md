@@ -8,16 +8,16 @@ loadsCards: ["05", "06", "02"]
 
 # Product UI & Systems Director
 
-Audits dashboards, SaaS workspaces, admin panels, tables, forms, checkout, and booking flows. Load [card 05](../cards/05.md), [card 06](../cards/06.md), and [card 02](../cards/02.md). Merge with [niche overlay](_overlay.md).
+Load [card 05](../cards/05.md), [card 06](../cards/06.md), and [card 02](../cards/02.md). Merge with [niche overlay](_overlay.md).
 
 ## Field Laws
 
-1. Lead with the primary job and committed shell authority (deep colored command bar or tinted workspace ground — flat white/grey with one timid button is NOT restraint).
-2. Separate critical/urgent states clearly from neutral row selection (never colour alone); hide or disable `Undo` until an action occurs.
+1. Lead with the primary job. Anchor it with a deep colored command bar or tinted workspace.
+2. Separate critical/urgent states clearly from neutral row selection (never colour alone); hide or disable `Undo` until the action can be reversed.
 3. Give tables stable row IDs, right-aligned `tabular-nums`, keyboard sorting (`aria-sort`), and phone clarity.
 4. Keep timeline, axis, and badge labels collision-free at `390px`/`1440px` with zero duplicate time/status text and single-signal elevation (border OR soft offset shadow).
 5. Preserve input across errors, declined payments, timeouts, and offline drops; ship real loading, empty, error, retry, and done states (0 placebos).
-6. Size spacing intentionally (outer `>= 2x` inner); keep feedback crisp (`0ms` nav, `150–200ms` UI); never invent live sync or telemetry.
+6. Keep outer gaps `>= 2x` inner, nav `0ms`, UI `150–200ms`. Never invent live sync or telemetry.
 
 ## Slop Blacklist
 
@@ -38,6 +38,8 @@ Audits dashboards, SaaS workspaces, admin panels, tables, forms, checkout, and b
 ## Proof Captures
 
 - `390-first`, `390`, `320`, `768`, `1440-first`, `1440`, `1440-stripped` across default, empty, error/retry, filtered states.
+- Match skeletons to loaded geometry. Force optimistic failure and verify rollback without input loss.
+- For AI, send a prompt. Test waiting, streaming and Stop midway. Force partial failure, label it, preserve the prompt and retry without repeating work. Verify results. Decline an action and check nothing ran.
 - `verify --browser` receipt (cold first) + Winner Polish (`390`+`1440`).
 
 ## Tally Rules

@@ -74,6 +74,90 @@ test('audit checks offscreen lazy images and excludes disabled control contrast'
     assert.deepEqual(screen.findings.map(f=>f.rule), ['broken_image']);
 });
 
+test('audit lists distinct rendered sibling gaps without scoring them', {skip}, async t => {
+  const {html,dir} = fixture(t);
+  fs.writeFileSync(html, `<!doctype html><style>
+    div {width:20px;height:12px}
+    .grid {display:grid;grid-template-columns:20px 20px;gap:16px 8px}
+    .row {display:flex;gap:24px}
+    </style>
+    <section><div></div><div style="margin-top:13px"></div><div hidden></div>
+      <div style="margin-top:19px"></div><div style="margin-top:9px"></div>
+      <div style="margin-top:22px"></div></section>
+    <section class="grid"><div></div><div></div><div></div><div></div></section>
+    <section class="row"><div></div><div></div><div style="position:absolute;left:150px"></div></section>`);
+  for (const {gaps,findings} of await audit(html,dir)) {
+    assert.deepEqual(gaps, [8,9,13,16,19,22,24]);
+    assert.deepEqual(findings, []);
+  }
+  assert.match(fs.readFileSync(path.join(dir,'report.html'),'utf8'), /8, 9, 13, 16, 19, 22, 24/);
+});
+
+test('audit flags a label closer to the previous text field in its column', {skip}, async t => {
+  const {html,dir} = fixture(t);
+  const pair = (id, attrs = '', previous = '') => `<form><input ${previous}>
+    <label for="${id}">${id}</label><input id="${id}" ${attrs}></form>`;
+  fs.writeFileSync(html, `<!doctype html><style>
+    form {margin:0} label, input:not([hidden]), textarea {display:block}
+    label {margin-top:4px} label + input, textarea {margin-top:36px}
+    #near {margin-top:12px} #inline, label[for=inline] {display:inline-block;margin:0}
+    label[for=hiddenLabel] {opacity:0}
+    </style>
+    <input style="margin-left:1px"><label for="city">Departure city</label><textarea id="city"></textarea>
+    ${pair('inactive','','inert')}
+    <form><div style="height:0;overflow:hidden;position:relative">
+      <input style="position:absolute;bottom:0"></div>
+      <label for="clipped">Clipped</label><input id="clipped"></form>
+    ${pair('near')}${pair('inline')}${pair('hiddenLabel')}
+    ${pair('hiddenField','style="visibility:hidden"')}${pair('hiddenPrevious','','hidden')}
+    ${pair('column','','style="margin-left:190px"')}${pair('box','type="checkbox"')}${pair('choice','type="radio"')}
+    <form><input></form><form><label for="other">Other</label><input id="other"></form>`);
+  for (const {findings} of await audit(html,dir)) {
+    const notes = findings.filter(f => f.rule === 'label_proximity');
+    assert.deepEqual(notes.map(n => n.detail.split(' is ')[0]), ['Departure city']);
+    assert.match(notes[0].detail, /Departure city.*4px.*36px/);
+    assert.ok(notes[0].width > 0 && notes[0].height > 0 && notes[0].fix);
+  }
+});
+
+test('audit flags drifting card actions only in matching rows', {skip}, async t => {
+  const {html,dir} = fixture(t);
+  const row = (caption, extra = '', style = '') => `<section>
+    <article><p>Window</p><button>${caption}</button></article>
+    <article style="${style}"><p>Aisle<br>Near the front</p>${extra}</article></section>`;
+  fs.writeFileSync(html, `<!doctype html><style>
+    section {display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:700px}
+    @media(max-width:540px) {section {grid-template-columns:1fr}}
+    article {padding:12px} p {margin:0 0 12px;line-height:24px}
+    button {min-width:120px}
+    </style>
+    ${row('Select','<button>Select</button><button hidden>More</button>')}
+    ${row('Book','<button>View</button>')}
+    <section><article class="news"><p>Short</p><button>More</button></article>
+      <article class="help"><p>Long<br>Two lines</p><button>More</button></article></section>
+    <section><article><p>Short</p><footer><button>Reserve</button></footer></article>
+      <article><p>Long<br>Two lines</p><footer><button>Reserve</button></footer></article></section>
+    <section class="card-row"><article><p>Short</p><button>Book pickup</button></article>
+      <article><p>Long<br>Two lines</p><button>Book delivery</button></article></section>
+    ${row('Edit','<button>Edit</button><button>Delete</button>')}
+    ${row('Save','<button>Save</button>','width:160px')}
+    ${row('Open','<button>Open</button>','margin-top:24px')}
+    ${row('Buy','<button>Buy</button>','margin-bottom:24px')}
+    ${row('Read','<button>Read</button>','padding-left:60px')}
+    <section><article><p>Short</p><button>Go</button></article>
+      <article><p>Long<br>Two lines</p><button style="visibility:hidden">Go</button></article></section>
+    <section><article><p>Short</p><button>Join</button></article>
+      <article><p>Short</p><button style="margin-top:24px">Join</button></article></section>`);
+  for (const {width, findings} of await audit(html,dir)) {
+    const notes = findings.filter(f => f.rule === 'card_action_drift');
+    assert.deepEqual(notes.map(n => n.detail.match(/“([^”]+)”/)[1]), width === 390 ? [] : ['Select','Reserve','Book delivery']);
+    if (notes.length) {
+      assert.match(notes[0].detail, /Select.*24px/);
+      assert.ok(notes[0].width > 0 && notes[0].height > 0 && notes[0].fix);
+    }
+  }
+});
+
 test('published example reproduces both findings and repairs at both widths', {skip}, async t => {
   const {dir} = fixture(t);
   const guide = new URL('../docs/audits/guide.html', import.meta.url);

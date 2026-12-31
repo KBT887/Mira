@@ -122,7 +122,86 @@ export async function inspectPage(page, touch, { auditOnly = false } = {}) {
       else body = Math.min(body, worst);
       if (worst < (big ? 3 : 4.5)) issues.push(['wcag_contrast_failure', text + ' at ' + trunc(worst) + ':1']);
     }
-    if (auditOnly) return annotations;
+    if (auditOnly) {
+      const box = el => {
+        if (!el?.checkVisibility({ opacityProperty:true, visibilityProperty:true }) || el.closest('[inert]')) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 1 || rect.height <= 1) return;
+        // checkVisibility still reports boxes outside a collapsed container.
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+          const { overflowX, overflowY } = getComputedStyle(p);
+          if (overflowX === 'visible' && overflowY === 'visible') continue;
+          const clip = p.getBoundingClientRect();
+          if (overflowX !== 'visible' && (!clip.width || rect.right <= clip.left || rect.left >= clip.right)) return;
+          if (overflowY !== 'visible' && (!clip.height || rect.bottom <= clip.top || rect.top >= clip.bottom)) return;
+        }
+        return rect;
+      };
+      const note = (rect, rule, detail, fix) => annotations.push({ rule, detail, fix,
+        x: rect.x + scrollX, y: rect.y + scrollY, width: rect.width, height: rect.height });
+
+      // Index the preceding control within four pixels of its column's left edge.
+      const columns = new Map();
+      const textField = el => el && /^(text|email|tel|url|search|password|number|textarea)$/.test(el.type);
+      for (const el of document.querySelectorAll('input,textarea,label[for]')) {
+        const rect = box(el);
+        if (!rect) continue;
+        if (textField(el)) {
+          const x = Math.round(rect.left), entry = { form:el.form, rect };
+          for (let i = x - 4; i <= x + 4; i++) columns.set(i, entry);
+          continue;
+        }
+        const field = el.control;
+        if (!textField(field) || el.closest('form') !== field.form || !el.innerText.trim()) continue;
+        const own = box(field);
+        if (!own || Math.abs(own.left - rect.left) > 4) continue;
+        const prev = columns.get(Math.round(own.left));
+        if (!prev || prev.form !== field.form) continue;
+        const overlap = Math.min(prev.rect.right, own.right) - Math.max(prev.rect.left, own.left);
+        if (overlap < Math.min(prev.rect.width, own.width) / 2) continue;
+        const above = rect.top - prev.rect.bottom, below = own.top - rect.bottom;
+        if (above >= 0 && above <= 12 && below >= 16 && below - above >= 12)
+          note(rect, 'label_proximity', `${el.innerText.trim().slice(0,45)} is ${Math.round(above)}px from the previous field and ${Math.round(below)}px from its own.`,
+            'Move the label closer to its field and put more space between field groups.');
+      }
+
+      // Compare adjacent siblings only. A second visible action makes the match ambiguous.
+      const cards = new Map();
+      for (const el of document.querySelectorAll('button,a[href],[role="button"],[role="link"]')) {
+        const card = el.closest('article,.card,[data-card]');
+        if (!card) continue;
+        const action = box(el);
+        if (!action) continue;
+        if (cards.has(card)) { cards.set(card, null); continue; }
+        const slot = el.parentElement === card ? el : el.parentElement;
+        if (slot.parentElement !== card) { cards.set(card, null); continue; }
+        const content = slot.previousElementSibling, copy = box(content), shell = box(card);
+        const caption = el.innerText?.trim();
+        cards.set(card, null);
+        if (!shell || !caption || !copy || copy.bottom > action.top || !content.innerText?.trim()) continue;
+        cards.set(card, { shell, action, copy, caption, tag:el.tagName, slot:slot.tagName, content:content.tagName });
+      }
+      for (const [card, item] of cards) {
+        const sibling = card.previousElementSibling, prev = cards.get(sibling);
+        if (!item || !prev || card.tagName !== sibling.tagName || item.slot !== prev.slot ||
+            item.tag !== prev.tag || item.content !== prev.content) continue;
+        const peers = card.matches('.card,[data-card]') && sibling.matches('.card,[data-card]');
+        if (!peers && card.className !== sibling.className) continue;
+        if (item.caption !== prev.caption && !peers && !card.parentElement.matches('.card-row')) continue;
+        const { shell, action, copy } = item;
+        const drift = action.bottom - prev.action.bottom;
+        if (Math.abs(drift) < 16 || Math.abs(shell.top - prev.shell.top) > 4 || Math.abs(shell.bottom - prev.shell.bottom) > 4 ||
+            Math.abs(shell.width - prev.shell.width) > shell.width * .1 ||
+            (shell.left < prev.shell.right && prev.shell.left < shell.right) ||
+            Math.abs(action.height - prev.action.height) > 4 || Math.abs(action.width - prev.action.width) > 4 ||
+            Math.abs((action.left - shell.left) - (prev.action.left - prev.shell.left)) > 4) continue;
+        // Require the content height, not different padding or placement, to explain the offset.
+        if (Math.abs(copy.top - prev.copy.top) <= 4 && Math.abs(copy.height - prev.copy.height - drift) <= 4)
+          note(action, 'card_action_drift', `“${item.caption.slice(0,45)}” differs from the adjacent action by ${Math.round(Math.abs(drift))}px vertically.`,
+            'If these cards are meant for comparison, use a column flex layout and set margin-top: auto on the action or its wrapper.');
+      }
+      return annotations;
+    }
     if (!samples) issues.push(['contrast_unmeasured','No visible text sampled.']);
     const selector = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[tabindex]';
     const modal = document.querySelector('dialog:modal,[aria-modal=true]:not([hidden])');
