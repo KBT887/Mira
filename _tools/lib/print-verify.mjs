@@ -139,6 +139,8 @@ function parseJpegDimensions(buf) {
   let width = 0;
   let height = 0;
   let sawSof = false;
+  const dqtIds = new Set();
+  const sofTableIds = new Set();
   let sawSos = false;
   let hasEntropyData = false;
   let sawEoi = false;
@@ -160,10 +162,31 @@ function parseJpegDimensions(buf) {
     if (offset + 2 > buf.length) throw new Error('Truncated JPEG marker length.');
     const segLen = buf.readUInt16BE(offset);
     if (segLen < 2 || offset + segLen > buf.length) throw new Error('Invalid JPEG segment length.');
+    if (marker === 0xdb) {
+      if (segLen < 3) throw new Error('Truncated JPEG DQT segment.');
+      let tPos = offset + 2;
+      const tEnd = offset + segLen;
+      while (tPos < tEnd) {
+        const pqTq = buf[tPos++];
+        const pq = pqTq >> 4;
+        const tq = pqTq & 0x0f;
+        const tableBytes = pq === 0 ? 64 : pq === 1 ? 128 : 0;
+        if (!tableBytes || tq > 3 || tPos + tableBytes > tEnd) {
+          throw new Error('Malformed JPEG DQT quantization table.');
+        }
+        dqtIds.add(tq);
+        tPos += tableBytes;
+      }
+    }
     if (SOF_MARKERS.has(marker)) {
-      if (segLen < 7) throw new Error('Truncated JPEG SOF segment.');
+      if (segLen < 8) throw new Error('Truncated JPEG SOF segment.');
       height = buf.readUInt16BE(offset + 3);
       width = buf.readUInt16BE(offset + 5);
+      const nf = buf[offset + 7];
+      if (nf < 1 || 8 + nf * 3 > segLen) throw new Error('Malformed JPEG SOF component table.');
+      for (let c = 0; c < nf; c++) {
+        sofTableIds.add(buf[offset + 8 + c * 3 + 2]);
+      }
       if (width <= 0 || height <= 0) throw new Error(`Invalid JPEG dimensions (${width}x${height}).`);
       sawSof = true;
     }
@@ -203,6 +226,10 @@ function parseJpegDimensions(buf) {
   }
 
   if (!sawSof) throw new Error('JPEG missing SOF frame dimensions.');
+  if (dqtIds.size === 0) throw new Error('JPEG missing DQT quantization table.');
+  for (const id of sofTableIds) {
+    if (!dqtIds.has(id)) throw new Error(`JPEG missing DQT quantization table ${id}.`);
+  }
   if (!sawSos || !hasEntropyData) throw new Error('JPEG missing entropy-coded scan data (truncated or header-only).');
   if (!sawEoi) throw new Error('JPEG missing EOI end marker (truncated file).');
   return { format: 'jpeg', width, height };
@@ -250,9 +277,15 @@ function parseWebpDimensions(buf) {
       }
       hasImagePayload = true;
     } else if (chunkType === 'VP8 ') {
-      if (chunkSize < 10) throw new Error('Invalid VP8 WebP chunk.');
+      if (chunkSize <= 10) throw new Error('Invalid VP8 WebP chunk (missing frame bitstream).');
       if (buf[dataStart + 3] !== 0x9d || buf[dataStart + 4] !== 0x01 || buf[dataStart + 5] !== 0x2a) {
         throw new Error('Invalid VP8 WebP sync code.');
+      }
+      const frameTag = buf[dataStart] | (buf[dataStart + 1] << 8) | (buf[dataStart + 2] << 16);
+      const isKeyFrame = (frameTag & 1) === 0;
+      const firstPartitionLen = frameTag >>> 5;
+      if (!isKeyFrame || firstPartitionLen === 0 || 10 + firstPartitionLen > chunkSize) {
+        throw new Error('Invalid VP8 WebP bitstream payload.');
       }
       if (!width || !height) {
         width = buf.readUInt16LE(dataStart + 6) & 0x3fff;
@@ -501,8 +534,14 @@ export async function verifyPrintHtml(target, opts = {}) {
         el.setAttribute('data-mira-no-transition', '1');
         el.textContent = '*, *::before, *::after { transition: none !important; transition-duration: 0s !important; transition-delay: 0s !important; }';
         (document.head || document.documentElement).appendChild(el);
+        void document.documentElement.getBoundingClientRect();
         for (const node of document.querySelectorAll('*')) {
-          if (node.style && typeof node.style.setProperty === 'function') {
+          if (!node.style || typeof node.style.setProperty !== 'function') continue;
+          const cs = getComputedStyle(node);
+          const prop = (cs.transitionProperty || '').trim().toLowerCase();
+          const hasDur = (cs.transitionDuration || '').split(',').some((d) => parseFloat(d) > 0);
+          const hasDelay = (cs.transitionDelay || '').split(',').some((d) => parseFloat(d) > 0);
+          if (prop !== 'none' && (hasDur || hasDelay)) {
             node.style.setProperty('transition', 'none', 'important');
             node.style.setProperty('transition-duration', '0s', 'important');
             node.style.setProperty('transition-delay', '0s', 'important');
@@ -1012,7 +1051,7 @@ export async function verifyPrintHtml(target, opts = {}) {
               const lineBreak =
                 r.top >= prevRect.bottom - minH * 0.25 ||
                 prevRect.top >= r.bottom - minH * 0.25 ||
-                (r.left < prevRect.left && Math.abs(r.top - prevRect.top) > minH * 0.4);
+                (r.left < prevRect.right - Math.min(prevRect.width, minH) * 0.5 && Math.abs(r.top - prevRect.top) > minH * 0.4);
               const wordGap = r.left - prevRect.right > Math.max(6, minH * 0.2);
               if (lineBreak || wordGap) {
                 buf += ' ';

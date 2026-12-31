@@ -19,7 +19,7 @@ Never claim a build is complete from code inspection or unit tests alone. Every 
 
 On `Heavy` and `Light` jobs (skipped on `Tweak`), run a **blind Field Director tally** ([directors/CONTEXT.md](../directors/CONTEXT.md)) on the Stage 3 disposable probe before Stage 5 builds the three isolated directions:
 1. **Blind context firewall:** Generate the audit input with `node _tools/mira.mjs director-packet <private-job.json> --out <outside-packet.json>`. The Field Director runs in a fresh context on a **different model family** from `creation.authorModelFamily`, receiving only the probe renders, Stage 2 benchmark packet, 1 matched medium director card, and `director.overlay` (zero chat history or builder excuses).
-2. **Silent pre-scan, then blind cold read + canary line-up:** Run deterministic checks (`verify`, `lint-copy`, banned fonts, or raster bounds) before visual judging — keep tool scores hidden during the cold read. Mix the probe unlabelled beside real niche leaders and rejected slop decoys; if the Director passes a decoy (`canaryPassedDecoy: true`), the tally is void and must rerun on a different model.
+2. **Silent pre-scan, then blind cold read + canary line-up:** Run deterministic checks (`verify`, `lint-copy`, banned fonts, or raster bounds) before visual judging — keep tool scores hidden during the cold read. Build a shuffled blind line-up outside the repo from an external private decoy pool (`decoy-add` / `decoy-list`) via `node _tools/mira.mjs canary-prepare --decoy-dir <dir> --out <new-dir> [--medium <id>] [--niche "<text>"] [--decoy-count 1] [--leader <img1>] [--seed <str>] <candidate1> [candidate2 ...]` (creates `key.json`, `judge/ballot.json`, and metadata-stripped PNG slots), then anti-tamper grade the ballot with `node _tools/mira.mjs canary-grade <run-dir>`. Optional `canaryRunDir` can be wired into `director.tally`. If the Director passes any decoy (`canaryPassedDecoy: true`), the tally is void and must rerun on a different model. Slop images and decoy pools NEVER enter the Mira repo.
 3. **Three concrete AI tells & probe binding:** Record `director.tally.probePath` matching the audited `director.probe.path` (stale or missing `probePath` fails `check-tally`), plus at least three distinct visible things that read as AI-made (`director.tally.aiTells`; boilerplate like `"none"` or `"no AI tells found"` fails).
 4. **Structured `keep / fix / kill` tally:**
    - `keep` locks only `fact`, `asset`, `proof_order`, or `constraint` — never layout geometry (`locksLayout` must stay false).
@@ -33,7 +33,7 @@ Run `node _tools/mira.mjs check-tally <private-job.json>` before leaving Stage 4
 
 On `Heavy` jobs, after Stage 5 creates 1–3 isolated comps, run a **fresh Stage 6 judge** before full-building the winner:
 1. **3-way independence:** Build a blind packet with `node _tools/mira.mjs final-gate-packet <private-job.json> --out <outside-packet.json>`. The Stage 6 judge must be separate from BOTH `creation.author` (and `authorModelFamily`) AND `director.tally.reviewer` (the Stage 4 co-fixer).
-2. **Canary decoy, pre-scan & receipt integrity:** Record `canaryChecked: true`, `canaryPassedDecoy: false`, `prescanPassed: true` per passing slot, and valid `proofPath` receipts (`verify` or `verify-print`).
+2. **Canary decoy, pre-scan & receipt integrity:** Record `canaryChecked: true`, `canaryPassedDecoy: false`, `prescanPassed: true` per passing slot, and valid `proofPath` receipts (`verify` or `verify-print`). Optional `canaryRunDir` from `canary-prepare` / `canary-grade` can be wired into `finalGate` for anti-tamper grading; any decoy passing (`canaryPassedDecoy: true`) fails the gate.
 3. **32x32 wireframe divergence & never pad to 3:** Passing slots must use distinct archetypes, retain every Stage 4 `KEEP` item in `retainedKeeps`, stay at or under **70%** 32x32 structural overlap, and stay within `maxPolishRetries` (max `2`). Failed slots are dropped honestly with `droppedReason` — never pad back to 3.
 4. **15-second Pick-or-Blend selection:** Record `finalGate.selection` (`by: "user"` or `"owner"`, `mode: "pick"` or `"blend"`, passing `selectedIds`, `userWords`, and `blendNotes` for blends) before full-building only the chosen winner.
 
@@ -114,13 +114,18 @@ When `verify --browser --receipt` and `check-review` pass, present the finished 
 5. **Built next + cuts** (supporting screens in journey order and noisy elements removed via `whatWasRemoved`).
 6. **Proof & honest limits** (what passed across all 6 pillars, `mira.mjs verify` receipt, and any real-world gaps still needing owner confirmation).
 
-### Safeguard 7 — Continuous Learning Loop Handoff
+### Safeguard 7 — Continuous Learning Loop, Owner Calibration & Telemetry
 Every failure, blind-review miss, or owner correction enters the continuous learning stage in [05_learning/CONTEXT.md](../05_learning/CONTEXT.md):
 `Correction -> Root cause -> General principle -> Implementation -> Regression test -> Independent verification -> Permanent lesson`
 
-- **Owner authority only:** Only an explicit owner verdict (`by: "owner"`) can promote a permanent taste rule or preference. Model/reviewer opinions never self-promote into taste rules.
-- **Verify the learning ledger:** Run:
+- **Declared owner attestation (`by: "owner"` / `--by owner`):** Recording `by: "owner"` or passing `--by owner` is a **declared owner attestation** recorded **only on the owner's explicit instruction** — not an authenticated identity check, and the flag does not physically stop a model from running the CLI. Only explicit owner verdicts may enter [calibration.json](../05_learning/calibration.json), add images to an external decoy pool, promote a permanent taste rule, or promote a niche file to `directors/niches/<slug>.md`; models and reviewers must never pass `--by owner`, write `by: "owner"`, or self-promote on their own initiative.
+- **Log owner verdicts cleanly:** Append `pick`, `blend`, `reject_slop`, or `reject_other` verdicts with `calibrate-log <entry.json> [--calibration <path>] [--ledger <path>]`. Entries must contain zero local paths, zero emails/phones/addresses, and zero image filenames or slop assets in the repo (`reject_slop` requires `imageSha256`).
+- **External private decoy pool (never in repo):** When the owner rejects a screen as slop, add the screenshot outside the repo via `decoy-add <image> --decoy-dir <dir> --id <slug> --medium <id> --niche "<text>" --reason "<text>" --by owner [--tags a,b] [--force]` (strips PNG metadata chunks and emits a clean `calibrationTemplate`); verify SHA-256 byte integrity with `decoy-list --decoy-dir <dir> [--medium <id>] [--niche "<text>"]`. Slop images and decoy pools NEVER enter the Mira repo.
+- **Agreement telemetry & niche promotion:** Track judge and Field Director agreement rates vs. owner verdicts, slop false-pass rates, and drift alerts with `calibration-stats`, and promote verified `director.overlay` rules additively to `directors/niches/<slug>.md` with `promote-niche` (only on explicit owner instruction):
   ```bash
   node _tools/mira.mjs check-learning
+  node _tools/mira.mjs check-calibration
+  node _tools/mira.mjs calibration-stats --min-samples 3 --threshold 0.60
+  node _tools/mira.mjs promote-niche ../mira-job.json --slug <slug> --by owner --ledger-id <L-XX> [--calibration-id <CAL-XX>] --dry-run
   ```
-  before closing any correction or post-mortem cycle.
+  Run `check-learning` and `check-calibration` before closing any correction or post-mortem cycle.

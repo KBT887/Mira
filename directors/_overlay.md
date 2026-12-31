@@ -47,4 +47,13 @@ Required for every `heavy` job and every `unfamiliar` industry job:
 
 ## Promoting a Reusable Niche File
 
-Do not create ad-hoc niche files in `directors/` during a run. A niche overlay becomes a permanent reference only after an explicit owner verdict (`by: "owner"`) logged through [continuous learning](../05_learning/CONTEXT.md) with a regression test.
+Do not create ad-hoc niche files in `directors/` during a run. A verified `director.overlay` becomes a permanent reference at `directors/niches/<slug>.md` only through `promote-niche` on the owner's explicit instruction:
+
+```bash
+node _tools/mira.mjs promote-niche <job.json> --slug <slug> --by owner --ledger-id <L-XX> [--calibration-id <CAL-XX>] [--dry-run] [--force]
+```
+
+- **Declared owner attestation (`--by owner` / `by: "owner"`):** `--by owner` (`by: "owner"`) is a **declared owner attestation** recorded **only on the owner's explicit instruction** — not an authenticated identity check, and it does not physically prevent a model from running the command. Models and reviewers must never pass `--by owner`, write `by: "owner"`, or promote overlays into niche files on their own initiative.
+- **Verified provenance:** Every promoted file must link to a verified learning record (`--ledger-id <L-XX>`) in [ledger.json](../05_learning/ledger.json) and can optionally link to an owner calibration record (`--calibration-id <CAL-XX>`) in [calibration.json](../05_learning/calibration.json) via [continuous learning](../05_learning/CONTEXT.md).
+- **Additive-only & public-safe:** Promoted niche files can only add laws, slop tells, and must-carry facts — they can never delete or weaken a medium director's Hard Fails or [core.md](../cards/core.md), and they must never include local file paths, client/personal details, or slop images/filenames.
+- **Safe preview & overwrite:** Pass `--dry-run` to inspect the generated file without writing, and `--force` only when intentionally updating an existing promoted niche file.

@@ -27,6 +27,14 @@
  *   node _tools/mira.mjs check-review <job.json>
  *   node _tools/mira.mjs check-learning [--strict-tests] [--ledger <path>]
  *   node _tools/mira.mjs log-learning <entry.json> [--strict-tests] [--ledger <path>]
+ *   node _tools/mira.mjs calibrate-log <entry.json> [--calibration <path>] [--ledger <path>]
+ *   node _tools/mira.mjs check-calibration [--calibration <path>] [--ledger <path>]
+ *   node _tools/mira.mjs calibration-stats [--calibration <path>] [--ledger <path>] [--min-samples 3] [--threshold 0.60]
+ *   node _tools/mira.mjs decoy-add <image> --decoy-dir <dir> --id <slug> --medium <id> --niche "<text>" --reason "<text>" --by <who> [--tags a,b] [--force]
+ *   node _tools/mira.mjs decoy-list --decoy-dir <dir> [--medium <id>] [--niche "<text>"]
+ *   node _tools/mira.mjs canary-prepare --decoy-dir <dir> --out <new-dir> [--medium <id>] [--niche "<text>"] [--decoy-count 1] [--leader <img>] [--seed <str>] <candidate1> [candidate2 ...]
+ *   node _tools/mira.mjs canary-grade <run-dir>
+ *   node _tools/mira.mjs promote-niche <job.json> --slug <slug> --by <who> --ledger-id <L-XX> [--calibration-id <CAL-XX>] [--dry-run] [--force]
  *   node _tools/mira.mjs validate [--strict]
  *   node _tools/mira.mjs stats
  *   node _tools/mira.mjs trace
@@ -44,6 +52,9 @@ import { checkDivergence, compareSkeletons } from './lib/divergence.mjs';
 import { verifyPrint, writePrintReceipt, verifyPrintReceipt } from './lib/print-verify.mjs';
 import { buildFinalGatePacket, checkFinalGate } from './lib/final-gate.mjs';
 import { validateLedger, appendLearningEntry, LEDGER_PATH } from './lib/learning-loop.mjs';
+import { CALIBRATION_PATH, validateCalibration, appendCalibrationEntry, computeCalibrationStats } from './lib/calibration.mjs';
+import { addDecoy, listDecoys, prepareCanaryLineup, gradeCanaryLineup } from './lib/decoy-pool.mjs';
+import { promoteNicheOverlay, validatePromotedNiches } from './lib/niche-promote.mjs';
 
 import { verifyStatic, verifyTarget, verifyReceipt, writeReceipt } from './lib/verify.mjs';
 import { buildTokens, emitDesignMd } from './lib/tokens.mjs';
@@ -51,12 +62,12 @@ import { buildModernReferencePack } from './lib/reference-sources.mjs';
 import { benchmarkSites } from './lib/scrape-benchmark.mjs';
 
 function parseFlags(argv) {
-  const flags = {};
+  const flags = Object.create(null);
   const missingValueFlags = new Set();
   const invalidBoolFlags = new Map();
   const pos = [];
-  const boolFlags = new Set(['force', 'browser', 'strict-tests', 'list', 'json', 'require-selection']);
-  const arrayFlags = new Set(['require-text']);
+  const boolFlags = new Set(['force', 'browser', 'strict-tests', 'list', 'json', 'require-selection', 'dry-run']);
+  const arrayFlags = new Set(['require-text', 'leader']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a.startsWith('--')) {
@@ -118,7 +129,13 @@ function assertFlags(flags, missingValueFlags, { allowed, valueRequired = [] }) 
     }
   }
   for (const key of valueRequired) {
-    if (missingValueFlags.has(key) || flags[key] === true || flags[key] === '') {
+    const v = flags[key];
+    if (v === undefined) continue;
+    if (Array.isArray(v)) {
+      if (missingValueFlags.has(key) || v.some((x) => typeof x !== 'string' || !x.trim())) {
+        throw new Error(`Missing value for --${key}`);
+      }
+    } else if (missingValueFlags.has(key) || v === true || v === '' || (typeof v === 'string' && !v.trim())) {
       throw new Error(`Missing value for --${key}`);
     }
   }
@@ -153,7 +170,7 @@ function writeOutsideRepo(outPath, text, force = false, label = 'Output') {
 }
 
 if (!cmd || cmd === 'help' || cmd === '--help') {
-  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|director|director-packet|check-tally|check-divergence|verify-print|final-gate-packet|check-final-gate|next|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|review-proof|check-review|check-learning|log-learning|validate|stats|trace> [options]');
+  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|director|director-packet|check-tally|check-divergence|verify-print|final-gate-packet|check-final-gate|next|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|review-proof|check-review|check-learning|log-learning|calibrate-log|check-calibration|calibration-stats|decoy-add|decoy-list|canary-prepare|canary-grade|promote-niche|validate|stats|trace> [options]');
   process.exit(0);
 }
 
@@ -506,8 +523,15 @@ if (cmd === 'init-job') {
 
 if (cmd === 'validate') {
   const res = validateEvidence(undefined, { requireVerified: Boolean(flags.strict) });
-  console.log(JSON.stringify(res, null, 2));
-  process.exit(res.ok ? 0 : 1);
+  const nichesRes = validatePromotedNiches();
+  const merged = {
+    ...res,
+    ok: res.ok && nichesRes.ok,
+    errors: [...(res.errors || []), ...(nichesRes.errors || [])],
+    promotedNiches: { ok: nichesRes.ok, count: nichesRes.count },
+  };
+  console.log(JSON.stringify(merged, null, 2));
+  process.exit(merged.ok ? 0 : 1);
 }
 
 if (cmd === 'stats') {
@@ -569,6 +593,178 @@ if (cmd === 'log-learning') {
   const res = appendLearningEntry(entry, ledgerFile, { strictTests: Boolean(flags['strict-tests']) });
   console.log(JSON.stringify(res, null, 2));
   process.exit(res.ok ? 0 : 1);
+}
+
+// ---- Phase 3: calibration, decoy pool, canary lineup, niche promotion ----
+// Exit codes: 2 = usage/flag/bad-JSON error, 1 = gate/policy/repo-guard failure, 0 = pass.
+function usageExit(message) {
+  console.error(message);
+  process.exit(2);
+}
+
+function runPhase3(parse, execute) {
+  let args;
+  try {
+    args = parse();
+  } catch (err) {
+    usageExit(err.message);
+  }
+  let res;
+  try {
+    res = execute(args);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
+  console.log(JSON.stringify(res, null, 2));
+  process.exit(res.ok ? 0 : 1);
+}
+
+function requireJsonFile(file, label) {
+  if (!file || !fs.existsSync(file)) throw new Error(`Missing ${label} JSON file: ${file || '(none)'}`);
+  return readJson(file);
+}
+
+function requireStringFlags(keys) {
+  for (const key of keys) {
+    if (typeof flags[key] !== 'string' || !flags[key].trim()) throw new Error(`Missing required option --${key}`);
+  }
+}
+
+if (cmd === 'calibrate-log') {
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, { allowed: ['calibration', 'ledger'], valueRequired: ['calibration', 'ledger'] });
+    if (pos.length !== 1) throw new Error(`Unexpected positional argument(s): expected exactly 1 entry JSON file, got ${pos.length}${pos.length ? ': ' + pos.join(' ') : ''}`);
+    const entry = requireJsonFile(pos[0], 'calibration entry');
+    return {
+      entry,
+      calPath: typeof flags.calibration === 'string' ? flags.calibration : CALIBRATION_PATH,
+      ledgerPath: typeof flags.ledger === 'string' ? flags.ledger : LEDGER_PATH,
+    };
+  }, ({ entry, calPath, ledgerPath }) => appendCalibrationEntry(entry, calPath, { ledgerPath }));
+}
+
+if (cmd === 'check-calibration') {
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, { allowed: ['calibration', 'ledger'], valueRequired: ['calibration', 'ledger'] });
+    if (flags.calibration !== undefined ? pos.length !== 0 : pos.length > 1) {
+      throw new Error(`Unexpected positional argument(s): ${pos.join(' ')} (use either --calibration <file> or one positional file, not both)`);
+    }
+    return {
+      calPath: typeof flags.calibration === 'string' ? flags.calibration : (pos[0] || CALIBRATION_PATH),
+      ledgerPath: typeof flags.ledger === 'string' ? flags.ledger : LEDGER_PATH,
+    };
+  }, ({ calPath, ledgerPath }) => validateCalibration(calPath, { ledgerPath }));
+}
+
+if (cmd === 'calibration-stats') {
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, {
+      allowed: ['calibration', 'ledger', 'min-samples', 'threshold'],
+      valueRequired: ['calibration', 'ledger', 'min-samples', 'threshold'],
+    });
+    if (pos.length !== 0) throw new Error(`Unexpected positional argument(s): ${pos.join(' ')}`);
+    const minSamples = parseFiniteFlag(flags, 'min-samples', 3);
+    if (!Number.isInteger(minSamples) || minSamples < 1) throw new Error(`Invalid value for --min-samples: ${flags['min-samples']} (expected integer >= 1)`);
+    const alertThreshold = parseFiniteFlag(flags, 'threshold', 0.60);
+    if (alertThreshold < 0 || alertThreshold > 1) throw new Error(`Invalid value for --threshold: ${flags.threshold} (expected 0..1)`);
+    return {
+      minSamples,
+      alertThreshold,
+      calPath: typeof flags.calibration === 'string' ? flags.calibration : CALIBRATION_PATH,
+      ledgerPath: typeof flags.ledger === 'string' ? flags.ledger : LEDGER_PATH,
+    };
+  }, ({ calPath, minSamples, alertThreshold, ledgerPath }) => computeCalibrationStats(calPath, { minSamples, alertThreshold, ledgerPath }));
+}
+
+if (cmd === 'decoy-add') {
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, {
+      allowed: ['decoy-dir', 'id', 'medium', 'niche', 'reason', 'by', 'tags', 'force'],
+      valueRequired: ['decoy-dir', 'id', 'medium', 'niche', 'reason', 'by', 'tags'],
+    });
+    if (pos.length > 1) throw new Error(`Unexpected positional argument(s): ${pos.slice(1).join(' ')}`);
+    if (!pos[0]) throw new Error('Supply an image path: node _tools/mira.mjs decoy-add <image> --decoy-dir <dir> --id <slug> --medium <id> --niche "<text>" --reason "<text>" --by <who>');
+    requireStringFlags(['decoy-dir', 'id', 'medium', 'niche', 'reason', 'by']);
+    const tags = typeof flags.tags === 'string' ? flags.tags.split(',').map((s) => s.trim()).filter(Boolean) : [];
+    return { tags };
+  }, ({ tags }) => addDecoy({
+    imagePath: pos[0],
+    decoyDir: flags['decoy-dir'],
+    decoyId: flags.id,
+    medium: flags.medium,
+    niche: flags.niche,
+    reason: flags.reason,
+    by: flags.by,
+    tags,
+    force: flags.force === true,
+  }));
+}
+
+if (cmd === 'decoy-list') {
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, { allowed: ['decoy-dir', 'medium', 'niche'], valueRequired: ['decoy-dir', 'medium', 'niche'] });
+    if (pos.length !== 0) throw new Error(`Unexpected positional argument(s): ${pos.join(' ')}`);
+    requireStringFlags(['decoy-dir']);
+    return {};
+  }, () => listDecoys(flags['decoy-dir'], {
+    medium: typeof flags.medium === 'string' ? flags.medium : '',
+    niche: typeof flags.niche === 'string' ? flags.niche : '',
+  }));
+}
+
+if (cmd === 'canary-prepare') {
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, {
+      allowed: ['decoy-dir', 'out', 'medium', 'niche', 'decoy-count', 'leader', 'seed'],
+      valueRequired: ['decoy-dir', 'out', 'medium', 'niche', 'decoy-count', 'leader', 'seed'],
+    });
+    requireStringFlags(['decoy-dir', 'out']);
+    if (pos.length > 3) throw new Error(`Unexpected positional argument(s): ${pos.slice(3).join(' ')} (expected 1 to 3 candidate images)`);
+    if (pos.length < 1) throw new Error('Supply at least one candidate image: node _tools/mira.mjs canary-prepare --decoy-dir <dir> --out <new-dir> <candidate1> [candidate2 ...]');
+    const decoyCount = parseFiniteFlag(flags, 'decoy-count', 1);
+    if (!Number.isInteger(decoyCount) || decoyCount < 1 || decoyCount > 3) throw new Error(`Invalid value for --decoy-count: ${flags['decoy-count']} (expected integer 1..3)`);
+    return { decoyCount, leaderImages: Array.isArray(flags.leader) ? flags.leader : [] };
+  }, ({ decoyCount, leaderImages }) => prepareCanaryLineup({
+    candidateImages: pos,
+    leaderImages,
+    decoyDir: flags['decoy-dir'],
+    outDir: flags.out,
+    medium: typeof flags.medium === 'string' ? flags.medium : '',
+    niche: typeof flags.niche === 'string' ? flags.niche : '',
+    decoyCount,
+    seed: typeof flags.seed === 'string' ? flags.seed : undefined,
+  }));
+}
+
+if (cmd === 'canary-grade') {
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, { allowed: [] });
+    if (pos.length > 1) throw new Error(`Unexpected positional argument(s): ${pos.slice(1).join(' ')}`);
+    if (!pos[0]) throw new Error('Supply a canary run directory: node _tools/mira.mjs canary-grade <run-dir>');
+    return {};
+  }, () => gradeCanaryLineup(pos[0]));
+}
+
+if (cmd === 'promote-niche') {
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, {
+      allowed: ['slug', 'by', 'ledger-id', 'calibration-id', 'dry-run', 'force'],
+      valueRequired: ['slug', 'by', 'ledger-id', 'calibration-id'],
+    });
+    if (pos.length !== 1) throw new Error(`Unexpected positional argument(s): expected exactly 1 job JSON file, got ${pos.length}${pos.length ? ': ' + pos.join(' ') : ''}`);
+    const job = requireJsonFile(pos[0], 'job');
+    requireStringFlags(['slug', 'by', 'ledger-id']);
+    return { job };
+  }, ({ job }) => promoteNicheOverlay({
+    job,
+    slug: flags.slug,
+    by: flags.by,
+    ledgerId: flags['ledger-id'],
+    calibrationId: typeof flags['calibration-id'] === 'string' ? flags['calibration-id'] : null,
+    dryRun: flags['dry-run'] === true,
+    force: flags.force === true,
+  }));
 }
 
 if (cmd === 'trace') {

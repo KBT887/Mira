@@ -15,6 +15,7 @@ import {
 } from './gates.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
+import { gradeCanaryLineup } from './decoy-pool.mjs';
 
 export const DIRECTORS_DIR = path.join(REPO_ROOT, 'directors');
 
@@ -316,6 +317,22 @@ export function checkTally(job, { directorsDir = DIRECTORS_DIR } = {}) {
     failures.push('Canary failed: Field Director passed a rejected slop decoy. Void this tally and re-run with a different model.');
   } else if (tally.canaryPassedDecoy !== false) {
     failures.push('director.tally.canaryPassedDecoy must be explicitly false (boolean).');
+  }
+
+  // Optional: re-grade the canary run from disk instead of trusting the self-reported flags.
+  if (tally.canaryRunDir !== undefined && tally.canaryRunDir !== null && tally.canaryRunDir !== '') {
+    const runDir = tally.canaryRunDir;
+    if (typeof runDir !== 'string' || !runDir.trim() || !path.isAbsolute(runDir) || !fs.existsSync(runDir) || !fs.statSync(runDir).isDirectory()) {
+      failures.push('director.tally.canaryRunDir must be an absolute path to an existing canary run directory.');
+    } else {
+      const graded = gradeCanaryLineup(runDir);
+      if (!graded.ok || graded.canaryPassedDecoy === true) {
+        for (const error of graded.errors) failures.push(`director.tally.canaryRunDir: ${error}`);
+        if (graded.canaryPassedDecoy === true) {
+          failures.push('director.tally.canaryRunDir grading shows the judge passed a rejected slop decoy (canaryPassedDecoy=true).');
+        }
+      }
+    }
   }
 
   const aiTells = validStringList(tally.aiTells, { minCount: 3, minLen: 12, distinct: true, rejectBoilerplate: true });
@@ -641,7 +658,7 @@ export function computeNextStep(job, { evidenceDir, directorsDir = DIRECTORS_DIR
     ...base,
     state: 'READY_TO_PRESENT',
     owner: 'human',
-    action: 'All Phase 1 gates pass. Present the vetted output and record the human selection.',
+    action: 'All gates pass. Present the vetted output and record the owner verdict via calibrate-log (owner-only).',
     command: 'node _tools/mira.mjs check-learning',
     requiredInputs: [],
     blockers: [],

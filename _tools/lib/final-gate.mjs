@@ -20,6 +20,7 @@ import { NON_NEGOTIABLE_BANNED_FLAGS, isSelfReviewer } from './gates.mjs';
 import { checkDivergence } from './divergence.mjs';
 import { verifyReceipt } from './verify.mjs';
 import { verifyPrintReceipt } from './print-verify.mjs';
+import { gradeCanaryLineup } from './decoy-pool.mjs';
 
 export const MAX_POLISH_RETRIES = 2;
 
@@ -237,6 +238,22 @@ export function checkFinalGate(job, { requireSelection = false, maxOverlap = 0.7
     judgeFailures.push('Canary failed: Stage 6 judge passed a rejected slop decoy. Void this verdict and re-run with a different model.');
   } else if (fg.canaryPassedDecoy !== false) {
     judgeFailures.push('finalGate.canaryPassedDecoy must be explicitly false (boolean).');
+  }
+
+  // Optional: re-grade the canary run from disk instead of trusting the self-reported flags.
+  if (fg.canaryRunDir !== undefined && fg.canaryRunDir !== null && fg.canaryRunDir !== '') {
+    const runDir = fg.canaryRunDir;
+    if (typeof runDir !== 'string' || !runDir.trim() || !path.isAbsolute(runDir) || !fs.existsSync(runDir) || !fs.statSync(runDir).isDirectory()) {
+      judgeFailures.push('finalGate.canaryRunDir must be an absolute path to an existing canary run directory.');
+    } else {
+      const graded = gradeCanaryLineup(runDir);
+      if (!graded.ok || graded.canaryPassedDecoy === true) {
+        for (const error of graded.errors) judgeFailures.push(`finalGate.canaryRunDir: ${error}`);
+        if (graded.canaryPassedDecoy === true) {
+          judgeFailures.push('finalGate.canaryRunDir grading shows the judge passed a rejected slop decoy (canaryPassedDecoy=true).');
+        }
+      }
+    }
   }
 
   // Retry budget

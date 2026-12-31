@@ -110,6 +110,7 @@ function encodePng({ width, height, colorType = 2, filterType = 0, interlace = 0
 function makeMinimalJpeg(width, height) {
   return Buffer.from([
     0xff, 0xd8, // SOI
+    0xff, 0xdb, 0x00, 0x84, 0x00, ...new Array(64).fill(0x10), 0x01, ...new Array(64).fill(0x10), // DQT tables 0 & 1
     0xff, 0xc0, 0x00, 0x11, 0x08, // SOF0, len 17, 8-bit
     (height >> 8) & 0xff, height & 0xff,
     (width >> 8) & 0xff, width & 0xff,
