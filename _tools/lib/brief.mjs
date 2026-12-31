@@ -66,7 +66,8 @@ export function buildPortableBrief({
       stage,
       industry: resolvedIndustry,
       topics,
-      limit: lessonLimit,
+      // Reserve room for the specialist checklist in the portable brief.
+      limit: director.outputs ? Math.min(lessonLimit, 7) : lessonLimit,
       evidenceDir,
     })
     : { count: 0, lessons: [], industry: resolvedIndustry, stage };
@@ -80,6 +81,9 @@ export function buildPortableBrief({
   md.push(`- **Inferred industry:** \`${resolvedIndustry}\` (${profile.label})`);
   md.push(`- **Brief clarity:** ${clarity.clear ? 'clear' : 'AMBIGUOUS — STOP AND CLARIFY'}`);
   md.push(`- **Stage:** \`${stage}\``);
+  for (const { id, check } of director.outputs || []) {
+    md.push(`- **${id}**: ${check} Record the absolute file path and observed result in \`creation.outputs.${id}\`.`);
+  }
   md.push(`- **Field Director:** \`${director.file}\` (${director.label}, proof lane: \`${director.proofLane}\`) + Dynamic Niche Overlay (\`directors/_overlay.md\`)`);
   md.push(`- **Routed cards:** ${cards.map((c) => `\`cards/${c.id}.md\` (${c.label})`).join(', ')}`);
   md.push(`- **Verified lessons matched:** ${selected.count}`);
@@ -341,6 +345,9 @@ export function createJobTemplate({ brief = '', industry = '', medium = '', evid
       },
     } : {}),
     creation: {
+      ...(directorRoute.outputs && { outputs: Object.fromEntries(
+        directorRoute.outputs.map(({ id }) => [id, { path: '', observed: '' }]),
+      ) }),
       author: 'mira',
       authorModelFamily: '',
       isNewBrand: resolvedIndustry === 'brand' || makesLogo(brief),

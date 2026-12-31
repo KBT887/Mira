@@ -23,6 +23,8 @@ test('handoff preserves DTCG aliases, CSS variables, decisions and measured line
   const { input, dir, read } = fixture(t);
   const result = emitDesignMd(input, dir);
   const tokens = JSON.parse(read('tokens.json'));
+  assert.deepEqual(Object.keys(tokens), ['primitive', 'semantic', 'component']);
+  assert.doesNotMatch(read('DESIGN.md'), /## (Spacing|Radii|Typography|Rules)/);
   assert.deepEqual(tokens.primitive.red.$value, { colorSpace: 'oklch', components: input.primitive.red });
   assert.equal(tokens.semantic.warning.$value, '{primitive.red}');
   assert.equal(tokens.component['stop-fill'].$value, '{semantic.warning}');
@@ -34,6 +36,67 @@ test('handoff preserves DTCG aliases, CSS variables, decisions and measured line
   const before = read('DESIGN.md');
   emitDesignMd(input, dir);
   assert.equal(read('DESIGN.md'), before);
+});
+
+const body = { family: 'Example Sans', size: 16, weight: 400, lineHeight: 1.5 };
+
+test('named dimensions survive both builds and the handoff includes type and rules', t => {
+  const { input, dir, read } = fixture(t);
+  const design = {
+    ...input, spacing: { group: 24, flush: 0 }, radii: { panel: 12.5 },
+    typography: { body }, rules: ['One action per view.', '[Link](url) <b>'],
+  };
+  for (const emit of [buildTokens, emitDesignMd]) {
+    emit(design, dir);
+    const tokens = JSON.parse(read('tokens.json'));
+    for (const [group, name, value] of [['spacing', 'group', 24], ['spacing', 'flush', 0], ['radii', 'panel', 12.5]]) {
+      assert.deepEqual(tokens[group][name], { $type: 'dimension', $value: { value, unit: 'px' } });
+      assert.ok(read('tokens.css').includes(`--${group}-${name}: ${value}px;`));
+    }
+  }
+  const md = read('DESIGN.md');
+  assert.match(md, /--spacing-group.*24px/);
+  assert.match(md, /--radii-panel.*12\.5px/);
+  assert.match(md, /body.*Example Sans.*16px.*400.*1\.5/);
+  assert.match(md, /One action per view\./);
+  assert.doesNotMatch(md, /\[Link\]\(url\)|<b>/);
+});
+
+test('each rule stays a literal bullet even when it begins with a Markdown marker', t => {
+  const { input, dir, read } = fixture(t);
+  const rules = ['1. Check the time.', '- -', '+ Add a stop.', '2) Confirm.', '<North> & East'];
+  emitDesignMd({ ...input, rules }, dir);
+  assert.deepEqual(read('DESIGN.md').split('## Rules\n\n')[1].split('\n\n')[0].split('\n'), [
+    '- 1\\. Check the time.', '- \\- -', '- \\+ Add a stop.', '- 2\\) Confirm.', '- &lt;North&gt; &amp; East',
+  ]);
+});
+
+test('both commands name misspelled palette fields before writing', t => {
+  const { input, dir } = fixture(t);
+  for (const emit of [buildTokens, emitDesignMd]) {
+    assert.throws(() => emit({ ...input, spcaing: { gap: 24 } }, dir), /spcaing/);
+    assert.throws(() => emit({ ...input, typography: { body: { ...body, wieght: 500 } } }, dir), /typography\.body\.wieght/);
+  }
+  assert.deepEqual(fs.readdirSync(dir), []);
+});
+
+test('invalid design decisions leave all generated files untouched', t => {
+  const { input, dir, read } = fixture(t);
+  const { files } = emitDesignMd(input, dir);
+  const before = files.map(read);
+  for (const change of [
+    { spacing: [] }, { spacing: { 'bad;css': 3 } }, { spacing: { group: -1 } },
+    { radii: null }, { radii: { panel: '12px' } }, { radii: { panel: Infinity } },
+    { typography: { 'bad role': body } }, { typography: { body: null } },
+    ...[{ size: 0 }, { weight: 1001 }, { lineHeight: '1.5' }, { family: 'A\n# B' }]
+      .map(field => ({ typography: { body: { ...body, ...field } } })),
+    { rules: 'rule' }, { rules: [' '] }, { rules: ['First\n# Heading'] },
+  ]) {
+    for (const emit of [buildTokens, emitDesignMd]) {
+      assert.throws(() => emit({ ...input, spacing: { changed: 1 }, ...change }, dir), /spacing|radii|typography|rules/);
+      assert.deepEqual(files.map(read), before);
+    }
+  }
 });
 
 test('unrounded failures block either threshold before writing', t => {

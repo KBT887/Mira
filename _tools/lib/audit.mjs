@@ -37,6 +37,32 @@ function measure() {
     resources: resources.length, transferBytes: resources.reduce((n, r) => n + r.transferSize, nav.transferSize) };
 }
 
+function siblingGaps() {
+  const gaps = new Set();
+  for (const parent of document.querySelectorAll('body,body *')) {
+    if (parent.childElementCount < 2 || !/^(block|flow-root|(inline-)?(grid|flex))$/.test(getComputedStyle(parent).display)) continue;
+    const boxes = [];
+    for (const child of parent.children) {
+      if (!child.checkVisibility({ opacityProperty:true, visibilityProperty:true }) || child.closest('[inert]')) continue;
+      const { position, float } = getComputedStyle(child);
+      if (position === 'absolute' || position === 'fixed' || float !== 'none') continue;
+      const rect = child.getBoundingClientRect();
+      if (rect.width && rect.height) boxes.push(rect);
+    }
+    // Follow each aligned row and column in visual order, including wrapped grids.
+    for (const [axis,start,end] of [['left','top','bottom'],['top','left','right']]) {
+      const edges = new Map();
+      for (const rect of boxes.sort((a,b) => a[start] - b[start])) {
+        const line = Math.round(rect[axis]), previous = edges.get(line);
+        const gap = Math.round(rect[start] - previous);
+        if (gap > 0) gaps.add(gap);
+        edges.set(line, Math.max(previous ?? -Infinity, rect[end]));
+      }
+    }
+  }
+  return [...gaps].sort((a,b) => a-b);
+}
+
 function layoutIssues() {
   const issues = [];
   let previousLevel = 0;
@@ -105,6 +131,7 @@ export async function audit(target, out, perfOnly = false) {
           }
           document.getAnimations().forEach(a => a.pause());
         });
+        screen.gaps = await page.evaluate(siblingGaps);
         screen.findings = [...await page.evaluate(layoutIssues), ...await page.evaluate(detectPatterns)];
         const png = await page.screenshot({ fullPage: true });
         screen.findings.push(...await inspectPage(page, false, { auditOnly: true }));
@@ -138,9 +165,10 @@ span{background:#a32311;color:white;padding:2px 6px;font-weight:bold}li{margin-b
 :target{background:#ffda8155;outline:3px solid #982b08}ol{margin-top:0}small{display:block}
 @media(max-width:760px){section{display:block}ol{margin-top:24px}}</style>
 <h1>Design review</h1><p>Choose a numbered region to read the finding. These are prompts for review, not proof of AI authorship or a complete accessibility test.</p>
-${screens.map(({width,metrics:m,warnings,findings,image,pixelWidth:w,pixelHeight:h}) => `
+${screens.map(({width,metrics:m,warnings,gaps,findings,image,pixelWidth:w,pixelHeight:h}) => `
 <h2>${width}px · ${findings.length} findings</h2>
 <p>Load ${m.loadMs} ms · LCP ${m.lcpMs ?? 'unavailable'} ms · Layout shift sum ${m.layoutShiftSum?.toFixed(3) ?? 'unavailable'} · Blocking ${m.blockingMs ?? 'unavailable'} ms · ${m.resources} resources</p>
+${gaps.length ? `<p>Distinct sibling gaps (CSS px): ${escape(gaps.join(', '))}. Compare these with your spacing scale.</p>` : ''}
 ${warnings.map(v=>`<p><strong>${v.key} exceeded ${v.limit}.</strong> ${v.fix}</p>`).join('')}
 <section><figure style="max-width:${w}px"><img alt="Page at ${width}px" src="data:image/png;base64,${image}">
 ${findings.map((f,i)=>`<a id="pin-${width}-${i}" href="#note-${width}-${i}" style="left:${100*f.x/w}%;top:${100*f.y/h}%;width:${100*f.width/w}%;height:${100*f.height/h}%"><span>${i+1}</span></a>`).join('')}

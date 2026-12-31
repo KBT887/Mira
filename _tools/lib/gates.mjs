@@ -15,7 +15,7 @@ import { screenshot } from './compare.mjs';
 import { verifyReceipt } from './verify.mjs';
 import { getRequiredResearchFields, getResearchProfile, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
 import { verifyPrintReceipt } from './print-verify.mjs';
-import { DIRECTORS, domainsFor } from './routing.cjs';
+import { DIRECTORS, domainsFor, routeDirector } from './routing.cjs';
 import { checkTally } from './director.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
@@ -483,10 +483,35 @@ export function checkDirection(job, { evidenceDir } = {}) {
   return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
 }
 
-function validateArtifacts(c, failures) {
+const outputFormats = {
+  typeface: /\.(otf|ttf|woff2?)$/i,
+  mascot: /\.(svg|html|json|gif|webp|mp4|webm|mov)$/i,
+  'line-art': /\.(html|svg|js|mjs|jsx|tsx|vue|svelte)$/i,
+  dimensions: /\.(fig|sketch|svg|pen|html|xd)$/i,
+  'device-photo': /\.(jpe?g|png|webp|avif|heic|tiff?)$/i,
+  'launch-film': /\.(mp4|webm|mov|m4v)$/i,
+};
+
+function validateArtifacts(job, failures) {
+  const c = job?.creation || {};
   const seen = new Set();
   const hashes = {};
   const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+  for (const { id, check } of routeDirector(job?.brief).outputs || []) {
+    const output = c.outputs?.[id];
+    try {
+      if (!specificText(output?.observed, 20) || !path.isAbsolute(output.path) ||
+          !outputFormats[id].test(output.path)) throw new Error();
+      const bytes = fs.readFileSync(output.path);
+      if (!bytes.length || !bytes.some(byte => byte > 32)) throw new Error();
+      // A renamed still is not a video. Playback remains a reviewer check.
+      if (id === 'launch-film' && !(bytes.toString('ascii', 4, 8) === 'ftyp' ||
+          bytes.subarray(0, 4).toString('hex') === '1a45dfa3')) throw new Error();
+      hashes['output/' + id] = [hash(bytes), output.path, output.observed];
+    } catch {
+      failures.push('creation.outputs.' + id + ' needs an absolute path to the finished file and an observed result (>=20 chars). ' + check);
+    }
+  }
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark' && c.darkModeSupported === false) continue;
     for (const view of ['320', '390-first', '390', '1440-first', '1440', '1440-stripped']) {
@@ -661,7 +686,7 @@ export function checkCreation(job, { evidenceDir, requirePolish = false } = {}) 
   }
 
   // 3. Viewports designed separately & measured zero overflow (no honor-system nulls)
-  const artifactSha256 = validateArtifacts(c, failures);
+  const artifactSha256 = validateArtifacts(job, failures);
   const vp = c.viewports || {};
   for (const w of ['320', '390', '768', '1440']) {
     if (!vp[w] || vp[w].checked !== true) {
@@ -811,7 +836,7 @@ export function captureReviewProof(job) {
   if (job?.review?.verdict !== 'pending' || job.review.completedAt) {
     failures.push('Record the cold read before the verdict, while review.verdict is pending.');
   }
-  const artifactSha256 = validateArtifacts(job?.creation || {}, failures);
+  const artifactSha256 = validateArtifacts(job, failures);
   if (failures.length) throw new Error(failures.join('\n'));
   const recordedAt = new Date().toISOString();
   return { recordedAt, sha256: coldDigest(job, recordedAt, artifactSha256) };
