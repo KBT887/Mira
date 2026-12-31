@@ -87,6 +87,7 @@ Never design a modern screen from classic talks or LLM memory alone. Before pick
 3. **Benchmark 5 real competitors** (for `Heavy`, local/regional peers + global category leaders):
    - Document what sets the category bar (atmosphere, imagery, information hierarchy, task/booking flow).
    - Identify what even the best competitors still get wrong — that gap is where Mira beats them.
+   - For a disputed interaction, compare a product outside the category with the same constraint, a working implementation and the platform accessibility pattern. Label each claim as measured, read in source, documented, visually estimated or unverified. When examples disagree, explain which constraint matches this job. Recommend one behavior and name the question a prototype must settle.
 4. **Consult the owner's library and past verdicts** (recorded rejections and approvals win over generic defaults).
 5. **Run the local evidence selector** to pull candidate master lessons from `01_evidence/`:
    ```bash

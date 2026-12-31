@@ -275,6 +275,23 @@ test('Apple web materials and direct manipulation reach the relevant craft cards
   assert.deepEqual(ids('Apple Design Award portfolio redesign'), ['07', '05']);
 });
 
+test('Motion audits and choreography route to the existing motion card', () => {
+  for (const brief of ['Audit animations', 'Choreograph a list entrance', 'Tune staggered transitions']) {
+    assert.ok(routeCards(brief).some(c => c.id === '02'), brief);
+  }
+});
+
+test('Native screen briefs use device proof while an expo website stays on the web', () => {
+  for (const brief of ['Build a React Native settings screen', 'Build an Expo app']) {
+    const result = buildPortableBrief({ brief });
+    assert.equal(result.director.proofLane, 'native');
+    assert.deepEqual(result.routedCards, ['03', '04']);
+  }
+  for (const brief of ['Design an expo website UI', 'React Native Web dashboard']) {
+    assert.equal(buildPortableBrief({ brief }).director.proofLane, 'dom');
+  }
+});
+
 test('Portable brief builder & CLI work end-to-end for any LLM prompt (UI, creativity, mobile, place, tool)', () => {
   const uiBrief = buildPortableBrief({ brief: 'Design an outside-the-box creative SaaS dashboard UI with crisp micro-interactions' });
   assert.equal(uiBrief.routedCards.length, 2);
