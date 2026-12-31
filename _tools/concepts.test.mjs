@@ -467,4 +467,10 @@ test('a task cannot duplicate ordinary or pre-edit pixels even with different me
   assert.deepEqual(checkPolish(job).failures, []);
   job.creation.darkModeSupported = true;
   assert.match(checkPolish(job).failures.join(' '), /dark.*390-task/);
+  const dark = job.creation.screenshots.dark['390-task'] = path.join(dir, 'dark-task.png');
+  p.inspectedViews.push(dark);
+  fs.copyFileSync(task, dark);
+  assert.match(checkPolish(job).failures.join(' '), /dark.*390-task/);
+  writePngFile(dark, { ...dims, shade: 111 });
+  assert.deepEqual(checkPolish(job).failures, []);
 });
