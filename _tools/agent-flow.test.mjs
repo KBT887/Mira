@@ -7,7 +7,7 @@ import { REPO_ROOT, readJson } from './lib/evidence.mjs';
 import { buildAgentBrief, createJobTemplate } from './lib/brief.mjs';
 import { agentNext, readGuide } from './lib/agent-guide.mjs';
 import { computeNextStep } from './lib/director.mjs';
-import { addPairedViews, makeCompleteHeavyJob } from './phase4-fixture.mjs';
+import { addPairedViews, makeCompleteHeavyJob, makeDirectedJob } from './phase4-fixture.mjs';
 import { makeTempDir } from './temp-fixture.mjs';
 
 const cli = path.join(REPO_ROOT, '_tools', 'mira.mjs');
@@ -32,6 +32,9 @@ test('agent intake routes a single edit, a refresh and a full build without copy
     const job = readJson(file);
     assert.deepEqual(job, data('init-job', prompt));
     assert.equal(info.job, file);
+    assert.equal(info.workflowVersion, job.workflowVersion);
+    assert.equal(job.workflowVersion, 5);
+    assert.equal(Boolean(job.creation.polish?.required), scope !== 'tweak');
     assert.equal(info.scope, scope);
     assert.equal(info.mode, job.mode);
     assert.equal(info.medium, job.medium);
@@ -231,4 +234,32 @@ test('the compact director handoff includes every original blind field and the c
   assert.ok(fs.statSync(packet).size < Buffer.byteLength(normal.stdout));
   assert.doesNotMatch(fs.readFileSync(packet, 'utf8'), /do-not-include/);
   assert.doesNotMatch(compact.stdout, /cardText/);
+});
+
+test('agent routing preserves v4 jobs and sends only the neutral packet to v5 concept workers', t => {
+  const dir = makeTempDir(t, 'mira-concept-');
+  const file = path.join(dir, 'job.json');
+  const packet = path.join(dir, 'neutral.json');
+  const job = makeDirectedJob();
+  job.workflowVersion = 4;
+  fs.writeFileSync(file, JSON.stringify(job));
+  assert.equal(data('next', file, '--agent').state, 'ANCHOR_BREAK_AND_CREATE');
+  job.workflowVersion = 5;
+  delete job.direction.thesis;
+  delete job.direction.swapTestPassed;
+  delete job.direction.paletteOrigin;
+  job.direction.intake.inspirationalRefs = ['private inspiration'];
+  fs.writeFileSync(file, JSON.stringify(job));
+  const next = data('next', file, '--agent');
+  assert.equal(next.state, 'INDEPENDENT_CONCEPTS');
+  assert.equal(next.read, 'guide direction 6');
+  assert.match(run(...next.read.split(' ')).stdout, /neutral packet/);
+  const normal = data('concept-packet', file);
+  const compact = run('concept-packet', file, '--out', packet, '--agent');
+  assert.equal(compact.status, 0, compact.stderr);
+  assert.deepEqual(readJson(packet), normal);
+  assert.deepEqual(normal.lockedAssets, job.direction.intake.lockedAssets);
+  assert.doesNotMatch(fs.readFileSync(packet, 'utf8'), /private inspiration|core\.md|cardText|probePath/);
+  assert.doesNotMatch(compact.stdout, /lockedAssets/);
+  assert.notEqual(run('concept-packet', file, '--out', packet, '--agent').status, 0);
 });

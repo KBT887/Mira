@@ -11,7 +11,7 @@ import path from 'node:path';
 import { NON_NEGOTIABLE_BANNED_FLAGS } from './gates.mjs';
 import { REPO_ROOT } from './evidence.mjs';
 import { selectLessons, inferIndustry } from './select.mjs';
-import { classifyBrief, requestedOutputs, routeCardIds, routeDirector, assessBriefClarity, domainsFor, makesLogo } from './routing.cjs';
+import { classifyBrief, requestedOutputs, routeCardIds, routeDirector, assessBriefClarity, domainsFor, needsBrandProof } from './routing.cjs';
 import { getResearchProfile, getRequiredResearchFields, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
 
 export const CARDS_DIR = path.join(REPO_ROOT, 'cards');
@@ -146,9 +146,10 @@ export function buildPortableBrief({
   md.push('- **Verification (Safeguard 5):** Confirm `review.interactiveControlsVerified` and `review.visualConsistencyChecked` before passing.');
   const gateSteps = ['`node _tools/mira.mjs check-direction <private-job.json>`'];
   if (plan.scope === 'heavy') {
+    gateSteps.push('`concept-packet` to three fresh contexts before any shared creative choices. Have a separate critic compare one proposal per worker and pass `check-concepts` before the probe.');
     gateSteps.push('`node _tools/mira.mjs director-packet <private-job.json>` then `node _tools/mira.mjs check-tally <private-job.json>`');
     gateSteps.push('`node _tools/mira.mjs check-divergence <private-job.json>`' + (director.proofLane === 'raster' ? ' and `verify-print`' : ''));
-    gateSteps.push('`node _tools/mira.mjs final-gate-packet <private-job.json>` then `node _tools/mira.mjs check-final-gate <private-job.json> --require-paired-views`');
+    gateSteps.push('`final-gate-packet` then `check-final-gate --require-paired-views`. Wait for the owner and recheck with `--require-selection` before building.');
   } else if (plan.scope === 'light') {
     gateSteps.push('`node _tools/mira.mjs director-packet <private-job.json>` then `node _tools/mira.mjs check-tally <private-job.json>`');
     if (director.proofLane === 'raster') {
@@ -229,12 +230,14 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
   const isUnfamiliar = getResearchProfile(resolvedIndustry).id === 'unfamiliar';
 
   const job = {
+    workflowVersion: 5,
     industry: resolvedIndustry,
     medium: directorRoute.id,
     ...plan,
     brief: brief || 'Describe the real assignment here',
     direction: {
       intake: {
+        ...(heavy && { lockedName: '', lockedMark: '' }),
         lockedFacts: [],
         lockedAssets: [],
         inspirationalRefs: [],
@@ -303,9 +306,6 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
           ],
           aestheticEraCheck: '',
         },
-        thesis: '',
-        swapTestPassed: false,
-        paletteOrigin: '',
       } : {}),
       appliedLessons: selected.lessons.map((l) => ({
         lessonId: l.lessonId,
@@ -356,8 +356,14 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
         canaryChecked: false,
         canaryPassedDecoy: false,
         maxPolishRetries: 2,
+        proposalReview: { contextId: '', proposalId: '', pairs: [] },
+        conceptContrasts: [],
         directions: ['A', 'B', 'C'].map((id) => ({
           id,
+          concept: {
+            contextId: '', packetId: '', brandName: '', visualDevice: '', experience: '',
+            paletteOrigin: '', swapTestPassed: false,
+          },
           archetype: '',
           skeletonPath: '',
           renderPaths: [],
@@ -387,7 +393,8 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
       ) }),
       author: 'mira',
       authorModelFamily: '',
-      isNewBrand: resolvedIndustry === 'brand' || makesLogo(brief),
+      isNewBrand: needsBrandProof(brief, resolvedIndustry, plan.scope),
+      ...(plan.scope !== 'tweak' && { polish: { required: true } }),
       ...(heavy ? {
         roughs: ['A', 'B', 'C'].map(name => ({
           name, skeleton: '', skeletonPath: '', greySkeletonChecked: false, sequence: '', unitOfInteraction: '',

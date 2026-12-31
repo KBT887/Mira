@@ -42,6 +42,7 @@ export function agentNext(result) {
   const read = {
     BLOCKED_INTAKE: 'guide direction 1',
     DIRECTION_RESEARCH: tweak ? 'guide direction 1 2' : 'guide direction 1 2 3 4 5',
+    INDEPENDENT_CONCEPTS: 'guide direction 6',
     DIAGNOSTIC_PROBE: 'guide craft 2',
     DIRECTOR_TALLY: 'guide review 2',
     ANCHOR_BREAK_AND_CREATE: command.includes('check-creation') ? 'guide craft 1 3 4 6 7' : 'guide craft 2 3',

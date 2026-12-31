@@ -9,6 +9,8 @@
  *   node _tools/mira.mjs brief "<prompt>" [--stage direction|create|review] [--industry <name>] [--medium <id>] [--json]
  *   node _tools/mira.mjs director "<prompt>" [--industry <name>] [--medium <id>] [--json] | --list
  *   node _tools/mira.mjs director-packet <job.json> [--out <path-outside-repo.json>] [--force]
+ *   node _tools/mira.mjs concept-packet <job.json> [--out <path-outside-repo.json>] [--force]
+ *   node _tools/mira.mjs check-concepts <job.json>
  *   node _tools/mira.mjs check-tally <job.json>
  *   node _tools/mira.mjs check-divergence <job.json | png1 png2 ...> [--max-overlap 0.70]
  *   node _tools/mira.mjs verify-print <html-or-image> [--width 1080] [--height 1350] [--bleed 0] [--safe-margin 36] [--require-text "..."] [--job <job.json>] [--receipt <path-outside-repo.json>] [--force]
@@ -58,6 +60,7 @@ import { agentNext, readGuide } from './lib/agent-guide.mjs';
 import { assessBriefClarity, routeDirector } from './lib/routing.cjs';
 import { listDirectors, loadDirectorCard, buildDirectorPacket, checkTally, computeNextStep } from './lib/director.mjs';
 import { checkDivergence, compareSkeletons } from './lib/divergence.mjs';
+import { buildConceptPacket, checkConcepts } from './lib/concepts.mjs';
 import { verifyPrint, writePrintReceipt, verifyPrintReceipt } from './lib/print-verify.mjs';
 import { buildFinalGatePacket, checkFinalGate } from './lib/final-gate.mjs';
 import { buildPolishPacket, checkPolish, composeViewportSheet } from './lib/craft-polish.mjs';
@@ -168,7 +171,7 @@ const { flags, missingValueFlags, invalidBoolFlags, pos } = parseFlags(rest);
 const agent = flags.agent === true;
 if (invalidBoolFlags.has('agent')) usageExit('Invalid boolean value for --agent');
 if (agent && !['brief', 'init-job', 'next', 'references', 'benchmark', 'verify', 'verify-print',
-  'director-packet', 'final-gate-packet', 'polish-packet',
+  'concept-packet', 'director-packet', 'final-gate-packet', 'polish-packet',
   'verify-receipt', 'check-learning', 'check-calibration'].includes(cmd)) usageExit('Unsupported --agent command.');
 if (agent && flags.json) usageExit('Choose --agent or --json.');
 if (agent && ['init-job', 'references', 'benchmark'].includes(cmd) &&
@@ -254,7 +257,7 @@ function writeOutsideRepo(outPath, text, force = false, label = 'Output') {
 
 if (!cmd || cmd === 'help' || cmd === '--help') {
   console.log('Agent start: init-job "<prompt>" --out <private-job.json> --agent | next <job> --agent | view <json> <field.path> ...');
-  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|director|director-packet|check-tally|check-divergence|verify-print|final-gate-packet|check-final-gate|polish-packet|check-polish|compose-sheet|next|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|review-proof|check-review|check-learning|log-learning|calibrate-log|check-calibration|calibration-stats|decoy-add|decoy-list|canary-prepare|canary-grade|promote-niche|validate|stats|trace> [options]');
+  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|guide|view|concept-packet|check-concepts|director|director-packet|check-tally|check-divergence|verify-print|final-gate-packet|check-final-gate|polish-packet|check-polish|compose-sheet|next|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|review-proof|check-review|check-learning|log-learning|calibrate-log|check-calibration|calibration-stats|decoy-add|decoy-list|canary-prepare|canary-grade|promote-niche|validate|stats|trace> [options]');
   console.log(`
   polish-packet <job.json> [--out <file>]
   check-polish <job.json>
@@ -429,14 +432,13 @@ if (cmd === 'director') {
   process.exit(0);
 }
 
-if (cmd === 'director-packet' || cmd === 'final-gate-packet') {
-  const final = cmd === 'final-gate-packet';
-  const label = final ? 'final gate packet' : 'director packet';
+if (['concept-packet', 'director-packet', 'final-gate-packet'].includes(cmd)) {
+  const label = cmd.replaceAll('-', ' ');
   let packet;
   try {
-    if (final || agent) assertFlags(flags, missingValueFlags, { allowed: ['out', 'force'], valueRequired: ['out'] });
+    if (agent || cmd !== 'director-packet') assertFlags(flags, missingValueFlags, { allowed: ['out', 'force'], valueRequired: ['out'] });
     if (agent) requireExactPositionals(1, '<job.json>');
-    const build = final ? buildFinalGatePacket : buildDirectorPacket;
+    const build = { 'concept-packet': buildConceptPacket, 'director-packet': buildDirectorPacket, 'final-gate-packet': buildFinalGatePacket }[cmd];
     packet = build(requireJsonFile(pos[0], 'job'));
   } catch (err) {
     console.error(err.message);
@@ -457,10 +459,11 @@ if (cmd === 'director-packet' || cmd === 'final-gate-packet') {
   process.exit(0);
 }
 
-if (cmd === 'check-tally') {
+if (cmd === 'check-tally' || cmd === 'check-concepts') {
   try {
-    const res = checkTally(requireJsonFile(pos[0], 'job'));
-    reportCheck(res);
+    if (cmd === 'check-concepts') assertFlags(flags, missingValueFlags, { allowed: [] });
+    const check = cmd === 'check-concepts' ? checkConcepts : checkTally;
+    reportCheck(check(requireJsonFile(pos[0], 'job')));
   } catch (err) {
     console.error(err.message);
     process.exit(2);
@@ -565,8 +568,6 @@ if (cmd === 'init-job') {
     medium: typeof flags.medium === 'string' ? flags.medium : '',
   };
   const { job: tmpl, lessons } = prepareJob(options);
-  tmpl.workflowVersion = 4;
-  if (tmpl.scope !== 'tweak') tmpl.creation.polish = { required: true };
   const jsonText = JSON.stringify(tmpl, null, 2) + '\n';
   if (flags.out) {
     try {
@@ -576,7 +577,7 @@ if (cmd === 'init-job') {
       process.exit(1);
     }
     if (agent) {
-      console.log(JSON.stringify({ job: flags.out, ...buildAgentBrief(options, lessons) }));
+      console.log(JSON.stringify({ job: flags.out, workflowVersion: tmpl.workflowVersion, ...buildAgentBrief(options, lessons) }));
       process.exit(0);
     }
     console.log(`Wrote starter job file to ${flags.out}`);

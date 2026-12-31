@@ -15,6 +15,7 @@ import {
   needsPolish,
 } from './gates.mjs';
 import { checkFinalGate } from './final-gate.mjs';
+import { checkConcepts, needsConcepts } from './concepts.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
 import { gradeCanaryLineup } from './decoy-pool.mjs';
 import { checkPolish, MAX_POLISH_PASSES } from './craft-polish.mjs';
@@ -173,6 +174,7 @@ export function blindPacketBase(safeJob, directorsDir, includeOutputs = false) {
 
   const benchmarkPacket = {};
   for (const key of BENCHMARK_KEYS) {
+    if (needsConcepts(safeJob) && (key === 'thesis' || key === 'paletteOrigin')) continue;
     if (d[key] !== undefined) benchmarkPacket[key] = structuredClone(d[key]);
   }
 
@@ -189,6 +191,11 @@ export function buildDirectorPacket(job, { directorsDir = DIRECTORS_DIR } = {}) 
   const probeIn = safeJob.director?.probe && typeof safeJob.director.probe === 'object'
     ? safeJob.director.probe
     : {};
+  // An empty packet also previews specialist checklists during intake.
+  if (needsConcepts(safeJob) && (probeIn.path || probeIn.screenshots)) {
+    const check = checkConcepts(safeJob);
+    if (!check.ok) throw new Error(`Pass check-concepts before the probe. ${check.failures.join(' ')}`);
+  }
 
   return {
     ...blindPacketBase(safeJob, directorsDir, true),
@@ -244,6 +251,7 @@ export function checkTally(job, { directorsDir = DIRECTORS_DIR } = {}) {
   }
 
   const scope = resolveScope(job);
+  if (needsConcepts(job)) failures.push(...checkConcepts(job).failures);
   const industry = String(job.industry || job.direction?.industry || '').trim().toLowerCase();
   const requireOverlay = scope === 'heavy' || industry === 'unfamiliar';
   const overlay = dirObj.overlay;
@@ -486,6 +494,24 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
     };
   }
 
+  const independent = needsConcepts(safeJob);
+  if (independent) {
+    const concepts = checkConcepts(safeJob);
+    if (!concepts.ok) return {
+      ...base,
+      state: 'INDEPENDENT_CONCEPTS',
+      owner: 'agent',
+      action: 'Send the same neutral concept-packet to three fresh contexts before the probe. Have an independent critic select one of three proposals per worker. Save the selected theses and concepts in finalGate.directions. Run check-concepts, record finalGate.proposalReview for the returned proposalId and recheck.',
+      command: 'node _tools/mira.mjs concept-packet <private-job.json>',
+      requiredInputs: ['Original brief', 'Supplied or verified locks only'],
+      blockers: concepts.failures,
+      hostHint: {
+        multiAgent: 'One worker per set of proposals. Do not assign brands, assets, visual systems, archetypes or experiences.',
+        singleAgent: 'Use a fresh session per set of proposals with only the same packet. Keep each response private until all three return.',
+      },
+    };
+  }
+
   if (scope !== 'tweak') {
     const tallyRes = checkTally(safeJob, { directorsDir });
     if (!tallyRes.ok) {
@@ -569,7 +595,9 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
 
   if (scope === 'heavy') {
     const hasStage5Attempt =
-      hasPopulatedDirections(safeJob.finalGate?.directions) ||
+      (independent
+        ? safeJob.finalGate.directions.some(d => d.skeletonPath || d.renderPaths?.length || ['pass', 'drop'].includes(d.status))
+        : hasPopulatedDirections(safeJob.finalGate?.directions)) ||
       (Array.isArray(safeJob.creation?.roughs) && safeJob.creation.roughs.some((r) => typeof r?.skeletonPath === 'string' && r.skeletonPath.trim().length > 0)) ||
       Boolean(safeJob.creation?.receiptPath);
 
@@ -578,11 +606,16 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
         ...base,
         state: 'ANCHOR_BREAK_AND_CREATE',
         owner: 'agent',
-        action: 'Discard the probe layout and build 1-3 isolated divergent comps into finalGate.directions, then run check-divergence and final-gate-packet.',
+        action: independent
+          ? 'Discard the probe. Continue each worker’s own concept with factual keeps and bans only. Build three isolated comps, then run check-divergence and final-gate-packet.'
+          : 'Discard the probe layout and build 1-3 isolated divergent comps into finalGate.directions, then run check-divergence and final-gate-packet.',
         command: 'node _tools/mira.mjs check-divergence <private-job.json>',
         requiredInputs: ['finalGate.directions (1-3 comps with distinct archetypes, skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps)'],
         blockers: ['Stage 5 isolated comps have not been built yet.'],
-        hostHint: {
+        hostHint: independent ? {
+          multiAgent: 'Return each worker only its own proposal and the verified constraints. No shared invented assets or geometry.',
+          singleAgent: 'Resume each separate context with its own proposal, verified constraints and bans.',
+        } : {
           multiAgent: 'Spawn 3 isolated workers in parallel, one per archetype, without passing Stage 3 layout code.',
           singleAgent: 'Draft A, B, and C separately from the benchmark and tally rules without reusing probe markup.',
         },
