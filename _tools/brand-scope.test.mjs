@@ -98,3 +98,8 @@ test('conjunctions preserve the difference between a supplied and requested logo
 test('commas in descriptions of supplied marks do not imply new artwork', () => {
   assert.equal(needsProof('Use the attached simple, modern logo in the header.'), false);
 });
+
+test('a site request followed by a logo retention instruction preserves the mark', () => {
+  assert.equal(needsProof('Design a website and keep logo unchanged for our bakery.'), false);
+  assert.equal(needsProof('Create a homepage and reuse logo from our current site for our bakery.'), false);
+});

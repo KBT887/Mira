@@ -317,3 +317,11 @@ test('concepts alone never count as rendered comps or permit skipping the indepe
   job.workflowVersion = 4;
   assert.match(checkDirection(job).failures.join(' '), /Swap-Test graphic thesis/);
 });
+
+test('shop can be the label of a page or link without renaming the business', t => {
+  const job = research();
+  for (const change of ['Rename the shop page to Store.', 'Rename the shop link in the menu.']) {
+    job.brief = 'Redesign our Toronto chocolate shop website. ' + change;
+    assert.equal(readPacket(t, job).newName, false, change);
+  }
+});
