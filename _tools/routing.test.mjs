@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { routeCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
 import { inferIndustry, selectLessons } from './lib/select.mjs';
-import { assessBriefClarity, rankLessons, routeDirector } from './lib/routing.cjs';
+import { assessBriefClarity, inferMedium, rankLessons, routeDirector } from './lib/routing.cjs';
 
 const routes = (brief, options) => routeCards(brief, options).map(c => c.id);
 
@@ -84,10 +84,34 @@ test('a missing website is context for building one, including on phone browsers
     ['Our bakery has no website. Design one that works well on iPhone and Android.', 'hospitality'],
     ['The restaurant has no website yet. Create one for customers ordering on iPhone.', 'hospitality'],
     ['Our plumbing company operates without a website. Build one with a booking form.', 'trade'],
+    ['Our bakery has no website. Design one for iPhone, not a native app.', 'hospitality'],
+    ['Our bakery has no website. Design one for iPhone, no native app.', 'hospitality'],
+    ['Our bakery has no website. Design one for iPhone, without an Android app.', 'hospitality'],
+    ['Our bakery has no website or mobile app. Design a website for customers.', 'hospitality'],
+    ['Our gym has no website. Create one that promotes our mobile app.', 'hospitality'],
   ]) {
     const route = routeDirector(brief);
     assert.deepEqual([route.industry, route.id, route.proofLane], [industry, 'web', 'dom'], brief);
     assert.ok(!routes(brief).some(id => ['03', '04'].includes(id)), brief);
+  }
+});
+
+test('a missing website does not override an explicit app or native framework', () => {
+  for (const [brief, platforms] of [
+    ['Our bakery has no website. Design an iPhone app for ordering.', ['03']],
+    ['Our bakery has no website. Design a simple mobile app for ordering.', ['03', '04']],
+    ['Our bakery has no website. Design an iOS and Android app.', ['03', '04']],
+    ['Our bakery has no website. Design a mobile app and then a website.', ['03', '04']],
+    ['The restaurant has no website. Build an Android app for customers.', ['04']],
+    ['Our gym has no website. Design a mobile app for members.', ['03', '04']],
+    ['Our bakery has no website yet. Build a React Native ordering screen.', ['03', '04']],
+    ['Our gym operates without a website. Build an Expo app.', ['03', '04']],
+    ['There is no mobile app, only a website. Build an Android app.', ['04']],
+    ['We run a gym without a mobile app, just a website. Design an iPhone app.', ['03']],
+  ]) {
+    const route = routeDirector(brief);
+    assert.deepEqual([inferMedium(brief), route.id, route.proofLane], ['mobile', 'mobile', 'native'], brief);
+    assert.deepEqual(routes(brief).filter(id => ['03', '04'].includes(id)), platforms, brief);
   }
 });
 
@@ -118,6 +142,7 @@ test('native requests remain native and mixed work preserves deliverable order',
   assert.equal(routes(native)[0], '03');
   assert.equal(selectLessons({ brief: native, limit: 1 }).lessons[0].topic, 'ios');
   assert.equal(routeDirector('Design a mobile-web header and an iOS booking app').id, 'web');
+  assert.equal(routeDirector('Design a website for a gym that has no website. Build an Android app too.').id, 'web');
   assert.equal(routeDirector('Design a poster for a mobile web app').id, 'print');
   assert.equal(routeDirector('Design an Android browser app').proofLane, 'native');
 });

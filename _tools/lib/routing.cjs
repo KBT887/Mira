@@ -91,11 +91,25 @@ function normalize(text) {
     .replace(/\b(tab|navigation|nav|progress|search|tool|action|status|side|menu|filter) bar\b/g, '$1bar');
 }
 
-// Ignore excluded web deliverables consistently for native routing. A business
-// that "has no website" can still be asking for one that works on a phone.
+// A missing surface is background when the following request names a native
+// deliverable. "Create one that promotes our app" still refers to the site.
 function surfaceText(brief) {
-  const b = normalize(brief);
+  let b = normalize(brief);
   if (![IOS, ANDROID, MOBILE, NATIVE_FRAMEWORK].some(re => re.test(b))) return b;
+  const missing = /\b(?:no|without)\s+(?:an?\s+)?(?:mobile app|web\s*site|site)\b/.exec(b);
+  if (missing) {
+    const request = /\b(?:design|build|create|develop|make|needs?|wants?)\s+([^.,;!?]+)/.exec(b.slice(missing.index));
+    const target = request?.[1].split(/\b(?:one|that|to|but|not|without|with)\b/, 1)[0] || '';
+    const app = MOBILE_DELIVERABLE.exec(target) || NATIVE_FRAMEWORK.exec(target);
+    if (app && !WEB.test(target.slice(0, app.index))) {
+      const start = missing.index + request.index;
+      const background = b.slice(missing.index, start).replace(/\b(?:mobile app|web\s*site|site)\b/g, '');
+      b = b.slice(0, missing.index) + background + b.slice(start);
+    }
+  }
+  if (WEB.test(b)) {
+    b = b.replace(/(?<!\b(?:has|have|had|with|operates?|operating)\s+)\b(?:no|not|without|instead of|rather than)\s+(?:(?:a|an|the)\s+)?(?:native|mobile|iphone|ipad|ios|android|react native|expo)\s+app\b/g, '');
+  }
   return b.replace(/(?<!\b(?:has|have|had|with|operates?|operating)\s+)\b(?:no|not|without|instead of|rather than)\s+(?:(?:a|an|the)\s+)?(?:mobile[-\s]+)?(?:web(?:\s*(?:site|page|app))?|browser|site|landing page|safari|chrome)\b(?!\s+yet\b)/g, '');
 }
 
@@ -248,7 +262,8 @@ function routeCardIds(brief, { stage = 'direction', industry, medium, maxCards =
   const browser = browserOnly(b, medium);
   const ios = !browser && (IOS.test(b) || industry === 'mobile-ios');
   const android = !browser && (ANDROID.test(b) || industry === 'mobile-android');
-  const both = !browser && !ios && !android && (industry === 'mobile' || (MOBILE.test(b) && !WEB.test(b)));
+  const both = !browser && !ios && !android && (industry === 'mobile' ||
+    ((MOBILE.test(b) || NATIVE_FRAMEWORK.test(b)) && inferMedium(brief, { industry, medium, outputs }) === 'mobile'));
   if (!review && !research) for (const output of outputs) add(output.card);
   if (MODERN_REFS.test(b)) add('14');
   if (research) add('13');
