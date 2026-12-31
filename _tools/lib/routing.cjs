@@ -131,14 +131,14 @@ function needsBrandProof(brief, industry, scope, lockedMark = false) {
   const mark = b.replace(/\b(?:wordmark|monogram|emblem|favicon|brand ?mark|mark|(?:brand |visual )?identity|branding|brand kit|brand guidelines)\b/g, 'logo')
     .replace(/\b(?:(?:have|has) no logo|no logo (?:yet|provided|supplied|attached)|(?:do not|don['’]?t|does not|doesn['’]?t) have (?:a )?logo)\b/g, '');
   const requestedMark = mark.replace(
-    /\b(an?) (?:(?!(?:supplied|provided|attached|uploaded|existing|current|using|with|our|the|their|no|not|without|and|for|logo)\b)[\w-]+,? ){1,3}logo\b/g,
+    /\b(an?) (?:(?!(?:supplied|provided|attached|uploaded|existing|current|using|with|our|the|their|no|not|without|for|an?|logo)\b)[\w-]+,? ){1,3}logo\b/g,
     '$1 logo');
   const create = /(?<!\b(?:no|not|never|cannot|dont|\w+n['’]t|without|avoid|skip|instead of|rather than)\b[^.,;:!?]*)\b(?:design|create|draw|make) an? (?:new )?logo\b/;
   const request = /(?<!\b(?:no|not|never|cannot|dont|\w+n['’]t|without|avoid|skip|instead of|rather than)\b[^.,;:!?]*)\b(?:needs?|wants?|(?:design|make) (?:me|us|our \w+)|(?:build|create|design|make) (?:a )?(?:website|site|app) and) an? (?:new )?logo\b(?! (?:placement|spacing|size|alignment|alt text|provided|supplied|attached|uploaded)\b)/;
   if (REDO_LOGO.test(mark) || create.test(requestedMark) || (scope === 'heavy' && request.test(requestedMark))) return true;
   if (KEPT_LOGO.test(mark) ||
       /\b(?:no|not|never|don['’]?t|without|avoid|skip)\s+(?:\w+\s+){0,3}(?:logo|rebrand)\b/.test(mark) ||
-      /\b(?:supplied|provided|attached|uploaded|preserve|retain|reuse|use|using)\s+(?:\w+\s+){0,2}logo\b/.test(mark) ||
+      /\b(?:supplied|provided|attached|uploaded|preserve|retain|reuse|use|using)\s+(?:\w+,?\s+){0,3}logo\b/.test(mark) ||
       /\blogo\s+(?:(?:is|was|already|has been|i|we)\s+)?(?:supplied|provided|attached|uploaded|unchanged|placement|spacing|size|alignment|alt text)\b/.test(mark)) return false;
   if (/\b(?:new|(?:design|create|draw|make) (?:an?|the)) logo\b/.test(mark)) return true;
   if (scope !== 'heavy') return false;

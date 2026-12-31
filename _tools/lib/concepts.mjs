@@ -46,7 +46,7 @@ function opensNaming(brief, newMark) {
   let requested = false;
   for (const clause of brief.toLowerCase().split(/[.,;:!?]|\b(?:but|and)\b/)) {
     // A menu label or a product name is not the business identity.
-    if (/\b(?:renam(?:e|ing)|naming|change|keep) (?:(?!(?:it|on|in|for|to)\b)\w+ ){0,3}(?:tabs?|links?|buttons?|pages?|products?|items?|files?|fields?|labels?|sections?|headings?)\b/.test(clause)) continue;
+    if (/\b(?:renam(?:e|ing)|naming|change|keep) (?:(?!(?:it|on|in|for|to|or|business|shop|brand|company)\b)\w+ ){0,3}(?:tabs?|links?|buttons?|pages?|products?|items?|files?|fields?|labels?|sections?|headings?)\b/.test(clause)) continue;
     if (/\b(?:keep|retain|preserve) (?:\w+ ){0,4}(?:name|naming)\b/.test(clause) ||
         /\b(?:no|never|not|cannot|\w+n['\u2019]?t|without|avoid|skip) (?:\w+ ){0,4}(?:rename|renaming|naming|new name|(?:change|replace|alter) (?:\w+ ){0,3}name)\b/.test(clause)) return false;
     if (/\b(?:rename|renaming|naming)\b/.test(clause)) requested = true;

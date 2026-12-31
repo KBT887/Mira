@@ -90,3 +90,11 @@ test('a mark request may have several modifiers but must not imply replacing sup
   assert.equal(needsProof('Design a playful logo for our bakery. Logo size must work at 16px.'), true);
   assert.equal(needsProof('Design a website using the supplied logo.'), false);
 });
+
+test('conjunctions preserve the difference between a supplied and requested logo', () => {
+  assert.equal(needsProof('Design a simple and playful logo for our bakery. Use the logo in the header.'), true);
+});
+
+test('commas in descriptions of supplied marks do not imply new artwork', () => {
+  assert.equal(needsProof('Use the attached simple, modern logo in the header.'), false);
+});

@@ -120,6 +120,13 @@ test('the object of a rename instruction matters even with a page qualifier', t 
   assert.equal(readPacket(t, job).newName, false);
 });
 
+test('a shared prohibition protects both business and interface names', t => {
+  const job = research();
+  job.creation.isNewBrand = true;
+  job.brief = 'Build a website for a fictional tea shop. Do not rename the business or pages.';
+  assert.equal(readPacket(t, job).newName, false);
+});
+
 test('a fictional shop gets brand craft checks without a predetermined identity', () => {
   const job = JSON.parse(execCli(['init-job', prompt]).stdout);
   assert.equal(job.creation.isNewBrand, true);
