@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
+import { makeTempDir } from './temp-fixture.mjs';
 import path from 'node:path';
 import { EVIDENCE_DIR, loadAllEvidence, readJson, validateEvidence } from './lib/evidence.mjs';
 import { buildTraceIndex } from './lib/trace.mjs';
@@ -42,8 +42,7 @@ test('ledger and audit totals match the current evidence, with separate audit ba
 });
 
 test('stale records request review, invalid audit evidence fails validation', t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-evidence-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-evidence-');
   const write = (name, data) => fs.writeFileSync(path.join(dir, name + '.json'), JSON.stringify(data));
   const v = readJson(path.join(EVIDENCE_DIR, 'platform.json')).find(v => v.basis !== 'excluded');
   write('sources', { [v.id]: { collection: 'platform' } });

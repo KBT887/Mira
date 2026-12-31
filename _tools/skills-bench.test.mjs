@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
+import { makeTempDir } from './temp-fixture.mjs';
 import path from 'node:path';
 import { buildPortableBrief, listCards } from './lib/brief.mjs';
 import { classifyBrief, rankLessons } from './lib/routing.cjs';
@@ -115,8 +115,7 @@ test('each declared ban and the mobile-first review field independently block ap
 });
 
 test('card accents and repeated default styling have distinct triggers', t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-css-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-css-');
   const file = path.join(dir, 'test.css');
   function flags(css, rule) {
     fs.writeFileSync(file, css);

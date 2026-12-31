@@ -2,8 +2,8 @@ import { checkedFlags, roughPaths, artifacts, sealReview, captureScreens, critiq
 import test from 'node:test';
 import { hasBrowser } from './lib/browser.mjs';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { makeTempDir } from './temp-fixture.mjs';
 import { join } from 'node:path';
 import { createJobTemplate, buildPortableBrief } from './lib/brief.mjs';
 import { captureReviewProof, checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
@@ -136,8 +136,7 @@ test('R-02 December 2026 Moon guide excludes commercial lessons', () => {
 });
 
 function webFixture(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'mira-regression-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-regression-');
   const target = join(dir, 'index.html');
   const draw = outline => writeFileSync(target, '<!doctype html><style>' +
     'body{background:white;color:black;margin:20px}button{background:black;color:white;padding:16px;border:0}' +
@@ -268,8 +267,7 @@ test('Ledger integrity verifies every permanent regression in strict mode and re
   assert.ok(result.entries.every(e => e.independentVerification.verified === true));
 
   // Adversarial bypass check: a file containing only comments mentioning R-01..R-07 MUST FAIL strictTests
-  const fakeRoot = mkdtempSync(join(tmpdir(), 'mira-ledger-comment-'));
-  t.after(() => rmSync(fakeRoot, { recursive: true, force: true }));
+  const fakeRoot = makeTempDir(t, 'mira-ledger-comment-');
   mkdirSync(join(fakeRoot, '_tools', 'lib'), { recursive: true });
   mkdirSync(join(fakeRoot, 'cards'), { recursive: true });
   for (const rel of ['_tools/lib/gates.mjs', '_tools/lib/research-profiles.mjs', '_tools/lib/routing.cjs', '_tools/lib/render.mjs', '_tools/lib/verify.mjs', '_tools/lib/copy-tells.mjs', '_tools/lib/scrape-benchmark.mjs', '_tools/lib/reference-sources.mjs', 'cards/core.md', 'cards/14.md']) {
@@ -325,8 +323,7 @@ test('Adversarial bypasses closed: S1 ambiguous zero lessons, S2-S4 strict check
 
   // S5: Plain <button> with no-op handler caught as placebo_control in Chromium
   if (browser) {
-    const dir = mkdtempSync(join(tmpdir(), 'mira-plain-btn-'));
-    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const dir = makeTempDir(t, 'mira-plain-btn-');
     const html = join(dir, 'index.html');
     writeFileSync(html, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test</title><style>body{margin:0;background:#fff;color:#111;font:16px/1.5 Georgia,serif}button{padding:12px 18px;min-height:44px;background:#111;color:#fff;border:0}button:focus-visible{outline:3px solid #111;outline-offset:2px}</style></head><body><main><h1>Settings</h1><button type="button" id="save">Save options</button></main><script>document.getElementById('save').onclick = () => {};</script></body></html>`);
     const res = await verifyTarget(html, { requireBrowser: true });

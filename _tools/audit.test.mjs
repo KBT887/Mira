@@ -2,15 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { makeTempDir } from './temp-fixture.mjs';
 import { audit, budgetWarnings, pageURL } from './lib/audit.mjs';
 import { editor, watch } from './lib/workflow.mjs';
 import { hasBrowser, launchBrowser } from './lib/browser.mjs';
 
 const skip = !await hasBrowser();
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-review-'));
-  t.after(() => fs.rmSync(dir, { force:true, recursive:true }));
+  const dir = makeTempDir(t, 'mira-review-');
   const html = path.join(dir,'index.html');
   fs.writeFileSync(html, '<h1 style="width:500px">News</h1><button></button>');
   return { html, dir };

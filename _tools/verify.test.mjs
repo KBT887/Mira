@@ -2,8 +2,8 @@ import { checkedFlags, artifacts, captureScreens } from './proof-fixture.mjs';
 import test from 'node:test';
 import { hasBrowser } from './lib/browser.mjs';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { makeTempDir } from './temp-fixture.mjs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -14,8 +14,7 @@ import { loadAllEvidence } from './lib/evidence.mjs';
 const MIRA_CLI = fileURLToPath(new URL('./mira.mjs', import.meta.url));
 
 function project(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'mira-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-');
   const site = join(dir, 'site'), index = join(site, 'index.html');
   mkdirSync(site);
   writeFileSync(index, '<p>Open the guide</p>');

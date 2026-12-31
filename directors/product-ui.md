@@ -42,7 +42,6 @@ Load [card 05](../cards/05.md), [card 06](../cards/06.md), and [card 02](../card
 
 ## Tally Rules
 
-- `KEEP`: `fact`, `asset`, `proof_order`, or `constraint` only (`locksLayout: false`).
-- `FIX`: one defect, visible `locus`, evidence, and observable `check`.
-- `KILL`: `slop_ban` across Stage 5, or capped `restart_probe`.
+[Shared tally rules](CONTEXT.md#tally-rules)
+
 - Anti-sterilization: never `KILL` strong semantic urgency or an authoritative command shell — unify alerts into one clear hierarchy instead of washing UI to grey/white. Require Winner Polish (`390`+`1440`).

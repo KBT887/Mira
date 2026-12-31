@@ -5,11 +5,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { sha256Buffer } from './verify.mjs';
 import zlib from 'node:zlib';
+import { readPngChunks, PNG_CHANNELS, unfilterPng } from './png.mjs';
 import { isBoilerplateTell } from './director.mjs';
 
-const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const GRID_SIZE = 32;
 const MIN_SKEL_WIDTH = 32;
 const MIN_SKEL_HEIGHT = 16;
@@ -58,84 +58,16 @@ export function hasPopulatedDirections(dirs) {
   });
 }
 
-function paethPredictor(a, b, c) {
-  const p = a + b - c;
-  const pa = Math.abs(p - a);
-  const pb = Math.abs(p - b);
-  const pc = Math.abs(p - c);
-  if (pa <= pb && pa <= pc) return a;
-  if (pb <= pc) return b;
-  return c;
-}
-
-function channelsForColorType(colorType) {
-  switch (colorType) {
-    case 0: return 1; // Grayscale
-    case 2: return 3; // RGB
-    case 3: return 1; // Indexed (PLTE)
-    case 4: return 2; // Grayscale + Alpha
-    case 6: return 4; // RGBA
-    default: return 0;
-  }
-}
-
 /**
  * Decode an 8-bit or 16-bit non-interlaced PNG buffer into a grayscale luminance array.
  */
 export function decodePng(buffer) {
-  const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
-  if (buf.length < 33 || !buf.subarray(0, 8).equals(PNG_SIGNATURE)) {
-    throw new Error('Invalid PNG signature.');
-  }
+  return decodePngChunks(readPngChunks(buffer));
+}
 
-  let offset = 8;
-  let width = 0;
-  let height = 0;
-  let bitDepth = 0;
-  let colorType = -1;
-  let compression = -1;
-  let filter = -1;
-  let interlace = -1;
-  let sawIhdr = false;
-  let sawIend = false;
-  let palette = null;
-  let trns = null;
-  const idatChunks = [];
-
-  while (offset + 8 <= buf.length) {
-    const length = buf.readUInt32BE(offset);
-    const type = buf.toString('ascii', offset + 4, offset + 8);
-    const dataStart = offset + 8;
-    const dataEnd = dataStart + length;
-    const crcEnd = dataEnd + 4;
-    if (crcEnd > buf.length) {
-      throw new Error(`Truncated PNG chunk "${type}".`);
-    }
-    const data = buf.subarray(dataStart, dataEnd);
-    if (type === 'IHDR') {
-      if (length !== 13 || sawIhdr) throw new Error('Invalid PNG IHDR chunk.');
-      width = data.readUInt32BE(0);
-      height = data.readUInt32BE(4);
-      bitDepth = data[8];
-      colorType = data[9];
-      compression = data[10];
-      filter = data[11];
-      interlace = data[12];
-      sawIhdr = true;
-    } else if (type === 'PLTE') {
-      if (length === 0 || length % 3 !== 0) throw new Error('Invalid PNG PLTE chunk.');
-      palette = Buffer.from(data);
-    } else if (type === 'tRNS') {
-      trns = Buffer.from(data);
-    } else if (type === 'IDAT') {
-      idatChunks.push(data);
-    } else if (type === 'IEND') {
-      sawIend = true;
-      break;
-    }
-    offset = crcEnd;
-  }
-
+export function decodePngChunks(png, pixels) {
+  const { width, height, bitDepth, colorType, compression, filter, interlace,
+    palette, trns, idatChunks, sawIhdr, sawIend } = png;
   if (!sawIhdr) throw new Error('PNG missing IHDR chunk.');
   if (!sawIend) throw new Error('PNG missing IEND chunk.');
   if (width <= 0 || height <= 0) throw new Error(`Invalid PNG dimensions (${width}x${height}).`);
@@ -143,46 +75,26 @@ export function decodePng(buffer) {
   if (filter !== 0) throw new Error(`Unsupported PNG filter method: ${filter}.`);
   if (interlace !== 0) throw new Error('Interlaced PNGs are not supported by the pure-Node decoder.');
   if (![8, 16].includes(bitDepth)) throw new Error(`Unsupported PNG bit depth: ${bitDepth} (expected 8 or 16).`);
-  if (![0, 2, 3, 4, 6].includes(colorType)) throw new Error(`Unsupported PNG color type: ${colorType}.`);
+  const channels = PNG_CHANNELS[colorType];
+  if (!channels) throw new Error(`Unsupported PNG color type: ${colorType}.`);
   if (colorType === 3) {
     if (bitDepth !== 8) throw new Error(`Unsupported indexed PNG bit depth: ${bitDepth} (expected 8).`);
     if (!palette) throw new Error('Indexed PNG missing PLTE chunk.');
   }
   if (!idatChunks.length) throw new Error('PNG missing IDAT image data.');
 
-  const channels = channelsForColorType(colorType);
   const bytesPerSample = bitDepth / 8;
   const bpp = channels * bytesPerSample;
   const stride = width * bpp;
   const expectedLength = height * (1 + stride);
-  const inflated = zlib.inflateSync(Buffer.concat(idatChunks));
+  const inflated = pixels ?? zlib.inflateSync(Buffer.concat(idatChunks));
   if (inflated.length !== expectedLength) {
     throw new Error(`PNG inflated data length mismatch (expected ${expectedLength}, got ${inflated.length}).`);
   }
 
-  const raw = new Uint8Array(height * stride);
-  for (let y = 0; y < height; y++) {
-    const srcRow = y * (1 + stride);
-    const filterType = inflated[srcRow];
-    const dstRow = y * stride;
-    const prevRow = dstRow - stride;
-    for (let x = 0; x < stride; x++) {
-      const byte = inflated[srcRow + 1 + x];
-      const left = x >= bpp ? raw[dstRow + x - bpp] : 0;
-      const up = y > 0 ? raw[prevRow + x] : 0;
-      const upLeft = y > 0 && x >= bpp ? raw[prevRow + x - bpp] : 0;
-      let val;
-      switch (filterType) {
-        case 0: val = byte; break;
-        case 1: val = (byte + left) & 0xff; break;
-        case 2: val = (byte + up) & 0xff; break;
-        case 3: val = (byte + ((left + up) >> 1)) & 0xff; break;
-        case 4: val = (byte + paethPredictor(left, up, upLeft)) & 0xff; break;
-        default: throw new Error(`Invalid PNG scanline filter type: ${filterType}.`);
-      }
-      raw[dstRow + x] = val;
-    }
-  }
+  const raw = unfilterPng(inflated, height, stride, bpp, type => {
+    throw new Error(`Invalid PNG scanline filter type: ${type}.`);
+  });
 
   const luminance = new Float64Array(width * height);
   const compositeOverWhite = (channel, alphaByte) => {
@@ -432,7 +344,7 @@ export function compareSkeletons(items, { maxOverlap = 0.70 } = {}) {
     }
     try {
       const bytes = fs.readFileSync(resolved);
-      const sha256 = createHash('sha256').update(bytes).digest('hex');
+      const sha256 = sha256Buffer(bytes);
       const dec = decodePng(bytes);
       if (dec.width < MIN_SKEL_WIDTH || dec.height < MIN_SKEL_HEIGHT) {
         failures.push(`Skeleton "${id}" is too small (${dec.width}x${dec.height}px; minimum ${MIN_SKEL_WIDTH}x${MIN_SKEL_HEIGHT}px).`);

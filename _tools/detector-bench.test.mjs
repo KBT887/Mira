@@ -1,14 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
+import { makeTempDir } from './temp-fixture.mjs';
 import path from 'node:path';
 import { verifyStatic, verifyTarget } from './lib/verify.mjs';
 import { hasBrowser } from './lib/browser.mjs';
 
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-detectors-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-detectors-');
   return dir;
 }
 

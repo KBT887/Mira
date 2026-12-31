@@ -42,8 +42,7 @@ Audits Three.js, WebGL, shaders, React Three Fiber, and interactive 3D web exper
 
 ## Tally Rules
 
-- `KEEP`: `fact`, `asset`, `proof_order`, or `constraint` only (`locksLayout: false`).
-- `FIX`: one defect, visible `locus`, evidence, and observable `check`.
-- `KILL`: `slop_ban` across Stage 5, or capped `restart_probe`.
-- **Anti-Sterilization**: kill real AI slop only — never strip subject-grounded visual authority, committed palette/lighting, authentic focal imagery, or breathing room into a bare wireframe.
+[Shared tally rules](CONTEXT.md#tally-rules)
+
+- **Anti-Sterilization**: Preserve depth and material contrast when reducing geometry or lighting cost.
 - **Winner Polish**: mandatory rendered pass inspecting `390px` mobile and `1440px` desktop captures before delivery.

@@ -2,13 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
+import { makeTempDir } from './temp-fixture.mjs';
 import zlib from 'node:zlib';
 import { PNG_SIGNATURE, sha256 as hash, pngChunk, makeChecklist } from './phase4-fixture.mjs';
 import * as craft from './lib/craft-polish.mjs';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-craft-'));
-test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+const dir = makeTempDir(test, 'mira-craft-');
 function png(width, height, extra = '', surplus = 0) {
   const file = path.join(dir, [width, height, extra, surplus].join('-') + '.png');
   const header = Buffer.alloc(13);

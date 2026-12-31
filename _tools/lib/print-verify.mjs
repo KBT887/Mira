@@ -4,52 +4,24 @@
  *   using rendered pixel-diff visibility and contrast probes.
  * - Flat raster targets (PNG/JPEG/WebP): pure-Node integrity and dimension check ONLY (no OCR claims).
  */
+import { readPngChunks, PNG_CHANNELS } from './png.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchBrowser as defaultLaunchBrowser } from './browser.mjs';
-import { inspectPage } from './render.mjs';
+import { inspectPage, screenshotPixels } from './render.mjs';
 import { lintCopy } from './copy-tells.mjs';
-import { decodePng } from './divergence.mjs';
-import { collectSourceFiles } from './verify.mjs';
+import { decodePngChunks } from './divergence.mjs';
+import {
+  checkReceiptFiles, collectSourceFiles, computeReceiptSha256, readReceipt, sha256Buffer, toPosix, writeReceipt,
+} from './verify.mjs';
 
 const RASTER_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
-const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const SOF_MARKERS = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
 
-const CRC32_TABLE = new Uint32Array(256);
-for (let i = 0; i < 256; i++) {
-  let c = i;
-  for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-  CRC32_TABLE[i] = c >>> 0;
-}
-
-function crc32(buf) {
-  let c = 0xffffffff;
-  for (let i = 0; i < buf.length; i++) {
-    c = CRC32_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
-  }
-  return (c ^ 0xffffffff) >>> 0;
-}
-
-function toPosix(p) {
-  return p.split(path.sep).join('/');
-}
-
-function sha256Buffer(buf) {
-  return crypto.createHash('sha256').update(buf).digest('hex');
-}
-
-function computePrintReceiptSha256(result) {
-  const { receiptSha256, ...canonical } = result;
-  return sha256Buffer(Buffer.from(JSON.stringify(canonical), 'utf8'));
-}
-
 function adam7InflatedLength(width, height, colorType, bitDepth) {
-  const chMap = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
-  const channels = chMap[colorType];
+  const channels = PNG_CHANNELS[colorType];
   if (!channels || ![8, 16].includes(bitDepth)) return null;
   const bpp = channels * (bitDepth / 8);
   const passes = [
@@ -72,47 +44,8 @@ function adam7InflatedLength(width, height, colorType, bitDepth) {
 }
 
 function parsePngDimensions(buf) {
-  if (buf.length < 33 || !buf.subarray(0, 8).equals(PNG_SIG)) {
-    throw new Error('Invalid PNG signature.');
-  }
-  let offset = 8;
-  let width = 0;
-  let height = 0;
-  let bitDepth = 0;
-  let colorType = -1;
-  let interlace = 0;
-  let sawIhdr = false;
-  let sawIend = false;
-  const idatChunks = [];
-  while (offset + 8 <= buf.length) {
-    const length = buf.readUInt32BE(offset);
-    const type = buf.toString('ascii', offset + 4, offset + 8);
-    const dataStart = offset + 8;
-    const dataEnd = dataStart + length;
-    const crcEnd = dataEnd + 4;
-    if (crcEnd > buf.length) throw new Error(`Truncated PNG chunk "${type}".`);
-    const expectedCrc = buf.readUInt32BE(dataEnd);
-    const actualCrc = crc32(buf.subarray(offset + 4, dataEnd));
-    if (actualCrc !== expectedCrc) {
-      throw new Error(`PNG CRC mismatch in chunk "${type}".`);
-    }
-    const data = buf.subarray(dataStart, dataEnd);
-    if (type === 'IHDR') {
-      if (length !== 13 || sawIhdr) throw new Error('Invalid PNG IHDR chunk.');
-      width = buf.readUInt32BE(dataStart);
-      height = buf.readUInt32BE(dataStart + 4);
-      bitDepth = buf[dataStart + 8];
-      colorType = buf[dataStart + 9];
-      interlace = buf[dataStart + 12];
-      sawIhdr = true;
-    } else if (type === 'IDAT') {
-      idatChunks.push(data);
-    } else if (type === 'IEND') {
-      sawIend = true;
-      break;
-    }
-    offset = crcEnd;
-  }
+  const png = readPngChunks(buf, { verifyCrc: true });
+  const { width, height, bitDepth, colorType, interlace, idatChunks, sawIhdr, sawIend } = png;
   if (!sawIhdr || !idatChunks.length || !sawIend || width <= 0 || height <= 0) {
     throw new Error('Incomplete or corrupted PNG file.');
   }
@@ -121,7 +54,7 @@ function parsePngDimensions(buf) {
     throw new Error('PNG IDAT stream decompressed to zero bytes.');
   }
   if (interlace === 0 && (bitDepth === 8 || bitDepth === 16)) {
-    decodePng(buf);
+    decodePngChunks(png, inflated);
   } else if (interlace === 1) {
     const expectedLen = adam7InflatedLength(width, height, colorType, bitDepth);
     if (expectedLen !== null && inflated.length !== expectedLen) {
@@ -348,6 +281,20 @@ function resolvePrintHtmlUrl(target) {
   return { url: pathToFileURL(abs).href, localTarget: abs };
 }
 
+function printReceipt(details, findings) {
+  const errors = findings.filter((f) => f.severity === 'error').length;
+  const warnings = findings.filter((f) => f.severity === 'warn').length;
+  const result = {
+    kind: 'mira-print-receipt',
+    ok: errors === 0,
+    ...details,
+    findings,
+    summary: { errors, warnings, filesChecked: details.files.length },
+  };
+  result.receiptSha256 = computeReceiptSha256(result);
+  return result;
+}
+
 /**
  * Check a flat raster image (PNG/JPEG/WebP) purely for integrity and pixel dimensions.
  * Never claims OCR or automated text/contrast verification on flat images.
@@ -412,11 +359,7 @@ export function inspectRasterImage(filePath, opts = {}) {
     });
   }
 
-  const errors = findings.filter((f) => f.severity === 'error').length;
-  const warnings = findings.filter((f) => f.severity === 'warn').length;
-  const result = {
-    kind: 'mira-print-receipt',
-    ok: errors === 0,
+  return printReceipt({
     mode: 'raster',
     target: abs,
     verifiedAt: new Date().toISOString(),
@@ -426,12 +369,7 @@ export function inspectRasterImage(filePath, opts = {}) {
     automatedChecks: ['file_integrity', 'dimensions', 'aspect_ratio'],
     coldReadRequired: ['textContrast', 'safeMargins', 'thumbnailHierarchy', 'spellingAndFacts'],
     honestNote: 'Flat raster image checked for file integrity and pixel dimensions only; contrast, safe margins, thumbnail hierarchy, and spelling require blind cold-read/human review (no OCR).',
-    findings,
-    summary: { errors, warnings, filesChecked: 1 },
-    receiptSha256: '',
-  };
-  result.receiptSha256 = computePrintReceiptSha256(result);
-  return result;
+  }, findings);
 }
 
 /**
@@ -649,9 +587,10 @@ export async function verifyPrintHtml(target, opts = {}) {
         });
       }
 
-      measurements = await page.evaluate(async ({
+      const shots = await screenshotPixels(page, [actualShot, noTextShot, svgBlackShot, svgWhiteShot]);
+      measurements = await page.evaluate(({
         canvasW, canvasH, marginInset, thumbScale, minHeadPx, minTextPx,
-        actualShot, noTextShot, svgBlackShot, svgWhiteShot,
+        shots,
       }) => {
         const issues = [];
         const strokedTransparentSnippets = [];
@@ -674,23 +613,7 @@ export async function verifyPrintHtml(target, opts = {}) {
           });
         }
 
-        const canvas = document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas');
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        async function decodeShot(data) {
-          const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(data) : Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
-          const img = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
-          canvas.width = img.width;
-          canvas.height = img.height;
-          ctx.drawImage(img, 0, 0);
-          img.close();
-          return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-        }
-        const actualPx = await decodeShot(actualShot);
-        const noTextPx = await decodeShot(noTextShot);
-        const shotW = canvas.width;
-        const shotH = canvas.height;
-        const svgDarkPx = svgBlackShot ? await decodeShot(svgBlackShot) : null;
-        const svgLightPx = svgWhiteShot ? await decodeShot(svgWhiteShot) : null;
+        const { pixels: [actualPx, noTextPx, svgDarkPx, svgLightPx], width: shotW, height: shotH } = shots;
 
         const linear = (c) => (c <= 10.31475 ? c / 3294.6 : ((c / 255 + 0.055) / 1.055) ** 2.4);
         const lum = (r, g, b) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
@@ -703,7 +626,7 @@ export async function verifyPrintHtml(target, opts = {}) {
           return m[1] === undefined ? 1 : parseFloat(m[1]);
         };
 
-        const countChangedPixels = (rect, minDiff = 8, minContrast = 1.0, stopAt = 3) => {
+        const countChangedPixels = (rect, minDiff = 8, minContrast = 1.0, stopAt = 3, ratios) => {
           const x0 = Math.max(0, Math.floor(rect.left + scrollX));
           const x1 = Math.min(shotW, Math.ceil(rect.right + scrollX));
           const y0 = Math.max(0, Math.floor(rect.top + scrollY));
@@ -717,10 +640,12 @@ export async function verifyPrintHtml(target, opts = {}) {
               const dg = Math.abs(actualPx[i + 1] - noTextPx[i + 1]);
               const db = Math.abs(actualPx[i + 2] - noTextPx[i + 2]);
               if (dr >= minDiff || dg >= minDiff || db >= minDiff) {
-                if (minContrast > 1.0) {
+                if (ratios || minContrast > 1.0) {
                   const aY = lum(actualPx[i], actualPx[i + 1], actualPx[i + 2]);
                   const bY = lum(noTextPx[i], noTextPx[i + 1], noTextPx[i + 2]);
-                  if (contrastRatio(aY, bY) < minContrast) continue;
+                  const ratio = contrastRatio(aY, bY);
+                  if (ratio < minContrast) continue;
+                  if (ratios) ratios.push(ratio);
                 }
                 changed++;
                 if (changed >= stopAt) return changed;
@@ -732,25 +657,7 @@ export async function verifyPrintHtml(target, opts = {}) {
 
         const samplePeakContrast = (rects) => {
           const ratios = [];
-          for (const rect of rects) {
-            const x0 = Math.max(0, Math.floor(rect.left + scrollX));
-            const x1 = Math.min(shotW, Math.ceil(rect.right + scrollX));
-            const y0 = Math.max(0, Math.floor(rect.top + scrollY));
-            const y1 = Math.min(shotH, Math.ceil(rect.bottom + scrollY));
-            for (let y = y0; y < y1; y++) {
-              for (let x = x0; x < x1; x++) {
-                const i = 4 * (y * shotW + x);
-                const dr = Math.abs(actualPx[i] - noTextPx[i]);
-                const dg = Math.abs(actualPx[i + 1] - noTextPx[i + 1]);
-                const db = Math.abs(actualPx[i + 2] - noTextPx[i + 2]);
-                if (dr >= 8 || dg >= 8 || db >= 8) {
-                  const aY = lum(actualPx[i], actualPx[i + 1], actualPx[i + 2]);
-                  const bY = lum(noTextPx[i], noTextPx[i + 1], noTextPx[i + 2]);
-                  ratios.push(contrastRatio(aY, bY));
-                }
-              }
-            }
-          }
+          for (const rect of rects) countChangedPixels(rect, 8, 1, Infinity, ratios);
           if (!ratios.length) return null;
           ratios.sort((a, b) => a - b);
           return ratios[Math.min(ratios.length - 1, Math.floor(ratios.length * 0.9))];
@@ -933,6 +840,17 @@ export async function verifyPrintHtml(target, opts = {}) {
 
         let maxFontPx = 0;
         let minFontPx = Infinity;
+        function checkTextSize(renderedSize, text, prefix = '') {
+          if (renderedSize > maxFontPx) maxFontPx = renderedSize;
+          if (renderedSize < minFontPx) minFontPx = renderedSize;
+          if (renderedSize * thumbScale < minTextPx) {
+            issues.push({
+              rule: 'thumbnail_text_unreadable',
+              severity: 'error',
+              detail: `${prefix}"${text.slice(0, 40)}" renders at ${renderedSize.toFixed(1)}px (${(renderedSize * thumbScale).toFixed(1)}px at 320px thumbnail, minimum ${minTextPx}px).`,
+            });
+          }
+        }
         let htmlTextNodeCount = 0;
         let svgTextCount = 0;
         let visibleTextBuffer = '';
@@ -974,15 +892,7 @@ export async function verifyPrintHtml(target, opts = {}) {
 
               if (renderedSize > 0) {
                 htmlTextNodeCount++;
-                if (renderedSize > maxFontPx) maxFontPx = renderedSize;
-                if (renderedSize < minFontPx) minFontPx = renderedSize;
-                if (renderedSize * thumbScale < minTextPx) {
-                  issues.push({
-                    rule: 'thumbnail_text_unreadable',
-                    severity: 'error',
-                    detail: `"${text.slice(0, 40)}" renders at ${renderedSize.toFixed(1)}px (${(renderedSize * thumbScale).toFixed(1)}px at 320px thumbnail, minimum ${minTextPx}px).`,
-                  });
-                }
+                checkTextSize(renderedSize, text);
               }
 
               range.selectNodeContents(node);
@@ -1078,17 +988,7 @@ export async function verifyPrintHtml(target, opts = {}) {
           const ctm = typeof textEl.getScreenCTM === 'function' ? textEl.getScreenCTM() : null;
           const svgScale = ctm ? Math.min(Math.hypot(ctm.a, ctm.b), Math.hypot(ctm.c, ctm.d)) : 1;
           const renderedSize = (parseFloat(st.fontSize) || 0) * svgScale;
-          if (renderedSize > 0) {
-            if (renderedSize > maxFontPx) maxFontPx = renderedSize;
-            if (renderedSize < minFontPx) minFontPx = renderedSize;
-            if (renderedSize * thumbScale < minTextPx) {
-              issues.push({
-                rule: 'thumbnail_text_unreadable',
-                severity: 'error',
-                detail: `SVG "${text.slice(0, 40)}" renders at ${renderedSize.toFixed(1)}px (${(renderedSize * thumbScale).toFixed(1)}px at 320px thumbnail, minimum ${minTextPx}px).`,
-              });
-            }
-          }
+          if (renderedSize > 0) checkTextSize(renderedSize, text, 'SVG ');
           checkRectMargin(rect, `SVG text "${text.slice(0, 32)}"`);
           if (countChangedPixels(rect, 8, 1.5, 3) >= 3) {
             visibleTextBuffer += (visibleTextBuffer ? ' ' : '') + text;
@@ -1232,11 +1132,8 @@ export async function verifyPrintHtml(target, opts = {}) {
         thumbScale: scale,
         minHeadPx: minScaledHeadlinePx,
         minTextPx: minScaledTextPx,
-        actualShot,
-        noTextShot,
-        svgBlackShot,
-        svgWhiteShot,
-      });
+        shots,
+      }).finally(() => shots.dispose());
 
       for (const msg of runtimeErrors) {
         findings.push({ rule: 'browser_runtime_error', severity: 'error', detail: msg });
@@ -1315,11 +1212,7 @@ export async function verifyPrintHtml(target, opts = {}) {
     }
   }
 
-  const errors = findings.filter((f) => f.severity === 'error').length;
-  const warnings = findings.filter((f) => f.severity === 'warn').length;
-  const result = {
-    kind: 'mira-print-receipt',
-    ok: errors === 0,
+  return printReceipt({
     mode: 'html-print',
     target: localTarget || url,
     url,
@@ -1341,12 +1234,7 @@ export async function verifyPrintHtml(target, opts = {}) {
     },
     files,
     requireText,
-    findings,
-    summary: { errors, warnings, filesChecked: files.length },
-    receiptSha256: '',
-  };
-  result.receiptSha256 = computePrintReceiptSha256(result);
-  return result;
+  }, findings);
 }
 
 /**
@@ -1394,16 +1282,7 @@ export function writePrintReceipt(result, outPath) {
   if (!result || typeof result !== 'object') {
     throw new Error('writePrintReceipt requires a verification result object.');
   }
-  const absOut = path.resolve(outPath);
-  const receipt = { ...result, kind: 'mira-print-receipt' };
-  if (receipt.files?.length && path.isAbsolute(receipt.target) && fs.existsSync(receipt.target) && fs.statSync(receipt.target).isDirectory()) {
-    receipt.files = receipt.files.filter((f) => path.relative(absOut, path.resolve(receipt.target, f.path)) !== '');
-    receipt.summary = { ...receipt.summary, filesChecked: receipt.files.length };
-  }
-  receipt.receiptSha256 = computePrintReceiptSha256(receipt);
-  fs.mkdirSync(path.dirname(absOut), { recursive: true });
-  fs.writeFileSync(absOut, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
-  return { path: absOut, receiptSha256: receipt.receiptSha256 };
+  return writeReceipt({ ...result, kind: 'mira-print-receipt' }, outPath);
 }
 
 /**
@@ -1414,34 +1293,14 @@ export function verifyPrintReceipt(receiptPath, expectedTarget) {
   const warnings = [];
   const checkedFiles = [];
 
-  if (typeof receiptPath !== 'string' || !fs.existsSync(receiptPath)) {
-    return {
-      ok: false,
-      failures: [`Print verification receipt not found: ${receiptPath || '(none)'}`],
-      warnings,
-      receipt: null,
-      checkedFiles,
-    };
-  }
-
-  let receipt;
-  try {
-    receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8').replace(/^\uFEFF/, ''));
-  } catch (err) {
-    return {
-      ok: false,
-      failures: [`Invalid receipt JSON at ${receiptPath}: ${err.message}`],
-      warnings,
-      receipt: null,
-      checkedFiles,
-    };
-  }
+  const receipt = readReceipt(receiptPath, 'Print verification', failures);
+  if (failures.length) return { ok: false, failures, warnings, receipt, checkedFiles };
 
   if (!receipt || receipt.kind !== 'mira-print-receipt') {
     failures.push('Receipt is not a valid mira-print-receipt.');
     return { ok: false, failures, warnings, receipt, checkedFiles };
   }
-  if (receipt.receiptSha256 !== computePrintReceiptSha256(receipt)) {
+  if (receipt.receiptSha256 !== computeReceiptSha256(receipt)) {
     failures.push('Receipt integrity check failed.');
   }
   if (receipt.ok !== true || !Array.isArray(receipt.findings) || receipt.findings.some((f) => f?.severity === 'error')) {
@@ -1466,16 +1325,7 @@ export function verifyPrintReceipt(receiptPath, expectedTarget) {
     if (stat.isDirectory()) {
       const collected = collectSourceFiles(receipt.target);
       const entries = collected.entries.filter((e) => path.relative(receiptPath, e.absPath) !== '');
-      const expected = new Map(receipt.files.map((f) => [f?.path, f?.sha256]));
-      if (expected.size !== entries.length || expected.size !== receipt.files.length) {
-        failures.push('Source file set changed.');
-      }
-      for (const { absPath, relPath } of entries) {
-        const sha256 = sha256Buffer(fs.readFileSync(absPath));
-        const matched = expected.get(relPath) === sha256;
-        checkedFiles.push({ path: relPath, sha256, matched });
-        if (!matched) failures.push(`New or changed file: ${relPath}`);
-      }
+      checkReceiptFiles(entries, receipt, failures, checkedFiles);
     } else {
       const baseDir = path.dirname(receipt.target);
       const targetName = path.basename(receipt.target);

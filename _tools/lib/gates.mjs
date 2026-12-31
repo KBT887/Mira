@@ -9,10 +9,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
 import { loadAllEvidence } from './evidence.mjs';
 import { screenshot } from './compare.mjs';
-import { verifyReceipt } from './verify.mjs';
+import { verifyReceipt, sha256Buffer as hash } from './verify.mjs';
 import { getRequiredResearchFields, getResearchProfile, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
 import { inspectRasterImage, verifyPrintReceipt } from './print-verify.mjs';
 import { DIRECTORS, domainsFor, requestedOutputs } from './routing.cjs';
@@ -384,45 +383,6 @@ export function checkDirection(job, { evidenceDir } = {}) {
     }
   }
 
-  if (triage === 'light') {
-    // Safeguard 1: Understand before designing
-    validateUnderstanding(d.understanding, failures);
-
-    // 1. Problem & decision statement
-    if (!d.peopleProblem || String(d.peopleProblem).trim().length < 20) {
-      failures.push('Missing concrete peopleProblem statement (>=20 chars) explaining who struggles and what fails today.');
-    }
-    if (!d.nextDecision || String(d.nextDecision).trim().length < 10) {
-      failures.push('Missing nextDecision specifying the primary action screen one must make obvious.');
-    }
-
-    // 2. At least 1 dated primary source
-    validateSources(sources, 1, failures);
-
-    // Safeguard 2: Domain-adaptive research applies in light triage too (places, unfamiliar, and domain-check industries)
-    if (industry === 'unfamiliar') {
-      validateUnfamiliarResearch(d.unfamiliarResearch, failures);
-    }
-    if (PLACE_INDUSTRIES.has(industry)) {
-      validatePlaceCheck(d.placeCheck, failures);
-    }
-    for (const id of domains) validateDomainCheck(id, d.domainCheck, failures);
-
-    // 3. >=2 competitors OR an existing system audit
-    const audited = hasExistingSystemAudit(d.existingSystemAudit);
-    if (competitors.length < 2 && !audited) {
-      failures.push('Light triage requires >=2 benchmarked competitors in direction.competitors OR a concrete direction.existingSystemAudit.');
-    }
-    // 4. >=2 verified master lessons
-    validateAppliedLessons(applied, 2, evidenceDir, failures);
-
-    if (!d.thesis || String(d.thesis).trim().length < 20) {
-      warnings.push('No graphic thesis recorded in direction.thesis (optional in light triage when preserving an existing system).');
-    }
-    return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
-  }
-
-  // 'heavy' triage (default — full greenfield/redesign gate)
   // Safeguard 1: Understand before designing
   validateUnderstanding(d.understanding, failures);
 
@@ -435,7 +395,7 @@ export function checkDirection(job, { evidenceDir } = {}) {
   }
 
   // 2. Primary sources & evidence
-  validateSources(sources, 2, failures);
+  validateSources(sources, triage === 'light' ? 1 : 2, failures);
 
   // 3. Industry-specific mandatory due diligence (Safeguard 2)
   if (industry === 'unfamiliar') {
@@ -446,6 +406,21 @@ export function checkDirection(job, { evidenceDir } = {}) {
 
   if (PLACE_INDUSTRIES.has(industry)) {
     validatePlaceCheck(d.placeCheck, failures);
+  }
+
+  if (triage === 'light') {
+    // 3. >=2 competitors OR an existing system audit
+    const audited = hasExistingSystemAudit(d.existingSystemAudit);
+    if (competitors.length < 2 && !audited) {
+      failures.push('Light triage requires >=2 benchmarked competitors in direction.competitors OR a concrete direction.existingSystemAudit.');
+    }
+    // 4. >=2 verified master lessons
+    validateAppliedLessons(applied, 2, evidenceDir, failures);
+
+    if (!d.thesis || String(d.thesis).trim().length < 20) {
+      warnings.push('No graphic thesis recorded in direction.thesis (optional in light triage when preserving an existing system).');
+    }
+    return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
   }
 
   if (TOOL_INDUSTRIES.has(industry)) {
@@ -484,7 +459,7 @@ export function checkDirection(job, { evidenceDir } = {}) {
 }
 
 // Check the container before accepting a file. Playback and craft still need review.
-function outputHash(file, id, hash) {
+function outputHash(file, id) {
   const ext = path.extname(file).toLowerCase();
   if (['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
     const image = inspectRasterImage(file);
@@ -519,13 +494,12 @@ function validateArtifacts(job, failures) {
   const c = job?.creation || {};
   const seen = new Set();
   const hashes = {};
-  const hash = bytes => createHash('sha256').update(bytes).digest('hex');
   for (const { id, check, formats } of requestedOutputs(job?.brief)) {
     const output = c.outputs?.[id];
     try {
       if (!specificText(output?.observed, 20) || !path.isAbsolute(output.path) ||
           !formats.test(output.path)) throw new Error();
-      hashes['output/' + id] = [outputHash(output.path, id, hash), output.path, output.observed];
+      hashes['output/' + id] = [outputHash(output.path, id), output.path, output.observed];
     } catch {
       failures.push('creation.outputs.' + id + ' needs an absolute path to the finished file and an observed result (>=20 chars). ' + check);
     }
@@ -842,10 +816,10 @@ function validateColdRead(job, failures) {
 
 function coldDigest(job, recordedAt, artifactSha256) {
   const r = job?.review || {};
-  return createHash('sha256').update(JSON.stringify([
+  return hash(JSON.stringify([
     recordedAt, artifactSha256, job?.brief, job?.creation?.author, r.reviewer,
     r.firstThingSeen, r.purposeUnderstood, r.nextActionObvious,
-  ])).digest('hex');
+  ]));
 }
 
 export function captureReviewProof(job) {

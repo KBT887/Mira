@@ -157,7 +157,7 @@ function parseFiniteFlag(flags, key, fallback) {
 const [cmd, ...rest] = process.argv.slice(2);
 const { flags, missingValueFlags, invalidBoolFlags, pos } = parseFlags(rest);
 
-function writeOutsideRepo(outPath, text, force = false, label = 'Output') {
+function privateOutput(outPath, label) {
   const out = path.resolve(outPath);
   const parent = path.dirname(out);
   let ancestor = parent;
@@ -167,9 +167,14 @@ function writeOutsideRepo(outPath, text, force = false, label = 'Output') {
     return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + path.sep);
   };
   if (inside(out) || inside(fs.realpathSync(ancestor))) throw new Error(`Private ${label.toLowerCase()} files must stay outside Mira.`);
-  fs.mkdirSync(parent, { recursive: true });
   const existing = fs.lstatSync(out, { throwIfNoEntry: false });
   if (existing && (!existing.isFile() || existing.nlink > 1)) throw new Error('Refusing to replace linked or non-file output.');
+  return { out, existing };
+}
+
+function writeOutsideRepo(outPath, text, force = false, label = 'Output') {
+  const { out, existing } = privateOutput(outPath, label);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, text, { flag: force === true && existing ? 'w' : 'wx' });
 }
 
@@ -322,15 +327,14 @@ if (cmd === 'director') {
   process.exit(0);
 }
 
-if (cmd === 'director-packet') {
-  const file = pos[0];
-  if (!file || !fs.existsSync(file)) {
-    console.error(`Missing job JSON file: ${file || '(none)'}`);
-    process.exit(2);
-  }
+if (cmd === 'director-packet' || cmd === 'final-gate-packet') {
+  const final = cmd === 'final-gate-packet';
+  const label = final ? 'final gate packet' : 'director packet';
   let packet;
   try {
-    packet = buildDirectorPacket(readJson(file));
+    if (final) assertFlags(flags, missingValueFlags, { allowed: ['out', 'force'], valueRequired: ['out'] });
+    const build = final ? buildFinalGatePacket : buildDirectorPacket;
+    packet = build(requireJsonFile(pos[0], 'job'));
   } catch (err) {
     console.error(err.message);
     process.exit(2);
@@ -338,12 +342,12 @@ if (cmd === 'director-packet') {
   const jsonText = JSON.stringify(packet, null, 2) + '\n';
   if (typeof flags.out === 'string') {
     try {
-      writeOutsideRepo(flags.out, jsonText, flags.force === true, 'director packet');
+      writeOutsideRepo(flags.out, jsonText, flags.force === true, label);
     } catch (err) {
       console.error(err.code === 'EEXIST' ? 'Packet already exists. Use --force to replace it.' : err.message);
       process.exit(1);
     }
-    console.log(`Wrote director packet to ${flags.out}`);
+    console.log(`Wrote ${label} to ${flags.out}`);
   } else {
     console.log(jsonText);
   }
@@ -351,15 +355,9 @@ if (cmd === 'director-packet') {
 }
 
 if (cmd === 'check-tally') {
-  const file = pos[0];
-  if (!file || !fs.existsSync(file)) {
-    console.error(`Missing job JSON file: ${file || '(none)'}`);
-    process.exit(2);
-  }
   try {
-    const res = checkTally(readJson(file));
-    console.log(JSON.stringify(res, null, 2));
-    process.exit(res.ok ? 0 : 1);
+    const res = checkTally(requireJsonFile(pos[0], 'job'));
+    reportCheck(res);
   } catch (err) {
     console.error(err.message);
     process.exit(2);
@@ -376,15 +374,11 @@ if (cmd === 'check-divergence') {
     const maxOverlap = parseFiniteFlag(flags, 'max-overlap', 0.70);
     let res;
     if (pos.length === 1 && path.extname(pos[0]).toLowerCase() === '.json') {
-      if (!fs.existsSync(pos[0])) {
-        throw new Error(`Missing job JSON file: ${pos[0]}`);
-      }
-      res = checkDivergence(readJson(pos[0]), { maxOverlap });
+      res = checkDivergence(requireJsonFile(pos[0], 'job'), { maxOverlap });
     } else {
       res = compareSkeletons(pos, { maxOverlap });
     }
-    console.log(JSON.stringify(res, null, 2));
-    process.exit(res.ok ? 0 : 1);
+    reportCheck(res);
   } catch (err) {
     console.error(err.message);
     process.exit(2);
@@ -419,62 +413,18 @@ if (cmd === 'verify-print') {
       if (!file || path.extname(file).toLowerCase() !== '.json') {
         throw new Error('Supply --receipt <path-outside-repo.json> with a .json extension.');
       }
-      const out = path.resolve(file);
+      const { out, existing } = privateOutput(file, 'receipt');
       const tmpResult = { ...res, kind: 'mira-print-receipt' };
-      const parent = path.dirname(out);
-      let ancestor = parent;
-      while (!fs.existsSync(ancestor) && ancestor !== path.dirname(ancestor)) ancestor = path.dirname(ancestor);
-      const inside = (p) => {
-        const rel = path.relative(REPO_ROOT, p);
-        return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + path.sep);
-      };
-      if (inside(out) || inside(fs.realpathSync(ancestor))) {
-        throw new Error('Private receipt files must stay outside Mira.');
-      }
-      const existing = fs.lstatSync(out, { throwIfNoEntry: false });
-      if (existing && (!existing.isFile() || existing.nlink > 1)) {
-        throw new Error('Refusing to replace linked or non-file output.');
-      }
       if (existing && flags.force !== true) {
         throw new Error('Receipt already exists. Use --force to replace it.');
       }
       writePrintReceipt(tmpResult, out);
     }
-    console.log(JSON.stringify(res, null, 2));
-    process.exit(res.ok ? 0 : 1);
+    reportCheck(res);
   } catch (err) {
     console.error(err.message);
     process.exit(2);
   }
-}
-
-if (cmd === 'final-gate-packet') {
-  const file = pos[0];
-  if (!file || !fs.existsSync(file)) {
-    console.error(`Missing job JSON file: ${file || '(none)'}`);
-    process.exit(2);
-  }
-  let packet;
-  try {
-    assertFlags(flags, missingValueFlags, { allowed: ['out', 'force'], valueRequired: ['out'] });
-    packet = buildFinalGatePacket(readJson(file));
-  } catch (err) {
-    console.error(err.message);
-    process.exit(2);
-  }
-  const jsonText = JSON.stringify(packet, null, 2) + '\n';
-  if (typeof flags.out === 'string') {
-    try {
-      writeOutsideRepo(flags.out, jsonText, flags.force === true, 'final gate packet');
-    } catch (err) {
-      console.error(err.code === 'EEXIST' ? 'Packet already exists. Use --force to replace it.' : err.message);
-      process.exit(1);
-    }
-    console.log(`Wrote final gate packet to ${flags.out}`);
-  } else {
-    console.log(jsonText);
-  }
-  process.exit(0);
 }
 
 if (cmd === 'check-final-gate') {
@@ -491,15 +441,10 @@ if (cmd === 'check-final-gate') {
 }
 
 if (cmd === 'next') {
-  const file = pos[0];
-  if (!file || !fs.existsSync(file)) {
-    console.error(`Missing job JSON file: ${file || '(none)'}`);
-    process.exit(2);
-  }
   try {
     assertFlags(flags, missingValueFlags, { allowed: ['require-polish'] });
     requireExactPositionals(1, '<job.json>');
-    const res = computeNextStep(readJson(file), { requirePolish: Boolean(flags['require-polish']) });
+    const res = computeNextStep(requireJsonFile(pos[0], 'job'), { requirePolish: Boolean(flags['require-polish']) });
     console.log(JSON.stringify(res, null, 2));
     process.exit(0);
   } catch (err) {
@@ -587,8 +532,7 @@ if (cmd === 'check-creation' || cmd === 'check-review' || cmd === 'check-directi
 if (cmd === 'check-learning') {
   const ledgerFile = typeof flags.ledger === 'string' ? flags.ledger : (pos[0] || LEDGER_PATH);
   const res = validateLedger(ledgerFile, { strictTests: Boolean(flags['strict-tests']) });
-  console.log(JSON.stringify(res, null, 2));
-  process.exit(res.ok ? 0 : 1);
+  reportCheck(res);
 }
 
 if (cmd === 'log-learning') {
@@ -600,12 +544,16 @@ if (cmd === 'log-learning') {
   const ledgerFile = typeof flags.ledger === 'string' ? flags.ledger : LEDGER_PATH;
   const entry = readJson(file);
   const res = appendLearningEntry(entry, ledgerFile, { strictTests: Boolean(flags['strict-tests']) });
-  console.log(JSON.stringify(res, null, 2));
-  process.exit(res.ok ? 0 : 1);
+  reportCheck(res);
 }
 
 // ---- Phase 3: calibration, decoy pool, canary lineup, niche promotion ----
 // Exit codes: 2 = usage/flag/bad-JSON error, 1 = gate/policy/repo-guard failure, 0 = pass.
+function reportCheck(res) {
+  console.log(JSON.stringify(res, null, 2));
+  process.exit(res.ok ? 0 : 1);
+}
+
 function usageExit(message) {
   console.error(message);
   process.exit(2);
@@ -625,8 +573,7 @@ function runPhase3(parse, execute) {
     console.error(err.message);
     process.exit(1);
   }
-  console.log(JSON.stringify(res, null, 2));
-  process.exit(res.ok ? 0 : 1);
+  reportCheck(res);
 }
 
 function requireExactPositionals(count, usage) {

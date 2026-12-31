@@ -44,8 +44,7 @@ Load [card 03](../cards/03.md), [card 04](../cards/04.md), and [card 06](../card
 
 ## Tally Rules
 
-- `KEEP`: `fact`, `asset`, `proof_order`, or `constraint` only (`locksLayout: false`).
-- `FIX`: one defect, visible `locus`, evidence, and observable `check`.
-- `KILL`: `slop_ban` across Stage 5, or capped `restart_probe`.
+[Shared tally rules](CONTEXT.md#tally-rules)
+
 - **Anti-Sterilization**: preserve visual authority, subject imagery, palette, lighting and breathing room.
 - **Winner Polish**: inspect mobile/thumb and full-res renders before delivery.

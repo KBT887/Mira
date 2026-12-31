@@ -1,17 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { makeTempDir } from './temp-fixture.mjs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 test('browser discovery falls through a broken Chromium install and honors a pinned driver', async t => {
-  const root = mkdtempSync(join(tmpdir(), 'mira-driver-'));
+  const root = makeTempDir(t, 'mira-driver-');
   const original = process.env.MIRA_PLAYWRIGHT_PATH;
   t.after(() => {
     if (original === undefined) delete process.env.MIRA_PLAYWRIGHT_PATH;
     else process.env.MIRA_PLAYWRIGHT_PATH = original;
-    rmSync(root, { recursive: true, force: true });
   });
   delete process.env.MIRA_PLAYWRIGHT_PATH;
   const module = join(root, 'browser.mjs');

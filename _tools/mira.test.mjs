@@ -3,50 +3,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { tmpdir } from 'node:os';
-import { pathToFileURL } from 'node:url';
-import { verifyStatic, writeReceipt } from './lib/verify.mjs';
-import { REPO_ROOT, EVIDENCE_DIR, validateEvidence, loadAllEvidence } from './lib/evidence.mjs';
+import { validLessonIds, makeTempDir, makeDomReceiptForFile } from './phase4-fixture.mjs';
+import { REPO_ROOT, EVIDENCE_DIR, validateEvidence } from './lib/evidence.mjs';
 import { selectLessons, inferIndustry } from './lib/select.mjs';
 import { checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
 import { listCards, routeCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 
-function sampleValidLessonIds(count = 3) {
-  const { videos } = loadAllEvidence(EVIDENCE_DIR);
-  const out = [];
-  for (const v of videos) {
-    if (v.basis === 'excluded' || !v.lessons?.length) continue;
-    out.push(`${v.id}#1`);
-    if (out.length >= count) break;
-  }
-  return out;
-}
-
-// Unit fixture only. verify.test.mjs exercises real browser reports and failed receipts.
-function sampleWebProof(t) {
-  const dir = fs.mkdtempSync(path.join(tmpdir(), 'mira-gates-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const targetFiles = path.join(dir, 'index.html');
-  const receiptPath = path.join(dir, 'proof.json');
-  fs.writeFileSync(targetFiles, '<main id="visit"><p id="hours">Opening hours</p><p id="open">Noon</p></main>');
-  const reports = {};
-  const interactiveChecks = { checked: 0, passed: 0, failed: 0, controls: [] };
-  for (const [width, height] of [[320, 256], [390, 844], [768, 1024], [1440, 900]]) {
-    reports[width] = { width, height, samples: 10, horizontalOverflowPx: 0, errors: [],
-      interactiveChecks, wiring: [], minTextRatio: 21, minLargeTextRatio: null, minUiRatio: null,
-      focusExpected: 0, focusChecked: 0, minFocusRatio: null };
-  }
-  writeReceipt({ ...verifyStatic(targetFiles), mode: 'full', browser: {
-    browserStatus: 'passed', url: pathToFileURL(targetFiles).href,
-    schemes: { light: reports, dark: reports }, cssStrip320OverflowPx: 0,
-    interactiveChecks, selectors: critique().keepSelectors, reducedMotionVisible: true, findings: [],
-  } }, receiptPath);
-  return { targetFiles, receiptPath };
-}
-
 function makePassingPlaceJob(t) {
-  const ids = sampleValidLessonIds(3);
+  const ids = validLessonIds(3);
   const paths = roughPaths(t);
   return sealReview({
     industry: 'hospitality',
@@ -142,7 +107,7 @@ function makePassingPlaceJob(t) {
       interactiveStates: { hover: true, focus: true, loading: true, empty: true, error: true, retry: true, done: true },
       reducedMotionChecked: true,
       slopFlags: checkedFlags(),
-      ...sampleWebProof(t), ...artifacts(t),
+      ...makeDomReceiptForFile(makeTempDir(t, 'mira-gates-'), 'index.html'), ...artifacts(t),
     },
     review: {
       ...critique(), reviewer: 'reviewer',
@@ -326,8 +291,7 @@ test('Portable brief builder & CLI work end-to-end for any LLM prompt (UI, creat
 });
 
 test('R-13 Private job output stays outside Mira and needs force to replace', t => {
-  const dir = fs.mkdtempSync(path.join(tmpdir(), 'mira-init-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-init-');
   const repo = path.join(dir, 'Mira');
   for (const folder of ['_tools', 'cards', '01_evidence']) {
     fs.cpSync(path.join(REPO_ROOT, folder), path.join(repo, folder), { recursive: true });

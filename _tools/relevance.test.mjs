@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
+import { makeTempDir } from './temp-fixture.mjs';
 import path from 'node:path';
 import { loadAllEvidence } from './lib/evidence.mjs';
 import { buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
@@ -46,8 +46,7 @@ test('unknown subjects do not pull unrelated examples through generic words', ()
 });
 
 test('reference matches must be tied to the brief, not just a domain expansion', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-retrieval-'));
-  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  const root = makeTempDir(t, 'mira-retrieval-');
   fs.mkdirSync(path.join(root, 'guides'));
   fs.writeFileSync(path.join(root, 'guides/index.json'), JSON.stringify({ entries: { a: 'a.md', b: 'b.md' } }));
   fs.writeFileSync(path.join(root, 'a.md'), '# Google Home Dark product data');

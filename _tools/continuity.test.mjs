@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
+import { makeTempDir } from './temp-fixture.mjs';
 import path from 'node:path';
 import { hasBrowser } from './lib/browser.mjs';
 import { verifyTarget, writeReceipt } from './lib/verify.mjs';
@@ -9,8 +9,7 @@ import { appendLearningEntry, loadLedger } from './lib/learning-loop.mjs';
 
 const skip = !await hasBrowser();
 function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-proof-'));
-  t.after(() => fs.rmSync(root, { recursive:true, force:true }));
+  const root = makeTempDir(t, 'mira-proof-');
   return root;
 }
 
