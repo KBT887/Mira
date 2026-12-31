@@ -1,10 +1,10 @@
 import test from 'node:test';
 import fs from 'node:fs';
-import os from 'node:os';
+import { makeTempDir, writePngFile } from './phase4-fixture.mjs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
-import { routeDirector } from './lib/routing.cjs';
+import { makesLogo, routeDirector } from './lib/routing.cjs';
 import { buildDirectorPacket } from './lib/director.mjs';
 import { captureReviewProof, checkCreation } from './lib/gates.mjs';
 
@@ -37,6 +37,11 @@ test('specific output checks follow a real assignment from brief to independent 
 
 test('keep the requested surface, ignore background references and respect explicit medium', () => {
   for (const brief of [
+    'Reuse our launch video and its launch video clips on the landing page.',
+    'Design a launch video thumbnail.',
+    'Write copy for a product video.',
+    'Make a landing page that links to the launch film.',
+    'Animate the logo, and place a static mascot on the footer.',
     'Design a website for a launch film studio.',
     'Build an Android app for previewing custom fonts.',
     'Fix only the font size of this launch video player.',
@@ -55,10 +60,21 @@ test('keep the requested surface, ignore background references and respect expli
     'Design a dashboard using a new typeface.',
     'Add hover animation to the current logo.',
   ]) assert.equal(routeDirector(brief).outputs, undefined, brief);
+  assert.equal(makesLogo('Don\u2019t redesign our logo.'), false);
   const mixed = routeDirector('Build a website and produce a launch film for the same project.');
   assert.equal(mixed.id, 'web');
   assert.deepEqual(mixed.outputs.map(x => x.id), ['launch-film']);
   assert.equal(routeDirector(cases[1][3], { medium: 'mobile' }).id, 'mobile');
+});
+
+test('route work on an existing asset and ignore earlier references to the same output', () => {
+  for (const [brief, id] of [
+    ['Create a static landing page, plus a launch film.', 'launch-film'],
+    ['Animate our existing mascot as a looping SVG.', 'mascot'],
+    ['Reuse our launch video. Cut a new launch video as well.', 'launch-film'],
+    ['Cut a launch film and export the launch film twice.', 'launch-film'],
+  ]) assert.deepEqual(routeDirector(brief).outputs?.map(x => x.id), [id], brief);
+  assert.equal(routeDirector('Use the existing mascot. Animate the menu.').outputs, undefined);
 });
 
 test('a storyboard and a still cannot stand in for a finished film', () => {
@@ -69,9 +85,35 @@ test('a storyboard and a still cannot stand in for a finished film', () => {
   assert.ok(checkCreation(job).failures.some(s => s.includes('creation.outputs.launch-film')));
 });
 
+test('ordinary files and disguised stills cannot satisfy specialist checks', t => {
+  const dir = makeTempDir(t, 'mira-formats-');
+  for (const [index, name, contents] of [
+    [0, 'empty.otf', 'not a font'],
+    [0, 'header.otf', 'OTTO00000000'],
+    [4, 'notes.avif', 'todo'],
+    [5, 'notes.mp4', 'moov mdat vide'],
+    [1, 'settings.json', '{"name":"project"}'],
+    [1, 'logo.svg', '<svg><circle r="10"/></svg>'],
+    [4, 'photo.png', 'not an image'],
+    [5, 'photo.mp4', '....ftypavif....'],
+    [1, 'still.mp4', '<svg/>'],
+  ]) {
+    const [id, , , brief] = cases[index];
+    const job = createJobTemplate({ brief });
+    const file = path.join(dir, name);
+    fs.writeFileSync(file, contents);
+    job.creation.outputs[id] = { path: file, observed: 'Reviewed the final export in the target application.' };
+    const rejected = () => checkCreation(job).failures.some(s => s.includes('creation.outputs.' + id));
+    assert.ok(rejected(), name);
+    if (name === 'photo.png') writePngFile(file, { width: 100, height: 100, shade: 70 });
+    else if (name === 'logo.svg') fs.writeFileSync(file, '<svg><animate attributeName="opacity" values="0;1;0" dur="2s"/></svg>');
+    else continue;
+    assert.ok(!rejected(), name);
+  }
+});
+
 test('specialist evidence is required at both gates and bound to file contents and observations', t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-output-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-output-');
   const job = createJobTemplate({ brief: cases[2][3] });
   const output = job.creation.outputs['line-art'];
   const invalid = result => result.failures.some(s => s.includes('creation.outputs.line-art'));
@@ -90,9 +132,4 @@ test('specialist evidence is required at both gates and bound to file contents a
   assert.notEqual(changed.artifactSha256, checkCreation(job).artifactSha256);
   output.observed = 'Done';
   assert.ok(invalid(checkCreation(job)));
-  const film = createJobTemplate({ brief: cases[5][3] });
-  const fake = path.join(dir, 'still.mp4');
-  fs.copyFileSync(output.path, fake);
-  film.creation.outputs['launch-film'] = { path: fake, observed: 'Checked the first and last frames in a player.' };
-  assert.ok(checkCreation(film).failures.some(s => s.includes('creation.outputs.launch-film')));
 });

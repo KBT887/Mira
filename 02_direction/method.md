@@ -68,7 +68,7 @@ Every load-bearing claim must be cross-checked against primary sources and tagge
 - **Narrow pauses only:** Missing optional data pauses only the decision that depends on it — never stall unrelated research.
 - **Zero unsupported capabilities:** Never promise live inventory, automatic background sync, queued charges, or automated messaging unless verified or explicitly scoped.
 
-When the brief crosses surfaces, plan each part of the journey.
+### Plan by deliverable
 
 - On each task screen, name the key datum. Try its real shape (route, elevation, dates) as a control. Keep a readable value and drop the treatment if it distorts data or hides text.
 - For mixed media, decide whether each asset explains a state, sets a style or lets people inspect the product. Record its placement, format, source, reuse rights and fallback. Check crops and motion at delivery size.

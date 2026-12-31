@@ -11,7 +11,7 @@ import path from 'node:path';
 import { NON_NEGOTIABLE_BANNED_FLAGS } from './gates.mjs';
 import { REPO_ROOT } from './evidence.mjs';
 import { selectLessons, inferIndustry } from './select.mjs';
-import { classifyBrief, routeCardIds, routeDirector, assessBriefClarity, domainsFor, makesLogo } from './routing.cjs';
+import { classifyBrief, requestedOutputs, routeCardIds, routeDirector, assessBriefClarity, domainsFor, makesLogo } from './routing.cjs';
 import { getResearchProfile, getRequiredResearchFields, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
 
 export const CARDS_DIR = path.join(REPO_ROOT, 'cards');
@@ -54,12 +54,13 @@ export function buildPortableBrief({
 } = {}) {
   const clarity = assessBriefClarity(brief);
   const resolvedIndustry = industry || clarity.industry || inferIndustry(brief);
-  const director = routeDirector(brief, { industry: resolvedIndustry, medium });
+  const outputs = requestedOutputs(brief);
+  const director = routeDirector(brief, { industry: resolvedIndustry, medium, outputs });
   const profile = getResearchProfile(resolvedIndustry);
   const corePath = path.join(cardsDir, 'core.md');
   const core = fs.existsSync(corePath) ? fs.readFileSync(corePath, 'utf8').trim() : '';
   const plan = classifyBrief(brief, resolvedIndustry);
-  const cards = routeCards(brief, { maxCards, cardsDir, stage, industry: resolvedIndustry });
+  const cards = routeCards(brief, { maxCards, cardsDir, stage, outputs, industry: resolvedIndustry });
   const selected = clarity.clear
     ? selectLessons({
       brief,

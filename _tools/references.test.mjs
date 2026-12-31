@@ -90,6 +90,13 @@ test('R-07: Safeguard 8 blocks heavy jobs missing live scraped leaders, visual r
   };
   const green = checkDirection(job);
   assert.equal(green.ok, true, JSON.stringify(green.failures));
+  const library = job.direction.modernReferences.uiLibraries[0];
+  for (const field of Object.keys(library)) {
+    const original = library[field];
+    library[field] = '   ';
+    assert.ok(checkDirection(job).failures.some(s => s.includes('uiLibraries[0]')), field);
+    library[field] = original;
+  }
 });
 
 test('R-07: Local SQLite design library search, UI catalog parser, and card 14 routing work end-to-end', (t) => {
