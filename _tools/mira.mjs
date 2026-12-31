@@ -174,7 +174,7 @@ if (agent && !['brief', 'init-job', 'next', 'references', 'benchmark', 'verify',
   'concept-packet', 'director-packet', 'final-gate-packet', 'polish-packet',
   'verify-receipt', 'check-learning', 'check-calibration'].includes(cmd)) usageExit('Unsupported --agent command.');
 if (agent && flags.json) usageExit('Choose --agent or --json.');
-if (agent && ['init-job', 'references', 'benchmark'].includes(cmd) &&
+if (agent && (cmd.endsWith('-packet') || ['init-job', 'references', 'benchmark'].includes(cmd)) &&
     (typeof flags.out !== 'string' || !flags.out.trim())) usageExit('Supply --out outside Mira for the full record.');
 delete flags.agent;
 
@@ -253,6 +253,19 @@ function writeOutsideRepo(outPath, text, force = false, label = 'Output') {
   const { out, existing } = privateOutput(outPath, label);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, text, { flag: force === true && existing ? 'w' : 'wx' });
+}
+
+// Read local proof back from disk and check its source hashes before reporting
+// success. A later handoff still needs its own check against the current build.
+function savedAgentProof(report, saved) {
+  const receipt = flags.receipt;
+  if (!report.ok || !report.files?.length) return agentProof(report, { command: cmd, receipt });
+  const verify = cmd === 'verify-print' ? verifyPrintReceipt : verifyReceipt;
+  const checked = verify(saved.path, report.target);
+  if (checked.ok && checked.receipt.receiptSha256 !== saved.receiptSha256) {
+    throw new Error('Saved receipt changed during verification.');
+  }
+  return agentProof(checked, { command: 'verify-receipt', receipt });
 }
 
 if (!cmd || cmd === 'help' || cmd === '--help') {
@@ -361,7 +374,7 @@ if (['verify', 'verify-receipt', 'lint-copy', 'build-tokens', 'emit-design-md'].
       result = await verifyTarget(input, { requireBrowser: required, skipBrowser: !required, baseline: flags.baseline, scheme: flags.scheme });
       if (flags.receipt) {
         const saved = writeReceipt(result, flags.receipt, { exclusive: agent });
-        if (agent && saved.receiptSha256 !== result.receiptSha256) result = readJson(saved.path);
+        if (agent) reportCheck(savedAgentProof(result, saved));
       }
     } else if (cmd === 'verify-receipt') {
       if (agent && pos.length > 2) throw new Error('Supply a receipt and optionally a build.');
@@ -452,7 +465,7 @@ if (['concept-packet', 'director-packet', 'final-gate-packet'].includes(cmd)) {
       console.error(err.code === 'EEXIST' ? 'Packet already exists. Use --force to replace it.' : err.message);
       process.exit(1);
     }
-    console.log(`Wrote ${label} to ${flags.out}`);
+    console.log(agent ? JSON.stringify({ ok: true, out: path.resolve(flags.out) }) : `Wrote ${label} to ${flags.out}`);
   } else {
     console.log(jsonText);
   }
@@ -520,12 +533,11 @@ if (cmd === 'verify-print') {
         throw new Error('Supply --receipt <path-outside-repo.json> with a .json extension.');
       }
       const { out, existing } = privateOutput(file, 'receipt');
-      const tmpResult = { ...res, kind: 'mira-print-receipt' };
       if (existing && flags.force !== true) {
         throw new Error('Receipt already exists. Use --force to replace it.');
       }
-      writePrintReceipt(tmpResult, out);
-      if (agent) reportCheck(agentProof(readJson(out), { command: cmd, receipt: file }));
+      const saved = writePrintReceipt(res, out, { exclusive: !existing });
+      if (agent) reportCheck(savedAgentProof(res, saved));
     }
     reportCheck(res);
   } catch (err) {
@@ -551,8 +563,9 @@ if (cmd === 'next') {
   try {
     assertFlags(flags, missingValueFlags, { allowed: ['require-polish'] });
     requireExactPositionals(1, '<job.json>');
-    const res = computeNextStep(requireJsonFile(pos[0], 'job'), { requirePolish: Boolean(flags['require-polish']) });
-    console.log(agent ? JSON.stringify(agentNext(res)) : JSON.stringify(res, null, 2));
+    const job = requireJsonFile(pos[0], 'job');
+    const res = computeNextStep(job, { requirePolish: Boolean(flags['require-polish']) });
+    console.log(agent ? JSON.stringify(agentNext(res, job)) : JSON.stringify(res, null, 2));
     process.exit(0);
   } catch (err) {
     console.error(err.message);
@@ -577,7 +590,9 @@ if (cmd === 'init-job') {
       process.exit(1);
     }
     if (agent) {
-      console.log(JSON.stringify({ job: flags.out, workflowVersion: tmpl.workflowVersion, ...buildAgentBrief(options, lessons) }));
+      const { state, owner, command } = computeNextStep(tmpl);
+      console.log(JSON.stringify({ job: flags.out, workflowVersion: tmpl.workflowVersion, state, owner,
+        ...(owner !== 'human' && { command }), ...buildAgentBrief(options, lessons) }));
       process.exit(0);
     }
     console.log(`Wrote starter job file to ${flags.out}`);

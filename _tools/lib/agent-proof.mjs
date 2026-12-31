@@ -1,4 +1,5 @@
 import { browserMeasurementFailures, computeReceiptSha256 } from './verify.mjs';
+import { RASTER_WARNING } from './print-verify.mjs';
 
 const empty = list => Array.isArray(list) && list.length === 0;
 const clean = checks => checks?.failed === 0 && checks.passed === checks.checked &&
@@ -25,11 +26,14 @@ export function agentProof(result, { command, receipt } = {}) {
   if (typeof receipt !== 'string' || !receipt.trim() || result?.ok !== true || report?.ok !== true ||
       report.warnings !== undefined || report.failures !== undefined ||
       !Array.isArray(report.files) || report.summary?.filesChecked !== report.files.length ||
+      report.files.some(file => !file?.path || !file.sha256) ||
       typeof report.target !== 'string' || !report.target.trim() ||
       report.receiptSha256 !== computeReceiptSha256(report)) return result;
   const skipped = rechecked && report.mode === 'static' && result.warnings?.length === 1 &&
     result.warnings[0] === 'Browser verification skipped.';
-  if (rechecked && (!empty(result.failures) || (!empty(result.warnings) && !skipped) || !Array.isArray(result.checkedFiles) ||
+  const rasterWarning = rechecked && report.kind === 'mira-print-receipt' && report.mode === 'raster' &&
+    result.warnings?.length === 1 && result.warnings[0] === RASTER_WARNING;
+  if (rechecked && (!empty(result.failures) || (!empty(result.warnings) && !skipped && !rasterWarning) || !Array.isArray(result.checkedFiles) ||
       result.checkedFiles.length !== report.files.length || !result.checkedFiles.every(f => f?.matched === true))) return result;
 
   const { mode, target, summary, browser, dimensions } = report;
@@ -39,7 +43,8 @@ export function agentProof(result, { command, receipt } = {}) {
     if ((!rechecked && command !== 'verify-print') || !empty(report.findings) ||
         summary.errors !== 0 || summary.warnings !== 0 || !dimensions?.width || !dimensions.height) return result;
     if (mode === 'raster' && report.coldReadRequired?.length) {
-      return { ...proof, dimensions, format: report.format, coldReadRequired: report.coldReadRequired };
+      return { ...proof, dimensions, format: report.format, coldReadRequired: report.coldReadRequired,
+        ...(rasterWarning && { warnings: result.warnings }) };
     }
     if (mode === 'html-print' && Array.isArray(report.requireText)) {
       return { ...proof, dimensions, requireText: report.requireText };

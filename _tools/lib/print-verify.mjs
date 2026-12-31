@@ -1278,12 +1278,14 @@ export async function verifyPrint(target, opts = {}) {
 /**
  * Write a hash-bound print verification receipt to disk.
  */
-export function writePrintReceipt(result, outPath) {
+export function writePrintReceipt(result, outPath, options) {
   if (!result || typeof result !== 'object') {
     throw new Error('writePrintReceipt requires a verification result object.');
   }
-  return writeReceipt({ ...result, kind: 'mira-print-receipt' }, outPath);
+  return writeReceipt({ ...result, kind: 'mira-print-receipt' }, outPath, options);
 }
+
+export const RASTER_WARNING = 'Flat raster receipt proves file integrity and pixel dimensions only; cold read required for text/contrast/margins.';
 
 /**
  * Verify a tamper-evident mira-print-receipt against live files on disk.
@@ -1307,7 +1309,7 @@ export function verifyPrintReceipt(receiptPath, expectedTarget) {
     failures.push('Receipt contains failed checks.');
   }
   if (receipt.mode === 'raster') {
-    warnings.push('Flat raster receipt proves file integrity and pixel dimensions only; cold read required for text/contrast/margins.');
+    warnings.push(RASTER_WARNING);
   }
 
   if (!Array.isArray(receipt.files) || !receipt.files.length || typeof receipt.target !== 'string' || !path.isAbsolute(receipt.target)) {

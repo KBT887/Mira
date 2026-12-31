@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT } from './evidence.mjs';
+import { COLD_READ_REQUIRED } from './gates.mjs';
 
 const guides = new Map([
   ['direction', '02_direction/method.md'],
@@ -33,34 +34,57 @@ function examples(blockers) {
     if (!rows.has(key)) rows.set(key, line);
     if (rows.size === 3) break;
   }
-  return [...rows.values()];
+  const shown = new Set(rows.values());
+  for (const line of blockers) {
+    if (shown.size === 3) break;
+    shown.add(line);
+  }
+  return [...shown];
 }
 
-export function agentNext(result) {
-  const { state, owner, command, scope, proofLane, blockers } = result;
+export function agentNext(result, job = {}) {
+  const { state, owner, scope, proofLane, blockers } = result;
+  let { command, action, requiredInputs } = result;
   const tweak = scope === 'tweak';
+  const light = scope === 'light';
+  const mark = job.creation?.isNewBrand === true;
+  const blind = state === 'INDEPENDENT_REVIEW' && blockers.includes(COLD_READ_REQUIRED);
+  const isolated = owner.startsWith('independent-') || state === 'INDEPENDENT_CONCEPTS' ||
+    (state === 'ANCHOR_BREAK_AND_CREATE' && command.includes('check-divergence'));
   const read = {
     BLOCKED_INTAKE: 'guide direction 1',
-    DIRECTION_RESEARCH: tweak ? 'guide direction 1 2' : 'guide direction 1 2 3 4 5',
+    DIRECTION_RESEARCH: tweak ? 'guide direction 1 2' : light ? 'guide direction 1 2 3 5' : 'guide direction 1 2 3 4 5',
     INDEPENDENT_CONCEPTS: 'guide direction 6',
-    DIAGNOSTIC_PROBE: 'guide craft 2',
+    DIAGNOSTIC_PROBE: 'guide craft 2 6',
     DIRECTOR_TALLY: 'guide review 2',
-    ANCHOR_BREAK_AND_CREATE: command.includes('check-creation') ? 'guide craft 1 3 4 6 7' : 'guide craft 2 3',
+    ANCHOR_BREAK_AND_CREATE: command.includes('check-creation') ? 'guide craft 1 3 4 6 7'
+      : mark ? 'guide craft 1 2 3 6' : 'guide craft 2 3 6',
     FINAL_GATE: 'guide review 2b',
     AWAIT_USER_SELECTION: 'guide review 2b',
     WINNER_POLISH: 'guide craft 5',
     APPLY_REPAIR: tweak ? 'guide craft 6 7' : 'guide craft 3 4 6 7',
-    INDEPENDENT_REVIEW: 'guide review 3 4 5 6 7',
+    INDEPENDENT_REVIEW: blind ? 'guide review 3' : 'guide review 1 4 5 6 7',
     READY_TO_PRESENT: 'guide review 8',
   }[state];
-  const focused = tweak && state === 'DIRECTION_RESEARCH';
-  const shown = owner === 'human' ? blockers : examples(blockers);
+  if (state === 'BLOCKED_INTAKE') {
+    command = 'node _tools/mira.mjs next <private-job.json> --agent';
+  } else if (state === 'DIRECTION_RESEARCH' && tweak) {
+    action = 'Describe the problem and exact defect. Justify one relevant lesson.';
+    requiredInputs = ['direction.peopleProblem', 'direction.defectScope', 'direction.appliedLessons'];
+  } else if (state === 'DIRECTION_RESEARCH' && light) {
+    action = 'Verify primary sources, audit the existing system or benchmark two competitors, and justify two lessons.';
+    requiredInputs = ['direction.understanding', 'direction.sources', 'direction.existingSystemAudit or direction.competitors', 'direction.appliedLessons'];
+    if (job.industry === 'unfamiliar') requiredInputs.push('director.overlay');
+  } else if (blind) {
+    command = 'node _tools/mira.mjs review-proof <private-job.json>';
+    action = 'Show only 390-first.png to a fresh reviewer. Record the cold read and save review.proof before sharing diagnostics.';
+    requiredInputs = ['review.reviewer', 'review.independentContext', 'review.cold390FirstChecked', 'review.firstThingSeen', 'review.purposeUnderstood', 'review.nextActionObvious'];
+  }
+  const shown = blind ? [COLD_READ_REQUIRED] : owner === 'human' ? blockers : examples(blockers);
   return {
-    state, owner, scope, proofLane, read,
-    command: state === 'BLOCKED_INTAKE' ? 'node _tools/mira.mjs next <private-job.json> --agent' : command,
-    action: focused ? 'Describe the problem and exact defect. Justify one relevant lesson.' : result.action,
-    requiredInputs: focused ? ['direction.peopleProblem', 'direction.defectScope', 'direction.appliedLessons'] : result.requiredInputs,
+    state, owner, scope, proofLane, read, command, action, requiredInputs,
+    ...(isolated && { handoff: result.hostHint.multiAgent }),
     blockerCount: blockers.length, blockers: shown,
-    ...(shown.length < blockers.length && { details: 'Run next without --agent for all blockers.' }),
+    ...(!blind && shown.length < blockers.length && { details: 'Run next without --agent for all blockers.' }),
   };
 }

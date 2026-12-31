@@ -34,6 +34,10 @@ test('agent intake routes a single edit, a refresh and a full build without copy
     assert.equal(info.job, file);
     assert.equal(info.workflowVersion, job.workflowVersion);
     assert.equal(job.workflowVersion, 5);
+    const step = computeNextStep(job);
+    assert.equal(info.state, step.state);
+    assert.equal(info.owner, step.owner);
+    assert.equal(info.command, step.command);
     assert.equal(Boolean(job.creation.polish?.required), scope !== 'tweak');
     assert.equal(info.scope, scope);
     assert.equal(info.mode, job.mode);
@@ -54,6 +58,8 @@ test('agent intake stops on ambiguity and will not replace a private job', t => 
   const file = path.join(makeTempDir(t, 'mira-stop-'), 'job.json');
   const stop = data('init-job', 'Make it nicer', '--agent', '--out', file);
   assert.equal(stop.state, 'BLOCKED_INTAKE');
+  assert.equal(stop.owner, 'human');
+  assert.ok(!stop.command);
   assert.ok(stop.questions.length && stop.reason);
   assert.deepEqual(stop.lessons, []);
   assert.equal(readJson(file).direction.appliedLessons.length, 0);
@@ -93,8 +99,39 @@ test('agent guidance distinguishes sketching, building the chosen winner and lig
   assert.equal(build.state, 'ANCHOR_BREAK_AND_CREATE');
   assert.match(build.command, /check-creation/);
   assert.equal(agentNext(build).read, 'guide craft 1 3 4 6 7');
-  assert.equal(agentNext({ ...build, command: 'node _tools/mira.mjs check-divergence job.json' }).read, 'guide craft 2 3');
+  const sketches = { ...build, command: 'node _tools/mira.mjs check-divergence job.json' };
+  assert.equal(agentNext(sketches).read, 'guide craft 2 3 6');
+  assert.equal(agentNext(sketches, { creation: { isNewBrand: true } }).read, 'guide craft 1 2 3 6');
   assert.equal(agentNext({ ...build, scope: 'light', state: 'APPLY_REPAIR' }).read, 'guide craft 3 4 6 7');
+});
+
+test('light work follows the existing-system audit and avoids unnecessary research', () => {
+  const job = createJobTemplate({ brief: 'Polish the existing dashboard and preserve the layout.' });
+  const lean = agentNext(computeNextStep(job), job);
+  assert.equal(lean.scope, 'light');
+  assert.match(lean.action, /audit/i);
+  assert.doesNotMatch(lean.action, /benchmark packet|niche overlay/i);
+  assert.ok(!lean.requiredInputs.includes('director.overlay'));
+  assert.match(lean.requiredInputs.join(), /existingSystemAudit/);
+  assert.equal(lean.read, 'guide direction 1 2 3 5');
+});
+
+test('agent review holds diagnostics until the cold read is sealed, including after a changed observation', t => {
+  const { job } = makeCompleteHeavyJob(t, makeTempDir(t, 'mira-cold-'));
+  job.review.keyboardChecked = false;
+  const sealed = agentNext(computeNextStep(job), job);
+  assert.equal(sealed.state, 'INDEPENDENT_REVIEW');
+  assert.equal(sealed.read, 'guide review 1 4 5 6 7');
+  assert.match(sealed.blockers.join(), /keyboardChecked/);
+  job.review.firstThingSeen += ' amended';
+  for (const proof of [job.review.proof, null]) {
+    job.review.proof = proof;
+    const blind = agentNext(computeNextStep(job), job);
+    assert.equal(blind.read, 'guide review 3');
+    assert.match(blind.command, /review-proof/);
+    assert.match(blind.handoff, /fresh reviewer/);
+    assert.doesNotMatch(JSON.stringify(blind), /keyboardChecked/);
+  }
 });
 
 test('agent flag values cannot become part of the saved brief', t => {
@@ -106,6 +143,18 @@ test('agent flag values cannot become part of the saved brief', t => {
     assert.equal(readJson(out).brief, small);
     assert.equal(r.stdout.startsWith('{'), value === 'true' || value === '1');
   }
+});
+
+test('an explicit web medium keeps a mobile repair out of native-app playbooks', t => {
+  const brief = 'Fix only the mobile review close button focus alignment at 320px with doubled text.';
+  const out = path.join(makeTempDir(t, 'mira-mobile-web-'), 'job.json');
+  const info = data('init-job', brief, '--medium', 'web', '--out', out, '--agent');
+  const full = data('brief', brief, '--medium', 'web', '--json');
+  assert.equal(info.proofLane, 'dom');
+  assert.ok(info.cards.includes('cards/02.md'));
+  assert.ok(!info.cards.some(file => /0[34]\.md/.test(file)));
+  assert.deepEqual(info.cards, full.routedCards.map(id => 'cards/' + id + '.md'));
+  assert.deepEqual(readJson(out), data('init-job', brief, '--medium', 'web'));
 });
 
 test('agent output refuses unknown options and preserves existing evidence', t => {
@@ -227,8 +276,15 @@ test('the compact director handoff includes every original blind field and the c
   fs.writeFileSync(file, JSON.stringify(starter));
   const normal = run('director-packet', file);
   assert.equal(normal.status, 0, normal.stderr);
+  for (const name of ['director-packet', 'concept-packet', 'final-gate-packet', 'polish-packet']) {
+    const noFile = run(name, file, '--agent');
+    assert.equal(noFile.status, 2);
+    assert.match(noFile.stderr, /--out/);
+    assert.equal(noFile.stdout, '');
+  }
   const compact = run('director-packet', file, '--out', packet, '--agent');
   assert.equal(compact.status, 0, compact.stderr);
+  assert.deepEqual(JSON.parse(compact.stdout), { ok: true, out: packet });
   assert.deepEqual(readJson(packet), JSON.parse(normal.stdout));
   assert.ok(readJson(packet).director.cardText.length > 0);
   assert.ok(fs.statSync(packet).size < Buffer.byteLength(normal.stdout));
@@ -253,6 +309,7 @@ test('agent routing preserves v4 jobs and sends only the neutral packet to v5 co
   const next = data('next', file, '--agent');
   assert.equal(next.state, 'INDEPENDENT_CONCEPTS');
   assert.equal(next.read, 'guide direction 6');
+  assert.match(next.handoff, /Do not assign/);
   assert.match(run(...next.read.split(' ')).stdout, /neutral packet/);
   const normal = data('concept-packet', file);
   const compact = run('concept-packet', file, '--out', packet, '--agent');

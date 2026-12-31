@@ -1,12 +1,57 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { makeDomReceiptForFile, makeTempDir, writePngFile } from './phase4-fixture.mjs';
 import { hasBrowser } from './lib/browser.mjs';
 import { verifyStatic, verifyTarget, verifyReceipt, writeReceipt } from './lib/verify.mjs';
 import { verifyPrint, verifyPrintReceipt, writePrintReceipt } from './lib/print-verify.mjs';
 import { agentProof } from './lib/agent-proof.mjs';
+import { REPO_ROOT } from './lib/evidence.mjs';
+
+test('saved agent proof rechecks the local target once and preserves the static warning', t => {
+  const dir = makeTempDir(t, 'mira-readback-');
+  writeFileSync(join(dir, 'page.html'), '<p>Opening hours</p>');
+  const run = (...args) => {
+    const r = spawnSync(process.execPath, [join(REPO_ROOT, '_tools/mira.mjs'), ...args, '--agent'], {
+      cwd: dir, encoding: 'utf8', env: { ...process.env, MIRA_REQUIRE_BROWSER: '0' },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  const saved = run('verify', 'page.html', '--receipt', 'web.json');
+  assert.equal(saved.rechecked, true);
+  assert.deepEqual(saved.warnings, ['Browser verification skipped.']);
+  assert.deepEqual(saved, run('verify-receipt', 'web.json', 'page.html'));
+  writePngFile(join(dir, 'art.png'), { width: 108, height: 135 });
+  const print = run('verify-print', 'art.png', '--receipt', 'print.json');
+  assert.equal(print.rechecked, true);
+  assert.ok(print.coldReadRequired.length);
+  assert.match(print.warnings[0], /cold read required/);
+  assert.deepEqual(print, run('verify-receipt', 'print.json', 'art.png'));
+});
+
+test('an exclusive print receipt cannot replace the winner of a concurrent write', async t => {
+  const dir = makeTempDir(t, 'mira-print-race-');
+  const target = writePngFile(join(dir, 'art.png'), { width: 108, height: 135 });
+  const receipt = join(dir, 'print.json');
+  const proof = await verifyPrint(target);
+  writeFileSync(receipt, 'first writer');
+  assert.throws(() => writePrintReceipt(proof, receipt, { exclusive: true }), { code: 'EEXIST' });
+  assert.equal(readFileSync(receipt, 'utf8'), 'first writer');
+});
+
+test('malformed file rows keep the complete failed recheck without throwing', t => {
+  const { receiptPath: receipt } = makeDomReceiptForFile(makeTempDir(t, 'mira-bad-row-'), 'index.html');
+  const { receipt: report } = verifyReceipt(receipt);
+  report.files.push(null);
+  Object.assign(report.summary, { filesChecked: 2, browserStatus: 'passed', browserErrors: 0, browserWarnings: 0 });
+  writeReceipt(report, receipt);
+  const result = verifyReceipt(receipt);
+  assert.equal(result.ok, false);
+  assert.equal(agentProof(result, { command: 'verify-receipt', receipt }), result);
+});
 
 test('static proof explicitly skips the browser and keeps warnings and missing receipts in full', t => {
   const dir = makeTempDir(t, 'mira-agent-');
@@ -86,6 +131,10 @@ test('raster keeps cold-read requirements and its recheck warning', async t => {
   assert.deepEqual(proof.dimensions, result.dimensions);
   const check = verifyPrintReceipt(receipt);
   assert.ok(check.ok && check.warnings.length);
+  assert.deepEqual(agentProof(check, { command: 'verify-receipt', receipt }), {
+    ...proof, rechecked: true, warnings: check.warnings,
+  });
+  check.warnings.push('Unexpected warning');
   assert.equal(agentProof(check, { command: 'verify-receipt', receipt }), check);
 });
 

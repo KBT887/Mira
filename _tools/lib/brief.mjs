@@ -60,11 +60,12 @@ export function buildPortableBrief({
   const corePath = path.join(cardsDir, 'core.md');
   const core = fs.existsSync(corePath) ? fs.readFileSync(corePath, 'utf8').trim() : '';
   const plan = classifyBrief(brief, resolvedIndustry);
-  const cards = routeCards(brief, { maxCards, cardsDir, stage, outputs, industry: resolvedIndustry });
+  const cards = routeCards(brief, { maxCards, cardsDir, stage, outputs, industry: resolvedIndustry, medium });
   const selected = clarity.clear
     ? selectLessons({
       brief,
       stage,
+      medium,
       industry: resolvedIndustry,
       topics,
       // Reserve room for the specialist checklist in the portable brief.
@@ -191,7 +192,7 @@ export function buildAgentBrief({
   const plan = classifyBrief(brief, industry);
   const director = routeDirector(brief, { industry, medium });
   const lessons = starterLessons ?? selectLessons({
-    brief, stage, industry, topics, limit: lessonLimit ?? lessonsFor[plan.scope],
+    brief, stage, industry, medium, topics, limit: lessonLimit ?? lessonsFor[plan.scope],
   }).lessons;
   const action = stage === 'review' ? 'Independent cold read first. Seal review-proof before seeing results. See 04_review/review.md.'
     : stage === 'create' ? 'Use the approved direction and current gate. See 03_create/craft.md.'
@@ -202,7 +203,7 @@ export function buildAgentBrief({
     ...(director.outputs && { outputs: director.outputs }),
     core: 'cards/core.md',
     ...(plan.scope !== 'tweak' && { director: director.file, overlay: 'directors/_overlay.md' }),
-    cards: routeCardIds(brief, { stage, industry, maxCards }).map(id => 'cards/' + id + '.md'),
+    cards: routeCardIds(brief, { stage, industry, medium, maxCards }).map(id => 'cards/' + id + '.md'),
     action,
     lessons: lessons.map(({ lessonId, when, do: apply, check }) => ({ lessonId, when, do: apply, check })),
   };
@@ -221,7 +222,7 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
   const limit = lessonsFor[plan.scope];
   // Same stop as `brief`: a vague request gets no lessons until it is clarified.
   const selected = assessBriefClarity(brief).clear
-    ? selectLessons({ brief, stage: 'direction', industry: resolvedIndustry, limit, evidenceDir })
+    ? selectLessons({ brief, stage: 'direction', industry: resolvedIndustry, medium, limit, evidenceDir })
     : { lessons: [] };
   const isPlace = ['place', 'hospitality', 'retail'].includes(resolvedIndustry);
   const isTool = ['trade', 'mobile-ios', 'mobile-android', 'mobile', 'saas'].includes(resolvedIndustry);

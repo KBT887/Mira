@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { routeCards, buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
 import { inferIndustry, selectLessons } from './lib/select.mjs';
-import { assessBriefClarity, rankLessons } from './lib/routing.cjs';
+import { assessBriefClarity, rankLessons, routeDirector } from './lib/routing.cjs';
 
 const routes = (brief, options) => routeCards(brief, options).map(c => c.id);
 
@@ -30,6 +30,72 @@ test('platform-neutral mobile includes both platforms, specific prompts respect 
   assert.equal(inferIndustry('Fix the search bar on the dashboard'), 'saas');
   assert.equal(inferIndustry('Adjust the email field by one pixel'), 'saas');
   assert.equal(inferIndustry('A café site'), 'hospitality');
+});
+
+test('mobile web apps use DOM proof even with a platform in the brief', () => {
+  for (const brief of [
+    'Fix only the mobile web app filter button contrast.',
+    'Fix only the mobile-web app filter button contrast on iPhone.',
+    'Fix only the iOS web app filter button contrast.',
+    'Fix only the web app for Android.',
+  ]) {
+    const director = routeDirector(brief);
+    assert.equal(director.id, 'product-ui', brief);
+    assert.equal(director.proofLane, 'dom', brief);
+    assert.equal(director.industry, 'saas', brief);
+  }
+});
+
+test('mobile browser context does not request native cards or lessons', () => {
+  for (const brief of [
+    'Fix only the mobile-web header spacing on iPhone for our cafe menu page.',
+    'Fix only the input focus ring and sticky header overflow on iOS Safari mobile-web.',
+    'Fix only the input focus ring on Safari on iPhone.',
+    'Fix only the iOS Safari dashboard button.',
+    'Fix only the mobile Safari header spacing.',
+    'Fix only the mobile web app button contrast on the Android browser.',
+  ]) {
+    const { industry, proofLane } = routeDirector(brief);
+    assert.equal(proofLane, 'dom', brief);
+    assert.doesNotMatch(industry, /^mobile/, brief);
+    assert.ok(!routes(brief, { industry, maxCards: 8 }).some(id => ['03', '04'].includes(id)), brief);
+    const { lessons } = selectLessons({ brief, industry, limit: 8 });
+    assert.ok(lessons.length > 0, brief);
+    assert.ok(!lessons.some(l => ['ios', 'android'].includes(l.topic)), brief);
+  }
+});
+
+test('native requests remain native and mixed work preserves deliverable order', () => {
+  const native = 'Design an iOS booking app and a mobile-web site';
+  assert.equal(routeDirector(native).proofLane, 'native');
+  assert.equal(routes(native)[0], '03');
+  assert.equal(selectLessons({ brief: native, limit: 1 }).lessons[0].topic, 'ios');
+  assert.equal(routeDirector('Design a mobile-web header and an iOS booking app').id, 'web');
+  assert.equal(routeDirector('Design a poster for a mobile web app').id, 'print');
+  assert.equal(routeDirector('Design an Android browser app').proofLane, 'native');
+});
+
+const refresh = 'Light refresh for our existing Toronto bakery website: refine typography, contrast, and spacing while keeping our current logo and preserving the layout.';
+
+test('a retained mark leaves room for craft cards', () => {
+  assert.deepEqual(routes(refresh), ['11', '05']);
+  assert.ok(!routes('Polish our website and retain the logo.').includes('12'));
+});
+
+test('a retained mark excludes replacement advice across lesson topics', () => {
+  for (const prompt of [refresh, 'Redesign our existing bakery website. Keep our logo, colors and fonts.']) {
+    const { lessons } = selectLessons({ brief: prompt, limit: 8 });
+    assert.ok(lessons.length >= 3);
+    assert.ok(!lessons.some(l => /rebuild the logo|replace an existing logo/i.test(l.when + ' ' + l.do)));
+  }
+});
+
+test('explicit replacement and naming requests still get brand guidance', () => {
+  const brief = 'Redesign our bakery website and replace the current logo.';
+  assert.ok(routes(brief).includes('12'));
+  assert.ok(selectLessons({ brief }).lessons.some(l => /replace an existing logo/i.test(l.when)));
+  assert.ok(routes('Help with naming our studio. Keep our logo.').includes('12'));
+  assert.ok(routes('Keep our existing logo and design a new wordmark.').includes('12'));
 });
 
 test('research, creation and review are distinct, limited, and specialized', () => {
