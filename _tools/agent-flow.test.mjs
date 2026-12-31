@@ -33,7 +33,7 @@ test('agent intake routes a single edit, a refresh and a full build without copy
     assert.deepEqual(job, data('init-job', prompt));
     assert.equal(info.job, file);
     assert.equal(info.workflowVersion, job.workflowVersion);
-    assert.equal(job.workflowVersion, 6);
+    assert.equal(job.workflowVersion, 7);
     const step = computeNextStep(job);
     assert.equal(info.state, step.state);
     assert.equal(info.owner, step.owner);
@@ -102,8 +102,8 @@ test('agent intake points builders to core, their director and the actual rules 
     const info = buildAgentBrief({ brief });
     assert.equal(info.core, 'cards/core.md');
     assert.equal(info.director, job.director.card);
-    assert.equal(info.overlay, 'directors/_overlay.md');
-    for (const file of [info.core, info.director, info.overlay]) assert.ok(fs.existsSync(path.join(REPO_ROOT, file)));
+    assert.equal(info.overlay, job.scope === 'heavy' ? 'directors/_overlay.md' : undefined);
+    for (const file of [info.core, info.director, info.overlay].filter(Boolean)) assert.ok(fs.existsSync(path.join(REPO_ROOT, file)));
     const next = agentNext(computeNextStep(job));
     const [, guide, ...sections] = next.read.split(' ');
     const rules = readGuide(guide, sections);
@@ -351,4 +351,83 @@ test('shop quantities and mobile-friendly wording do not request signup or logo 
     const ids = brief => buildAgentBrief({ brief, stage }).lessons.map(l => l.lessonId);
     assert.deepEqual(ids(brief), ids(brief.replace('mobile-friendly', 'mobile').replace('box of six', 'six')));
   }
+});
+
+test('task-led shops keep the web surface and the creative brief reaches compact workers', () => {
+  for (const brief of [
+    'Build a mobile-friendly website for a fictional shop where I can fill a box of six, change my picks, and see the total.',
+    'Build a configurator for an outdoor furniture store website.',
+    'Design a website for a tea shop where I can customize a bundle.',
+  ]) {
+    const start = buildAgentBrief({ brief });
+    assert.equal(start.mode, 'operate');
+    assert.equal(start.medium, 'web');
+    assert.equal(createJobTemplate({ brief }).mode, start.mode);
+    assert.match(start.imagery, /real photo/i);
+    assert.match(start.action, /task/i);
+  }
+  assert.equal(buildAgentBrief({ brief: 'A landing page promoting our product configurator' }).mode, 'persuade');
+  assert.equal(buildAgentBrief({ brief: 'A website for a neighbourhood tea shop' }).mode, 'persuade');
+});
+
+test('a guide to a subject starts with reading and keeps a promotional page separate', () => {
+  const brief = 'Design a guide to local bird species.';
+  for (const route of [buildAgentBrief({ brief }), createJobTemplate({ brief })]) {
+    assert.deepEqual([route.industry, route.medium, route.mode], ['editorial', 'web', 'read']);
+  }
+  assert.equal(buildAgentBrief({ brief: 'A landing page for a guide to local birds' }).mode, 'persuade');
+});
+
+test('a supporting guide does not displace the primary task or industry', () => {
+  for (const [brief, mode, medium, industry] of [
+    ['Build a banking app with a guide to overdraft fees.', 'operate', 'product-ui', 'finance'],
+    ['Build a dashboard with a short guide to each metric.', 'operate', 'product-ui', 'saas'],
+    ['Build a website for our restaurant with a guide to our wine list.', 'persuade', 'web', 'hospitality'],
+  ]) {
+    const info = buildAgentBrief({ brief });
+    assert.deepEqual([info.mode, info.medium, info.industry], [mode, medium, industry], brief);
+  }
+});
+
+test('shopping actions distinguish a customer choice from the design assignment', () => {
+  for (const action of ['customers can fill their box', 'you can build your own box', 'I can edit my order']) {
+    assert.equal(buildAgentBrief({ brief: 'A website for a doughnut shop where ' + action }).mode, 'operate');
+  }
+  for (const brief of ['Build a basket weaving studio website', 'Build a box office website for a theatre',
+    'Edit the order of the sections on our bakery homepage', 'Build a bundle of social media posts for a bakery']) {
+    assert.equal(buildAgentBrief({ brief }).mode, 'persuade', brief);
+  }
+});
+
+test('light jobs missing their saved industry request the same overlay as the gate', () => {
+  const job = createJobTemplate({ brief: 'Polish the existing inventory dashboard and preserve the layout.' });
+  delete job.industry;
+  for (const version of [6, 7]) {
+    job.workflowVersion = version;
+    const raw = computeNextStep(job);
+    assert.match(raw.blockers.join(), /director\.overlay/);
+    assert.ok(raw.requiredInputs.includes('director.overlay'));
+    assert.deepEqual(agentNext(raw, job).requiredInputs, raw.requiredInputs);
+  }
+});
+
+test('compact and portable briefs ask only for research and decisions relevant to the scope', () => {
+  for (const brief of [small, 'Polish the existing inventory dashboard and preserve the layout.']) {
+    const full = data('brief', brief, '--json');
+    assert.doesNotMatch(full.markdown, /chosenRough|benchmark <leader|directors\/_overlay/);
+    assert.equal(full.director.overlayRequired, false);
+    const job = createJobTemplate({ brief });
+    assert.equal(job.director.overlay, undefined);
+    const raw = computeNextStep(job);
+    assert.doesNotMatch(JSON.stringify(raw.hostHint), /leader scraping/);
+    assert.deepEqual(raw.requiredInputs, agentNext(raw, job).requiredInputs);
+    assert.equal(buildAgentBrief({ brief }).overlay, undefined);
+    assert.match(full.markdown, /check-review/);
+  }
+  const custom = { brief: 'Polish the existing website for our apiary', industry: 'apiculture' };
+  assert.ok(buildAgentBrief(custom).overlay);
+  const job = createJobTemplate(custom);
+  assert.ok(job.director.overlay);
+  assert.ok(agentNext(computeNextStep(job), job).requiredInputs.includes('director.overlay'));
+  assert.match(data('brief', large, '--json').markdown, /chosenRough/);
 });

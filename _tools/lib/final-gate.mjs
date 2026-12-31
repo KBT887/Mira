@@ -181,7 +181,7 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
       ...(needsConcepts(safeJob) ? ['conceptContrasts'] : []),
     ],
     ...(needsConcepts(safeJob) && {
-      conceptReview: 'Compare each passing pair on the renders. Record {ids, distinct, evidence} in conceptContrasts. Only confirm distinct when a different idea changes what people see and do. Discard changes of name, paint or layout alone. Respect supplied constraints.',
+      conceptReview: 'Compare each draft with actual peers at delivery size. Name its weakest visible detail. Reject generic substitutes or misleading product views. Compare each passing pair on the renders. Record {ids, distinct, evidence} in conceptContrasts. Only confirm distinct when a different idea changes what people see and do. Discard changes of name, paint or layout alone. Respect supplied constraints.',
     }),
     firewall: {
       blind: true,

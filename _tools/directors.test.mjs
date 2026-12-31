@@ -15,9 +15,36 @@ import {
 } from './lib/director.mjs';
 import { buildPortableBrief, createJobTemplate } from './lib/brief.mjs';
 import { checkDirection, checkCreation, checkReview } from './lib/gates.mjs';
-import { makeCompleteHeavyJob, makeDirectedJob, makeTempDir } from './phase4-fixture.mjs';
+import { addPairedViews, makeCompleteHeavyJob, makeDirectedJob, makeTempDir, makeValidDomPolish } from './phase4-fixture.mjs';
 
 const CLI = path.join(REPO_ROOT, '_tools', 'mira.mjs');
+
+test('next reuses gate evidence within one lookup and rechecks it on later calls', (t) => {
+  const dir = makeTempDir(t, 'mira-dir-lookup-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  addPairedViews(job, dir);
+  const { polish, mobilePng } = makeValidDomPolish(dir);
+  job.creation.polish = polish;
+  const receipt = job.creation.receiptPath;
+  const reads = new Map([
+    [job.finalGate.directions[0].proofPath, 0],
+    [mobilePng, 0],
+    [receipt, 0],
+  ]);
+  const readFile = fs.readFileSync;
+  t.mock.method(fs, 'readFileSync', (file, ...args) => {
+    if (reads.has(file)) reads.set(file, reads.get(file) + 1);
+    return readFile(file, ...args);
+  });
+
+  assert.equal(computeNextStep(job).state, 'READY_TO_PRESENT');
+  assert.deepEqual([...reads.values()], [2, 1, 2]);
+
+  fs.writeFileSync(receipt, '{}');
+  assert.equal(computeNextStep(job).state, 'ANCHOR_BREAK_AND_CREATE');
+  assert.equal(checkCreation(job).ok, false);
+  assert.equal(checkReview(job).ok, false);
+});
 
 test('All 7 medium directors stay lean and deliver the shared tally rules', () => {
   const guide = fs.readFileSync(path.join(DIRECTORS_DIR, 'CONTEXT.md'), 'utf8');

@@ -1,6 +1,8 @@
 'use strict';
 
 // Shared by the portable CLI and the host. No file or network access.
+const { isKnownIndustry } = require('./research-profiles.mjs');
+
 const STAGE_TOPICS = {
   research: ['research', 'strategy', 'testing', 'ux'],
   direction: ['research', 'strategy', 'branding', 'ux', 'critique'],
@@ -72,7 +74,8 @@ const REDO_LOGO = /(?<!\b(?:no|not|never|cannot|dont|\w+n['’]t|without|avoid|s
 const STORE = /\b(store|shop|checkout|cart|ecommerce|e-commerce|catalog|merch)\b/i;
 const RESEARCH = /\b(stage 0|competitors?|niche|research|maps|due diligence)\b/i;
 const MODERN_REFS = /\b(mobbin|scrap(?:e|ing|ling)|firecrawl|ui librar(?:y|ies)|shadcn|react\s?bits|21st\.dev|bencho|design library|design[.-]md|ui[ -]skills|reference galler(?:y|ies)|benchmark(?:ing)?|modern reference)\b/i;
-const GUIDE = /\b(field guide|reference guide|almanac|atlas|encyclopedia)\b/i;
+const GUIDE = /\b(field guide|reference guide|almanac|atlas|encyclopedia)\b|(?:^|\b(?:design|write|create|make|build) )(?:an? |the )?(?:short |visual |interactive )*guide to\b/i;
+const SHOP_ACTION = /\b(?:can|lets? \w+) (?:(?:fill|build|customi[sz]e|assemble|edit) (?:a |an |my |your |their |our |the )?(?:own )?(?:box|bundle|basket|cart|order)|(?:change|edit) (?:my |your |their |our |the )?(?:picks|selections))\b/i;
 const EDITORIAL = /\b(astronomy|moon|lunar|star chart|constellations?|planets?|science|scientific|biology|botany|geology|ornithology|wildlife|ecology|magazine|editorial|journal|portfolio|museum|gallery|agency|article|docs|documentation|publication|newspaper|essay|handbook|manual|archive)\b/i;
 const SAAS = /\b(saas|dashboard|workspace|crm|erp|workflow|software|b2b|pricing|billing|subscription|analytics|admin panel|portal|kanban|project management|helpdesk|ticketing|onboarding|signup|sign-up|form|email field|input field|searchbar|navbar|sidebar|tabbar|toolbar|settings|data table|modal|popover|drawer|dropdown|ui component|web app|app tool|productivity tool|developer tool|devtool|api)\b/i;
 const SURFACE = /\b(app|dashboard|ui|tool|form|checkout|workflow|booking|navigation|screen|table|settings)\b/i;
@@ -236,7 +239,7 @@ function classifyBrief(brief, industry = inferIndustry(brief)) {
   if (/\b(landing page|marketing site|campaign|sales page|promotion)\b/.test(b)) mode = 'persuade';
   else if (GUIDE.test(b) || /\b(docs|documentation|article|reader|reading|manual|knowledge base|longform)\b/.test(b)) mode = 'read';
   else if (SPATIAL.test(b) || /\b(immersive|editorial|portfolio|storytelling|showcase|exhibition)\b/.test(b)) mode = 'experience';
-  else if (SURFACE.test(b)) mode = 'operate';
+  else if (SURFACE.test(b) || /\bconfigurator\b/.test(b) || SHOP_ACTION.test(b)) mode = 'operate';
   else if (WEB.test(b) || ['hospitality', 'place', 'retail', 'ecommerce', 'brand'].includes(industry)) mode = 'persuade';
   else mode = ['editorial', '3d-web'].includes(industry) ? 'experience' : 'operate';
   return { scope, mode, steering };
@@ -540,7 +543,9 @@ function routeDirector(brief, { industry = '', medium = '', outputs: matches = r
   const resolvedIndustry = industry || inferIndustry(brief, medium);
   const id = inferMedium(brief, { industry: resolvedIndustry, medium, outputs: matches });
   const outputs = matches.map(({ id, check }) => ({ id, check }));
-  return { ...DIRECTORS[id], industry: resolvedIndustry, overlayRequired: true, ...(outputs.length && { outputs }) };
+  const { scope } = classifyBrief(brief, resolvedIndustry);
+  const overlayRequired = scope === 'heavy' || (scope === 'light' && !isKnownIndustry(resolvedIndustry));
+  return { ...DIRECTORS[id], industry: resolvedIndustry, overlayRequired, ...(outputs.length && { outputs }) };
 }
 
 module.exports = {

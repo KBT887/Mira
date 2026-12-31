@@ -1,6 +1,6 @@
 # Field Directors
 
-Use one medium card below with the [niche overlay](_overlay.md). In v6, review the real drafts after [checking concepts](../02_direction/method.md#6-three-independent-concepts). Light jobs use the card on the repaired work.
+Use one medium card for Heavy and Light work. Add the [niche overlay](_overlay.md) for Heavy jobs and unfamiliar Light jobs. From v6 onward, review the real drafts after [checking concepts](../02_direction/method.md#6-three-independent-concepts). Light jobs use the card on the repaired work.
 
 ## Reads
 
@@ -22,7 +22,7 @@ Use a fresh blind judge independent of the builders and any prior reviewer. For 
 
 Use original PNGs in each passing direction's `renderPaths`. Pair 390 and 1440 for web, 320 and 390 for native, or thumbnail and full resolution for artwork. Check both web color schemes.
 
-For an optional private judge test in v6, run `compose-sheet` with default settings on the first eligible pair in each direction, smaller view first. If testing a probe, submit the probe image itself. Keep the candidate sheet in its direction's `renderPaths` alongside the source PNGs. Use matching private decoy sheets and `canary-prepare`. Inspect both sides, run `canary-grade` and save the absolute `finalGate.canaryRunDir`. Never claim an unrun test passed.
+For an optional private judge test from v6 onward, run `compose-sheet` with default settings on the first eligible pair in each direction, smaller view first. If testing a probe, submit the probe image itself. Keep the candidate sheet in its direction's `renderPaths` alongside the source PNGs. Use matching private decoy sheets and `canary-prepare`. Inspect both sides, run `canary-grade` and save the absolute `finalGate.canaryRunDir`. Never claim an unrun test passed.
 
 ### Stage 6.5 — Winner Visual Polish Pass
 
@@ -37,7 +37,7 @@ Follow the [winner polish procedure](../03_create/craft.md) after selection. Ins
 
 ## Makes
 
-- Save the overlay and any existing probe tally in the private job outside this repository.
+- Save any required overlay and existing probe tally in the private job outside this repository.
 - External blind canary run folders (`key.json`, `judge/ballot.json`, metadata-stripped PNG slots) and private decoy pools strictly outside this repository — slop images NEVER enter the Mira repo.
 - Owner-promoted additive niche files (`directors/niches/<slug>.md`) only via `node _tools/mira.mjs promote-niche` (`by: "owner"`), linked to [continuous learning](../05_learning/CONTEXT.md) and optionally [calibration.json](../05_learning/calibration.json).
 

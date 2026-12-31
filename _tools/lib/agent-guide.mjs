@@ -76,13 +76,6 @@ export function agentNext(result, job = {}) {
       command = 'node _tools/mira.mjs init-job "<clarified prompt>" --out <new-private-job.json> --agent';
       action = 'Clarify the request with the owner first. Carry all supplied facts, assets and open gaps into the new job.';
     }
-  } else if (state === 'DIRECTION_RESEARCH' && tweak) {
-    action = 'Describe the problem and exact defect. Justify one relevant lesson.';
-    requiredInputs = ['direction.peopleProblem', 'direction.defectScope', 'direction.appliedLessons'];
-  } else if (state === 'DIRECTION_RESEARCH' && light) {
-    action = 'Verify primary sources, audit the existing system or benchmark two competitors, and justify two lessons.';
-    requiredInputs = ['direction.understanding', 'direction.sources', 'direction.existingSystemAudit or direction.competitors', 'direction.appliedLessons'];
-    if (job.industry === 'unfamiliar') requiredInputs.push('director.overlay');
   } else if (blind) {
     command = 'node _tools/mira.mjs review-proof <private-job.json>';
     action = 'Show only 390-first.png to a fresh reviewer. Record the cold read and save review.proof before sharing diagnostics.';
