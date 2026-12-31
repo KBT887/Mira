@@ -49,7 +49,7 @@ export function buildConceptPacket(job) {
   if (!research.ok) throw new Error(`Pass check-direction before exploring concepts. ${research.failures.join(' ')}`);
   const { lockedName = '', lockedMark = '', lockedFacts, lockedAssets } = job.direction.intake;
   const newMark = needsNewMark(job);
-  const keepName = /\b(?:(?:no|never|not|don['?]?t|without|avoid|skip) (?:a )?(?:rename|renaming|naming|new name)|(?:keep|retain|preserve) (?:(?:our|the|its|current|existing|original) ){0,2}(?:name|naming))\b/i.test(job.brief);
+  const keepName = /\b(?:(?:no|never|not|don['’]?t|without|avoid|skip) (?:a )?(?:rename|renaming|naming|new name)|(?:keep|retain|preserve) (?:(?:our|the|its|current|existing|original) ){0,2}(?:name|naming))\b/i.test(job.brief);
   const packet = {
     brief: job.brief,
     lockedName,

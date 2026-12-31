@@ -79,7 +79,7 @@ test('a separate critic checks all proposal pairs before the probe, even with un
 
 test('instructions to preserve naming override identity work', t => {
   const job = research();
-  for (const clause of ['Do not rename it', 'Without renaming it', 'Keep the naming', 'Don?t rename us', 'No naming changes']) {
+  for (const clause of ['Do not rename it', 'Without renaming it', 'Keep the naming', 'Don’t rename us', 'No naming changes']) {
     job.brief = 'Rebrand the website and identity of our Toronto chocolate shop. ' + clause;
     assert.equal(readPacket(t, job).newName, false, clause);
   }
