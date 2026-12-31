@@ -7,7 +7,7 @@ Save proof. **Triage:** Heavy (1–8) · Light (keep wiring, fix defects) · Twe
 
 **3. Heavy.** Study 5 rivals, benchmark 2+ live leaders. Check library/Mobbin, stack fit, era and `01_evidence/`. Justify lessons. Never copy layouts.
 
-**4. Heavy v5.** Same neutral `concept-packet` alone, 3 fresh contexts. Keep supplied identity. Independent Swap-Test theses and palettes. Pass `check-concepts` before probe/tally.
+**4. Heavy v5.** Same neutral `concept-packet` alone, 3 fresh contexts. Keep supplied identity. Independent Swap-Test theses and palettes. A fresh critic compares one of three proposals per worker. Pass `check-concepts` before probe/tally.
 
 **5. Heavy.** Own concept + requirements, factual KEEP, bans. Anti-sterilization keeps art and space. New marks in black 16/32px, dark/light, phone, object. Compare 5 axes, grey skeletons and ideas blind. Build only the owner's pick/blend.
 

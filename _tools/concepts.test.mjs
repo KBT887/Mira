@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { checkConcepts } from './lib/concepts.mjs';
 import { checkCreation, checkDirection, checkReview } from './lib/gates.mjs';
 import { buildDirectorPacket, checkTally, computeNextStep } from './lib/director.mjs';
 import { checkDivergence } from './lib/divergence.mjs';
@@ -45,8 +46,46 @@ function explore(t, job) {
       visualDevice, experience, paletteOrigin: 'Paint from the original sign', swapTestPassed: true,
     };
   }
+  job.finalGate.proposalReview = {
+    contextId: 'critic', proposalId: checkConcepts(job).proposalId,
+    pairs: [
+      { ids: ['A', 'B'], distinct: true, evidence: 'Walk a photographed route versus queueing music from a sleeve.' },
+      { ids: ['A', 'C'], distinct: true, evidence: 'Visit a street by ear versus comparing illustrated flights.' },
+      { ids: ['B', 'C'], distinct: true, evidence: 'Schedule a record versus saving an ingredient pairing.' },
+    ],
+  };
   return job;
 }
+
+test('a separate critic checks all proposal pairs before the probe, even with unique wording', t => {
+  const job = explore(t, research());
+  const review = job.finalGate.proposalReview;
+  delete job.finalGate.proposalReview;
+  assert.equal(computeNextStep(job).state, 'INDEPENDENT_CONCEPTS');
+  job.finalGate.proposalReview = review;
+  review.contextId = 'SESSION-0';
+  assert.equal(checkConcepts(job).ok, false);
+  review.contextId = 'critic';
+  review.pairs[1].distinct = false;
+  assert.equal(checkConcepts(job).ok, false);
+  review.pairs[1].distinct = true;
+  assert.equal(checkConcepts(job).ok, true);
+  job.finalGate.directions[1].concept.experience = 'Stroll down the street and hear music on the doorstep';
+  assert.equal(checkConcepts(job).ok, false);
+  review.proposalId = checkConcepts(job).proposalId;
+  review.pairs.pop();
+  assert.equal(checkConcepts(job).ok, false);
+});
+
+test('instructions to preserve naming override identity work', t => {
+  const job = research();
+  for (const clause of ['Do not rename it', 'Without renaming it', 'Keep the naming', 'Don?t rename us', 'No naming changes']) {
+    job.brief = 'Rebrand the website and identity of our Toronto chocolate shop. ' + clause;
+    assert.equal(readPacket(t, job).newName, false, clause);
+  }
+  job.brief = 'Rename our Toronto chocolate shop and redesign its website.';
+  assert.equal(readPacket(t, job).newName, true);
+});
 
 test('a fictional shop gets brand craft checks without a predetermined identity', () => {
   const job = JSON.parse(execCli(['init-job', prompt]).stdout);
@@ -128,6 +167,7 @@ test('a supplied business name is never a reason to invent replacements', t => {
   job.brief = 'Redesign the website for Needle, a neighbourhood vinyl bar.';
   explore(t, job);
   for (const slot of job.finalGate.directions) slot.concept.brandName = 'Needle';
+  job.finalGate.proposalReview.proposalId = checkConcepts(job).proposalId;
   assert.equal(run(t, 'check-concepts', job).status, 0);
   job.finalGate.directions[0].concept.brandName = 'Renamed';
   assert.equal(run(t, 'check-concepts', job).status, 1);
@@ -146,6 +186,7 @@ test('a mark redesign does not require renaming a business', t => {
   assert.equal(packet.newName, false);
   explore(t, job);
   for (const slot of job.finalGate.directions) slot.concept.brandName = '';
+  job.finalGate.proposalReview.proposalId = checkConcepts(job).proposalId;
   assert.equal(run(t, 'check-concepts', job).status, 0);
 });
 

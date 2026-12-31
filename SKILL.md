@@ -39,10 +39,10 @@ For a standalone page review, run `node _tools/mira.mjs audit <file-or-url> --ou
      ```bash
      node _tools/mira.mjs check-direction ../mira-job.json
      ```
-   - **[Independent concepts](02_direction/method.md#6-three-independent-concepts) (Heavy, workflowVersion 5 only).** Before the probe, give three fresh contexts only the identical neutral packet. Leave creative choices open. Save each response as `thesis` and `concept` in its own `finalGate.directions` slot.
+   - **[Independent concepts](02_direction/method.md#6-three-independent-concepts) (Heavy, workflowVersion 5 only).** Before the probe, give three fresh contexts only the identical neutral packet. Leave creative choices open. Have an independent critic select one of three proposals per worker. Save each selection as `thesis` and `concept` in its own `finalGate.directions` slot.
      ```bash
      node _tools/mira.mjs concept-packet ../mira-job.json --out ../concept-packet.json
-     # Collect the three independent responses before checking them.
+     # Run once for proposalId, record all three pair comparisons in finalGate.proposalReview, then rerun.
      node _tools/mira.mjs check-concepts ../mira-job.json
      ```
    - **Field Director Tally (`directors/CONTEXT.md`, skip on `tweak`):** Load the matched medium director (`node _tools/mira.mjs director "<prompt>"`). On `Heavy`, build one disposable first-screen or poster probe (`director.probe.path`), strip builder history with `director-packet`, build an optional blind canary line-up outside the repo (`canary-prepare` from an external private decoy pool + `canary-grade`, wiring `canaryRunDir` into `director.tally` or `finalGate`), have a fresh different-model Field Director run silent pre-scan + blind cold read, name 3 AI tells, tally `keep` (facts/assets/proof priority only — never layout geometry) / `fix` / `kill`, and pass:

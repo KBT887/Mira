@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createJobTemplate } from './lib/brief.mjs';
+import { needsNewMark } from './lib/concepts.mjs';
 
 function needsProof(brief) {
   return createJobTemplate({ brief }).creation.isNewBrand;
@@ -39,6 +40,9 @@ test('supplied or retained identities and existing site work do not imply new ma
     'Add fictional reviews to the existing shop website.',
     'Polish the fictional bakery site.',
     'Fix only logo spacing.',
+    'Build a fictional shop site. We do not need a logo.',
+    'Build a fictional shop site. We need a logo size adjustment.',
+    'Build a fictional shop site. We want a logo provided by our team.',
   ]) assert.equal(needsProof(brief), false, brief);
 });
 
@@ -56,3 +60,20 @@ test('explicit logo and identity work still needs proof', () => {
     'Rebrand a bicycle shop.',
   ]) assert.equal(needsProof(brief), true, brief);
 });
+
+for (const brief of [
+  'We need a logo for our bakery. Logo size must work at 16px.',
+  'We need a new logo for our bakery. Logo alignment matters.',
+  'Our bakery needs a logo. Do not use a stock logo.',
+  'I want a logo for my cafe, not a generic logo.',
+  'Build a website and a logo for my cafe. Use a serif logo.',
+  'Design me a logo. Use no script logo.',
+  'Make our bakery a logo. Logo spacing should be generous.',
+  'Build a site for a fictional shop. We have no logo.',
+]) {
+  test(brief, () => {
+    const job = createJobTemplate({ brief });
+    assert.equal(job.creation.isNewBrand, true);
+    assert.equal(needsNewMark(job), true);
+  });
+}

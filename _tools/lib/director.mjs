@@ -501,13 +501,13 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
       ...base,
       state: 'INDEPENDENT_CONCEPTS',
       owner: 'agent',
-      action: 'Send the same neutral concept-packet to three fresh contexts before the probe. Save each thesis and concept in its own finalGate.directions slot, then run check-concepts.',
+      action: 'Send the same neutral concept-packet to three fresh contexts before the probe. Have an independent critic select one of three proposals per worker. Save the selected theses and concepts in finalGate.directions. Run check-concepts, record finalGate.proposalReview for the returned proposalId and recheck.',
       command: 'node _tools/mira.mjs concept-packet <private-job.json>',
       requiredInputs: ['Original brief', 'Supplied or verified locks only'],
       blockers: concepts.failures,
       hostHint: {
-        multiAgent: 'One worker per concept. Do not assign brands, assets, visual systems, archetypes or experiences.',
-        singleAgent: 'Use a fresh session per concept with only the same packet. Keep each response private until all three return.',
+        multiAgent: 'One worker per set of proposals. Do not assign brands, assets, visual systems, archetypes or experiences.',
+        singleAgent: 'Use a fresh session per set of proposals with only the same packet. Keep each response private until all three return.',
       },
     };
   }

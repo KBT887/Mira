@@ -117,9 +117,11 @@ For v5 Heavy only, after `check-direction` passes and **before the disposable pr
 
 Give three fresh, isolated contexts the identical neutral packet alone. Each invents freely within the givens. Never send sibling work, a preferred answer, preset archetypes or a shared invented name, theme, palette, type, logo, photos, asset kit or UI. Keep supplied identities intact. `newName` opens naming and `newMark` requires mark proof. If the constraints change, issue a fresh packet and repeat exploration.
 
-Save each response in its own A, B or C slot in `finalGate.directions` with two fields.
+Each worker returns three unrelated proposals. Keep the drafts private. Ask a fresh critic to select one per worker for comparison. Strip away names, colours and layout labels. Can the critic point to both a different central idea and a different decision the user makes in every pair? If two proposals converge, try an unused proposal or give a new worker the same packet without revealing the collision. Never assign a style to force a difference.
+
+Save each selected proposal in its own A, B or C slot in `finalGate.directions` with two fields.
 
 - `thesis` is one sentence explaining the idea. Swapping in a competitor's name must make it false.
 - `concept` holds a unique `contextId`, the packet's `packetId`, `brandName` when naming or preserving a `lockedName`, `visualDevice`, `experience`, `paletteOrigin` and `swapTestPassed`. Copy a locked name exactly. Describe what people see and do. Ground colors in the subject's photography, materials or light. Mark the Swap Test passed only after trying it.
 
-Run `node _tools/mira.mjs check-concepts <job.json>`. Once all three pass, start the [separate probe and tally](../03_create/craft.md).
+Run `node _tools/mira.mjs check-concepts <job.json>`. Once the proposals are structurally valid the command returns a `proposalId` and blocks until review. Record that ID and the critic's independent `contextId` in `finalGate.proposalReview`. In its `pairs` array record one verdict for each of A/B, A/C and B/C with `ids`, a boolean `distinct` and concrete `evidence` comparing what users see and do. Only the critic can judge meaning. Repeat the review after any proposal changes. Rerun the command. Once all three pass, start the [separate probe and tally](../03_create/craft.md).

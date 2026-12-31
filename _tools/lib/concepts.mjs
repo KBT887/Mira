@@ -49,6 +49,7 @@ export function buildConceptPacket(job) {
   if (!research.ok) throw new Error(`Pass check-direction before exploring concepts. ${research.failures.join(' ')}`);
   const { lockedName = '', lockedMark = '', lockedFacts, lockedAssets } = job.direction.intake;
   const newMark = needsNewMark(job);
+  const keepName = /\b(?:(?:no|never|not|don['?]?t|without|avoid|skip) (?:a )?(?:rename|renaming|naming|new name)|(?:keep|retain|preserve) (?:(?:our|the|its|current|existing|original) ){0,2}(?:name|naming))\b/i.test(job.brief);
   const packet = {
     brief: job.brief,
     lockedName,
@@ -56,10 +57,10 @@ export function buildConceptPacket(job) {
     lockedFacts: [...lockedFacts],
     lockedAssets: [...lockedAssets],
     newMark,
-    newName: !lockedName && ((newMark && newBusiness(job.brief)) || /\b(?:rename|naming)\b/i.test(job.brief)),
+    newName: !lockedName && !keepName && ((newMark && newBusiness(job.brief)) || /\b(?:rename|naming)\b/i.test(job.brief)),
     sources: job.direction.sources.filter(s => s.status !== 'assumed').map(s => typeof s.url === 'string' && s.url.trim() || s.file),
-    task: 'Work alone in a fresh context. Preserve supplied facts, identity and assets. Propose a name only for newName. Explore an original idea and experience within those constraints. Use sources as evidence only. Do not consult any probe, sibling design or shared creative kit.',
-    return: 'Give a one-sentence Swap Test thesis and a concept with your contextId, packetId, brandName (when applicable), visualDevice, experience, paletteOrigin and swapTestPassed. Describe what people see and do without relying on names, colours or layout labels.',
+    task: 'Work alone in a fresh context. Preserve supplied facts, identity and assets. Propose a name only for newName. Submit three unrelated proposals. Start each from a different observation about the business or its customers. Change both the central idea and how a person makes a decision. Test each by asking what becomes untrue for a competitor. Use sources as evidence only. Do not consult any probe, sibling design or shared creative kit.',
+    return: 'For each proposal give a one-sentence Swap Test thesis and a concept with your contextId, packetId, brandName (when applicable), visualDevice, experience, paletteOrigin and swapTestPassed. Describe what people see and do without relying on names, colours or layout labels.',
   };
   return { ...packet, packetId: sha256Buffer(JSON.stringify(packet)) };
 }
@@ -113,11 +114,21 @@ export function checkConcepts(job) {
     distinct('visualDevice', c.visualDevice, 12);
     distinct('experience', c.experience, 12);
   }
-  return result();
+  if (failures.length) return result();
+
+  // A critic must compare the actual proposals again after a rewrite.
+  const proposalId = sha256Buffer(JSON.stringify(slots.map(({ id, thesis, concept: c }) =>
+    [id, thesis, c.contextId, c.packetId, c.brandName, c.visualDevice, c.experience, c.paletteOrigin])));
+  const review = job.finalGate.proposalReview || {};
+  if (!normId(review.contextId) || seen.has('contextId:' + normId(review.contextId))) {
+    failures.push('Use an independent critic for proposalReview.contextId.');
+  }
+  if (review.proposalId !== proposalId) failures.push('Review the current proposals and record proposalReview.proposalId.');
+  checkConceptContrasts(slots, review.pairs, failures, 'proposalReview.pairs');
+  return { ...result(), proposalId };
 }
 
-// Only the blind judge can tell whether distinct words actually changed the rendered experience.
-export function checkConceptContrasts(passing, contrasts, failures) {
+export function checkConceptContrasts(passing, contrasts, failures, field = 'conceptContrasts') {
   const required = new Set();
   const pair = ids => ids.map(normId).sort().join('/');
   for (const [i, a] of passing.entries()) {
@@ -127,9 +138,9 @@ export function checkConceptContrasts(passing, contrasts, failures) {
   for (const row of Array.isArray(contrasts) ? contrasts : []) {
     if (!Array.isArray(row?.ids) || !required.delete(pair(row.ids)) || row.distinct !== true ||
         !specificText(row.evidence, 24) || isBoilerplateTell(row.evidence) || seen.has(normId(row.evidence))) {
-      failures.push('Each conceptContrasts entry needs a different passing pair and specific visible evidence.');
+      failures.push(`Each ${field} entry needs a different passing pair and specific visible evidence.`);
     }
     seen.add(normId(row?.evidence));
   }
-  for (const key of required) failures.push(`Missing conceptContrasts for ${key}. Compare the visible idea and experience.`);
+  for (const key of required) failures.push(`Missing ${field} for ${key}. Compare the visible idea and experience.`);
 }

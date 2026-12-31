@@ -146,7 +146,7 @@ export function buildPortableBrief({
   md.push('- **Verification (Safeguard 5):** Confirm `review.interactiveControlsVerified` and `review.visualConsistencyChecked` before passing.');
   const gateSteps = ['`node _tools/mira.mjs check-direction <private-job.json>`'];
   if (plan.scope === 'heavy') {
-    gateSteps.push('`concept-packet` to three fresh contexts before any shared creative choices. Run `check-concepts` before the probe.');
+    gateSteps.push('`concept-packet` to three fresh contexts before any shared creative choices. Have a separate critic compare one proposal per worker and pass `check-concepts` before the probe.');
     gateSteps.push('`node _tools/mira.mjs director-packet <private-job.json>` then `node _tools/mira.mjs check-tally <private-job.json>`');
     gateSteps.push('`node _tools/mira.mjs check-divergence <private-job.json>`' + (director.proofLane === 'raster' ? ' and `verify-print`' : ''));
     gateSteps.push('`final-gate-packet` then `check-final-gate --require-paired-views`. Wait for the owner and recheck with `--require-selection` before building.');
@@ -320,6 +320,7 @@ export function createJobTemplate({ brief = '', industry = '', medium = '', evid
         canaryChecked: false,
         canaryPassedDecoy: false,
         maxPolishRetries: 2,
+        proposalReview: { contextId: '', proposalId: '', pairs: [] },
         conceptContrasts: [],
         directions: ['A', 'B', 'C'].map((id) => ({
           id,
