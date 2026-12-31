@@ -14,7 +14,7 @@ Preserve the supplied identity unless the owner requests a rebrand. Each Heavy d
 
 If the current step requires a probe, record `director.probe.path`, issue `director-packet` and pass [the tally](../04_review/review.md#2-existing-probe-and-tally-jobs). Honor existing probe verdicts. New jobs go straight to the work.
 
-For Heavy work, continue each checked idea in isolation. Give each builder only their own proposal, verified constraints and relevant facts. Make 3 real first screens or static compositions.
+For Heavy work, continue each checked idea in isolation. Give each builder only their own proposal, verified constraints and relevant facts. Make 3 real first screens or static compositions. From v9 each builder develops `concept.composition` in the real render. Carry its framing, type and space through use, owner selection, any blend and polish. Fix usability problems inside that art direction and keep legitimate familiar controls.
 
 **Test the idea under pressure.** Use a detail of the subject to help someone decide. Tide times can order ferry departures, explain a cancellation and appear on the boarding pass. Voice parts can organize a choir’s files and reveal a missing alto. Cover the name. Try real content through the hardest step and check the result. Record each rough’s `weakness` (10+ characters). Say who loses what and where.
 

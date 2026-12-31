@@ -47,6 +47,11 @@ function explore(t, job) {
       contextId: 'session-' + i, packetId, brandName: lockedName || (job.creation.isNewBrand ? ['Corner', 'Relay', 'Garnish'][i] : ''),
       visualDevice, experience, paletteOrigin: 'Paint from the original sign', swapTestPassed: true,
     };
+    if (job.workflowVersion >= 9) slot.concept.composition = [
+      'The doorway frames the time and opens to reveal the queue.',
+      'Sleeve spines widen into tracks with the playing title at full scale.',
+      'Two glass profiles set the columns and line up shared ingredients.',
+    ][i];
   }
   job.finalGate.proposalReview = {
     contextId: 'critic', proposalId: checkConcepts(job).proposalId,
@@ -56,8 +61,98 @@ function explore(t, job) {
       { ids: ['B', 'C'], distinct: true, evidence: 'Schedule a record versus saving an ingredient pairing.' },
     ],
   };
+  if (job.workflowVersion >= 9) job.finalGate.proposalReview.originality = [
+    { id: 'A', original: true, evidence: 'A live doorway replaces the venue banner and shows how long the line is.' },
+    { id: 'B', original: true, evidence: 'The expanding spines make set lengths comparable before opening a playlist.' },
+    { id: 'C', original: true, evidence: 'Aligned glass profiles expose the common base usually buried in menu notes.' },
+  ];
   return job;
 }
+
+test('v9 explores multiple openings privately and carries only the selected composition to polish', t => {
+  const job = research();
+  job.workflowVersion = 8;
+  const old = readPacket(t, job);
+  job.workflowVersion = 9;
+  const packet = readPacket(t, job);
+  assert.notEqual(packet.packetId, old.packetId);
+  assert.equal(packet.proposalsPerWorker, 1);
+  assert.match(packet.designTest, /three different openings/);
+  assert.match(packet.return, /concept.composition/);
+  explore(t, job);
+  const [a, b] = job.finalGate.directions;
+  job.finalGate.selection = { mode: 'pick', selectedIds: ['a'] };
+  assert.equal(checkConcepts(job).ok, true);
+  assert.deepEqual(readPacket(t, job), packet);
+  assert.doesNotMatch(JSON.stringify(buildFinalGatePacket(job)), /doorway frames|live doorway/);
+  const polish = buildPolishPacket(job);
+  assert.equal(polish.selectedIdeas[0].composition, a.concept.composition);
+  assert.ok(!JSON.stringify(polish).includes(b.concept.composition));
+  b.concept.composition = 'The next sleeve expands over the timetable.';
+  assert.match(checkConcepts(job).failures.join(' '), /proposalId/);
+  b.concept.composition = a.concept.composition.toUpperCase();
+  assert.match(checkConcepts(job).failures.join(' '), /repeats composition/);
+  delete b.concept.composition;
+  assert.match(checkConcepts(job).failures.join(' '), /concrete composition/);
+});
+
+test('v9 needs independent originality evidence for every idea even when all pairs differ', t => {
+  const job = research();
+  job.workflowVersion = 9;
+  explore(t, job);
+  const review = job.finalGate.proposalReview;
+  const [a, b, c] = review.originality;
+  for (const rows of [undefined, [a, b], [a, b, b], [a, b, c, a], [a, b, null],
+    [a, b, { ...c, original: false }], [a, b, { ...c, evidence: a.evidence }],
+    [a, b, { ...c, evidence: 'Looks nice' }]]) {
+    review.originality = rows;
+    assert.match(checkConcepts(job).failures.join(' '), /originality/);
+    assert.equal(computeNextStep(job).state, 'INDEPENDENT_CONCEPTS');
+  }
+  review.originality = [b, c, a];
+  assert.equal(checkConcepts(job).ok, true);
+});
+
+test('v9 keeps passing concepts and sends a complete set to the critic', t => {
+  const job = explore(t, { ...research(), workflowVersion: 9 });
+  const review = job.finalGate.proposalReview;
+  review.originality[1].original = false;
+  const step = computeNextStep(job);
+  assert.match(step.command, /check-concepts/);
+  assert.match(step.blockers.join(' '), /Rework B/);
+  assert.doesNotMatch(step.action, /three fresh contexts/);
+  job.finalGate.directions[1].concept.composition = job.finalGate.directions[0].concept.composition;
+  const retry = computeNextStep(job);
+  assert.match(retry.action, /only.*failing/i);
+  assert.match(retry.blockers.join(' '), /Concept 2.*B.*repeats composition/);
+});
+
+test('v9 originality guidance also applies to static work', t => {
+  const job = research();
+  job.workflowVersion = 9;
+  job.brief = 'Design a jazz poster for a vinyl listening bar.';
+  job.medium = 'print';
+  assert.doesNotMatch(readPacket(t, job).designTest, /obvious screen|Preserve familiar controls\./i);
+});
+
+test('v9 keeps numbered repeats and palette text out of originality evidence', t => {
+  const job = explore(t, { ...research(), workflowVersion: 9 });
+  const rows = job.finalGate.proposalReview.originality;
+  rows.forEach((row, i) => { row.evidence = 'It differs from the familiar category solution ' + i; });
+  assert.equal(checkConcepts(job).ok, false);
+  explore(t, job);
+  job.finalGate.proposalReview.originality[0].evidence = job.finalGate.directions[0].concept.paletteOrigin;
+  assert.equal(checkConcepts(job).ok, false);
+});
+
+test('v9 cannot substitute the pitch or a pair comparison for an independent category comparison', t => {
+  const job = explore(t, { ...research(), workflowVersion: 9 });
+  const review = job.finalGate.proposalReview;
+  for (const text of [job.finalGate.directions[0].concept.composition, review.pairs[0].evidence]) {
+    review.originality[0].evidence = text.toUpperCase();
+    assert.match(checkConcepts(job).failures.join(' '), /originality/);
+  }
+});
 
 test('a separate critic checks all proposal pairs before the probe, even with unique wording', t => {
   const job = explore(t, research());
@@ -133,7 +228,9 @@ test('a fictional shop gets brand craft checks without a predetermined identity'
   const job = JSON.parse(execCli(['init-job', prompt]).stdout);
   assert.equal(job.creation.isNewBrand, true);
   assert.equal(job.industry, 'ecommerce');
-  assert.equal(job.workflowVersion, 8);
+  assert.equal(job.workflowVersion, 9);
+  assert.deepEqual(job.finalGate.proposalReview.originality, []);
+  assert.equal(job.finalGate.directions[0].concept.composition, '');
   assert.equal(job.director.probe, undefined);
   assert.equal(job.review.looksMachineMade, null);
   assert.equal(job.direction.thesis, undefined);
@@ -333,6 +430,18 @@ test('preserve the supplied identity, keep the blind comparison, and bind the bu
   [light['390-first'], light['1440-first']] = paired.creation.polish.inspectedViews;
   sealReview(paired);
   assert.equal(computeNextStep(paired).state, 'READY_TO_PRESENT');
+  const latest = structuredClone(paired);
+  latest.workflowVersion = 9;
+  explore(t, latest);
+  sealReview(latest);
+  assert.equal(computeNextStep(latest).state, 'READY_TO_PRESENT');
+  const conflicted = structuredClone(latest);
+  conflicted.finalGate.judge = 'CRITIC';
+  assert.match(checkFinalGate(conflicted).judgeFailures.join(' '), /proposal critic/);
+  conflicted.finalGate.judge = 'session-0';
+  assert.match(checkFinalGate(conflicted).judgeFailures.join(' '), /concept designer/);
+  latest.finalGate.proposalReview.originality[0].original = false;
+  assert.equal(computeNextStep(latest).state, 'INDEPENDENT_CONCEPTS');
   const incomplete = structuredClone(paired);
   incomplete.finalGate.directions[0].bestFor = '';
   const repair = computeNextStep(incomplete);
