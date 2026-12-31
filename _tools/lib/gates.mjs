@@ -15,7 +15,7 @@ import { verifyReceipt, sha256Buffer as hash } from './verify.mjs';
 import { getRequiredResearchFields, getResearchProfile, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
 import { inspectRasterImage, verifyPrintReceipt } from './print-verify.mjs';
 import { DIRECTORS, domainsFor, requestedOutputs } from './routing.cjs';
-import { checkTally, normId, resolveScope } from './director.mjs';
+import { checkTally, directorIssues, needsTally, normId, resolveScope } from './director.mjs';
 import { needsConcepts, needsNewMark, validateConceptIntake } from './concepts.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
@@ -405,6 +405,8 @@ export function checkDirection(job, { evidenceDir } = {}) {
     validatePlaceCheck(d.placeCheck, failures);
   }
 
+  if (job.workflowVersion >= 6) failures.push(...directorIssues(job));
+
   if (triage === 'light') {
     // 3. >=2 competitors OR an existing system audit
     const audited = hasExistingSystemAudit(d.existingSystemAudit);
@@ -508,7 +510,9 @@ function validateArtifacts(job, failures) {
   }
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark' && c.darkModeSupported === false) continue;
-    for (const view of ['320', '390-first', '390', '1440-first', '1440', '1440-stripped']) {
+    const views = ['320', '390-first', '390', '1440-first', '1440', '1440-stripped'];
+    if (c.screenshots?.[theme]?.['390-task'] !== undefined) views.push('390-task');
+    for (const view of views) {
       const file = c.screenshots?.[theme]?.[view];
       try {
         if (!path.isAbsolute(file)) throw new Error();
@@ -774,8 +778,8 @@ export function checkCreation(job, { evidenceDir, requirePolish = false } = {}) 
   }
 
   // 8. Director workflow enforcement (additive: triggers when job uses Stage 4/6 fields)
-  if (usesDirectorWorkflow(job) || (polishRequired && triage === 'heavy')) {
-    if (triage !== 'tweak' && (job.director || needsConcepts(job))) {
+  if (usesDirectorWorkflow(job) || (polishRequired && triage === 'heavy') || (job.workflowVersion >= 6 && needsTally(job))) {
+    if (needsTally(job) && (job.director || needsConcepts(job))) {
       const tallyRes = checkTally(job);
       if (!tallyRes.ok) {
         for (const f of tallyRes.failures) {
@@ -884,6 +888,7 @@ export function checkReview(job, { evidenceDir, requirePolish = false } = {}) {
 
   const observations = ['surface', 'tokens', 'loading', 'empty', 'error', 'retry', 'done'];
   if (resolveScope(job) !== 'heavy' || job?.steering?.length) observations.push('scope');
+  if (job?.workflowVersion >= 6 && resolveScope(job) !== 'tweak') observations.push('imagery');
   for (const key of observations) {
     if (!specificText(r.observations?.[key], 12)) {
       failures.push('review.observations.' + key + ' must describe what the reviewer observed.');
@@ -907,7 +912,9 @@ export function checkReview(job, { evidenceDir, requirePolish = false } = {}) {
   if (r.blindBenchmarkDone !== true) {
     failures.push('Safeguard 5: review.blindBenchmarkDone must confirm the blind comparison.');
   }
-  if (r.looksMachineMade === true) {
+  if (typeof r.looksMachineMade !== 'boolean') {
+    failures.push('review.looksMachineMade needs an explicit visual decision after inspection.');
+  } else if (r.looksMachineMade) {
     failures.push('Blind reviewer flagged design as machine-made/AI-slop — must restart at 03_create Step 2.');
   }
 
@@ -922,7 +929,7 @@ export function checkReview(job, { evidenceDir, requirePolish = false } = {}) {
     const severity = ['blocking', 'fail'].includes(raw) ? 'blocker' : raw;
     if (!['pass', 'minor', 'major', 'critical', 'blocker'].includes(severity)) {
       failures.push(`review.findings[${i}].severity must be pass, minor, major, critical or blocker.`);
-    } else if (['critical', 'blocker'].includes(severity) && finding.resolved !== true) {
+    } else if (['major', 'critical', 'blocker'].includes(severity) && finding.resolved !== true) {
       failures.push(`review.findings[${i}] is an unresolved ${severity}.`);
     }
   }

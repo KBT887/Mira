@@ -1,10 +1,10 @@
 # Creation Craft — From Verified Direction to Buildable Screens
 
-Heavy jobs must pass `check-direction` with zero blocking gaps. For v5, also pass [check-concepts](../02_direction/method.md#6-three-independent-concepts) before the probe. Light and Tweak keep their scoped paths.
+Heavy jobs must pass `check-direction` and [check-concepts](../02_direction/method.md#6-three-independent-concepts). Light and Tweak keep their scoped paths.
 
 ## 1. Logo & Identity (When Creating or Refreshing a Brand)
 
-Keep the supplied identity unless a rebrand is requested. In v5 Heavy exploration each designer develops and tests any new mark within their own concept. Wait for the owner's pick or blend before finalizing the winning identity. Repeat the checks on the final mark.
+Keep the supplied identity unless a rebrand is requested. In Heavy exploration each designer develops and tests any new mark within their own concept. Wait for the owner's pick or blend before finalizing the winning identity. Repeat the checks on the final mark.
 
 1. **Direction Sheet first:** Anchor the mark in the verified Stage 0 place/culture/competitor truth and a concrete **Brand Noun List** (discard first-tier category cliches).
 2. **Earn the symbol:** Decide deliberately between Wordmark, Monogram, Pictorial/Abstract Symbol, or Flexible System — a symbol must earn its place over pure typography.
@@ -12,11 +12,11 @@ Keep the supplied identity unless a rebrand is requested. In v5 Heavy exploratio
 4. **Stress-test across real scenarios:** Ship an inline `currentColor` SVG lockup family (primary horizontal, stacked, compact/icon) verified on dark, light, phone screen, and at least one real-world object/signage scenario.
 5. **Derive the visual system from the mark & photography:** Palette, typography, grid rhythm, and motion verb flow naturally from the mark and verified world photography — never bolted on afterward.
 
-## 2. Safeguard 4 — Challenge Your Own Creative Direction (Diagnostic Probe, Anchor-Break & Three Distinct Directions)
+## 2. Safeguard 4 — Challenge the creative direction
 
 For `Heavy` triage builds, avoid turning one early draft into three paint-swaps:
-1. **Disposable Diagnostic Probe (`director.probe.path`):** Build **one fast first-screen or poster comp** strictly to expose niche slop and hierarchy flaws. Do not build full secondary pages yet. Hand it through `director-packet` to the Field Director ([directors/CONTEXT.md](../directors/CONTEXT.md)).
-2. **After `check-tally` passes, discard the probe.** Each v5 Stage 5 worker continues only its own thesis and concept with checked requirements, factual `KEEP` items and `KILL` bans. Withhold the probe, its code, other directions and the full job. Earlier jobs keep the Stage 2 benchmark handoff.
+1. Give each worker only their own proposal, verified constraints and relevant facts. Earlier jobs with a probe must still pass [the recorded tally](../04_review/review.md).
+2. Plan imagery before building. Identify the source for each subject and every requested detail. After a blend, check that the winning assets support the borrowed interaction. Source a coherent set or flag a gap before promising the feature.
 3. **Three isolated rough/comp directions:** Produce **three distinct first screens or poster comps in separate, isolated contexts** before full-building the winner:
    - **Interactive (Web/App) — 5 Behavioural Divergence Axes** *(from `Owl-Listener/designer-skills`)*:
      1. **Sequence:** Order in which information, proof, and action appear.
@@ -24,7 +24,7 @@ For `Heavy` triage builds, avoid turning one early draft into three paint-swaps:
      3. **Division of labour:** What the page/system auto-fills or calculates vs. what the user configures.
      4. **Entry point:** Door/place first, direct tool/search first, live sample first, or narrative problem first.
      5. **Commitment point:** Where the user commits (browse -> reserve, test -> save, configure -> checkout).
-   - **Static visual (flyer, poster, deck, brand).** Compare what draws the eye, how the story unfolds and what the viewer remembers. In v5 describe each resulting `archetype` after the work exists. Never assign a layout to a slot in advance.
+   - **Static visual (flyer, poster, deck, brand).** Compare what draws the eye, how the story unfolds and what the viewer remembers. Describe each resulting `archetype` after the work exists. Never assign a layout to a slot in advance.
 
 When testing an interaction **within one direction**, compare working variants outside the shipping build with the same data, tokens and surrounding UI. Switch instantly and replay from the same state. Keep comparison shortcuts out of editable controls. Test each variant, then integrate only the chosen behavior without importing the comparison harness.
 
@@ -41,10 +41,10 @@ Strip color, custom fonts and photography. Save a 390px-wide PNG of each rough a
 
 Run `node _tools/mira.mjs select --stage create --industry <industry> --topics layout,typography,color,imagery,interaction,motion,accessibility` for verified master rules tied to this build.
 
-### Commit color at page scale
-- **Operate** — Give the workspace an authoritative colored command bar or shell. Reserve the alert color and a clear text cue for urgency. Mark selection separately, for example with a checkmark. Show each time and status once per row. Hide or disable `Undo` until a reversible action occurs.
-- **Persuade / Experience** — Set a subject-specific specimen against a tactile ground and give it a committed field of color. Open with a one-sentence thesis, one primary CTA and a quieter secondary CTA. Leave generous whitespace around the specimen and move raw tables below the first fold. At 390px, keep the thesis, specimen and actions ahead of supporting detail.
-- **Print** — Balance the visual weight of subject-authentic artwork across all four quadrants. Align the headline, lineup and venue details to one spine. Check the focal point at thumbnail size and read the full lineup and address at native scale.
+### Check the composition against its purpose
+- **Operate** — Make selection distinct from an urgent warning, using text as well as color. Show each status once. Enable Undo only when there is an action to reverse.
+- **Persuade / Experience** — At phone size, can a visitor recognize the subject, see why it matters and take the next step? Choose the composition and number of actions from that task.
+- **Print** — Check recognition at thumbnail size and legibility of essential details at native scale.
 
 ### Layout & Hierarchy
 - **One focal point per viewport**, at most one filled primary CTA per view; hierarchy must survive blur and grayscale checks.
@@ -67,7 +67,7 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 - **Measured contrast (never rounded up):** `>= 4.5:1` for body/small text, `>= 3.0:1` for large text and UI boundaries/focus rings, verified in every supported theme.
 - Never set dim grey text on dark or colored surfaces. Choose a light or dark ink that clears the measured threshold, including for secondary labels.
 - When a pale image disappears into its background, add a thin neutral inner edge. Check the crop still reads in both themes.
-- **Photography & atmosphere:** For hospitality, venues, food, craft, or physical products, real high-resolution photography (or explicitly labelled art-directed scenes when conceptual) is mandatory. Unify color temperature, pair with smooth multi-stop easing scrims (never flat muddy grey overlays) so overlaid type clears `>= 4.5:1`–`6:1`.
+- **Photography & atmosphere.** Use real, high-resolution photography for places, food and physical products. Preserve the actual identity. For a fictional or explicitly illustrative brief use one coherent set. Never mix photos and drawings of the same product or invent unseen details. Compare every crop and alternate view against its source at 1x and 2x for halos, rough edges, light and material. Keep overlaid text legible.
 
 ### Interactions, Motion & Platform Craft
 - **Frequency-of-use speed law:** `0ms` on 100+/day keyboard/nav actions; `150-200ms` small UI feedback; `200-280ms` dialogs; `< 450ms` large sheets; `ease-out` / critically damped springs (never `ease-in`, never `scale(0)` entrances).
@@ -118,15 +118,9 @@ When refining an already-built screen, pick one surgical steering mode rather th
 
 `Tweak` triage is exempt from this loop: omit `creation.polish` and run `check-creation` without `--require-polish`. For heavy jobs, after the Stage 6 choice, run `node _tools/mira.mjs check-final-gate <private-job.json> --require-selection --require-paired-views`. Build only the selected winner. For light jobs, apply the scoped repair. Record the built artifact in `creation.targetFiles` before starting polish. Capture the two source PNGs for the proof lane. Use 390px mobile and 1440px desktop for web, 320px and 390px phone views for native apps, or full-resolution artwork and a 390px thumbnail for raster. Save the PNG paths in `creation.polish.beforeRenderPaths` and hash the artifact before editing. Run `node _tools/mira.mjs polish-packet <private-job.json> [--out <file>]`. Open **both renders** and work through the **7-point craft checklist**.
 
-1. **Mobile header order** — At 390px, the brand or title appears above or alongside the primary CTA. Check that supporting detail follows the essential proof.
-2. **Zero collisions and clipping** — Inspect axis labels, timeline markers, badges, text and artwork for overlap or truncation.
-3. **Balance and no dead voids** — Scan all four quadrants for accidental gaps, crowding and detached credits. Check the alignment spine and read the address and lineup at full scale.
-4. **Authority and urgency separation** — Keep the shell distinctive. Urgency must stand out from selection. Test when `Undo` becomes available.
-5. **Breathing room and focal thesis** — Check the one-sentence opening, primary and secondary CTA hierarchy and space around the focal specimen.
-6. **Zero redundant labels** — Read each row or card once. Remove repeated times, statuses and other metadata.
-7. **Typography and single elevation** — Check display and body contrast, balanced line breaks, more space above headings than below and a single border or shadow per raised surface.
+Use the questions in the packet. On the finished build, exercise the most important action. Compare the opening and changed state together, including every alternate product view. Inspect at normal size and 2x. For v6 web blends, and whenever a web detail changes, include the distinct 390px task capture in both `creation.screenshots.light["390-task"]` and `creation.polish.inspectedViews`. For static work show the combined detail in context. A reused opening image cannot show this change.
 
-Fix every visible defect, recapture both views and inspect them again. In `creation.polish`, record the absolute PNG paths in `inspectedViews`, mark each verified checklist ID true and log each defect's viewport, observation, fix and verification in `defectsFound`. Set `creation.polish.artifactPath` to the built file, which must be one of `creation.targetFiles`. For SHA-256 edit proof, `beforeArtifactSha256` and `afterArtifactSha256` must differ when fixes were made. If the first pass is clean, leave `defectsFound` empty and describe concrete observations from both renders in `cleanEvidence`.
+Fix every visible defect, recapture all affected views and inspect them again. In `creation.polish`, record the absolute PNG paths in `inspectedViews`, mark each verified checklist ID true and log each defect's viewport, observation, fix and verification in `defectsFound`. Set `creation.polish.artifactPath` to the built file, which must be one of `creation.targetFiles`. For SHA-256 edit proof, `beforeArtifactSha256` and `afterArtifactSha256` must differ when fixes were made. If the first pass is clean, leave `defectsFound` empty and describe concrete observations from both renders in `cleanEvidence`.
 
 Record `passesUsed` (**at most 2 passes**). Confirm `keepsPreserved` and set `verdict` to `pass` only after all defects are resolved. Run `node _tools/mira.mjs check-polish <private-job.json>`. If defects remain or the check fails at the cap, stop and follow [failure routing in §7](../04_review/review.md). Only a passing winner proceeds to final verification.
 

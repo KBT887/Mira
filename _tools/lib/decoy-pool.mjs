@@ -472,8 +472,10 @@ function slotProblems(keySlot, ballotSlot, judgeDir) {
   try {
     if (!target.startsWith(judgeDir + path.sep) || !fs.lstatSync(target).isFile() || !isContainedFile(target, judgeDir)) {
       problems.push('image is not a regular file inside judge/.');
-    } else if (sha256(fs.readFileSync(target)) !== keySlot.sha256) {
-      problems.push('image was changed after the lineup was prepared.');
+    } else {
+      const image = inspectRasterImage(target);
+      if (!image.ok) problems.push('invalid raster image.');
+      if (image.files[0].sha256 !== keySlot.sha256) problems.push('image was changed after the lineup was prepared.');
     }
   } catch {
     problems.push('image is missing or unreadable.');
@@ -530,9 +532,9 @@ export function gradeCanaryLineup(runDir, _options = {}) {
   }
   if (errors.length) return ungraded(key?.runId || null, errors);
 
-  const graded = key.slots.map(({ slot, file, role, label, decoyId }, i) => {
+  const graded = key.slots.map(({ slot, file, role, label, decoyId, sha256 }, i) => {
     const { verdict, aiTells, evidence } = ballot.slots[i];
-    return { slot, file, role, label, decoyId, verdict, aiTells, evidence };
+    return { slot, file, role, label, decoyId, sha256, verdict, aiTells, evidence };
   });
   const byRole = (role) => graded.filter((s) => s.role === role);
   const decoys = byRole('decoy');
@@ -551,4 +553,60 @@ export function gradeCanaryLineup(runDir, _options = {}) {
       ? ['Canary failed: judge passed a rejected slop decoy — void this verdict and re-run on a different model family.']
       : [],
   };
+}
+
+export function checkCanary(record, field, job) {
+  const { canaryChecked: checked, canaryPassedDecoy: passed, canaryRunDir: dir } = record;
+  const optional = job.workflowVersion >= 6;
+  if (optional && dir === undefined && checked === undefined && passed === undefined) return [];
+  const failures = [];
+  const source = `${field}.canaryRunDir`;
+  if ((!optional || checked !== undefined) && checked !== true) {
+    failures.push(`${field}.canaryChecked must be true.`);
+  }
+  if (passed === true) {
+    failures.push(`Canary failed: ${field} passed a rejected slop decoy. Void this verdict and re-run with a different model.`);
+  } else if ((!optional || passed !== undefined) && passed !== false) {
+    failures.push(`${field}.canaryPassedDecoy must be explicitly false (boolean).`);
+  }
+  if (!optional && (dir == null || dir === '')) return failures;
+  if (typeof dir !== 'string' || !path.isAbsolute(dir)) {
+    return [...failures, `${source} must be an absolute path to an existing canary run directory.`];
+  }
+  const graded = gradeCanaryLineup(dir);
+  if (!graded.ok) return [...failures, ...graded.errors.map(error => `${source}: ${error}`)];
+
+  // A unanimous rejection is a valid ballot, but cannot support a positive verdict.
+  const passing = field === 'finalGate' && Array.isArray(record.directions)
+    ? record.directions.filter(slot => typeof slot?.status === 'string' && slot.status.trim().toLowerCase() === 'pass') : [];
+  if (!graded.candidates.some(c => c.verdict === 'pass')) {
+    if (record.verdict === 'proceed' || passing.length) failures.push(`${source}: the judge rejected every candidate.`);
+    return failures;
+  }
+  if (!optional) {
+    // Older jobs kept the paired sheets outside renderPaths, so only the count is comparable.
+    if (job.workflowVersion >= 5 && graded.candidates.filter(c => c.verdict === 'pass').length < passing.length) {
+      failures.push(`${source}: fewer candidates passed the ballot than the recorded directions.`);
+    }
+    return failures;
+  }
+
+  const used = new Set();
+  for (const slot of passing) {
+    const hashes = new Set();
+    for (const file of Array.isArray(slot.renderPaths) ? slot.renderPaths : []) {
+      if (typeof file !== 'string' || !path.isAbsolute(file) || !/\.(png|jpe?g|webp)$/i.test(file)) continue;
+      try {
+        hashes.add(sha256(readImageBytes(file, path.extname(file).toLowerCase())));
+      } catch {
+        failures.push(`${source}: cannot read the candidate render "${file}".`);
+      }
+    }
+    const matches = graded.candidates.filter(c => hashes.has(c.sha256));
+    if (!matches.length || matches.some(c => c.verdict !== 'pass' || used.has(c.sha256))) {
+      failures.push(`${source}: direction "${slot.id}" needs its own passing candidate in renderPaths and no rejected match.`);
+    }
+    for (const match of matches) used.add(match.sha256);
+  }
+  return failures;
 }

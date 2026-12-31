@@ -30,12 +30,12 @@ export const CRAFT_POLISH_CHECKLIST = [
   {
     id: 'authorityAndUrgencySeparation',
     label: 'Authority and urgency separation',
-    question: 'Committed shell/surface authority (never flat washed-out grey/white); urgent/critical cues dominate cleanly over neutral selection; premature controls like Undo hidden or disabled until applicable.',
+    question: 'Can people distinguish an urgent warning from a selection? Are actions available only when they work?',
   },
   {
     id: 'breathingRoomAndFocalThesis',
     label: 'Breathing room and focal thesis',
-    question: 'Editorial/persuade surfaces open with concise 1-sentence thesis + unmistakable primary/secondary CTA hierarchy + single committed focal proof/specimen with generous breathing room (never a cramped classified-ad sheet).',
+    question: 'Does the subject lead naturally to the next action? Compare every product view at 1x and 2x. Reject mismatched media, rough cutouts or invented details.',
   },
   {
     id: 'zeroRedundantLabels',
@@ -300,6 +300,7 @@ export function buildPolishPacket(job, { directorsDir } = {}) {
     ...packetContext(job, directorsDir),
     selectedIds,
     beforeRenderPaths,
+    ...(job.creation?.screenshots?.light?.['390-task'] && { taskView: job.creation.screenshots.light['390-task'] }),
     keepFacts: byVerdict('keep'),
     killBans: byVerdict('kill'),
     checklist: structuredClone(CRAFT_POLISH_CHECKLIST),
@@ -419,6 +420,17 @@ export function checkPolish(job, { directorsDir } = {}) {
     }
   }
   if (proofLane === 'dom') {
+    const shots = job.creation.screenshots?.light;
+    const task = shots?.['390-task'];
+    if (job.workflowVersion >= 6 && (task !== undefined || String(job.finalGate?.selection?.mode).trim().toLowerCase() === 'blend')) {
+      const detail = typeof task === 'string' && Array.isArray(p.inspectedViews) && p.inspectedViews.includes(task) && isFile(task)
+        ? views.get(fs.realpathSync.native(task)) : null;
+      if (!detail || detail.width !== 390 || detail.height < 240 ||
+          !renders.some(view => view.width >= 300 && view.width <= 500 && view.digest !== detail.digest) ||
+          renderDigests([shots?.['390-first']]).has(detail.digest)) {
+        failures.push('Include a distinct 390px view of the changed task in creation.screenshots.light["390-task"] and polish.inspectedViews.');
+      }
+    }
     if (!renders.some(({ width, height }) => width >= 300 && width <= 500 && height >= 240)) {
       failures.push(`${proofLane} proof needs a mobile PNG (300-500px wide, at least 240px tall).`);
     }

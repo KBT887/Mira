@@ -85,8 +85,8 @@ My project: a website for a neighbourhood vinyl listening bar
 
 - **860 design lessons with sources.** Each says when to use it, what to do and how to check it, and links to the video it came from. They come from 265 design talks and tutorials.
 - **14 active playbook cards.** Short guides on layout, type, color, logos, motion, iOS, Android, Three.js and more. The agent loads only the ones it needs.
-- **7 Field Directors + Dynamic Niche Overlay.** Medium specialists ([directors/CONTEXT.md](directors/CONTEXT.md)) for print/flyers, web, product UI, mobile, brand, campaigns/decks, and 3D, paired with additive per-job niche rules to tally slop before building three distinct directions. Verified overlays promote additively to `directors/niches/<slug>.md` only with owner approval (`by: "owner"`).
-- **Owner-Only Calibration, Blind Canaries & Drift Telemetry.** Log explicit owner verdicts in [calibration.json](05_learning/calibration.json) (zero local paths, PII, or slop files in the repo), store owner-rejected slop screenshots only in an external private decoy pool, test judges with shuffled blind canary line-ups, and track judge/director agreement and slop false-pass drift.
+- **7 Field Directors + Dynamic Niche Overlay.** Medium specialists ([directors/CONTEXT.md](directors/CONTEXT.md)) for print/flyers, web, product UI, mobile, brand, campaigns/decks, and 3D, paired with additive per-job niche rules to judge real drafts and inspect the finished work. Verified overlays promote additively to `directors/niches/<slug>.md` only with owner approval (`by: "owner"`).
+- **Owner-Only Calibration, Blind Canaries & Drift Telemetry.** Log explicit owner verdicts in [calibration.json](05_learning/calibration.json) (zero local paths, PII, or slop files in the repo), store owner-rejected slop screenshots only in an external private decoy pool, optionally test judges with shuffled blind canary line-ups, and track judge/director agreement and slop false-pass drift.
 - **Checks that can fail.** Mira flags stock AI phrases and layouts, buttons that do nothing, low contrast, and pages that break on a phone.
 - **A design handoff.** One color file becomes a `DESIGN.md`, `tokens.css` and `tokens.json`, so later screens match the first.
 
@@ -129,8 +129,8 @@ Start once with `init-job "<request>" --out ../job.json --agent`. This writes th
 | `verify <folder> --browser --receipt ../proof.json` | Tests the page in a browser and saves a receipt |
 | `verify-receipt ../proof.json <folder>` | Confirms nothing changed since that test |
 | `director "<project>"` | Routes and prints the matched Field Director card (`--list` lists all 7) |
-| `concept-packet ../job.json --out ../concepts.json` | Gives three isolated designers the same neutral brief after research (Heavy v5) |
-| `check-concepts ../job.json` | Checks the three independent concepts before the disposable probe (Heavy v5) |
+| `concept-packet ../job.json --out ../concepts.json` | Gives three isolated designers the same neutral brief after research (Heavy v5+) |
+| `check-concepts ../job.json` | Checks the three independent concepts before building the drafts (Heavy v5+) |
 | `director-packet ../job.json --out ../packet.json` | Emits a blind-firewalled audit packet outside this repo |
 | `check-tally ../job.json` | Passes or fails the Field Director's `keep / fix / kill` tally |
 | `check-divergence ../job.json` | Checks 32x32 wireframe overlap (`<= 70%`), archetypes, `KEEP` retention and Pick-or-Blend cards (also accepts 2+ PNGs) |

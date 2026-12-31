@@ -1,32 +1,28 @@
 # Field Directors
 
-On v5 Heavy jobs, [check three independent concepts](../02_direction/method.md#6-three-independent-concepts) before creating a separate disposable Stage 3 probe. A medium director audits that probe before Stage 5 develops the isolated roughs. Each job pairs **1 medium director** below with a **dynamic niche overlay** ([_overlay.md](_overlay.md)) so unfamiliar niches get specific rules without duplicating card files.
+Use one medium card below with the [niche overlay](_overlay.md). In v6, review the real drafts after [checking concepts](../02_direction/method.md#6-three-independent-concepts). Light jobs use the card on the repaired work.
 
 ## Reads
 
 - The routed director card below (loaded via `node _tools/mira.mjs director "<prompt>"`), plus any owner-promoted niche file at `directors/niches/<slug>.md` if one exists for the niche.
-- The blind-firewalled packet emitted by `node _tools/mira.mjs director-packet <job.json>`.
+- The blind `final-gate-packet` for Heavy work, or `polish-packet` for the finished result.
 - Global bans in [core.md](../cards/core.md) and the active stage rules in [method.md](../02_direction/method.md) and [review.md](../04_review/review.md).
 
 ## Does
 
-1. Receive only the rendered probe, the Stage 2 benchmark packet, the matched director card, and the niche overlay (no chat history or builder excuses).
-2. Run deterministic pre-checks first, then perform a blind cold read alongside real leaders and an external blind canary line-up (`canary-prepare` drawn from an external private decoy pool, graded via `canary-grade`) before inspecting tool numbers.
-3. Match `director.tally.probePath` to `director.probe.path`, identify three concrete AI tells in visible regions and classify each finding using the [tally rules](#tally-rules).
-
-### Stage 4 — Anti-Sterilization Principle
-
-**KILL** genuine AI slop. **FIX** hierarchy, collisions, balance and mobile reading order at the point of failure. Preserve each direction's visual authority, subject-authentic artwork, opening thesis and editorial breathing room. The stripped skeleton tests divergence only. Never promote the probe's invented identity, artwork, thesis or geometry to `KEEP`.
+Review the rendered task in context, without the builder's rationale. Compare against the verified leaders. Earlier jobs with a disposable probe use `director-packet` and `check-tally` first. A recorded rejection still blocks progress.
 
 ### Stage 6 — Paired judging
 
-Use a fresh blind judge independent of the builders and Stage 4 director. For v5 Heavy jobs record one entry in `finalGate.conceptContrasts` for every pair of passing directions. If all pass, cover A/B, A/C and B/C. Confirm `distinct` only when you can point to a difference in the idea and the experience. Drop or redraw variants that change only labels, colors or layout.
+Use a fresh blind judge independent of the builders and any prior reviewer. For Heavy jobs record one entry in `finalGate.conceptContrasts` for every pair of passing directions. If all pass, cover A/B, A/C and B/C. Confirm `distinct` only when you can point to a difference in the idea and the experience. Drop or redraw variants that change only labels, colors or layout.
 
 ```json
 [{ "ids": ["A", "B"], "distinct": true, "evidence": "A lets visitors arrange a tasting by flavor. B guides them through a grower's harvest to choose a seasonal box." }]
 ```
 
-For each direction, run `node _tools/mira.mjs compose-sheet <left.png> <right.png> --out <sheet.png>`. Pair the source PNGs for the proof lane. Use `[390 | 1440]` for web, `[320 | 390]` for native phones, or `[390 | full resolution]` for raster artwork. Sheets are presentation only: keep both original PNGs in each passing direction's `renderPaths`, and give DOM directions receipts covering both color schemes. Feed the sheets to `canary-prepare` with matching paired decoys. The judge must inspect both sides of every slot before voting. Each passing slot needs both source renders.
+Use original PNGs in each passing direction's `renderPaths`. Pair 390 and 1440 for web, 320 and 390 for native, or thumbnail and full resolution for artwork. Check both web color schemes.
+
+For an optional private judge test in v6, run `compose-sheet` on each pair. Keep the candidate sheet in its direction's `renderPaths` alongside the source PNGs. Use matching private decoy sheets and `canary-prepare`. Inspect both sides, run `canary-grade` and save the absolute `finalGate.canaryRunDir`. Never claim an unrun test passed.
 
 ### Stage 6.5 — Winner Visual Polish Pass
 
@@ -34,13 +30,14 @@ Follow the [winner polish procedure](../03_create/craft.md) after selection. Ins
 
 ## Tally Rules
 
+- Anti-sterilization: keep authentic artwork, space and the strongest idea. Fix the specific defect. During Winner Polish, compare the actual task and changed views at 1x and 2x.
 - `KEEP`: `fact`, `asset`, `proof_order`, or `constraint` only (`locksLayout: false`).
 - `FIX`: one defect, visible `locus`, evidence, and observable `check`.
 - `KILL`: `slop_ban` across Stage 5, or capped `restart_probe`.
 
 ## Makes
 
-- `director.overlay` and `director.tally` entries inside the private job file outside this repository.
+- Save the overlay and any existing probe tally in the private job outside this repository.
 - External blind canary run folders (`key.json`, `judge/ballot.json`, metadata-stripped PNG slots) and private decoy pools strictly outside this repository — slop images NEVER enter the Mira repo.
 - Owner-promoted additive niche files (`directors/niches/<slug>.md`) only via `node _tools/mira.mjs promote-niche` (`by: "owner"`), linked to [continuous learning](../05_learning/CONTEXT.md) and optionally [calibration.json](../05_learning/calibration.json).
 
@@ -58,7 +55,7 @@ Follow the [winner polish procedure](../03_create/craft.md) after selection. Ins
 
 ## Check
 
-- Run `node _tools/mira.mjs check-tally <private-job.json>` to verify director routing, overlay completeness, blind independence, canary check, three AI tells, and `keep` / `fix` / `kill` rules.
+- For existing probe jobs, use `node _tools/mira.mjs check-tally <private-job.json>` to check the blind review and restart limits.
 - Run `node _tools/mira.mjs decoy-list --decoy-dir <dir> [--medium <id>] [--niche "<text>"]` to verify external decoy pool SHA-256 integrity, `node _tools/mira.mjs canary-prepare --decoy-dir <dir> --out <new-dir> [--medium <id>] [--niche "<text>"] [--decoy-count 1] [--leader <img1>] [--seed <str>] <candidate1> [candidate2 ...]` to build a shuffled blind line-up outside the repo, and `node _tools/mira.mjs canary-grade <run-dir>` to anti-tamper grade `ballot.json` against `key.json` (wire optional `canaryRunDir` into `director.tally` or `finalGate`).
 - Run `node _tools/mira.mjs check-divergence <private-job.json>` (or `png1 png2 ...`) to reject paint-swapped clones over 70% 32x32 structural wireframe overlap, and `node _tools/mira.mjs verify-print <html-or-image>` for print, poster, or flat raster checks.
 - Run `node _tools/mira.mjs final-gate-packet <private-job.json>` and `node _tools/mira.mjs check-final-gate <private-job.json> --require-paired-views` before Pick-or-Blend. After the choice, run `node _tools/mira.mjs check-final-gate <private-job.json> --require-selection --require-paired-views` for Stage 6 sign-off before full build.

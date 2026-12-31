@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { sealReview } from './proof-fixture.mjs';
+import { checkPolish } from './lib/craft-polish.mjs';
 import { checkConcepts } from './lib/concepts.mjs';
 import { checkCreation, checkDirection, checkReview } from './lib/gates.mjs';
 import { buildDirectorPacket, checkTally, computeNextStep } from './lib/director.mjs';
 import { checkDivergence } from './lib/divergence.mjs';
 import { buildFinalGatePacket, checkFinalGate } from './lib/final-gate.mjs';
-import { addPairedViews, execCli, makeCompleteHeavyJob, makeDirectedJob, makeTempDir, makeValidDomPolish } from './phase4-fixture.mjs';
+import { writePngFile, addPairedViews, execCli, makeCompleteHeavyJob, makeDirectedJob, makeTempDir, makeValidDomPolish } from './phase4-fixture.mjs';
 
 const prompt = 'Build a mobile website for a fictional chocolate shop where I can pick a mix, edit the box and see the price.';
 
@@ -131,7 +133,9 @@ test('a fictional shop gets brand craft checks without a predetermined identity'
   const job = JSON.parse(execCli(['init-job', prompt]).stdout);
   assert.equal(job.creation.isNewBrand, true);
   assert.equal(job.industry, 'ecommerce');
-  assert.equal(job.workflowVersion, 5);
+  assert.equal(job.workflowVersion, 6);
+  assert.equal(job.director.probe, undefined);
+  assert.equal(job.review.looksMachineMade, null);
   assert.equal(job.direction.thesis, undefined);
   assert.equal(job.direction.paletteOrigin, undefined);
   assert.equal(job.creation.polish.required, true);
@@ -266,6 +270,7 @@ test('preserve the supplied identity, keep the blind comparison, and bind the bu
   const dir = makeTempDir(t, 'mira-fixed-');
   const { job } = makeCompleteHeavyJob(t, dir);
   research(job);
+  job.director.probe.path = job.director.tally.probePath = job.creation.targetFiles;
   job.direction.intake.lockedName = 'Needle';
   job.direction.intake.lockedFacts.push('Confirmed business name Needle');
   explore(t, job);
@@ -297,6 +302,22 @@ test('preserve the supplied identity, keep the blind comparison, and bind the bu
   assert.match(checkCreation(job).failures.join(' '), /owner/);
   Object.assign(fg.selection, { mode: 'blend', selectedIds: ['A', 'B'], blendNotes: 'Keep the street view but allow playing the record.' });
   assert.deepEqual(checkCreation(job).failures, []);
+  assert.equal(computeNextStep(job).state, 'READY_TO_PRESENT');
+  const fresh = structuredClone(job);
+  fresh.workflowVersion = 6;
+  delete fresh.director.probe;
+  delete fresh.director.tally;
+  delete fresh.finalGate.canaryChecked;
+  delete fresh.finalGate.canaryPassedDecoy;
+  const task = writePngFile(path.join(dir, 'task.png'), { width: 390, height: 844, shade: 12 });
+  fresh.creation.screenshots.light['390-task'] = task;
+  fresh.creation.polish.inspectedViews.push(task);
+  fresh.review.observations.imagery = 'The doorway photo stays visible as the record starts playing.';
+  sealReview(fresh);
+  assert.equal(computeNextStep(fresh).state, 'READY_TO_PRESENT');
+  delete fresh.director.overlay.mustCarryFacts;
+  assert.match(checkDirection(fresh).failures.join(' '), /mustCarryFacts/);
+  assert.equal(computeNextStep(fresh).state, 'DIRECTION_RESEARCH');
   fg.conceptContrasts[1].evidence = fg.conceptContrasts[0].evidence;
   assert.equal(checkFinalGate(job).ok, false);
   delete job.director;
@@ -305,6 +326,10 @@ test('preserve the supplied identity, keep the blind comparison, and bind the bu
 
 test('concepts alone never count as rendered comps or permit skipping the independent tally', t => {
   const job = explore(t, research());
+  const probe = path.join(makeTempDir(t, 'mira-probe-'), 'probe.png');
+  job.director.probe.path = job.director.tally.probePath = probe;
+  assert.equal(computeNextStep(job).state, 'DIRECTOR_TALLY');
+  writePngFile(probe, { width: 390, height: 844 });
   assert.equal(computeNextStep(job).state, 'ANCHOR_BREAK_AND_CREATE');
   job.director.tally.modelFamily = job.creation.authorModelFamily;
   assert.equal(computeNextStep(job).state, 'DIRECTOR_TALLY');
@@ -324,4 +349,61 @@ test('shop can be the label of a page or link without renaming the business', t 
     job.brief = 'Redesign our Toronto chocolate shop website. ' + change;
     assert.equal(readPacket(t, job).newName, false, change);
   }
+});
+
+test('new work goes from checked concepts to real drafts and keeps any recorded rejection', t => {
+  const job = explore(t, research());
+  job.workflowVersion = 6;
+  const { probe, tally } = job.director;
+  delete job.director.probe;
+  delete job.director.tally;
+  assert.equal(computeNextStep(job).state, 'ANCHOR_BREAK_AND_CREATE');
+  job.scope = 'light';
+  delete job.finalGate;
+  assert.equal(computeNextStep(job).state, 'APPLY_REPAIR');
+  Object.assign(job.director, { probe, tally });
+  tally.verdict = 'restart_probe';
+  assert.equal(computeNextStep(job).state, 'DIAGNOSTIC_PROBE');
+  assert.match(checkCreation(job).failures.join(' '), /restart_probe/);
+});
+
+test('a blend requires a distinct task capture in polish and seals it in the independent review', t => {
+  const dir = makeTempDir(t, 'mira-blend-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  job.workflowVersion = 6;
+  job.creation.polish = makeValidDomPolish(dir).polish;
+  job.finalGate.selection.mode = 'blend';
+  const shots = job.creation.screenshots.light;
+  const views = job.creation.polish.inspectedViews;
+  assert.match(checkPolish(job).failures.join(' '), /390-task/);
+  shots['390-task'] = views[0];
+  assert.equal(checkPolish(job).ok, false);
+  const detail = path.join(dir, 'detail.png');
+  shots['390-task'] = writePngFile(detail, { width: 390, height: 844, shade: 13 });
+  assert.equal(checkPolish(job).ok, false);
+  views.push(detail);
+  assert.deepEqual(checkPolish(job).failures, []);
+  sealReview(job);
+  writePngFile(detail, { width: 390, height: 844, shade: 14 });
+  assert.match(checkReview(job).failures.join(' '), /review.proof is missing or stale/);
+});
+
+test('independent review needs a visual decision and blocks a major unresolved mismatch', t => {
+  const dir = makeTempDir(t, 'mira-visual-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  job.workflowVersion = 6;
+  job.scope = 'light';
+  delete job.finalGate;
+  delete job.director.probe;
+  delete job.director.tally;
+  job.creation.polish = makeValidDomPolish(dir).polish;
+  job.review.observations.scope = 'Existing entry and schedule preserved.';
+  delete job.review.looksMachineMade;
+  job.review.findings.push({ severity: 'major', observation: 'The cut view is drawn.', problem: 'The finish changed.', fix: 'Use a matching photograph.' });
+  const errors = checkReview(job).failures.join(' ');
+  for (const issue of [/looksMachineMade/, /observations.imagery/, /unresolved major/]) assert.match(errors, issue);
+  job.review.looksMachineMade = false;
+  job.review.observations.imagery = 'The doorway stays photographic at both scales. The blue trim is intact.';
+  job.review.findings[1].resolved = true;
+  assert.deepEqual(checkReview(job).failures, []);
 });

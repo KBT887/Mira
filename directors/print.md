@@ -12,37 +12,27 @@ Audits flyers, posters, menus, labels, packaging, brochures, door signs, and car
 
 ## Field Laws
 
-1. Win the 3-metre read: one focal subject or headline dominates before details compete.
-2. Balance graphic weight across all 4 quadrants with subject-authentic artwork (no accidental dead voids).
-3. Anchor date, venue, full street address, price, and lineup on one cohesive alignment spine at legible scale (no tiny dim grey address or stranded corner lineup).
-4. Use refined expressive display typography (never raw blunt `Arial Black`/`Impact` walls).
-5. Hold real safety margins and bleed (typically 3 mm; confirm printer spec) without clipping art or text.
-6. Match material, ink, and lighting truth instead of digital glow; never put dim grey text on dark/colored stock.
-7. Align prices, hours, ABV, allergens, and set times with tabular numerals; verify every name, address, price, and diacritic.
+1. Test the piece at its intended distance. Can a passerby identify the event from three metres? Can a diner match a price to a dish at arm's length?
+2. Use the actual subject, venue or craft to guide the artwork. Check what people see first and which details they can find on a second read.
+3. Confirm bleed and safe margins with the printer. Check text and images against the stock, ink and expected lighting.
+4. Verify every required name, address, date, price and diacritic. Keep allergens with dishes, times with performers and quantities with units. Align figures people need to compare.
 
 ## Slop Blacklist
 
-- Generic neon gradients, fake flares, or stock silhouettes unrelated to the venue.
-- Accidental dead void quadrants, detached corner lineups, or uniform centered text walls.
-- Raw blunt `Arial Black`/`Impact` walls or AI defaults (Fraunces, Instrument Serif, Playfair Display, Space Grotesk, Inter).
-- Clip-art icons, empty pill badges, fake QR boxes, or placeholder prices.
-- Dimmed unreadable street addresses, pale text over busy art, clipped artwork, or digital UI chrome on paper.
+- Generic event art that suggests the wrong venue or audience.
+- Placeholder prices, fake QR codes or digital effects that disappear in print.
 
 ## Hard Fails
 
-- Missing/conflicting must-carry facts from `director.overlay` (`blind-eye`).
-- Clipped artwork, text, or logo, or missing safe margin (`tool` / `blind-eye`).
-- Accidental dead void quadrant, detached corner lineup, or dimmed unreadable street address (`blind-eye`).
-- Low contrast at print scale, failed 3-metre thumbnail separation, or spelling/diacritic error (`blind-eye`).
+- Missing or conflicting facts from `director.overlay`, spelling errors or lost diacritics.
+- Text or logos outside the safe area, unintentional clipping or inadequate bleed.
+- Low contrast at print scale, unreadable location or timing details, or ambiguous associations between labels and values.
 
 ## Proof Captures
 
 - Full-res PNG/PDF at target dimensions (with bleed when print-bound) + scaled `390` thumb.
 - Monochrome test when carrying a logo or photocopied.
-- Winner Polish inspection on BOTH `native` + `390` thumb renders before delivery.
 
 ## Tally Rules
 
 [Shared tally rules](CONTEXT.md#tally-rules)
-
-- Anti-sterilization: refine composition and contrast rather than killing authentic music/venue/cultural artwork into bare text. Require Winner Polish (`native` + `390` thumb) before delivery.

@@ -15,31 +15,15 @@ Never claim a build is complete from code inspection or unit tests alone. Every 
 | **5. Visual consistency (`DESIGN.md`/tokens + zero slop tells)** | Confirm rendered output matches `DESIGN.md` and 3-tier OKLCH `tokens.css`/`tokens.json`, passes `lint-copy`, contains zero 1st/2nd-gen AI slop tells (`03_create/craft.md` §6), and holds a valid SHA-256 hash-bound `verify --browser --receipt`. |
 | **6. Independent design critique** | Record a blind A-before-B cold `390-first` read BEFORE `mira.mjs verify` JSON, an unlabelled A/B comparison beside real published category leaders, an `Observation / Problem / Fix` table, and a Locked `Keep` selector list by a reviewer with zero shared builder history. |
 
-## 2. Field Director Tally (`check-tally`, Pre-Branch Audit)
+## 2. Existing probe and tally jobs
 
-On `Heavy` and `Light` jobs (skipped on `Tweak`), run a **blind Field Director tally** ([directors/CONTEXT.md](../directors/CONTEXT.md)) on the Stage 3 disposable probe before Stage 5 builds the three isolated directions:
-1. **Blind context firewall:** Generate the audit input with `node _tools/mira.mjs director-packet <private-job.json> --out <outside-packet.json>`. The Field Director runs in a fresh context on a **different model family** from `creation.authorModelFamily`, receiving only the probe renders, Stage 2 benchmark packet, 1 matched medium director card, and `director.overlay` (zero chat history or builder excuses).
-2. **Silent pre-scan, then blind cold read + canary line-up:** Run deterministic checks (`verify`, `lint-copy`, banned fonts, or raster bounds) before visual judging — keep tool scores hidden during the cold read. Use the [director checks](../directors/CONTEXT.md#check) to shuffle and grade the external canary line-up. Keep `key.json` hidden from the judge, who receives the anonymized PNGs and `judge/ballot.json`. If the Director passes any decoy (`canaryPassedDecoy: true`), the tally is void and must rerun on a different model. Slop images and decoy pools NEVER enter the Mira repo.
-3. **Three concrete AI tells & probe binding:** Record `director.tally.probePath` matching the audited `director.probe.path` (stale or missing `probePath` fails `check-tally`), plus at least three distinct visible things that read as AI-made (`director.tally.aiTells`; boilerplate like `"none"` or `"no AI tells found"` fails).
-4. **Structured tally:** Apply the [shared rules](../directors/CONTEXT.md#tally-rules) to every finding. Carry bans into all three directions. If `restart_probe` reaches `director.probe.maxRestarts` (default `1`), escalate to the human.
-5. **Conflict-of-interest separation:** A Field Director who contributes Stage 4 fixes/bans never acts as the sole final approver. Final sign-off still requires the fresh `check-review` pass below.
-
-**Stage 4 Field Director — Anti-Sterilization Principle.** Reserve `kill` for genuine AI slop. Use `fix` when a specific change can restore the hierarchy without stripping the design of its visual authority.
-
-- **Operate** — Unify competing alerts into one urgency signal distinct from selection. Keep the colored command shell and check that the urgent row still stands out. Avoid a grey or white wash across the UI.
-- **Persuade / Experience** — Refine type hierarchy and mobile reading order. Keep the opening thesis, specimen and breathing room visible ahead of secondary detail.
-- **Print** — Rebalance the composition and improve text contrast while retaining authentic subject artwork. Recheck the thumbnail and read the lineup and address at full size.
-
-Run `node _tools/mira.mjs check-tally <private-job.json>` before leaving Stage 4.
+Older jobs and any submitted probe still require `check-tally`. Give a fresh reviewer from another model family only the `director-packet` and probe. Match its path, record the visible defects and apply the [shared rules](../directors/CONTEXT.md#tally-rules). Honor every rejection and restart cap. Keep this reviewer separate from final approval. New jobs use the matched card on real drafts.
 
 ## 2b. Stage 6 Final Slop & Divergence Gate (`check-final-gate`)
 
 On `Heavy` jobs, after Stage 5 creates 1–3 isolated comps, run a **fresh Stage 6 judge** before full-building the winner:
-1. **3-way independence:** Build a blind packet with `node _tools/mira.mjs final-gate-packet <private-job.json> --out <outside-packet.json>`. The Stage 6 judge must be separate from BOTH `creation.author` (and `authorModelFamily`) AND `director.tally.reviewer` (the Stage 4 co-fixer).
-2. **Canary decoy, pre-scan & receipt integrity:**
-   - **Paired Stage 6 canary sheets.** Keep absolute paths to both source PNGs and the receipt target in each passing direction's `renderPaths`. The gate needs that original PNG pair for every passing direction; a composed sheet is for presentation only and never replaces them. DOM receipts must cover both color schemes. Run `node _tools/mira.mjs compose-sheet <left.png> <right.png> --out <sheet.png>` for every candidate. Place 390px mobile on the left and 1440px desktop on the right (`[390 | 1440]`). For artwork, pair the thumbnail with the full-resolution render (`[390 | native]`).
-   - Pass the sheets to `canary-prepare` with matching decoy sheets and the same format for any leaders so the layout cannot reveal the candidate. Read the left side first for mobile order, collisions and urgency, then inspect the right side for balance and detail. Never grade from desktop alone. Run `canary-grade` after the vote.
-   - Record `canaryChecked: true`, `canaryPassedDecoy: false`, `prescanPassed: true` per passing slot, and valid `proofPath` receipts (`verify` or `verify-print`). Optional `canaryRunDir` from `canary-prepare` / `canary-grade` can be wired into `finalGate` for anti-tamper grading; any decoy passing (`canaryPassedDecoy: true`) fails the gate.
+1. Give a fresh judge from a different model family only `final-gate-packet` and the renders. Exclude the builder and anyone who contributed fixes.
+2. Use [paired judging](../directors/CONTEXT.md#stage-6--paired-judging). Keep the receipt target and both original PNGs in each passing direction's `renderPaths`. Verify `proofPath`, both web color schemes and `prescanPassed`. Inspect the actual mobile and desktop views. A private judge test is optional for v6.
 3. **32x32 wireframe divergence & never pad to 3:** Passing slots must use distinct archetypes, retain every Stage 4 `KEEP` item in `retainedKeeps`, stay at or under **70%** 32x32 structural overlap, and stay within `maxPolishRetries` (max `2`). Failed slots are dropped honestly with `droppedReason` — never pad back to 3.
 4. **15-second Pick-or-Blend selection:** Record `finalGate.selection` (`by: "user"` or `"owner"`, `mode: "pick"` or `"blend"`, passing `selectedIds`, `userWords`, and `blendNotes` for blends) before full-building only the chosen winner.
 
@@ -94,7 +78,7 @@ Run automated and interactive break checks across all target widths:
 1. Place the unlabelled design beside real published category leaders (or a plain control) in randomized A/B order and ask:
    - **Which looks machine-made / AI-slop vs human-directed?**
    - **Would you deliver this to a real paying client today?**
-2. Check against every item in the non-negotiable slop ban list (`03_create/craft.md` §6).
+2. Apply [the craft checks](../03_create/craft.md) to the final build. Open the main task, every changed product view and the source together. At 1x and 2x check material, lighting, cut edges and whether the same item is believable across views. Record what you saw in `review.observations.imagery`, including the state inspected or why no imagery applies. Reject unrequested changes of medium, missing views and unclear results. Explicitly answer `review.looksMachineMade` after inspection. Unresolved major or worse findings block delivery.
 3. Record every finding in an **`Observation / Problem / Fix`** table (`pass` / `minor` / `major` / `critical`) — never average up a broken section.
 4. Maintain a **Locked `Keep` Selector List** (3–5 working selectors/elements by class or ID) alongside `Fix` items so subsequent fix rounds never break what already works:
 

@@ -328,7 +328,9 @@ function rankLessons(videos, {
   const explicit = new Set(String(topics).toLowerCase().split(',').map(t => t.trim()).filter(Boolean));
   const stageTopics = STAGE_TOPICS[stage] || STAGE_TOPICS.direction;
   const domain = INDUSTRY_TOPICS[resolved] || [];
-  const query = new Set(tokens(frameworkTerms(brief)));
+  const query = new Set(tokens(frameworkTerms(brief)
+    .replace(/\bmobile[- ]friendly\b/g, 'mobile')
+    .replace(/\bbox of (?=\d|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b|ten\b|eleven\b|twelve\b)/g, '')));
   const retained = retainedMark(b);
   if (retained) query.delete('logo');
   const browser = browserOnly(b, medium);

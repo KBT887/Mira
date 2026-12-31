@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO_ROOT } from './lib/evidence.mjs';
 import { hasBrowser } from './lib/browser.mjs';
 import {
   CRAFT_POLISH_CHECKLIST,
@@ -16,12 +15,7 @@ import {
   prepareCanaryLineup,
   gradeCanaryLineup,
 } from './lib/decoy-pool.mjs';
-import {
-  DIRECTORS_DIR,
-  listDirectors,
-  loadDirectorCard,
-  computeNextStep,
-} from './lib/director.mjs';
+import { computeNextStep } from './lib/director.mjs';
 import { checkFinalGate } from './lib/final-gate.mjs';
 import { verifyReceipt } from './lib/verify.mjs';
 import { buildPortableBrief } from './lib/brief.mjs';
@@ -576,30 +570,7 @@ test('5.6 CLI verify --scheme sepia exits 2 and verify --browser --scheme light 
 // 6. Doc & invariant guard tests
 // ---------------------------------------------------------------------------
 
-test('6.1 All 7 directors/*.md stay <= 80 lines & <= 3200 chars with required headings and anti-sterilization/polish guidance', () => {
-  const directors = listDirectors(DIRECTORS_DIR);
-  assert.equal(directors.length, 7);
-
-  for (const d of directors) {
-    assert.ok(d.lines <= 80, `${d.id}.md exceeds 80 lines (${d.lines})`);
-    assert.ok(d.chars <= 3200, `${d.id}.md exceeds 3200 chars (${d.chars})`);
-    const loaded = loadDirectorCard(d.id, DIRECTORS_DIR);
-    assert.match(loaded.content, /## Field Laws/, `${d.id}.md missing ## Field Laws`);
-    assert.match(loaded.content, /## Slop Blacklist/, `${d.id}.md missing ## Slop Blacklist`);
-    assert.match(loaded.content, /## Hard Fails/, `${d.id}.md missing ## Hard Fails`);
-    assert.match(loaded.content, /## Proof Captures/, `${d.id}.md missing ## Proof Captures`);
-    assert.match(loaded.content, /## Tally Rules/, `${d.id}.md missing ## Tally Rules`);
-    assert.match(loaded.content, /anti-sterilization/i, `${d.id}.md missing anti-sterilization guidance`);
-    assert.match(loaded.content, /winner polish/i, `${d.id}.md missing Winner Polish guidance`);
-  }
-});
-
-test('6.2 cards/core.md stays <= 3500 chars and buildPortableBrief stays < 18000 chars across print, product-ui, and web', () => {
-  const coreText = fs.readFileSync(path.join(REPO_ROOT, 'cards', 'core.md'), 'utf8').trim();
-  assert.ok(coreText.length <= 3500, `cards/core.md exceeds 3500 chars (${coreText.length})`);
-  assert.match(coreText, /Winner Polish/i);
-  assert.match(coreText, /anti-sterilization/i);
-
+test('6.1 buildPortableBrief stays < 18000 chars across print, product-ui, and web', () => {
   const briefs = [
     ['print', 'Design an Afrobeats club night flyer for a music venue'],
     ['product-ui', 'Build an inventory dispatch dashboard table for warehouse staff'],

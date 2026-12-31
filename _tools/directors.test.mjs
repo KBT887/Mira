@@ -19,8 +19,10 @@ import { makeCompleteHeavyJob, makeDirectedJob, makeTempDir } from './phase4-fix
 
 const CLI = path.join(REPO_ROOT, '_tools', 'mira.mjs');
 
-test('All 7 medium directors, CONTEXT.md, and _overlay.md exist and stay lean', () => {
-  assert.ok(fs.existsSync(path.join(DIRECTORS_DIR, 'CONTEXT.md')));
+test('All 7 medium directors stay lean and deliver the shared tally rules', () => {
+  const guide = fs.readFileSync(path.join(DIRECTORS_DIR, 'CONTEXT.md'), 'utf8');
+  const rules = guide.split('## Tally Rules')[1].split(/^## /m)[0].trim();
+  for (const verdict of ['KEEP', 'FIX', 'KILL']) assert.ok(rules.includes(verdict), 'Missing shared ' + verdict);
   assert.ok(fs.existsSync(path.join(DIRECTORS_DIR, '_overlay.md')));
   const overlayLines = fs.readFileSync(path.join(DIRECTORS_DIR, '_overlay.md'), 'utf8').trim().split(/\r?\n/).length;
   assert.ok(overlayLines <= 65, `_overlay.md too long: ${overlayLines} lines`);
@@ -39,8 +41,9 @@ test('All 7 medium directors, CONTEXT.md, and _overlay.md exist and stay lean', 
     assert.match(loaded.content, /## Field Laws/);
     assert.match(loaded.content, /## Slop Blacklist/);
     assert.match(loaded.content, /## Hard Fails/);
-    assert.match(loaded.content, /## Tally Rules/);
-    for (const verdict of ['KEEP', 'FIX', 'KILL']) assert.ok(loaded.content.includes(verdict), d.id + ' lacks ' + verdict);
+    assert.match(loaded.content, /## Proof Captures/);
+    const sections = loaded.content.split('## Tally Rules').slice(1);
+    assert.deepEqual(sections.map(s => s.trim()), [rules], d.id + ' must deliver the shared rules once');
   }
 });
 
