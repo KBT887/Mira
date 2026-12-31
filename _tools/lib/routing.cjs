@@ -131,7 +131,7 @@ function needsBrandProof(brief, industry, scope, lockedMark = false) {
   const mark = b.replace(/\b(?:wordmark|monogram|emblem|favicon|brand ?mark|mark|(?:brand |visual )?identity|branding|brand kit|brand guidelines)\b/g, 'logo')
     .replace(/\b(?:(?:have|has) no logo|no logo (?:yet|provided|supplied|attached)|(?:do not|don['’]?t|does not|doesn['’]?t) have (?:a )?logo)\b/g, '');
   const requestedMark = mark.replace(
-    /\b(an?) (?:(?!(?:supplied|provided|attached|uploaded|existing|current|using|with|our|the|their|no|not|without|for|an?|logo)\b)[\w-]+,? ){1,3}logo\b/g,
+    /\b(an?) (?:(?!(?:supplied|provided|attached|uploaded|existing|current|use|keep|reuse|retain|preserve|using|with|our|the|their|no|not|without|for|an?|logo)\b)[\w-]+,? ){1,3}logo\b/g,
     '$1 logo');
   const create = /(?<!\b(?:no|not|never|cannot|dont|\w+n['’]t|without|avoid|skip|instead of|rather than)\b[^.,;:!?]*)\b(?:design|create|draw|make) an? (?:new )?logo\b/;
   const request = /(?<!\b(?:no|not|never|cannot|dont|\w+n['’]t|without|avoid|skip|instead of|rather than)\b[^.,;:!?]*)\b(?:needs?|wants?|(?:design|make) (?:me|us|our \w+)|(?:build|create|design|make) (?:a )?(?:website|site|app) and) an? (?:new )?logo\b(?! (?:placement|spacing|size|alignment|alt text|provided|supplied|attached|uploaded)\b)/;
