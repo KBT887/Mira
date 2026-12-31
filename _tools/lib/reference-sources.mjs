@@ -11,6 +11,8 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { inferIndustry, classifyBrief } from './routing.cjs';
 
+const catalog = JSON.parse(fs.readFileSync(new URL('./ui-skills.json', import.meta.url), 'utf8'));
+
 const STOP = new Set([
   'the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'over', 'your',
   'about', 'design', 'website', 'site', 'page', 'app', 'make', 'build', 'create',
@@ -314,6 +316,29 @@ export function searchInteractionReferences(brief, {
   };
 }
 
+// Each group contains identifiers for the same source content. Return one link, never remote instructions.
+function searchUiSkills(brief, limit) {
+  const text = String(brief).trim().toLowerCase();
+  const ids = new Set(text.match(/[\w.-]+\/[\w-]+(?:\.[\w-]+)*/g));
+  const words = wordSet(text);
+  const matches = new Map();
+  for (const group of catalog.skills) {
+    const exact = group.find(id => ids.has(id));
+    const slug = exact || group.find(id => {
+      const name = id.split('/')[1];
+      const terms = [...wordSet(name)];
+      return name === text || (terms.length > 1 && terms.every(w => words.has(w)));
+    });
+    if (!slug) continue;
+    const key = slug.split('/')[1];
+    if (exact || !matches.has(key)) matches.set(key, {
+      slug, score: exact ? 100 : wordSet(key).size, url: 'https://www.ui-skills.com/skills/' + slug,
+    });
+  }
+  const ranked = [...matches.values()].sort((a, b) => b.score - a.score);
+  return (ranked[0]?.score === 100 ? ranked.filter(m => m.score === 100) : ranked).slice(0, limit);
+}
+
 /**
  * Searches a local clone of github.com/VoltAgent/awesome-design-md (MIRA_DESIGN_MD_PATH) for brand DESIGN.md files
  * that match the brief's industry or a brand named in it.
@@ -324,7 +349,7 @@ export function searchBrandDesignSystems(brief, {
   limit = 4,
 } = {}) {
   const readme = designMdPath ? path.join(designMdPath, 'README.md') : '';
-  if (!readme || !fs.existsSync(readme)) return { configured: false, designMdPath: designMdPath || null, totalEntries: 0, entries: [] };
+  const configured = Boolean(readme && fs.existsSync(readme));
   const tokens = new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).map((t) => t.replace(/s$/, '')));
   const explicit = wordSet(brief);
   const words = String(brief).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
@@ -337,20 +362,28 @@ export function searchBrandDesignSystems(brief, {
   }
   const rows = [];
   let total = 0;
-  for (const [, name, slug, note] of fs.readFileSync(readme, 'utf8').matchAll(/^- \[\*\*(.+?)\*\*\]\(https:\/\/getdesign\.md\/([^/)]+)\/design-md\) - (.+)$/gm)) {
+  const brands = new Map();
+  const local = configured ? fs.readFileSync(readme, 'utf8') : '';
+  for (const [, name, slug, note] of local.matchAll(/^- \[\*\*(.+?)\*\*\]\(https:\/\/getdesign\.md\/([^/)]+)\/design-md\) - (.+)$/gm)) {
     const file = path.join(designMdPath, 'design-md', slug, 'DESIGN.md');
     if (!fs.existsSync(file)) continue;
+    brands.set(slug, { name, file, note });
     total += 1;
+  }
+  for (const [slug, [name, sourceUrl]] of Object.entries(catalog.designs)) {
+    brands.set(slug, { name, note: '', ...brands.get(slug), sourceUrl });
+  }
+  for (const [slug, { name, file, note, sourceUrl }] of brands) {
     const namedInBrief = mentions(name) || mentions(slug);
     const overlap = [...wordSet(note)].filter(w => tokens.has(w));
     if (!namedInBrief && !overlap.some(w => explicit.has(w))) continue;
     const score = (namedInBrief ? 10 : 0) + overlap.length;
-    if (score >= 2) rows.push({ brand: name, score, namedInBrief, file, note }); // one shared word ("cards") is noise
+    if (score >= 2) rows.push({ brand: name, score, namedInBrief, file, note, sourceUrl }); // one shared word ("cards") is noise
   }
   rows.sort((a, b) => b.score - a.score || a.brand.localeCompare(b.brand));
   return {
-    configured: true,
-    designMdPath,
+    configured,
+    designMdPath: designMdPath || null,
     totalEntries: total,
     entries: rows.slice(0, limit),
     rule: "Benchmark for DESIGN.md structure and token depth only. Never give a client another brand's colours, type, logo or layout (trade dress and impersonation risk); a client's own live site still sets its brand.",
@@ -392,6 +425,7 @@ export function buildModernReferencePack(brief, {
     localLibrary,
     mobbinAndGalleries,
     interactionReferences: searchInteractionReferences(brief, { openUiPath, industry: resolvedIndustry, limit }),
+    uiSkills: searchUiSkills(brief, limit),
     brandDesignSystems: searchBrandDesignSystems(brief, { designMdPath, industry: resolvedIndustry, limit }),
     uiLibraries,
     liveScrapingStep: {

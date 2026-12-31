@@ -38,6 +38,8 @@ Audits Three.js, WebGL, shaders, React Three Fiber, and interactive 3D web exper
 
 ## Proof Captures
 
+- Inspect for blank frames across scroll and lighting states. Record the renderer with frame costs. Software rendering cannot establish GPU performance.
+
 - `390-first`, `1440-first`, interacted, and reduced-motion PNGs plus console-clean `verify --browser`.
 
 ## Tally Rules
