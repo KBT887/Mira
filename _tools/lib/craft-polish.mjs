@@ -25,7 +25,7 @@ export const CRAFT_POLISH_CHECKLIST = [
   {
     id: 'balanceAndNoDeadVoids',
     label: 'Balance and no dead voids',
-    question: 'Balanced visual weight across all quadrants/regions with cohesive alignment spine; zero accidental dead voids, detached tiny corner credits, or dim unreadable micro-addresses.',
+    question: 'Does spacing lead the eye toward the task? Keep intentional empty space. Find detached labels or unreadable details.',
   },
   {
     id: 'authorityAndUrgencySeparation',
@@ -45,7 +45,7 @@ export const CRAFT_POLISH_CHECKLIST = [
   {
     id: 'typographyAndSingleElevation',
     label: 'Typography and single elevation',
-    question: 'Refined display-to-body typography (never blunt Arial Black/Impact on editorial surfaces), text-wrap: balance, more space above headings than below, and single-signal elevation (crisp border OR soft shadow, never nested heavy boxes).',
+    question: 'Does the type suit this subject and hold up with the longest real names, prices and scripts? Remove decorative layers that obscure hierarchy.',
   },
 ];
 
@@ -305,7 +305,11 @@ export function buildPolishPacket(job, { directorsDir } = {}) {
     ...packetContext(job, directorsDir),
     selectedIds,
     beforeRenderPaths,
-    ...(job.creation?.screenshots?.light?.['390-task'] && { taskView: job.creation.screenshots.light['390-task'] }),
+    ...(!(job.workflowVersion >= 7) && job.creation?.screenshots?.light?.['390-task'] && { taskView: job.creation.screenshots.light['390-task'] }),
+    ...(job.workflowVersion >= 7 && { taskViews: Object.fromEntries(
+      ['light', 'dark'].filter(theme => theme !== 'dark' || job.creation?.darkModeSupported !== false)
+        .map(theme => [theme, job.creation?.screenshots?.[theme]?.['390-task']]).filter(([, file]) => file),
+    ) }),
     keepFacts: byVerdict('keep'),
     killBans: byVerdict('kill'),
     checklist: structuredClone(CRAFT_POLISH_CHECKLIST),

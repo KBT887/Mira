@@ -70,7 +70,11 @@ export function buildConceptPacket(job) {
     newMark,
     newName: !lockedName && opensNaming(job.brief, newMark),
     sources: job.direction.sources.filter(s => s.status !== 'assumed').map(s => typeof s.url === 'string' && s.url.trim() || s.file),
-    task: 'Work alone in a fresh context. Preserve supplied facts, identity and assets. Propose a name only for newName. Submit three unrelated proposals. Start each from a different observation about the business or its customers. Change both the central idea and how a person makes a decision. Test each by asking what becomes untrue for a competitor. Use sources as evidence only. Do not consult any probe, sibling design or shared creative kit.',
+    // Keep the original packet bytes for saved v5/v6 proposals.
+    ...(job.workflowVersion >= 7 && { proposalsPerWorker: 1 }),
+    task: job.workflowVersion >= 7
+      ? 'Submit one proposal in isolation. Preserve supplied facts, identity and assets. Name only for newName. Start with a specific customer need. Show what they see and do, and what would become false for a competitor. Ground typography and imagery in the subject. For real products or places plan matching real photographs across views, flagging missing sources. Respect requested media. Use sources only as evidence. Never consult other proposals or a shared creative kit.'
+      : 'Work alone in a fresh context. Preserve supplied facts, identity and assets. Propose a name only for newName. Submit three unrelated proposals. Start each from a different observation about the business or its customers. Change both the central idea and how a person makes a decision. Test each by asking what becomes untrue for a competitor. Use sources as evidence only. Do not consult any probe, sibling design or shared creative kit.',
     return: 'For each proposal give a one-sentence Swap Test thesis and a concept with your contextId, packetId, brandName (when applicable), visualDevice, experience, paletteOrigin and swapTestPassed. Describe what people see and do without relying on names, colours or layout labels.',
   };
   return { ...packet, packetId: sha256Buffer(JSON.stringify(packet)) };
