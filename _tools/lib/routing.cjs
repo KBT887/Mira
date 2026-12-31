@@ -86,6 +86,7 @@ const STOREFRONT_LESSON = /\b(storefront|street view|exterior entrance|curb appe
 
 function normalize(text) {
   return String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/\bapple human interface guidelines\b/g, 'apple hig')
     .replace(/\b(tab|navigation|nav|progress|search|tool|action|status|side|menu|filter) bar\b/g, '$1bar');
 }
 
@@ -182,8 +183,18 @@ function classifyBrief(brief, industry = inferIndustry(brief)) {
   return { scope, mode, steering };
 }
 
+// Give the card and lesson selectors the same vocabulary while preserving the original brief.
+function frameworkTerms(brief) {
+  return normalize(brief)
+    .replace(/\bdon['\u2019]?t make me think\b/g, 'usability krug testing')
+    .replace(/\b(?:the )?design of everyday things\b/g, 'usability don norman controls')
+    .replace(/\blean ux\b/g, 'ux experiment behavior disprove')
+    .replace(/^top design$/g, 'award web design')
+    .replace(/\bsteve-jobs-design-review\b/g, 'design review');
+}
+
 function routeCardIds(brief, { stage = 'direction', industry, maxCards = 2, outputs = requestedOutputs(brief) } = {}) {
-  const b = normalize(brief);
+  const b = frameworkTerms(brief);
   const ids = new Set();
   const add = id => ids.add(id);
   const research = stage === 'research' || RESEARCH.test(b);
@@ -256,7 +267,7 @@ function rankLessons(videos, {
   const explicit = new Set(String(topics).toLowerCase().split(',').map(t => t.trim()).filter(Boolean));
   const stageTopics = STAGE_TOPICS[stage] || STAGE_TOPICS.direction;
   const domain = INDUSTRY_TOPICS[resolved] || [];
-  const query = new Set(tokens(brief));
+  const query = new Set(tokens(frameworkTerms(brief)));
   // Families seeking a service and directions to a place are not type or art direction cues.
   if (!query.has('font')) query.delete('families');
   if (!/\b(art|creative|visual|brand|identity|logo|design directions)\b/.test(b)) query.delete('directions');
