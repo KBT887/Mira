@@ -42,7 +42,6 @@ Audits websites, landing pages, venues, storefronts, portfolios, and reading gui
 
 ## Tally Rules
 
-- `KEEP`: `fact`, `asset`, `proof_order`, or `constraint` only (`locksLayout: false`).
-- `FIX`: one defect, visible `locus`, evidence, and observable `check`.
-- `KILL`: `slop_ban` across Stage 5, or capped `restart_probe`.
+[Shared tally rules](CONTEXT.md#tally-rules)
+
 - Anti-sterilization: never `KILL` opening thesis, whitespace, or authentic specimen to cram tables into fold 1 — refine hierarchy/mobile order instead. Require Winner Polish (`390`+`1440`).

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
+export { makeTempDir } from './temp-fixture.mjs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
@@ -17,12 +17,6 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
 
 function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
-}
-
-function makeTempDir(t, prefix) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  return dir;
 }
 
 function pngChunk(type, data) {
@@ -118,6 +112,20 @@ function execCli(args) {
   }
 }
 
+function makeMinimalJpeg(width, height) {
+  return Buffer.from([
+    0xff, 0xd8, // SOI
+    0xff, 0xdb, 0x00, 0x84, 0x00, ...new Array(64).fill(0x10), 0x01, ...new Array(64).fill(0x10), // DQT tables 0 & 1
+    0xff, 0xc0, 0x00, 0x11, 0x08, // SOF0, len 17, 8-bit
+    (height >> 8) & 0xff, height & 0xff,
+    (width >> 8) & 0xff, width & 0xff,
+    0x03, 0x01, 0x11, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01,
+    0xff, 0xda, 0x00, 0x0c, 0x03, 0x01, 0x00, 0x02, 0x11, 0x03, 0x11, 0x00, 0x3f, 0x00, // SOS header
+    0x42, 0x80, // entropy-coded scan payload bytes
+    0xff, 0xd9, // EOI
+  ]);
+}
+
 function validLessonIds(count = 3) {
   const { videos } = loadAllEvidence(EVIDENCE_DIR);
   const out = [];
@@ -184,15 +192,8 @@ function makeChecklist(overrides = {}) {
   return { ...out, ...overrides };
 }
 
-function makeCompleteHeavyJob(t, dir) {
+function makeDirectedJob() {
   const ids = validLessonIds(3);
-  const paths = roughPaths(t);
-  const skels = makeDistinctSkeletons(dir);
-  const site = makeDomReceiptForFile(dir, 'site.html');
-  const compA = makeDomReceiptForFile(dir, 'comp-a.html');
-  const compB = makeDomReceiptForFile(dir, 'comp-b.html');
-  const compC = makeDomReceiptForFile(dir, 'comp-c.html');
-
   const job = createJobTemplate({ brief: 'Redesign website for a neighbourhood vinyl bar' });
   job.industry = 'hospitality';
   job.medium = 'web';
@@ -323,6 +324,19 @@ function makeCompleteHeavyJob(t, dir) {
     },
   };
 
+  job.creation.author = 'mira';
+  job.creation.authorModelFamily = 'gemini';
+  return job;
+}
+
+function makeCompleteHeavyJob(t, dir, skels = makeDistinctSkeletons(dir)) {
+  const job = makeDirectedJob();
+  const paths = roughPaths(t);
+  const site = makeDomReceiptForFile(dir, 'site.html');
+  const compA = makeDomReceiptForFile(dir, 'comp-a.html');
+  const compB = makeDomReceiptForFile(dir, 'comp-b.html');
+  const compC = makeDomReceiptForFile(dir, 'comp-c.html');
+
   job.finalGate = {
     judge: 'stage6-judge-openai',
     modelFamily: 'openai',
@@ -389,8 +403,6 @@ function makeCompleteHeavyJob(t, dir) {
   };
 
   Object.assign(job.creation, {
-    author: 'mira',
-    authorModelFamily: 'gemini',
     isNewBrand: false,
     roughs: [
       {
@@ -495,6 +507,7 @@ function addPairedViews(job, dir) {
 }
 
 export {
-  PNG_SIGNATURE, sha256, makeTempDir, pngChunk, encodePng, writePngFile, parsePngChunks,
+  validLessonIds, makeDirectedJob, makeMinimalJpeg,
+  PNG_SIGNATURE, sha256, pngChunk, encodePng, writePngFile, parsePngChunks,
   execCli, makeDomReceiptForFile, makeChecklist, makeCompleteHeavyJob, makeValidDomPolish, addPairedViews,
 };

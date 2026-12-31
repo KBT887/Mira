@@ -7,16 +7,15 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { DIRECTORS, classifyBrief, routeDirector } from './routing.cjs';
+import { DIRECTORS, routeDirector } from './routing.cjs';
 import {
-  BENCHMARK_KEYS,
+  blindPacketBase,
   DIRECTORS_DIR,
   canonicalModelFamily,
   isBoilerplateTell,
-  loadDirectorCard,
   normId,
 } from './director.mjs';
-import { NON_NEGOTIABLE_BANNED_FLAGS, isSelfReviewer, needsPolish } from './gates.mjs';
+import { isSelfReviewer, needsPolish } from './gates.mjs';
 import { checkDivergence } from './divergence.mjs';
 import { verifyReceipt } from './verify.mjs';
 import { verifyPrintReceipt } from './print-verify.mjs';
@@ -142,19 +141,6 @@ function checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id) {
  */
 export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {}) {
   const safeJob = job && typeof job === 'object' ? job : {};
-  const brief = typeof safeJob.brief === 'string' ? safeJob.brief : '';
-  const industry = safeJob.industry || safeJob.direction?.industry || '';
-  const explicitMedium = safeJob.director?.id || safeJob.medium || '';
-  const directorRoute = routeDirector(brief, { industry, medium: explicitMedium });
-  const card = loadDirectorCard(directorRoute.id, directorsDir);
-  const plan = classifyBrief(brief, directorRoute.industry);
-  const d = safeJob.direction && typeof safeJob.direction === 'object' ? safeJob.direction : {};
-
-  const benchmarkPacket = {};
-  for (const key of BENCHMARK_KEYS) {
-    if (d[key] !== undefined) benchmarkPacket[key] = structuredClone(d[key]);
-  }
-
   const tallyItems = Array.isArray(safeJob.director?.tally?.items) ? safeJob.director.tally.items : [];
   const keeps = tallyItems
     .filter((item) => item && typeof item === 'object' && String(item.verdict || '').toLowerCase() === 'keep')
@@ -186,23 +172,7 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
     }));
 
   return {
-    brief,
-    scope: String(safeJob.scope ?? safeJob.triage ?? d.triage ?? 'heavy').trim().toLowerCase(),
-    mode: safeJob.mode || plan.mode,
-    industry: directorRoute.industry,
-    medium: directorRoute.id,
-    director: {
-      id: directorRoute.id,
-      file: directorRoute.file,
-      label: directorRoute.label,
-      proofLane: directorRoute.proofLane,
-      loadsCards: [...directorRoute.loadsCards],
-      cardText: card.content,
-      overlay: safeJob.director?.overlay ? structuredClone(safeJob.director.overlay) : null,
-    },
-    coreBans: [...NON_NEGOTIABLE_BANNED_FLAGS],
-    intake: d.intake ? structuredClone(d.intake) : null,
-    benchmarkPacket,
+    ...blindPacketBase(safeJob, directorsDir),
     tallyRules: { keeps, kills },
     directions,
     requiredFinalGateFields: [...REQUIRED_FINAL_GATE_FIELDS],

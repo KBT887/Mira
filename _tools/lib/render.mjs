@@ -23,18 +23,10 @@ export function stripResponsiveRules(css) {
   return inaccessible;
 }
 
-// Chromium supplies both the CSS color conversion and the pixels behind glyphs.
-export async function inspectPage(page, touch, { auditOnly = false } = {}) {
-  await page.evaluate(() => document.fonts.ready.then(() => true));
-  const shot = async color => (await page.screenshot({
-    fullPage: true, animations: 'disabled', scale: 'css',
-    style: '* { -webkit-text-fill-color:' + color + ' !important; text-shadow:none !important; transition:none !important }',
-  })).toString('base64');
-  const background = await shot('transparent');
-  // Two masks keep white text on white detectable without sampling empty parts of the line.
-  const black = await shot('black'), white = await shot('white');
-  const inspection = await page.evaluateHandle(async ({ background, black, white, touch, auditOnly }) => {
-    const canvas = document.createElement('canvas');
+// Keep the decoded pixels in the page instead of copying them back through Node.
+export function screenshotPixels(page, shots) {
+  return page.evaluateHandle(async images => {
+    const canvas = document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     async function decode(data) {
       // Decode in memory so a site's image policy cannot block our own screenshots.
@@ -46,9 +38,30 @@ export async function inspectPage(page, touch, { auditOnly = false } = {}) {
       img.close();
       return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     }
-    const bg = await decode(background), dark = await decode(black), light = await decode(white);
-    const width = canvas.width, height = canvas.height;
+    const pixels = [];
+    for (const image of images) pixels.push(image ? await decode(image) : null);
+    const { width, height } = canvas;
     canvas.width = canvas.height = 1;
+    return { pixels, width, height, decode };
+  }, shots);
+}
+
+// Chromium supplies both the CSS color conversion and the pixels behind glyphs.
+export async function inspectPage(page, touch, { auditOnly = false } = {}) {
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  const shot = async color => (await page.screenshot({
+    fullPage: true, animations: 'disabled', scale: 'css',
+    style: '* { -webkit-text-fill-color:' + color + ' !important; text-shadow:none !important; transition:none !important }',
+  })).toString('base64');
+  const background = await shot('transparent');
+  // Two masks keep white text on white detectable without sampling empty parts of the line.
+  const black = await shot('black'), white = await shot('white');
+  const shots = await screenshotPixels(page, [background, black, white]);
+  const inspection = await page.evaluateHandle(({ shots, touch, auditOnly }) => {
+    const { pixels: [bg, dark, light], width, height, decode } = shots;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     function rgba(css) {
       ctx.clearRect(0, 0, 1, 1);
       ctx.fillStyle = css;
@@ -287,7 +300,7 @@ export async function inspectPage(page, touch, { auditOnly = false } = {}) {
       minUiRatio:trunc(ui), horizontalOverflowPx:Math.max(0,document.documentElement.scrollWidth-innerWidth),
       focusExpected:pending.size, focusChecked:0, minFocusRatio:null,
     } };
-  }, { background, black, white, touch, auditOnly });
+  }, { shots, touch, auditOnly }).finally(() => shots.dispose());
   if (auditOnly) {
     try { return await inspection.jsonValue(); }
     finally { await inspection.dispose(); }

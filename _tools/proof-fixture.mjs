@@ -1,5 +1,5 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
+import { makeTempDir } from './temp-fixture.mjs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launchBrowser } from './lib/browser.mjs';
@@ -18,8 +18,7 @@ export function checkedFlags() {
 }
 
 export function roughPaths(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'mira-roughs-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-roughs-');
   return [
     'iVBORw0KGgoAAAANSUhEUgAAAYYAAAAQCAIAAACdqk9YAAAAUklEQVR4nOzUMQ3AMBAAsVdV/pQ/FLJEusEG4X+4trsDvPQNQIaSgBAlASFKAkKUBIQoCQhREhCiJCBESUCIkoAQJQEhSgJClASEKAkIURIQcgAAAP//TlPIjAAAAAZJREFUAwDyngMgfcNTswAAAABJRU5ErkJggg==',
     'iVBORw0KGgoAAAANSUhEUgAAAYYAAAAQCAIAAACdqk9YAAAAWElEQVR4nOzUsQ3AMAzAsLjo/y+7LwSdNJA3CHp393BnZg53dMU/zwHIsCQgxJKAEEsCQiwJCLEkIMSSgBBLAkIsCQixJCDEkoAQSwJCLAkIsSQgxJKAkA8AAP//gRVLmAAAAAZJREFUAwAFVQYghv/wSQAAAABJRU5ErkJggg==',
@@ -32,8 +31,7 @@ export function roughPaths(t) {
 }
 
 export function artifacts(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'mira-artifacts-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-artifacts-');
   emitDesignMd({
     name: 'Visit', direction: 'Put hours above the fold.', voice: 'State the opening time.',
     primitive: { ink: [0, 0, 0], paper: [1, 0, 0] }, semantic: { text: 'ink', surface: 'paper' },

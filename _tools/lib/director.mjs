@@ -128,31 +128,26 @@ export function loadDirectorCard(id, directorsDir = DIRECTORS_DIR) {
   if (!fs.existsSync(full)) {
     throw new Error(`Missing director card file: ${full}`);
   }
-  return {
-    ...DIRECTORS[key],
-    content: fs.readFileSync(full, 'utf8').trim(),
-  };
+  const content = fs.readFileSync(full, 'utf8').trim().replace('[Shared tally rules](CONTEXT.md#tally-rules)', () => {
+    const guide = fs.readFileSync(path.join(directorsDir, 'CONTEXT.md'), 'utf8');
+    const rules = guide.split(/^## Tally Rules\s*$/m)[1]?.split(/^## /m)[0].trim();
+    if (!rules) throw new Error('Missing shared director tally rules.');
+    return rules;
+  });
+  return { ...DIRECTORS[key], content };
 }
 
-export function buildDirectorPacket(job, { directorsDir = DIRECTORS_DIR } = {}) {
-  const safeJob = job && typeof job === 'object' ? job : {};
-  const brief = typeof safeJob.brief === 'string' ? safeJob.brief : '';
-  const industry = safeJob.industry || safeJob.direction?.industry || '';
-  const explicitMedium = safeJob.director?.id || safeJob.medium || '';
-  const directorRoute = routeDirector(brief, { industry, medium: explicitMedium });
+export function routeJob(job) {
+  const brief = typeof job.brief === 'string' ? job.brief : '';
+  const industry = job.industry || job.direction?.industry || '';
+  const medium = job.director?.id || job.medium || '';
+  return { brief, route: routeDirector(brief, { industry, medium }) };
+}
+
+export function packetContext(safeJob, directorsDir, includeOutputs = false) {
+  const { brief, route: directorRoute } = routeJob(safeJob);
   const card = loadDirectorCard(directorRoute.id, directorsDir);
   const plan = classifyBrief(brief, directorRoute.industry);
-  const d = safeJob.direction && typeof safeJob.direction === 'object' ? safeJob.direction : {};
-
-  const benchmarkPacket = {};
-  for (const key of BENCHMARK_KEYS) {
-    if (d[key] !== undefined) benchmarkPacket[key] = structuredClone(d[key]);
-  }
-
-  const probeIn = safeJob.director?.probe && typeof safeJob.director.probe === 'object'
-    ? safeJob.director.probe
-    : {};
-
   return {
     brief,
     scope: resolveScope(safeJob),
@@ -162,16 +157,41 @@ export function buildDirectorPacket(job, { directorsDir = DIRECTORS_DIR } = {}) 
     director: {
       id: directorRoute.id,
       file: directorRoute.file,
-      ...(directorRoute.outputs && { outputs: directorRoute.outputs }),
+      ...(includeOutputs && directorRoute.outputs && { outputs: directorRoute.outputs }),
       label: directorRoute.label,
       proofLane: directorRoute.proofLane,
       loadsCards: [...directorRoute.loadsCards],
       cardText: card.content,
       overlay: safeJob.director?.overlay ? structuredClone(safeJob.director.overlay) : null,
     },
+  };
+}
+
+// Only fields shared by the two blind reviews may cross this boundary.
+export function blindPacketBase(safeJob, directorsDir, includeOutputs = false) {
+  const d = safeJob.direction && typeof safeJob.direction === 'object' ? safeJob.direction : {};
+
+  const benchmarkPacket = {};
+  for (const key of BENCHMARK_KEYS) {
+    if (d[key] !== undefined) benchmarkPacket[key] = structuredClone(d[key]);
+  }
+
+  return {
+    ...packetContext(safeJob, directorsDir, includeOutputs),
     coreBans: [...NON_NEGOTIABLE_BANNED_FLAGS],
     intake: d.intake ? structuredClone(d.intake) : null,
     benchmarkPacket,
+  };
+}
+
+export function buildDirectorPacket(job, { directorsDir = DIRECTORS_DIR } = {}) {
+  const safeJob = job && typeof job === 'object' ? job : {};
+  const probeIn = safeJob.director?.probe && typeof safeJob.director.probe === 'object'
+    ? safeJob.director.probe
+    : {};
+
+  return {
+    ...blindPacketBase(safeJob, directorsDir, true),
     probe: {
       path: typeof probeIn.path === 'string' ? probeIn.path : '',
       screenshots: probeIn.screenshots ? structuredClone(probeIn.screenshots) : null,

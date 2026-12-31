@@ -42,8 +42,7 @@ Audits pitch decks, slides, social posts, carousels, ads, thumbnails, and email 
 
 ## Tally Rules
 
-- `KEEP`: `fact`, `asset`, `proof_order`, or `constraint` only (`locksLayout: false`).
-- `FIX`: one defect, visible `locus`, evidence, and observable `check`.
-- `KILL`: `slop_ban` across Stage 5, or capped `restart_probe`.
-- **Anti-Sterilization**: kill real AI slop only — never strip subject-grounded visual authority, committed palette/lighting, authentic focal imagery, or breathing room into a bare wireframe.
+[Shared tally rules](CONTEXT.md#tally-rules)
+
+- **Anti-Sterilization**: Keep the focal image and the visual link between frames when clearing space for captions.
 - **Winner Polish**: mandatory rendered pass inspecting mobile/thumb and desktop/full-res frames before delivery.

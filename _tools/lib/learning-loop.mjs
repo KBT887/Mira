@@ -41,7 +41,7 @@ const PRIVACY_PATTERNS = [
   },
 ];
 
-function isValidIsoDate(value) {
+export function isValidIsoDate(value) {
   if (typeof value !== 'string' || !ISO_DATE_RE.test(value)) return false;
   const ms = Date.parse(value);
   return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === value;

@@ -1,14 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
+import { makeTempDir } from './temp-fixture.mjs';
 import path from 'node:path';
 import { compare } from './lib/compare.mjs';
 import { readJson } from './lib/evidence.mjs';
 
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-compare-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-compare-');
   const manifest = path.join(dir, 'run.json');
   const run = path.join(dir, 'run');
   const entries = [0, 1].map(i => ({ 390: `builder-${i}-m.png`, 1440: `builder-${i}-d.png` }));
