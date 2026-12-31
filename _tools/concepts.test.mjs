@@ -1,0 +1,319 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { checkConcepts } from './lib/concepts.mjs';
+import { checkCreation, checkDirection, checkReview } from './lib/gates.mjs';
+import { buildDirectorPacket, checkTally, computeNextStep } from './lib/director.mjs';
+import { checkDivergence } from './lib/divergence.mjs';
+import { buildFinalGatePacket, checkFinalGate } from './lib/final-gate.mjs';
+import { addPairedViews, execCli, makeCompleteHeavyJob, makeDirectedJob, makeTempDir, makeValidDomPolish } from './phase4-fixture.mjs';
+
+const prompt = 'Build a mobile website for a fictional chocolate shop where I can pick a mix, edit the box and see the price.';
+
+function research(job = makeDirectedJob()) {
+  job.workflowVersion = 5;
+  delete job.direction.thesis;
+  delete job.direction.swapTestPassed;
+  delete job.direction.paletteOrigin;
+  return job;
+}
+
+function run(t, command, job, ...args) {
+  const file = path.join(makeTempDir(t, 'mira-ideas-'), 'job.json');
+  fs.writeFileSync(file, JSON.stringify(job));
+  return execCli([command, file, ...args]);
+}
+
+function readPacket(t, job) {
+  const packet = run(t, 'concept-packet', job);
+  assert.equal(packet.status, 0, packet.stderr);
+  return JSON.parse(packet.stdout);
+}
+
+function explore(t, job) {
+  const { packetId, lockedName } = readPacket(t, job);
+  const studies = [
+    ['Turn the visit into a walk through the neighbourhood.', 'A street photograph opens into the room', 'Follow the route and listen at the door'],
+    ['Let the guest programme the evening like a radio host.', 'The sleeve of the record currently playing', 'Queue a set and check the time it starts'],
+    ['Plan a tasting through pairings chosen by the bartender.', 'A sketch of each drink beside its ingredients', 'Compare two flights and save the pairing'],
+  ];
+  for (const [i, slot] of job.finalGate.directions.entries()) {
+    const [thesis, visualDevice, experience] = studies[i];
+    slot.thesis = thesis;
+    slot.concept = {
+      contextId: 'session-' + i, packetId, brandName: lockedName || (job.creation.isNewBrand ? ['Corner', 'Relay', 'Garnish'][i] : ''),
+      visualDevice, experience, paletteOrigin: 'Paint from the original sign', swapTestPassed: true,
+    };
+  }
+  job.finalGate.proposalReview = {
+    contextId: 'critic', proposalId: checkConcepts(job).proposalId,
+    pairs: [
+      { ids: ['A', 'B'], distinct: true, evidence: 'Walk a photographed route versus queueing music from a sleeve.' },
+      { ids: ['A', 'C'], distinct: true, evidence: 'Visit a street by ear versus comparing illustrated flights.' },
+      { ids: ['B', 'C'], distinct: true, evidence: 'Schedule a record versus saving an ingredient pairing.' },
+    ],
+  };
+  return job;
+}
+
+test('a separate critic checks all proposal pairs before the probe, even with unique wording', t => {
+  const job = explore(t, research());
+  const review = job.finalGate.proposalReview;
+  delete job.finalGate.proposalReview;
+  assert.equal(computeNextStep(job).state, 'INDEPENDENT_CONCEPTS');
+  job.finalGate.proposalReview = review;
+  review.contextId = 'SESSION-0';
+  assert.equal(checkConcepts(job).ok, false);
+  review.contextId = 'critic';
+  review.pairs[1].distinct = false;
+  assert.equal(checkConcepts(job).ok, false);
+  review.pairs[1].distinct = true;
+  assert.equal(checkConcepts(job).ok, true);
+  job.finalGate.directions[1].concept.experience = 'Stroll down the street and hear music on the doorstep';
+  assert.equal(checkConcepts(job).ok, false);
+  review.proposalId = checkConcepts(job).proposalId;
+  review.pairs.pop();
+  assert.equal(checkConcepts(job).ok, false);
+});
+
+test('instructions to preserve naming override identity work', t => {
+  const job = research();
+  for (const clause of ['Do not rename it', 'Without renaming it', 'Keep the naming', 'Don’t rename us', 'No naming changes', 'No need to rename it', "We won't rename it", 'You cannot rename it', 'Do not change the naming']) {
+    job.brief = 'Rebrand the website and identity of our Toronto chocolate shop. ' + clause;
+    assert.equal(readPacket(t, job).newName, false, clause);
+  }
+  job.creation.isNewBrand = true;
+  for (const clause of ['Keep the supplied brand name', 'Keep the shop name', 'Do not change the name']) {
+    job.brief = 'Build a website for a fictional tea shop. ' + clause;
+    assert.equal(readPacket(t, job).newName, false, clause);
+  }
+  job.brief = 'Rename our Toronto chocolate shop and redesign its website.';
+  assert.equal(readPacket(t, job).newName, true);
+});
+
+test('naming a navigation item or product is separate from naming the business', t => {
+  const job = research();
+  job.brief = 'Redesign our Toronto chocolate shop website. Rename the Menu tab to Shop.';
+  assert.equal(readPacket(t, job).newName, false);
+  job.brief = 'Redesign our Toronto chocolate shop website. Rename our shop. Do not rename the products.';
+  assert.equal(readPacket(t, job).newName, true);
+});
+
+test('missing names and naming preferences still permit new names', t => {
+  const job = research();
+  job.creation.isNewBrand = true;
+  for (const clause of ['We do not have a name', 'It has no name yet', 'Do not use a generic name']) {
+    job.brief = 'Build a website for a fictional tea shop. ' + clause;
+    assert.equal(readPacket(t, job).newName, true, clause);
+  }
+  job.brief = "Redesign our tea shop website. We don't like the name. Rename our shop.";
+  assert.equal(readPacket(t, job).newName, true);
+});
+
+test('the object of a rename instruction matters even with a page qualifier', t => {
+  const job = research();
+  job.creation.isNewBrand = true;
+  job.brief = 'Build a website for a fictional tea shop. Do not rename it on any page.';
+  assert.equal(readPacket(t, job).newName, false);
+  job.brief = 'Redesign our tea shop website. Rename the Menu section to Shop.';
+  assert.equal(readPacket(t, job).newName, false);
+});
+
+test('a shared prohibition protects both business and interface names', t => {
+  const job = research();
+  job.creation.isNewBrand = true;
+  job.brief = 'Build a website for a fictional tea shop. Do not rename the business or pages.';
+  assert.equal(readPacket(t, job).newName, false);
+});
+
+test('a fictional shop gets brand craft checks without a predetermined identity', () => {
+  const job = JSON.parse(execCli(['init-job', prompt]).stdout);
+  assert.equal(job.creation.isNewBrand, true);
+  assert.equal(job.industry, 'ecommerce');
+  assert.equal(job.workflowVersion, 5);
+  assert.equal(job.direction.thesis, undefined);
+  assert.equal(job.direction.paletteOrigin, undefined);
+  assert.equal(job.creation.polish.required, true);
+});
+
+test('new heavy jobs can finish research before inventing a shared thesis or palette', () => {
+  const job = research();
+  assert.deepEqual(checkDirection(job).failures, []);
+  assert.equal(computeNextStep(job).state, 'INDEPENDENT_CONCEPTS');
+  job.direction.thesis = 'Give every direction the same invented visual metaphor.';
+  assert.equal(checkDirection(job).ok, false);
+});
+
+test('three different layouts and interaction flows alone cannot certify three ideas', t => {
+  const { job } = makeCompleteHeavyJob(t, makeTempDir(t, 'mira-concepts-'));
+  assert.equal(checkDivergence(job).ok, true);
+  research(job);
+  assert.match(checkDivergence(job).failures.join(' '), /concept/i);
+});
+
+test('one neutral worker packet carries supplied constraints but no probe, sibling or designer decisions', t => {
+  const job = research();
+  const d = job.direction;
+  d.intake.lockedName = 'Needle';
+  assert.equal(run(t, 'concept-packet', job).status, 2, 'invented name has no source');
+  d.intake.lockedFacts.push('Owner confirmed Needle and the green sign.');
+  d.intake.inspirationalRefs.push('private motif');
+  d.sources[0].observation = 'private motif from the creative director';
+  job.director.overlay.nicheLaws.push('private motif');
+  job.director.probe.path = 'private motif';
+  job.creation.logo = { path: 'private motif' };
+  job.finalGate.directions[1].thesis = 'private motif';
+  const file = path.join(makeTempDir(t, 'mira-brief-'), 'packet.json');
+  assert.equal(run(t, 'concept-packet', job, '--out', file).status, 0);
+  const packet = JSON.parse(fs.readFileSync(file));
+  assert.equal(packet.brief, job.brief);
+  assert.equal(packet.lockedName, 'Needle');
+  assert.deepEqual(packet.lockedFacts, d.intake.lockedFacts);
+  assert.deepEqual(packet.lockedAssets, d.intake.lockedAssets);
+  assert.doesNotMatch(JSON.stringify(packet), /private motif/);
+  assert.equal(run(t, 'concept-packet', job, '--out', file).status, 1);
+  d.intake.blockingGaps.push('Confirm official opening hours');
+  assert.equal(run(t, 'concept-packet', job).status, 2);
+  assert.equal(computeNextStep(job).state, 'BLOCKED_INTAKE');
+});
+
+test('direct packet commands cannot skip intake or the three independent proposals', t => {
+  const job = research();
+  assert.equal(run(t, 'director-packet', job).status, 2);
+  job.brief = 'Make it pop.';
+  assert.equal(run(t, 'concept-packet', job).status, 2);
+  job.brief = 'Build a website for a fictional record shop';
+  job.creation.isNewBrand = true;
+  job.direction.intake.lockedAssets = ['Original shop logo.svg'];
+  job.direction.intake.lockedMark = 'Original shop logo.svg';
+  assert.equal(readPacket(t, job).newMark, false);
+  assert.equal(checkCreation(job).failures.some(f => /16px/.test(f)), false);
+  job.direction.intake.lockedAssets = ['The real storefront photo'];
+  assert.equal(run(t, 'concept-packet', job).status, 2, 'a locked mark must cite the supplied asset');
+  job.direction.intake.lockedMark = '';
+  assert.equal(readPacket(t, job).newMark, true);
+  job.direction.intake.lockedAssets.push('No logo supplied', 'Photo of the mark left by the fryer basket');
+  assert.equal(readPacket(t, job).newMark, true);
+  assert.match(checkCreation(job).failures.join(' '), /16px/);
+  job.direction.intake.lockedAssets = ['Original shop logo.svg'];
+  job.direction.intake.lockedMark = 'Original shop logo.svg';
+  job.brief += ' and redesign our logo';
+  assert.equal(readPacket(t, job).newMark, true);
+});
+
+test('a supplied business name is never a reason to invent replacements', t => {
+  const job = research();
+  job.brief = 'Redesign the website for Needle, a neighbourhood vinyl bar.';
+  explore(t, job);
+  for (const slot of job.finalGate.directions) slot.concept.brandName = 'Needle';
+  job.finalGate.proposalReview.proposalId = checkConcepts(job).proposalId;
+  assert.equal(run(t, 'check-concepts', job).status, 0);
+  job.finalGate.directions[0].concept.brandName = 'Renamed';
+  assert.equal(run(t, 'check-concepts', job).status, 1);
+  job.brief = 'Build a website for a fictional record shop called Needle.';
+  assert.match(checkDirection(job).failures.join(' '), /lockedName/);
+  job.direction.intake.lockedName = 'Needle';
+  assert.equal(readPacket(t, job).newName, false);
+});
+
+test('a mark redesign does not require renaming a business', t => {
+  const job = research();
+  job.brief = 'Redesign our existing logo for the bar. Keep our name.';
+  job.creation.isNewBrand = true;
+  const packet = readPacket(t, job);
+  assert.equal(packet.newMark, true);
+  assert.equal(packet.newName, false);
+  explore(t, job);
+  for (const slot of job.finalGate.directions) slot.concept.brandName = '';
+  job.finalGate.proposalReview.proposalId = checkConcepts(job).proposalId;
+  assert.equal(run(t, 'check-concepts', job).status, 0);
+});
+
+test('concepts need fresh contexts, independent substance and current evidence before the probe', t => {
+  const job = research();
+  job.brief = 'Make a website for a fictional record shop.';
+  job.creation.isNewBrand = true;
+  const slots = job.finalGate.directions;
+  const probe = job.director.probe;
+  probe.path = '';
+  job.director.tally.items = [];
+  explore(t, job);
+  assert.equal(run(t, 'check-concepts', job).status, 0);
+  assert.equal(computeNextStep(job).state, 'DIAGNOSTIC_PROBE');
+  for (const field of ['contextId', 'brandName', 'experience', 'visualDevice']) {
+    const bad = structuredClone(job);
+    bad.finalGate.directions[1].concept[field] = slots[0].concept[field].toUpperCase() + '!';
+    assert.match(computeNextStep(bad).blockers.join(' '), new RegExp(field));
+  }
+  slots[0].thesis = 'Corner turns a record sleeve into a turntable.';
+  slots[1].thesis = 'Relay turns a record sleeve into a turntable.';
+  assert.match(computeNextStep(job).blockers.join(' '), /thesis/);
+  slots.forEach((slot, i) => { slot.concept.experience = 'Flip the record sleeve ' + i; });
+  assert.match(computeNextStep(job).blockers.join(' '), /experience/);
+  explore(t, job);
+  slots[1].concept.swapTestPassed = false;
+  slots[2].concept.paletteOrigin = '';
+  assert.match(checkTally(job).failures.join(' '), /Swap Test.*paletteOrigin/);
+  explore(t, job);
+  job.direction.intake.lockedAssets.push('Owner supplied a new image');
+  assert.match(computeNextStep(job).blockers.join(' '), /packetId/);
+  slots.pop();
+  assert.match(computeNextStep(job).blockers.join(' '), /three independent/);
+});
+
+test('preserve the supplied identity, keep the blind comparison, and bind the build to the pick', t => {
+  const dir = makeTempDir(t, 'mira-fixed-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  research(job);
+  job.direction.intake.lockedName = 'Needle';
+  job.direction.intake.lockedFacts.push('Confirmed business name Needle');
+  explore(t, job);
+  addPairedViews(job, dir);
+  job.creation.polish = makeValidDomPolish(dir).polish;
+  const fg = job.finalGate;
+  assert.equal(checkDivergence(job).ok, true);
+  assert.match(checkFinalGate(job).failures.join(' '), /conceptContrasts/);
+  fg.conceptContrasts = [
+    { ids: ['B', 'A'], distinct: true, evidence: 'The first route enters the room, the second queues a set.' },
+    { ids: ['A', 'C'], distinct: true, evidence: 'The walk ends at the doorway while the tasting saves a drink pairing.' },
+    { ids: ['B', 'C'], distinct: true, evidence: 'Choosing a listening time differs from comparing a pair of drinks.' },
+  ];
+  assert.deepEqual(checkCreation(job).failures, []);
+  fg.conceptContrasts[0].distinct = false;
+  assert.match(checkFinalGate(job).failures.join(' '), /conceptContrasts/);
+  fg.conceptContrasts[0].distinct = true;
+  for (const packet of [buildDirectorPacket(job), buildFinalGatePacket(job)]) {
+    assert.doesNotMatch(JSON.stringify(packet), /session-0|packetId|The first route enters/);
+  }
+  const bad = structuredClone(job);
+  bad.finalGate.directions[0].concept.brandName = 'Something else';
+  assert.match(checkDivergence(bad).failures.join(' '), /lockedName/);
+  assert.equal(checkFinalGate(bad).ok, false);
+  assert.equal(checkCreation(bad).ok, false);
+  assert.equal(checkReview(bad).ok, false);
+  assert.equal(computeNextStep(bad).state, 'INDEPENDENT_CONCEPTS');
+  job.creation.directionChallenge.chosenRough = 'B';
+  assert.match(checkCreation(job).failures.join(' '), /owner/);
+  Object.assign(fg.selection, { mode: 'blend', selectedIds: ['A', 'B'], blendNotes: 'Keep the street view but allow playing the record.' });
+  assert.deepEqual(checkCreation(job).failures, []);
+  fg.conceptContrasts[1].evidence = fg.conceptContrasts[0].evidence;
+  assert.equal(checkFinalGate(job).ok, false);
+  delete job.director;
+  assert.match(checkCreation(job).failures.join(' '), /Stage 4/);
+});
+
+test('concepts alone never count as rendered comps or permit skipping the independent tally', t => {
+  const job = explore(t, research());
+  assert.equal(computeNextStep(job).state, 'ANCHOR_BREAK_AND_CREATE');
+  job.director.tally.modelFamily = job.creation.authorModelFamily;
+  assert.equal(computeNextStep(job).state, 'DIRECTOR_TALLY');
+  for (const scope of ['light', 'tweak']) {
+    job.scope = scope;
+    assert.equal(run(t, 'concept-packet', job).status, 2);
+    assert.equal(checkDirection(job).failures.some(f => /concept/i.test(f)), false);
+  }
+  job.scope = 'heavy';
+  job.workflowVersion = 4;
+  assert.match(checkDirection(job).failures.join(' '), /Swap-Test graphic thesis/);
+});

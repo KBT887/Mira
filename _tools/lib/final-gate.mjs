@@ -17,6 +17,7 @@ import {
 } from './director.mjs';
 import { isSelfReviewer, needsPolish } from './gates.mjs';
 import { checkDivergence } from './divergence.mjs';
+import { checkConceptContrasts, needsConcepts } from './concepts.mjs';
 import { verifyReceipt } from './verify.mjs';
 import { verifyPrintReceipt } from './print-verify.mjs';
 import { inspectProofPng } from './craft-polish.mjs';
@@ -175,7 +176,10 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
     ...blindPacketBase(safeJob, directorsDir),
     tallyRules: { keeps, kills },
     directions,
-    requiredFinalGateFields: [...REQUIRED_FINAL_GATE_FIELDS],
+    requiredFinalGateFields: [...REQUIRED_FINAL_GATE_FIELDS, ...(needsConcepts(safeJob) ? ['conceptContrasts'] : [])],
+    ...(needsConcepts(safeJob) && {
+      conceptReview: 'Compare each passing pair on the renders. Record {ids, distinct, evidence} in conceptContrasts. Only confirm distinct when a different idea changes what people see and do. Discard changes of name, paint or layout alone. Respect supplied constraints.',
+    }),
     firewall: {
       blind: true,
       strippedFields: [
@@ -418,6 +422,7 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
     }
 
     if (passing.length > 0) {
+      if (needsConcepts(job)) checkConceptContrasts(passing, fg.conceptContrasts, judgeFailures);
       const divRes = checkDivergence(job, { maxOverlap, directionsOverride: passing });
       pairs.push(...divRes.pairs);
       judgeFailures.push(...divRes.failures);

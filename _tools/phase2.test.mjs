@@ -237,8 +237,9 @@ test('checkDivergence enforces archetypes, boilerplate filters, exact KEEP, non-
 
   assert.equal(checkDivergence(job).ok, true, JSON.stringify(checkDivergence(job).failures));
 
-  // H7: init-job heavy template with valid creation.roughs must NOT be shadowed by blank finalGate.directions
+  // H7: legacy heavy jobs with valid creation.roughs must not be shadowed by blank finalGate.directions
   const tpl = createJobTemplate({ brief: 'Website for a Windsor bakery' });
+  tpl.workflowVersion = 4;
   tpl.creation.roughs = job.finalGate.directions.map((d) => ({
     archetype: d.archetype,
     skeletonPath: d.skeletonPath,

@@ -15,7 +15,8 @@ import { verifyReceipt, sha256Buffer as hash } from './verify.mjs';
 import { getRequiredResearchFields, getResearchProfile, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
 import { inspectRasterImage, verifyPrintReceipt } from './print-verify.mjs';
 import { DIRECTORS, domainsFor, requestedOutputs } from './routing.cjs';
-import { checkTally, resolveScope } from './director.mjs';
+import { checkTally, normId, resolveScope } from './director.mjs';
+import { needsConcepts, needsNewMark, validateConceptIntake } from './concepts.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
 import { matchesHandoff } from './tokens.mjs';
@@ -232,7 +233,7 @@ function validateAppliedLessons(applied, minRequired, evidenceDir, failures) {
   }
 }
 
-function specificText(value, min) {
+export function specificText(value, min) {
   return typeof value === 'string' && value.trim().length >= min &&
     /\p{L}/u.test(value.replace(/\b(modern|clean|minimal|premium|sleek|beautiful|bold|elegant|professional|and|a|the|an|look|feel|design|style|layout|site|website|page|ui|app|with|for|to|use|avoid|do|not|copy)\b/gi, ''));
 }
@@ -434,15 +435,19 @@ export function checkDirection(job, { evidenceDir } = {}) {
   if (new Set(competitors.map(c => typeof c.name === 'string' ? c.name.trim().toLowerCase() : '').filter(Boolean)).size < 5) {
     failures.push('Heavy work requires five distinct real-world comparisons.');
   }
-  // 5. Graphic thesis (Swap Test) & color-from-world
-  if (!specificText(d.thesis, 20)) {
-    failures.push('Missing 1-sentence Swap-Test graphic thesis in direction.thesis.');
-  }
-  if (d.swapTestPassed !== true) {
-    failures.push('Graphic thesis must pass the Swap Test (direction.swapTestPassed = true: false if a competitor name is swapped in).');
-  }
-  if (!d.paletteOrigin || String(d.paletteOrigin).trim().length < 12) {
-    failures.push('Missing direction.paletteOrigin explaining how colors derive from the real place/materials/photography.');
+  // Current jobs prove the thesis and palette per concept, after research.
+  if (needsConcepts(job)) {
+    validateConceptIntake(job, failures);
+  } else {
+    if (!specificText(d.thesis, 20)) {
+      failures.push('Missing 1-sentence Swap-Test graphic thesis in direction.thesis.');
+    }
+    if (d.swapTestPassed !== true) {
+      failures.push('Graphic thesis must pass the Swap Test (direction.swapTestPassed = true: false if a competitor name is swapped in).');
+    }
+    if (!d.paletteOrigin || String(d.paletteOrigin).trim().length < 12) {
+      failures.push('Missing direction.paletteOrigin explaining how colors derive from the real place/materials/photography.');
+    }
   }
 
   // 6. Verified master lessons applied with traceable IDs
@@ -616,7 +621,7 @@ export function checkCreation(job, { evidenceDir, requirePolish = false } = {}) 
   const c = job?.creation || {};
 
   // 1. Logo gate for new brands
-  if (c.isNewBrand) {
+  if (needsNewMark(job)) {
     const lg = c.logo || {};
     if (!lg.monochrome16pxChecked || !lg.monochrome32pxChecked) {
       failures.push('New brand requires pure 1-color black mark verification at 16px and 32px.');
@@ -666,6 +671,12 @@ export function checkCreation(job, { evidenceDir, requirePolish = false } = {}) 
       const chosen = String(dc.chosenRough || '').trim();
       if (!chosen || !roughNames.has(chosen)) {
         failures.push(`Safeguard 4: creation.directionChallenge.chosenRough ("${chosen || 'missing'}") must match one rough's name.`);
+      }
+      if (needsConcepts(job)) {
+        const selected = job.finalGate?.selection?.selectedIds;
+        if (!Array.isArray(selected) || !selected.some(id => normId(id) === normId(chosen))) {
+          failures.push('The chosenRough must be part of the owner’s pick or blend.');
+        }
       }
       if (typeof dc.whyItWinsAgainstObjectives !== 'string' || dc.whyItWinsAgainstObjectives.trim().length < 15) {
         failures.push('Safeguard 4: creation.directionChallenge.whyItWinsAgainstObjectives must concretely explain why the chosen rough wins (>=15 chars).');
@@ -764,7 +775,7 @@ export function checkCreation(job, { evidenceDir, requirePolish = false } = {}) 
 
   // 8. Director workflow enforcement (additive: triggers when job uses Stage 4/6 fields)
   if (usesDirectorWorkflow(job) || (polishRequired && triage === 'heavy')) {
-    if (triage !== 'tweak' && job.director) {
+    if (triage !== 'tweak' && (job.director || needsConcepts(job))) {
       const tallyRes = checkTally(job);
       if (!tallyRes.ok) {
         for (const f of tallyRes.failures) {
