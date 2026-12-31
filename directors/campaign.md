@@ -38,6 +38,8 @@ Audits pitch decks, slides, social posts, carousels, ads, thumbnails, and email 
 
 ## Proof Captures
 
+- For product clips, storyboard one real action and its result. Label simulated behavior. Inspect the encoded export at delivery size for continuity and legibility. For fixed slides split overflowing content across frames.
+
 - Target aspect exports (`16:9`, `4:5`, `9:16`), mobile thumb + safe-zone check, and contact sheet.
 
 ## Tally Rules

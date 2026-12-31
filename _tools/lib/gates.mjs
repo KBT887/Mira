@@ -18,6 +18,7 @@ import { DIRECTORS, domainsFor, requestedOutputs } from './routing.cjs';
 import { checkTally, resolveScope } from './director.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
+import { matchesHandoff } from './tokens.mjs';
 import { checkPolish } from './craft-polish.mjs';
 
 const PLACE_INDUSTRIES = new Set(['place', 'hospitality', 'retail']);
@@ -489,6 +490,7 @@ function validateArtifacts(job, failures) {
   const c = job?.creation || {};
   const seen = new Set();
   const hashes = {};
+  let markdown = '';
   for (const { id, check, formats } of requestedOutputs(job?.brief)) {
     const output = c.outputs?.[id];
     try {
@@ -543,7 +545,10 @@ function validateArtifacts(job, failures) {
       const text = bytes.toString('utf8').trim();
       if (!text) throw new Error();
       hashes[name] = hash(bytes);
-      if (name === 'DESIGN.md' && (!/^#\s+\S/m.test(text) || !/^##[ \t]+\S[^\n]*\n\s*[^#\s]/m.test(text))) throw new Error();
+      if (name === 'DESIGN.md') {
+        if (!/^#\s+\S/m.test(text) || !/^##[ \t]+\S[^\n]*\n\s*[^#\s]/m.test(text)) throw new Error();
+        markdown = text;
+      }
       const tiers = ['primitive', 'semantic', 'component'];
       if (name === 'tokens.css' && (!text.includes('oklch(') || tiers.some(t => !text.includes('--' + t + '-')))) throw new Error();
       if (name === 'tokens.json') {
@@ -555,6 +560,8 @@ function validateArtifacts(job, failures) {
       failures.push(`creation.${key} requires an absolute path to a valid ${name} handoff file.`);
     }
   }
+  if (!matchesHandoff(markdown, hashes))
+    failures.push('Generated DESIGN.md and tokens do not match. Regenerate the handoff from the source palette.');
   return hash(JSON.stringify(hashes));
 }
 

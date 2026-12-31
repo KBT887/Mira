@@ -412,6 +412,13 @@ test('Review rejects builder aliases', t => {
   }
 });
 
+test('Creation catches a valid-looking token file changed after handoff', t => {
+  const job = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
+  assert.deepEqual(checkCreation(job).failures, []);
+  writeFileSync(job.creation.tokensCssPath, ':root{--primitive-ink:oklch(1 0 0);--semantic-text:var(--primitive-ink);--component-action:var(--semantic-text)}');
+  rejects(checkCreation(job), /regenerate/i);
+});
+
 test('Generic direction and empty handoffs fail', t => {
   const job = reviewedJob(t, heavyJob('Design an iOS app for restaurant guests checking opening hours'));
   const source = job.direction.modernReferences.scrapedLeaders[0];
