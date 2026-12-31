@@ -55,6 +55,7 @@ const UNDERSTANDING_QUESTIONS = [
 
 const IOS = /\b(ios|iphone|ipad|swiftui|apple hig|dynamic type|testflight)\b/i;
 const ANDROID = /\b(android|material (?:design|3|you)|kotlin|jetpack compose|hct)\b/i;
+const NATIVE_FRAMEWORK = /\b(?:react native(?! web\b)|expo (?:app|application|router|screen|project))\b/i;
 const MOBILE = /\b(mobile(?![-\s](?:first|responsive|web|site|page|layout|view|friendly|browser|guide))|phone app|smartphone|native app|cross-platform app)\b/i;
 const WEB = /\b(web|website|site|landing page|browser)\b/i;
 const PLACE = /\b(bar|restaurant|cafe|coffee|bakery|cupcake|bistro|hotel|lounge|vinyl|club|salon|barber|barbershop|clinic|gym|venue|pizzeria|brewery|winery|diner|pub|spa)\b/i;
@@ -103,7 +104,7 @@ function inferIndustry(brief) {
   if (STORE.test(b)) return 'ecommerce';
   if (BRAND.test(b)) return 'brand';
   if (GUIDE.test(b) || EDITORIAL.test(b)) return 'editorial';
-  if (MOBILE.test(b) && !WEB.test(b)) return 'mobile';
+  if ((MOBILE.test(b) || NATIVE_FRAMEWORK.test(b)) && !WEB.test(b)) return 'mobile';
   if (SAAS.test(b)) return 'saas';
   return 'unfamiliar';
 }
@@ -213,7 +214,7 @@ function routeCardIds(brief, { stage = 'direction', industry, maxCards = 2, outp
   if (BRAND.test(b) || industry === 'brand') add('12');
   if (SPATIAL.test(b) || industry === '3d-web') add('01');
   if (/\b(fonts?|typefaces?|typography|serif|sans|pairing|type scale|kerning|headline)\b/.test(b)) add('11');
-  if (/\b(buttons?|micro-?interactions?|motion|animation|spring|hover|transition|modal|popover|drawer|gestures?|swipes?|drag(?:gable|ging)?|bottom[ -]sheets?|loading|spinner)\b/.test(b)) add('02');
+  if (/\b(buttons?|micro-?interactions?|motion|animations?|choreograph(?:y|ing)?|stagger(?:ed)?|spring|hover|transitions?|modal|popover|drawer|gestures?|swipes?|drag(?:gable|ging)?|bottom[ -]sheets?|loading|spinner)\b/.test(b)) add('02');
   if (/\b(awwwards|award|editorial|portfolio|agency|outside[ -]the[ -]box|art direction|hero|landing page|showcase|creative)\b/.test(b)) add('07');
   if (/\b(ux|usability|checkout|booking|form|onboarding|signup|flow|navigation|accessibility|wcag|keyboard|plumber|contractor|field service|tabbar)\b/.test(b)) add('06');
   if (SURFACE.test(b) || /\b(contrast|spacing|layout|redesign|dark mode|light mode)\b/.test(b)) add('05');
@@ -412,6 +413,7 @@ function inferMedium(brief, { industry = '', medium = '', outputs = requestedOut
   const candidates = [
     ['spatial', SPATIAL],
     ['mobile', MOBILE_DELIVERABLE],
+    ['mobile', NATIVE_FRAMEWORK],
     ['print', PRINT_MEDIUM],
     ['campaign', CAMPAIGN_MEDIUM],
     ['brand', makesLogo(cleaned) || /\b(?:brand\s+identity|visual\s+identity|brand\s+system|brand\s+guidelines)\b/i.test(cleaned) ? BRAND_DELIVERABLE : null],

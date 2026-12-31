@@ -40,6 +40,8 @@ Load [card 03](../cards/03.md), [card 04](../cards/04.md), and [card 06](../card
 
 ## Proof Captures
 
+- For motion, record phone, OS and release build on the slowest supported device. Mark unavailable hardware checks pending. Trace frame pacing during navigation and data loading. Check interactive back, recycled rows, one haptic per detent and no stale results after leaving and returning.
+
 - Phone (`390px`, `320px`) light/dark, `200%` text, and offline/error/empty captures.
 
 ## Tally Rules

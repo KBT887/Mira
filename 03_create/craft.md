@@ -28,6 +28,8 @@ For `Heavy` triage builds, avoid turning one early draft into three paint-swaps:
      2. **Typographic Architecture:** Type hierarchy and generous negative space carry the piece.
      3. **Modular Editorial Grid:** Structured multi-beat rhythm built on a distinct layout axis.
 
+When the decision depends on interaction, compare working variants outside the shipping build with the same data, tokens and surrounding UI. Switch instantly and replay from the same state. Keep comparison shortcuts out of editable controls. Test each variant, then integrate only the chosen behavior without importing the comparison harness.
+
 Strip color, custom fonts and photography. Save a 390px-wide PNG of each rough and record its absolute `skeletonPath` in `creation.roughs`. The gate rejects duplicate PNG content, and `node _tools/mira.mjs check-divergence <private-job.json>` decodes each PNG in pure Node to reject color/theme-swapped clones exceeding **70%** 32x32 structural wireframe overlap alongside distinct archetypes and Stage 4 `KEEP` retention. Compare the layouts visually as well.
 - **Hard rule:** Two concepts with the same user steps in the same order or the same layout skeleton are **ONE direction** — kill one and redraw from a different structural and behavioural thesis.
 - **Mandatory self-challenge (`weakness` per rough):** Every one of the 3 rough directions MUST record its own concrete **`weakness`** (how it breaks down, hides critical proof, slows a rushed visitor, or introduces friction). Never present three roughs as equally flawless.
@@ -73,6 +75,12 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 - **Tactile controls:** `:active` `scale(0.97)`, `@media (hover: hover) and (pointer: fine)` touch-safe hovers, `2px` visible `:focus-visible` outline (`0ms`, Forced Colours safe), `>= 44x44px` touch targets (`>= 24x24px` WCAG 2.2 minimum) with safe spacing.
 - **Every interactive state real and tested:** hover, focus, active, loading (fixed button width, delayed spinner), empty, error (human fixable message), done, and [recovery and destructive actions](../cards/06.md#complex-flows-ai--key-niches). Respect `prefers-reduced-motion`.
 - **Platform fidelity:** Native iOS (bottom-third Tab Bar 3–5 items, Safe Areas, detent sheets, Dynamic Type, springs); Native Android (Material 3 Expressive Spatial vs Effects springs, HCT `surfaceContainerLowest..Highest`, predictive back); Three.js/WebGL ONLY when interactive 3D/shader state earns the GPU budget (`dpr <= 2`, HDR IBL, tone mapping, clean `.dispose()`, zero WebGL on ordinary editorial/SaaS pages).
+
+### Coordinated motion
+- Move related elements together. Stagger only to explain order. Wait only for a dependency. Derive secondary effects from the same progress value so reversing the main action reverses the whole group. On interruption cancel queued entrances and keep departing controls out of the tab order.
+- Discard stale velocity after a pause. A decisive reverse flick cancels dismissal even beyond the distance threshold. For a timed hold, show elapsed time linearly. Leaving the target or releasing early resets the timer.
+- When a notification tracks a job, update one message by job ID through completion or failure. Pause expiry during interaction and while the tab is hidden. Keep actions keyboard reachable above overlays.
+- In Expo or React Native, use native stack transitions and sheets. Avoid directional pushes between peer tabs. Keep continuous gesture values on the UI thread. Send committed outcomes to application state once. In SwiftUI, tie async work to the view and current input. After a change, discard late results from the previous request.
 
 ### Apple-style web surfaces
 - Start with the system face. Scale padding and gaps with text in `em` or `rem`. Compare line breaks at enlarged sizes before choosing a custom font.

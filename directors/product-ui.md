@@ -36,6 +36,7 @@ Load [card 05](../cards/05.md), [card 06](../cards/06.md), and [card 02](../card
 ## Proof Captures
 
 - `390-first`, `390`, `320`, `768`, `1440-first`, `1440`, `1440-stripped` across default, empty, error/retry, filtered states.
+- Map field limits and nullability to real data sources. Compare normal and stressed fixtures in the actual container. Combine missing media, mixed scripts, emoji sequences, unbroken strings and large counts. Check one item and both sides of pagination boundaries. Record the triggering value and component.
 - Match skeletons to loaded geometry. Force optimistic failure and verify rollback without input loss.
 - For AI, send a prompt. Test waiting, streaming and Stop midway. Force partial failure, label it, preserve the prompt and retry without repeating work. Verify results. Decline an action and check nothing ran.
 - `verify --browser` receipt (cold first) + Winner Polish (`390`+`1440`).
