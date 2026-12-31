@@ -12,28 +12,23 @@ Audits logos, wordmarks, monograms, emblems, favicons, and brand systems. Load [
 
 ## Field Laws
 
-1. Earn the symbol from grounded culture/place nouns; clear 5 real niche rivals in silhouette, tone, and concept (Swap Test).
-2. Prove 1-color black durability (`16px`, `32px`, `400px`) with thick strokes, open counters, optical balance, and negative-space discipline across quadrants.
-3. Craft a refined custom-tuned wordmark voice with optical kerning (curved, diagonal, capital, diacritic pairs); never use blunt `Arial Black`/`Impact` or unmodified free fonts.
-4. Establish cohesive dark/light surface authority with committed palette tokens and single-signal elevation — never washed-out grey/white boards with one timid accent.
-5. Zero colliding/truncated labels, dead voids, or duplicate status/meta labels; hide/disable premature controls (`Undo`, empty actions) until applicable.
-6. Verify lookalikes, handles, and live domains (`.com`/`.ca`/`.org`/`.app`) before naming; test lockups on light, dark, phone icon, and a physical surface.
+1. Link the mark to a verified feature of the subject. Compare it with five real rivals in silhouette, tone and idea. Could a rival use it unchanged?
+2. Test in one color at `16px`, `32px` and `400px`. Check open counters, stroke survival and optical balance. Preserve the distinguishing shape when simplifying.
+3. Inspect the actual name for kerning around curves, diagonals, capitals and diacritics. Confirm the type license and describe any custom lettering accurately.
+4. Before naming, check for lookalikes, handle conflicts and relevant live domains. Verify the mark on light and dark surfaces, a phone icon and a physical application.
 
 ## Slop Blacklist
 
-- Swooshes, sparkle/bolt/shield/globe icons, leaf-in-circle, stacked chevrons, or fragile `16px` hairlines.
-- Gradient-dependent marks, 3D chrome, or glow hiding a weak silhouette.
-- Blunt `Arial Black`/`Impact` defaults or unmodified free fonts passed off as custom wordmarks.
-- Flat washed-out grey/white boards with one timid accent, duplicate labels, dead voids, or cramped negative space.
-- AI cast (`Kestrel`, `Halcyon`, `Lumen`, `Velora`), fake heritage years, unasked logo swaps, or glossy mockups without a flat mono proof.
+- A category symbol with no distinguishing detail, invented heritage or an unrequested logo swap.
+- Effects or presentation mockups that hide a weak silhouette or uneven lettering.
 
 ## Hard Fails
 
-- Mark unreadable, optically lopsided, or losing counters in 1-color black at `16px`/`32px` (`blind-eye`).
-- Silhouette relies on colour, gradient, or transparency (`blind-eye`).
-- Competitor lookalike or unverified domain/name conflict (`blind-eye`).
-- Jagged strokes, clipped viewBox, colliding/duplicate labels, or uneven joints at `4x` (`tool` / `blind-eye`).
-- Missing light, dark, phone icon, or physical surface authority test (`blind-eye`).
+- Mark unreadable, optically lopsided, or losing counters in 1-color black at `16px`/`32px`.
+- Silhouette relies on colour, gradient, or transparency.
+- Competitor lookalike or unverified domain/name conflict.
+- Jagged strokes, clipped viewBox, colliding letters, or uneven joints at `4x`.
+- Missing light, dark, phone icon, or physical application test.
 
 ## Proof Captures
 
@@ -42,6 +37,3 @@ Audits logos, wordmarks, monograms, emblems, favicons, and brand systems. Load [
 ## Tally Rules
 
 [Shared tally rules](CONTEXT.md#tally-rules)
-
-- **Anti-Sterilization**: Preserve the distinctive silhouette and negative space when simplifying a mark for small sizes.
-- **Winner Polish**: mandatory rendered pass inspecting mobile/thumb (`16px`/`32px`) and full-res lockups before delivery.

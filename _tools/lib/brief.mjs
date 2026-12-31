@@ -147,15 +147,11 @@ export function buildPortableBrief({
   md.push('- **Verification (Safeguard 5):** Confirm `review.interactiveControlsVerified` and `review.visualConsistencyChecked` before passing.');
   const gateSteps = ['`node _tools/mira.mjs check-direction <private-job.json>`'];
   if (plan.scope === 'heavy') {
-    gateSteps.push('`concept-packet` to three fresh contexts before any shared creative choices. Have a separate critic compare one proposal per worker and pass `check-concepts` before the probe.');
-    gateSteps.push('`node _tools/mira.mjs director-packet <private-job.json>` then `node _tools/mira.mjs check-tally <private-job.json>`');
+    gateSteps.push('`concept-packet` to three fresh contexts before any shared creative choices. Have a separate critic compare one proposal per worker and pass `check-concepts` before building real drafts.');
     gateSteps.push('`node _tools/mira.mjs check-divergence <private-job.json>`' + (director.proofLane === 'raster' ? ' and `verify-print`' : ''));
     gateSteps.push('`final-gate-packet` then `check-final-gate --require-paired-views`. Wait for the owner and recheck with `--require-selection` before building.');
-  } else if (plan.scope === 'light') {
-    gateSteps.push('`node _tools/mira.mjs director-packet <private-job.json>` then `node _tools/mira.mjs check-tally <private-job.json>`');
-    if (director.proofLane === 'raster') {
-      gateSteps.push('`node _tools/mira.mjs verify-print <html-or-image>`');
-    }
+  } else if (plan.scope === 'light' && director.proofLane === 'raster') {
+    gateSteps.push('`node _tools/mira.mjs verify-print <html-or-image>`');
   }
   if (plan.scope !== 'tweak') gateSteps.push('`node _tools/mira.mjs polish-packet <private-job.json>` after build, then `check-polish`.');
   gateSteps.push('`node _tools/mira.mjs check-creation <private-job.json>`');
@@ -196,7 +192,7 @@ export function buildAgentBrief({
   }).lessons;
   const action = stage === 'review' ? 'Independent cold read first. Seal review-proof before seeing results. See 04_review/review.md.'
     : stage === 'create' ? 'Use the approved direction and current gate. See 03_create/craft.md.'
-    : plan.scope === 'tweak' ? 'Set direction.peopleProblem (20+ chars), direction.defectScope (10+) and direction.appliedLessons[0] with whyItApplies (15+), choice, rejected and test. Check affected states and preserve other behavior.'
+    : plan.scope === 'tweak' ? 'Date the source or baseline. Set direction.peopleProblem (20+ chars), direction.defectScope (10+) and direction.appliedLessons[0] with whyItApplies (15+), choice, rejected and test. Check affected states and preserve other behavior.'
     : 'Separate locked facts and assets from inspiration. Complete intake and research in 02_direction/method.md.';
   return {
     ...plan, stage, industry, medium: director.id, proofLane: director.proofLane,
@@ -205,6 +201,7 @@ export function buildAgentBrief({
     ...(plan.scope !== 'tweak' && { director: director.file, overlay: 'directors/_overlay.md' }),
     cards: routeCardIds(brief, { stage, industry, medium, maxCards }).map(id => 'cards/' + id + '.md'),
     action,
+    ...(plan.scope !== 'tweak' && { imagery: 'Plan matching photos or consistent artwork for every product view. Compare the actual task and detail at 1x and 2x after any blend.' }),
     lessons: lessons.map(({ lessonId, when, do: apply, check }) => ({ lessonId, when, do: apply, check })),
   };
 }
@@ -231,7 +228,7 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
   const isUnfamiliar = getResearchProfile(resolvedIndustry).id === 'unfamiliar';
 
   const job = {
-    workflowVersion: 5,
+    workflowVersion: 6,
     industry: resolvedIndustry,
     medium: directorRoute.id,
     ...plan,
@@ -328,25 +325,6 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
         nicheSlopTells: [],
         mustCarryFacts: [],
       },
-      probe: {
-        path: '',
-        disposable: true,
-        restartsUsed: 0,
-        maxRestarts: 1,
-      },
-      tally: {
-        probePath: '',
-        reviewer: '',
-        modelFamily: '',
-        independentContext: false,
-        blindFirewallConfirmed: false,
-        prescanPassed: false,
-        canaryChecked: false,
-        canaryPassedDecoy: false,
-        aiTells: [],
-        items: [],
-        verdict: 'pending',
-      },
     },
     ...(heavy ? {
       finalGate: {
@@ -354,8 +332,6 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
         modelFamily: '',
         independentContext: false,
         blindFirewallConfirmed: false,
-        canaryChecked: false,
-        canaryPassedDecoy: false,
         maxPolishRetries: 2,
         proposalReview: { contextId: '', proposalId: '', pairs: [] },
         conceptContrasts: [],
@@ -427,6 +403,7 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
     },
     review: {
       reviewer: '',
+      ...(plan.scope === 'light' && { modelFamily: '' }),
       independentContext: false,
       keyboardChecked: false,
       zoom: { browser90: false, browser110: false, text200: false, svg4x: false },
@@ -435,14 +412,14 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
       firstThingSeen: '',
       purposeUnderstood: '',
       nextActionObvious: '',
-      observations: { surface: '', tokens: '', loading: '', empty: '', error: '', retry: '', done: '', scope: '' },
+      observations: { surface: '', imagery: '', tokens: '', loading: '', empty: '', error: '', retry: '', done: '', scope: '' },
       proof: null,
       completedAt: '',
       factsVerifiedAgainstSources: false,
       interactiveControlsVerified: false,
       visualConsistencyChecked: false,
       blindBenchmarkDone: false,
-      looksMachineMade: false,
+      looksMachineMade: null,
       findings: [],
       promotedPreferences: [],
       verdict: 'pending',

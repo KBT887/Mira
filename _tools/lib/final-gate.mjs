@@ -21,7 +21,7 @@ import { checkConceptContrasts, needsConcepts } from './concepts.mjs';
 import { verifyReceipt } from './verify.mjs';
 import { verifyPrintReceipt } from './print-verify.mjs';
 import { inspectProofPng } from './craft-polish.mjs';
-import { gradeCanaryLineup } from './decoy-pool.mjs';
+import { checkCanary } from './decoy-pool.mjs';
 
 export const MAX_POLISH_RETRIES = 2;
 
@@ -30,8 +30,6 @@ const REQUIRED_FINAL_GATE_FIELDS = [
   'modelFamily',
   'independentContext',
   'blindFirewallConfirmed',
-  'canaryChecked',
-  'canaryPassedDecoy',
   'maxPolishRetries',
   'directions',
   'selection',
@@ -108,10 +106,9 @@ function inspectRender(file) {
   }
 }
 
-function checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id) {
+function checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id, pairs) {
   const { description, first, second } = PAIRED_VIEWS[proofLane];
-  let firstView = false;
-  let secondView = false;
+  let firstView, secondView;
   const failures = [];
   for (const file of renderPaths) {
     if (!/\.png$/i.test(file)) continue;
@@ -127,10 +124,12 @@ function checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id) {
       continue;
     }
     seenRenders.set(digest, id);
-    firstView ||= isFirst;
-    secondView ||= isSecond;
+    if (isFirst) firstView ||= file;
+    if (isSecond) secondView ||= file;
   }
-  if (!firstView || !secondView) {
+  if (firstView && secondView) {
+    pairs.set(id, [firstView, secondView]);
+  } else {
     failures.push(`Direction "${id}" lacks ${description} in renderPaths. Supply both source PNGs.`);
   }
   return failures;
@@ -176,7 +175,11 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
     ...blindPacketBase(safeJob, directorsDir),
     tallyRules: { keeps, kills },
     directions,
-    requiredFinalGateFields: [...REQUIRED_FINAL_GATE_FIELDS, ...(needsConcepts(safeJob) ? ['conceptContrasts'] : [])],
+    requiredFinalGateFields: [
+      ...REQUIRED_FINAL_GATE_FIELDS,
+      ...(safeJob.workflowVersion >= 6 ? [] : ['canaryChecked', 'canaryPassedDecoy']),
+      ...(needsConcepts(safeJob) ? ['conceptContrasts'] : []),
+    ],
     ...(needsConcepts(safeJob) && {
       conceptReview: 'Compare each passing pair on the renders. Record {ids, distinct, evidence} in conceptContrasts. Only confirm distinct when a different idea changes what people see and do. Discard changes of name, paint or layout alone. Respect supplied constraints.',
     }),
@@ -266,31 +269,7 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
     warnings.push(`Stage 6 judge shares model family "${judgeFamily}" with Stage 4 Field Director; prefer a third model family when available.`);
   }
 
-  // Canary decoy check
-  if (fg.canaryChecked !== true) {
-    judgeFailures.push('finalGate.canaryChecked must be true (blind line-up must include rejected slop decoy(s)).');
-  }
-  if (fg.canaryPassedDecoy === true) {
-    judgeFailures.push('Canary failed: Stage 6 judge passed a rejected slop decoy. Void this verdict and re-run with a different model.');
-  } else if (fg.canaryPassedDecoy !== false) {
-    judgeFailures.push('finalGate.canaryPassedDecoy must be explicitly false (boolean).');
-  }
-
-  // Optional: re-grade the canary run from disk instead of trusting the self-reported flags.
-  if (fg.canaryRunDir !== undefined && fg.canaryRunDir !== null && fg.canaryRunDir !== '') {
-    const runDir = fg.canaryRunDir;
-    if (typeof runDir !== 'string' || !runDir.trim() || !path.isAbsolute(runDir) || !fs.existsSync(runDir) || !fs.statSync(runDir).isDirectory()) {
-      judgeFailures.push('finalGate.canaryRunDir must be an absolute path to an existing canary run directory.');
-    } else {
-      const graded = gradeCanaryLineup(runDir);
-      if (!graded.ok || graded.canaryPassedDecoy === true) {
-        for (const error of graded.errors) judgeFailures.push(`finalGate.canaryRunDir: ${error}`);
-        if (graded.canaryPassedDecoy === true) {
-          judgeFailures.push('finalGate.canaryRunDir grading shows the judge passed a rejected slop decoy (canaryPassedDecoy=true).');
-        }
-      }
-    }
-  }
+  const viewPairs = new Map();
 
   // Retry budget
   const maxPolishRetries = fg.maxPolishRetries === undefined ? MAX_POLISH_RETRIES : fg.maxPolishRetries;
@@ -397,7 +376,7 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
           }
           if (rc.warnings?.length) warnings.push(...rc.warnings.map((w) => `Direction "${id}": ${w}`));
         }
-        const pairFailures = checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id);
+        const pairFailures = checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id, viewPairs);
         if (pairFailures.length) {
           allPassingHavePairedViews = false;
           (enforcePairs ? judgeFailures : warnings).push(...pairFailures);
@@ -429,6 +408,8 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
       warnings.push(...divRes.warnings);
     }
   }
+
+  judgeFailures.push(...checkCanary(fg, 'finalGate', job, viewPairs));
 
   // Verdict parity
   const verdict = typeof fg.verdict === 'string' ? fg.verdict.trim().toLowerCase() : '';

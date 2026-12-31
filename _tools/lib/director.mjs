@@ -14,10 +14,11 @@ import {
   isSelfReviewer,
   needsPolish,
 } from './gates.mjs';
+import { getResearchProfile } from './research-profiles.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { checkConcepts, needsConcepts } from './concepts.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
-import { gradeCanaryLineup } from './decoy-pool.mjs';
+import { checkCanary } from './decoy-pool.mjs';
 import { checkPolish, MAX_POLISH_PASSES } from './craft-polish.mjs';
 
 export const DIRECTORS_DIR = path.join(REPO_ROOT, 'directors');
@@ -210,8 +211,7 @@ export function buildDirectorPacket(job, { directorsDir = DIRECTORS_DIR } = {}) 
       'independentContext',
       'blindFirewallConfirmed',
       'prescanPassed',
-      'canaryChecked',
-      'canaryPassedDecoy',
+      ...(safeJob.workflowVersion >= 6 ? [] : ['canaryChecked', 'canaryPassedDecoy']),
       'aiTells',
       'items',
       'verdict',
@@ -229,18 +229,16 @@ export function buildDirectorPacket(job, { directorsDir = DIRECTORS_DIR } = {}) 
   };
 }
 
-export function checkTally(job, { directorsDir = DIRECTORS_DIR } = {}) {
+export function needsTally(job) {
+  if (resolveScope(job) === 'tweak') return false;
+  return (job.workflowVersion ?? 0) < 6 || job.director?.probe !== undefined || job.director?.tally !== undefined;
+}
+
+export function directorIssues(job, directorsDir = DIRECTORS_DIR) {
   const failures = [];
-  const warnings = [];
-  const summary = { keep: 0, fix: 0, kill: 0, unresolvedRestarts: 0 };
-
-  if (!job || typeof job !== 'object' || Array.isArray(job)) {
-    return { ok: false, stage: 'tally', directorId: null, summary, failures: ['Job must be a valid JSON object.'], warnings };
-  }
-
   const dirObj = job.director;
   if (!dirObj || typeof dirObj !== 'object' || Array.isArray(dirObj)) {
-    return { ok: false, stage: 'tally', directorId: null, summary, failures: ['Missing job.director object.'], warnings };
+    return ['Missing job.director object.'];
   }
 
   const directorId = String(dirObj.id || '').trim().toLowerCase();
@@ -251,9 +249,9 @@ export function checkTally(job, { directorsDir = DIRECTORS_DIR } = {}) {
   }
 
   const scope = resolveScope(job);
-  if (needsConcepts(job)) failures.push(...checkConcepts(job).failures);
   const industry = String(job.industry || job.direction?.industry || '').trim().toLowerCase();
-  const requireOverlay = scope === 'heavy' || industry === 'unfamiliar';
+  const requireOverlay = scope === 'heavy' || industry === 'unfamiliar' ||
+    (job.workflowVersion >= 6 && getResearchProfile(industry).id === 'unfamiliar');
   const overlay = dirObj.overlay;
   if (requireOverlay) {
     if (!overlay || typeof overlay !== 'object' || Array.isArray(overlay)) {
@@ -276,13 +274,35 @@ export function checkTally(job, { directorsDir = DIRECTORS_DIR } = {}) {
       }
     }
   }
+  return failures;
+}
 
+export function checkTally(job, { directorsDir = DIRECTORS_DIR } = {}) {
+  const failures = [];
+  const warnings = [];
+  const summary = { keep: 0, fix: 0, kill: 0, unresolvedRestarts: 0 };
+
+  if (!job || typeof job !== 'object' || Array.isArray(job)) {
+    return { ok: false, stage: 'tally', directorId: null, summary, failures: ['Job must be a valid JSON object.'], warnings };
+  }
+
+  failures.push(...directorIssues(job, directorsDir));
+  const dirObj = job.director;
+  const directorId = String(dirObj?.id || '').trim().toLowerCase();
+  if (!dirObj || typeof dirObj !== 'object' || Array.isArray(dirObj)) {
+    return { ok: false, stage: 'tally', directorId: null, summary, failures, warnings };
+  }
+  const scope = resolveScope(job);
+  if (needsConcepts(job)) failures.push(...checkConcepts(job).failures);
   const probe = dirObj.probe;
   if (!probe || typeof probe !== 'object' || Array.isArray(probe)) {
     failures.push('Missing or invalid director.probe object.');
   } else {
     if (scope !== 'tweak' && (typeof probe.path !== 'string' || !probe.path.trim())) {
       failures.push('director.probe.path is required before running check-tally.');
+    } else if (job.workflowVersion >= 5 && scope !== 'tweak' &&
+        (!path.isAbsolute(probe.path) || !fs.existsSync(probe.path))) {
+      failures.push('director.probe.path must point to an existing absolute path.');
     }
     const maxRestarts = probe.maxRestarts === undefined ? 1 : probe.maxRestarts;
     const restartsUsed = probe.restartsUsed === undefined ? 0 : probe.restartsUsed;
@@ -341,30 +361,7 @@ export function checkTally(job, { directorsDir = DIRECTORS_DIR } = {}) {
   if (tally.prescanPassed !== true) {
     failures.push('director.tally.prescanPassed must be true (run deterministic pre-scan before visual judgment).');
   }
-  if (tally.canaryChecked !== true) {
-    failures.push('director.tally.canaryChecked must be true (blind line-up must include rejected slop decoy(s)).');
-  }
-  if (tally.canaryPassedDecoy === true) {
-    failures.push('Canary failed: Field Director passed a rejected slop decoy. Void this tally and re-run with a different model.');
-  } else if (tally.canaryPassedDecoy !== false) {
-    failures.push('director.tally.canaryPassedDecoy must be explicitly false (boolean).');
-  }
-
-  // Optional: re-grade the canary run from disk instead of trusting the self-reported flags.
-  if (tally.canaryRunDir !== undefined && tally.canaryRunDir !== null && tally.canaryRunDir !== '') {
-    const runDir = tally.canaryRunDir;
-    if (typeof runDir !== 'string' || !runDir.trim() || !path.isAbsolute(runDir) || !fs.existsSync(runDir) || !fs.statSync(runDir).isDirectory()) {
-      failures.push('director.tally.canaryRunDir must be an absolute path to an existing canary run directory.');
-    } else {
-      const graded = gradeCanaryLineup(runDir);
-      if (!graded.ok || graded.canaryPassedDecoy === true) {
-        for (const error of graded.errors) failures.push(`director.tally.canaryRunDir: ${error}`);
-        if (graded.canaryPassedDecoy === true) {
-          failures.push('director.tally.canaryRunDir grading shows the judge passed a rejected slop decoy (canaryPassedDecoy=true).');
-        }
-      }
-    }
-  }
+  failures.push(...checkCanary(tally, 'director.tally', job));
 
   const aiTells = validStringList(tally.aiTells, { minCount: 3, minLen: 12, distinct: true, rejectBoilerplate: true });
   if (!aiTells.ok) {
@@ -501,7 +498,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
       ...base,
       state: 'INDEPENDENT_CONCEPTS',
       owner: 'agent',
-      action: 'Send the same neutral concept-packet to three fresh contexts before the probe. Have an independent critic select one of three proposals per worker. Save the selected theses and concepts in finalGate.directions. Run check-concepts, record finalGate.proposalReview for the returned proposalId and recheck.',
+      action: 'Send the same neutral concept-packet to three fresh contexts before building. Have an independent critic select one of three proposals per worker. Save the selected theses and concepts in finalGate.directions. Run check-concepts, record finalGate.proposalReview for the returned proposalId and recheck.',
       command: 'node _tools/mira.mjs concept-packet <private-job.json>',
       requiredInputs: ['Original brief', 'Supplied or verified locks only'],
       blockers: concepts.failures,
@@ -512,7 +509,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
     };
   }
 
-  if (scope !== 'tweak') {
+  if (needsTally(safeJob)) {
     const tallyRes = checkTally(safeJob, { directorsDir });
     if (!tallyRes.ok) {
       const probeObj = safeJob.director?.probe && typeof safeJob.director.probe === 'object' && !Array.isArray(safeJob.director.probe)
@@ -607,10 +604,10 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
         state: 'ANCHOR_BREAK_AND_CREATE',
         owner: 'agent',
         action: independent
-          ? 'Discard the probe. Continue each worker’s own concept with factual keeps and bans only. Build three isolated comps, then run check-divergence and final-gate-packet.'
-          : 'Discard the probe layout and build 1-3 isolated divergent comps into finalGate.directions, then run check-divergence and final-gate-packet.',
+          ? 'Continue each worker’s own concept with verified constraints and plan matching imagery across all views. Build three isolated comps, then run check-divergence and final-gate-packet.'
+          : 'Build 1-3 isolated divergent comps into finalGate.directions, then run check-divergence and final-gate-packet.',
         command: 'node _tools/mira.mjs check-divergence <private-job.json>',
-        requiredInputs: ['finalGate.directions (1-3 comps with distinct archetypes, skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps)'],
+        requiredInputs: ['finalGate.directions (1-3 comps with distinct archetypes, skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps for recorded KEEP items)'],
         blockers: ['Stage 5 isolated comps have not been built yet.'],
         hostHint: independent ? {
           multiAgent: 'Return each worker only its own proposal and the verified constraints. No shared invented assets or geometry.',
@@ -623,7 +620,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
     }
 
     const pairedFlag = polishRequired ? ' --require-paired-views' : '';
-    const fgRes = checkFinalGate(safeJob, { requireSelection: false, requirePairedViews: polishRequired, directorsDir });
+    const fgRes = checkFinalGate(safeJob, { requireSelection: true, requirePairedViews: polishRequired, directorsDir });
     if (fgRes.summary.retryCapExceeded || fgRes.summary.allDropped) {
       return {
         ...base,
@@ -641,16 +638,17 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
         },
       };
     }
-    if (!fgRes.summary.judgePassed) {
+    const verdict = String(safeJob.finalGate?.verdict || '').trim().toLowerCase();
+    if (!fgRes.summary.judgePassed || !['ready_for_selection', 'selected'].includes(verdict)) {
       return {
         ...base,
         state: 'FINAL_GATE',
         owner: 'independent-judge',
-        action: 'Run the Stage 6 Final Slop & Divergence Gate on the 1-3 isolated comps using final-gate-packet (separate from builder and Stage 4 director).'
+        action: 'Judge the real drafts blind with final-gate-packet. Reject mismatched or unconvincing product imagery.'
           + (polishRequired ? ` Inspect paired source PNGs for each comp (${views}).` : ''),
         command: `node _tools/mira.mjs check-final-gate <private-job.json>${pairedFlag}`,
-        requiredInputs: ['final-gate-packet JSON', 'finalGate (judge, modelFamily, directions with 32x32 skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps, prescanPassed)'],
-        blockers: fgRes.judgeFailures,
+        requiredInputs: ['final-gate-packet JSON', 'finalGate (judge, modelFamily, directions with 32x32 skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps for recorded KEEP items, prescanPassed)'],
+        blockers: fgRes.judgeFailures.length ? fgRes.judgeFailures : ['Set finalGate.verdict to ready_for_selection after judging.'],
         hostHint: {
           multiAgent: 'Dispatch a fresh judge separate from Stage 3 and Stage 4 with ONLY the final-gate-packet JSON and comp renders.',
           singleAgent: 'Reset context, load ONLY final-gate-packet JSON and comp renders, and record finalGate.',
@@ -658,8 +656,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
       };
     }
 
-    const selRes = checkFinalGate(safeJob, { requireSelection: true, requirePairedViews: polishRequired, directorsDir });
-    if (!selRes.ok) {
+    if (!fgRes.ok) {
       return {
         ...base,
         state: 'AWAIT_USER_SELECTION',
@@ -667,7 +664,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
         action: 'Present the 15-second Pick-or-Blend Board (thesis, bestFor, biggestRisk) and record the human selection before full-building ONLY the winner.',
         command: `node _tools/mira.mjs check-final-gate <private-job.json> --require-selection${pairedFlag}`,
         requiredInputs: ['finalGate.selection (by, mode, selectedIds, userWords, blendNotes if blend)', 'finalGate.verdict: "selected"'],
-        blockers: selRes.selectionFailures.length ? selRes.selectionFailures : selRes.failures,
+        blockers: fgRes.selectionFailures,
         hostHint: {
           multiAgent: 'Wait for the human Pick-or-Blend decision before launching the full production build.',
           singleAgent: 'Present the vetted directions side-by-side and wait for the human decision before full-building.',
@@ -701,7 +698,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
         ...base,
         state: 'WINNER_POLISH',
         owner: 'agent',
-        action: `Inspect both source PNGs for the built artifact (${views}), fix visible defects from the 7-point craft checklist, recapture, and pass check-polish.`,
+        action: `Inspect the main task and changed product views at 1x and 2x (${views}), fix visible defects from the 7-point craft checklist, recapture, and pass check-polish.`,
         command: 'node _tools/mira.mjs check-polish <private-job.json>',
         requiredInputs: [
           'polish-packet JSON',
@@ -725,7 +722,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
       state: heavy ? 'ANCHOR_BREAK_AND_CREATE' : 'APPLY_REPAIR',
       owner: 'agent',
       action: heavy
-        ? 'Build only the selected winner and complete its creation proof, preserving the locked KEEP truths.'
+        ? 'Build only the selected winner or blend. Keep verified facts and compare matching product views. Capture the changed web state in screenshots and polish.inspectedViews for each supported theme.'
         : 'Apply the surgical repair respecting locked KEEP truths and pass check-creation.',
       command: `node _tools/mira.mjs check-creation <private-job.json>${polishFlag}`,
       requiredInputs: [heavy ? 'selected winner' : 'targeted edit', 'creation.targetFiles', 'DESIGN.md & tokens', 'verification receipt'],
@@ -749,7 +746,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
       ...base,
       state: 'INDEPENDENT_REVIEW',
       owner: 'independent-reviewer',
-      action: 'Run cold blind review (separate from the builder and tally co-fixer), seal review-proof, and pass check-review.',
+      action: 'After the sealed cold read, compare the main task and detail at 1x and 2x. Record review.observations.imagery and the visual verdict. Block a change of medium or an unclear result.',
       command: `node _tools/mira.mjs check-review <private-job.json>${polishFlag}`,
       requiredInputs: ['review.proof', 'review.observations', 'review.keepSelectors', 'review.findings'],
       blockers: reviewRes.failures,

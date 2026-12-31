@@ -8,6 +8,7 @@ import path from 'node:path';
 import { REPO_ROOT, readJson } from './evidence.mjs';
 import { DIRECTORS } from './routing.cjs';
 import { inspectRasterImage } from './print-verify.mjs';
+import { viewportSheet } from './craft-polish.mjs';
 import { isBoilerplateTell } from './director.mjs';
 
 export const DECOY_ID_RE = /^[a-z0-9][a-z0-9._-]{2,63}$/;
@@ -472,8 +473,10 @@ function slotProblems(keySlot, ballotSlot, judgeDir) {
   try {
     if (!target.startsWith(judgeDir + path.sep) || !fs.lstatSync(target).isFile() || !isContainedFile(target, judgeDir)) {
       problems.push('image is not a regular file inside judge/.');
-    } else if (sha256(fs.readFileSync(target)) !== keySlot.sha256) {
-      problems.push('image was changed after the lineup was prepared.');
+    } else {
+      const image = inspectRasterImage(target);
+      if (!image.ok) problems.push('invalid raster image.');
+      if (image.files[0].sha256 !== keySlot.sha256) problems.push('image was changed after the lineup was prepared.');
     }
   } catch {
     problems.push('image is missing or unreadable.');
@@ -530,9 +533,9 @@ export function gradeCanaryLineup(runDir, _options = {}) {
   }
   if (errors.length) return ungraded(key?.runId || null, errors);
 
-  const graded = key.slots.map(({ slot, file, role, label, decoyId }, i) => {
+  const graded = key.slots.map(({ slot, file, role, label, decoyId, sha256 }, i) => {
     const { verdict, aiTells, evidence } = ballot.slots[i];
-    return { slot, file, role, label, decoyId, verdict, aiTells, evidence };
+    return { slot, file, role, label, decoyId, sha256, verdict, aiTells, evidence };
   });
   const byRole = (role) => graded.filter((s) => s.role === role);
   const decoys = byRole('decoy');
@@ -548,7 +551,79 @@ export function gradeCanaryLineup(runDir, _options = {}) {
     candidates: byRole('candidate'),
     leaders: byRole('leader'),
     errors: failed
-      ? ['Canary failed: judge passed a rejected slop decoy — void this verdict and re-run on a different model family.']
+      ? ['Canary failed: judge passed a rejected slop decoy â€” void this verdict and re-run on a different model family.']
       : [],
   };
+}
+
+export function checkCanary(record, field, job, viewPairs) {
+  const { canaryChecked: checked, canaryPassedDecoy: passed, canaryRunDir: dir } = record;
+  const optional = job.workflowVersion >= 6;
+  if (optional && dir === undefined && checked === undefined && passed === undefined) return [];
+  const failures = [];
+  const source = `${field}.canaryRunDir`;
+  if ((!optional || checked !== undefined) && checked !== true) {
+    failures.push(`${field}.canaryChecked must be true.`);
+  }
+  if (passed === true) {
+    failures.push(`Canary failed: ${field} passed a rejected slop decoy. Void this verdict and re-run with a different model.`);
+  } else if ((!optional || passed !== undefined) && passed !== false) {
+    failures.push(`${field}.canaryPassedDecoy must be explicitly false (boolean).`);
+  }
+  if (!optional && (dir == null || dir === '')) return failures;
+  if (typeof dir !== 'string' || !path.isAbsolute(dir)) {
+    return [...failures, `${source} must be an absolute path to an existing canary run directory.`];
+  }
+  const graded = gradeCanaryLineup(dir);
+  if (!graded.ok) return [...failures, ...graded.errors.map(error => `${source}: ${error}`)];
+
+  // A unanimous rejection is a valid ballot, but cannot support a positive verdict.
+  const passing = field === 'finalGate' && Array.isArray(record.directions)
+    ? record.directions.filter(slot => typeof slot?.status === 'string' && slot.status.trim().toLowerCase() === 'pass') : [];
+  if (!graded.candidates.some(c => c.verdict === 'pass')) {
+    if (record.verdict === 'proceed' || passing.length) failures.push(`${source}: the judge rejected every candidate.`);
+    return failures;
+  }
+  if (!(job.workflowVersion >= 5)) return failures;
+  if (graded.candidates.filter(c => c.verdict === 'pass').length < passing.length) {
+    failures.push(`${source}: fewer candidates passed the ballot than the recorded directions.`);
+  }
+  const probe = field === 'director.tally' && record.verdict === 'proceed';
+  const slots = probe ? [{ id: 'probe', renderPaths: [job.director?.probe?.path] }] : passing;
+  const used = new Set();
+  for (const slot of slots) {
+    const hashes = new Set();
+    for (const file of Array.isArray(slot.renderPaths) ? slot.renderPaths : []) {
+      if (typeof file !== 'string' || !path.isAbsolute(file) || !/\.(png|jpe?g|webp)$/i.test(file)) continue;
+      try {
+        hashes.add(sha256(readImageBytes(file, path.extname(file).toLowerCase())));
+      } catch {
+        failures.push(`${source}: cannot read the candidate render "${file}".`);
+      }
+    }
+    const matches = graded.candidates.filter(c => hashes.has(c.sha256));
+    // v5 sheets could live outside renderPaths. Honor every rejection we can identify.
+    if (matches.some(c => c.verdict !== 'pass' || used.has(c.sha256))) {
+      failures.push(`${source}: candidate "${slot.id}" was rejected or reused.`);
+    }
+    if (optional) {
+      let expected;
+      if (probe) expected = matches[0]?.sha256;
+      else {
+        const pair = viewPairs?.get(String(slot.id).trim());
+        if (pair) {
+          try {
+            expected = sha256(stripPngMetadata(viewportSheet(...pair).png));
+          } catch (err) {
+            failures.push(`${source}: cannot compose candidate "${slot.id}": ${err.message}`);
+          }
+        }
+      }
+      if (!expected || !matches.some(c => c.sha256 === expected && c.verdict === 'pass')) {
+        failures.push(`${source}: candidate "${slot.id}" needs a passing vote on its probe image or paired sheet in renderPaths.`);
+      }
+    }
+    for (const match of matches) used.add(match.sha256);
+  }
+  return failures;
 }

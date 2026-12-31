@@ -35,9 +35,10 @@ import {
 } from './lib/niche-promote.mjs';
 import { validateLedger } from './lib/learning-loop.mjs';
 import { inspectRasterImage, verifyPrint } from './lib/print-verify.mjs';
-import { checkFinalGate } from './lib/final-gate.mjs';
+import { buildFinalGatePacket, checkFinalGate } from './lib/final-gate.mjs';
+import { composeViewportSheet } from './lib/craft-polish.mjs';
 import { checkTally, computeNextStep } from './lib/director.mjs';
-import { makeCompleteHeavyJob, makeMinimalJpeg, makeTempDir, sha256, writePngFile } from './phase4-fixture.mjs';
+import { addPairedViews, makeCompleteHeavyJob, makeMinimalJpeg, makeTempDir, sha256, writePngFile } from './phase4-fixture.mjs';
 
 const browser = await hasBrowser();
 const SECRET = 'secret-owner-note';
@@ -556,6 +557,14 @@ test('canary line-up: grading separates clean, failed and void ballots', (t) => 
   // A decoy pass on a tampered run is void, not a graded failure.
   tamperSlot(runs.passed, 'decoy');
   assert.deepEqual(verdictOf(gradeCanaryLineup(runs.passed)), UNGRADED, 'swapped decoy');
+
+  const keyPath = path.join(runs.clean, 'key.json');
+  const key = readJsonFile(keyPath);
+  const fake = Buffer.from('not an image');
+  fs.writeFileSync(path.join(runs.clean, 'judge', key.slots[0].file), fake);
+  key.slots[0].sha256 = sha256(fake);
+  writeJsonFile(keyPath, key);
+  assert.deepEqual(verdictOf(gradeCanaryLineup(runs.clean)), UNGRADED, 'invalid image with matching hash');
 });
 
 // ---------------------------------------------------------------------------
@@ -676,6 +685,127 @@ test('canaryRunDir is optional, and when set the graded run overrides self-repor
     assert.match(gate.judgeFailures.join('\n'), /canary/i, `final gate ${name}`);
   }
 });
+
+test('rejecting every candidate is a valid ballot but cannot clear either gate', t => {
+  const dir = makeTempDir(t, 'mira-canary-reject-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  const { clean } = makeCanaryRuns(dir);
+  fillBallot(clean, { others: 'fail' });
+  assert.equal(gradeCanaryLineup(clean).ok, true);
+  job.finalGate.canaryRunDir = clean;
+  assert.match(checkFinalGate(job).judgeFailures.join(' '), /canaryRunDir.*candidate/i);
+  assert.notEqual(computeNextStep(job).state, 'READY_TO_PRESENT');
+  delete job.finalGate.canaryRunDir;
+  job.director.tally.canaryRunDir = clean;
+  assert.match(checkTally(job).failures.join(' '), /canaryRunDir.*candidate/i);
+  assert.notEqual(computeNextStep(job).state, 'READY_TO_PRESENT');
+});
+
+test('v6 canaries are optional and a claimed check needs run evidence', t => {
+  const dir = makeTempDir(t, 'mira-canary-optional-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  addPairedViews(job, dir);
+  const flags = packet => packet.requiredFinalGateFields.filter(key => key.startsWith('canary'));
+  assert.deepEqual(flags(buildFinalGatePacket(job)), ['canaryChecked', 'canaryPassedDecoy']);
+  job.workflowVersion = 6;
+  job.scope = 'light';
+  assert.match(checkFinalGate(job).judgeFailures.join(' '), /canaryRunDir/);
+  assert.match(checkTally(job).failures.join(' '), /canaryRunDir/);
+  assert.deepEqual(flags(buildFinalGatePacket(job)), []);
+  assert.match(checkTally(job).failures.join(' '), /probe.path/);
+  job.director.probe.path = job.director.tally.probePath = job.creation.targetFiles;
+  for (const record of [job.director.tally, job.finalGate]) {
+    delete record.canaryChecked;
+    delete record.canaryPassedDecoy;
+  }
+  assert.deepEqual(checkTally(job).failures, []);
+  assert.deepEqual(checkFinalGate(job).failures, []);
+  job.finalGate.canaryPassedDecoy = false;
+  assert.match(checkFinalGate(job).failures.join(' '), /canaryRunDir/);
+  delete job.finalGate.canaryPassedDecoy;
+  job.finalGate.canaryChecked = true;
+  assert.match(checkFinalGate(job).failures.join(' '), /canaryRunDir/);
+});
+
+test('v6 binds each passing direction to a passing canary image, including sheets', t => {
+  const dir = makeTempDir(t, 'mira-canary-images-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  job.workflowVersion = 6;
+  job.scope = 'light';
+  addPairedViews(job, dir);
+  const fg = job.finalGate;
+  const [a, b, c] = fg.directions;
+  const sheet = path.join(dir, 'sheet.png');
+  composeViewportSheet(a.renderPaths[1], a.renderPaths[2], sheet);
+  const photo = composeViewportSheet(b.renderPaths[1], b.renderPaths[2], path.join(dir, 'b.png')).outPath;
+  const rejected = c.renderPaths[1];
+  const decoyDir = path.join(dir, 'pool');
+  addTestDecoy(dir, decoyDir, 'neon-overlay');
+  fg.canaryRunDir = path.join(dir, 'lineup');
+  const run = prepareCanaryLineup({ candidateImages: [photo, rejected, sheet], decoyDir, outDir: fg.canaryRunDir });
+  fillBallot(run.outDir);
+  const ballot = readJsonFile(run.ballotPath);
+  const index = readJsonFile(run.keyPath).slots.findIndex(s => s.label === path.basename(rejected));
+  ballot.slots[index].verdict = 'fail';
+  writeJsonFile(run.ballotPath, ballot);
+  const older = structuredClone(job);
+  older.workflowVersion = 5;
+  assert.match(checkFinalGate(older).judgeFailures.join(' '), /canaryRunDir.*candidate/);
+  c.status = 'drop';
+  c.droppedReason = 'The schedule is illegible over the stock image.';
+  b.renderPaths.push(photo);
+  const errors = () => checkFinalGate(job).judgeFailures.join(' ');
+  assert.match(errors(), /canaryRunDir.*"A"/);
+  a.renderPaths.push(sheet);
+  delete fg.canaryChecked;
+  delete fg.canaryPassedDecoy;
+  assert.equal(errors(), '');
+  b.renderPaths.push(rejected);
+  assert.match(errors(), /canaryRunDir.*"B"/);
+  b.renderPaths.pop();
+  b.renderPaths.pop();
+  b.renderPaths.push(sheet);
+  assert.match(errors(), /canaryRunDir.*"B"/);
+  b.renderPaths.pop();
+  b.renderPaths.push(writePng(photo, 74));
+  assert.match(errors(), /canaryRunDir.*"B"/);
+});
+
+for (const scenario of ['rejected probe', 'omitted rejected sheet', 'swapped v5 vote']) {
+  test('ballot rejects ' + scenario, t => {
+    const dir = makeTempDir(t, 'mira-votes-');
+    const { job } = makeCompleteHeavyJob(t, dir);
+    job.workflowVersion = scenario === 'swapped v5 vote' ? 5 : 6;
+    job.scope = 'light';
+    addPairedViews(job, dir);
+    const [a, b, c] = job.finalGate.directions;
+    for (const slot of [b, c]) {
+      slot.status = 'drop';
+      slot.droppedReason = 'The schedule is illegible over the stock image.';
+    }
+    const rejected = scenario === 'omitted rejected sheet'
+      ? composeViewportSheet(a.renderPaths[1], a.renderPaths[2], path.join(dir, 'a.png')).outPath : a.renderPaths[1];
+    const other = b.renderPaths[1];
+    const decoyDir = path.join(dir, 'pool');
+    addTestDecoy(dir, decoyDir, 'neon-overlay');
+    const run = prepareCanaryLineup({ candidateImages: [other, rejected], decoyDir, outDir: path.join(dir, 'vote') });
+    fillBallot(run.outDir);
+    const ballot = readJsonFile(run.ballotPath);
+    ballot.slots[readJsonFile(run.keyPath).slots.findIndex(s => s.label === path.basename(rejected))].verdict = 'fail';
+    writeJsonFile(run.ballotPath, ballot);
+    if (scenario === 'rejected probe') {
+      job.director.tally.canaryRunDir = run.outDir;
+      job.director.probe.path = job.director.tally.probePath = rejected;
+      assert.match(checkTally(job).failures.join(' '), /canaryRunDir/);
+      job.director.probe.path = job.director.tally.probePath = other;
+      assert.deepEqual(checkTally(job).failures, []);
+    } else {
+      job.finalGate.canaryRunDir = run.outDir;
+      if (scenario === 'omitted rejected sheet') a.renderPaths.push(other);
+      assert.match(checkFinalGate(job).judgeFailures.join(' '), /canaryRunDir/);
+    }
+  });
+}
 
 test('READY_TO_PRESENT sends the owner verdict to calibrate-log', (t) => {
   const dir = makeTempDir(t, 'mira-ready-');

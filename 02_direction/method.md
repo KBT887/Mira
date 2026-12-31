@@ -16,7 +16,7 @@ Before pulling a single lesson or searching for aesthetics, answer all **6 manda
 
 ### Intake Reference Split (`direction.intake`)
 Separate every supplied user input before researching aesthetics:
-- **Locked inputs.** Put only supplied or verified constraints in `lockedFacts` and `lockedAssets` (prices, hours, address, policies, required photos). Preserve the existing logo, colors and fonts unless a rebrand was requested. On v5 Heavy jobs put the supplied name in `direction.intake.lockedName`. For a supplied mark, set `lockedMark` to its exact entry in `lockedAssets`. A name alone leaves the mark open.
+- **Locked inputs.** Put only supplied or verified constraints in `lockedFacts` and `lockedAssets` (prices, hours, address, policies, required photos). Preserve the existing logo, colors and fonts unless a rebrand was requested. On Heavy jobs put the supplied name in `direction.intake.lockedName`. For a supplied mark, set `lockedMark` to its exact entry in `lockedAssets`. A name alone leaves the mark open.
 - **Inspirational (`inspirationalRefs`):** Liked sites or mood references tagged with *one mechanic to study* and *what not to copy*.
 - **Hard Stop (`blockingGaps`):** List only missing load-bearing facts (what is built, audience, primary action, or unverified core pricing/location/hours). Non-empty `blockingGaps` fails `check-direction` and halts design until resolved. Missing optional photos become honest disclosed gaps instead of stalling research.
 
@@ -113,7 +113,7 @@ Never design a modern screen from classic talks or LLM memory alone. Before pick
 
 ## 6. Three independent concepts
 
-For v5 Heavy only, after `check-direction` passes and **before the disposable probe**, run `node _tools/mira.mjs concept-packet <job.json> --out <external-file>`.
+For Heavy only, after `check-direction` passes and before drawing, run `node _tools/mira.mjs concept-packet <job.json> --out <external-file>`.
 
 Give three fresh, isolated contexts the identical neutral packet alone. Each invents freely within the givens. Never send sibling work, a preferred answer, preset archetypes or a shared invented name, theme, palette, type, logo, photos, asset kit or UI. Keep supplied identities intact. `newName` opens naming and `newMark` requires mark proof. If the constraints change, issue a fresh packet and repeat exploration.
 
@@ -124,4 +124,4 @@ Save each selected proposal in its own A, B or C slot in `finalGate.directions` 
 - `thesis` is one sentence explaining the idea. Swapping in a competitor's name must make it false.
 - `concept` holds a unique `contextId`, the packet's `packetId`, `brandName` when naming or preserving a `lockedName`, `visualDevice`, `experience`, `paletteOrigin` and `swapTestPassed`. Copy a locked name exactly. Describe what people see and do. Ground colors in the subject's photography, materials or light. Mark the Swap Test passed only after trying it.
 
-Run `node _tools/mira.mjs check-concepts <job.json>`. Once the proposals are structurally valid the command returns a `proposalId` and blocks until review. Record that ID and the critic's independent `contextId` in `finalGate.proposalReview`. In its `pairs` array record one verdict for each of A/B, A/C and B/C with `ids`, a boolean `distinct` and concrete `evidence` comparing what users see and do. Only the critic can judge meaning. Repeat the review after any proposal changes. Rerun the command. Once all three pass, start the [separate probe and tally](../03_create/craft.md).
+Run `node _tools/mira.mjs check-concepts <job.json>`. Once the proposals are structurally valid the command returns a `proposalId` and blocks until review. Record that ID and the critic's independent `contextId` in `finalGate.proposalReview`. In its `pairs` array record one verdict for each of A/B, A/C and B/C with `ids`, a boolean `distinct` and concrete `evidence` comparing what users see and do. Only the critic can judge meaning. Repeat the review after any proposal changes. Rerun the command. Once all three pass, start the [isolated drafts](../03_create/craft.md).

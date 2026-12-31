@@ -218,7 +218,7 @@ function reviewedJob(t, job) {
     ...critique(), reviewer: 'independent', cold390FirstChecked: true, firstThingSeen: 'Opening hours',
     purposeUnderstood: 'Plan a visit', nextActionObvious: 'Check the date',
     factsVerifiedAgainstSources: true, interactiveControlsVerified: true,
-    visualConsistencyChecked: true, blindBenchmarkDone: true, verdict: 'pass',
+    visualConsistencyChecked: true, blindBenchmarkDone: true, looksMachineMade: false, verdict: 'pass',
   });
   return sealReview(job);
 }

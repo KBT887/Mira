@@ -114,6 +114,56 @@ test('CLI lints visible copy and binds static results', t => {
 });
 
 const browser = await hasBrowser();
+test('rendered media records visible sources and changes before a toggle resets', { skip: !browser }, async t => {
+  const { site, index, receipt } = project(t);
+  writeFileSync(join(site, 'private.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20"/>');
+  writeFileSync(index, `<!doctype html><style>
+    button {padding:16px;margin:8px} button:focus-visible {outline:3px solid black}
+    </style><button aria-pressed="false" onclick="
+      this.ariaPressed=String(this.ariaPressed!=='true');
+      product.src=this.ariaPressed==='true'?'private.svg?token=secret#view':product.dataset.original">Inside</button>
+    <img id="product" width="60" height="40" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
+    <script>product.dataset.original=product.src</script>
+    <svg width="15" height="16"></svg><svg width="15" height="16"></svg><canvas width="24" height="18"></canvas>
+    <img hidden width="10" height="10" src="data:image/png;base64,AAAA">
+    <img width="10" height="10" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='0' height='0'/%3E">
+    <img width="10" height="10">`);
+  const result = await verifyTarget(site, { requireBrowser: true, scheme: 'light' });
+  assert.equal(result.ok, true, JSON.stringify(result.browser.findings));
+  writeReceipt(result, receipt);
+  const check = verifyReceipt(receipt, site, { requireBrowser: true });
+  assert.equal(check.ok, true, check.failures.join());
+  const { media, interactiveChecks } = check.receipt.browser.schemes.light[390];
+  assert.ok(media, 'missing rendered media');
+  assert.deepEqual(media.map(m => [m.kind, m.width, m.height]), [
+    ['img', 60, 40], ['svg', 15, 16], ['canvas', 24, 18], ['img', 10, 10], ['img', 10, 10],
+  ]);
+  assert.equal(media[0].format, 'gif');
+  assert.equal(media[0].naturalWidth, 1);
+  assert.equal(media[1].count, 2);
+  const { added, removed } = interactiveChecks.controls[0].mediaChanges;
+  assert.deepEqual(removed, [media[0]]);
+  assert.deepEqual(added.map(m => [m.format, m.naturalWidth, m.naturalHeight]), [['svg', 30, 20]]);
+  assert.doesNotMatch(JSON.stringify([media, interactiveChecks]), /private|secret|file:|data:|R0lGOD/);
+});
+
+test('rendered media fails for broken images initially visible or revealed by a control', { skip: !browser }, async t => {
+  const { site, index, receipt } = project(t);
+  writeFileSync(index, `<!doctype html><style>summary{padding:16px;margin:8px}summary:focus-visible{outline:3px solid black}</style>
+    <img width="50" height="30" src="data:image/png;base64,AAAA">
+    <details><summary>View inside</summary><img width="60" height="40" src="data:image/gif;base64,AAAA"></details>`);
+  const result = await verifyTarget(site, { requireBrowser: true, scheme: 'light' });
+  assert.equal(result.ok, false, 'broken images passed verification');
+  const findings = result.browser.findings.filter(f => f.viewport === 390 && f.rule === 'broken_image');
+  assert.equal(findings.length, 2, JSON.stringify(result.browser.findings));
+  const report = result.browser.schemes.light[390];
+  assert.equal(report.media[0].broken, true);
+  assert.equal(report.interactiveChecks.controls[0].mediaChanges.added[0].broken, true);
+  assert.doesNotMatch(JSON.stringify(findings), /data:|AAAA/);
+  writeReceipt(result, receipt);
+  assert.equal(verifyReceipt(receipt, site, { requireBrowser: true }).ok, false);
+});
+
 test('linked local styles are included in the stripped and reduced-motion checks', { skip: !browser }, async t => {
   const { site, index } = project(t);
   writeFileSync(index, '<!doctype html><link rel="stylesheet" href="style.css"><main>A guide</main>');

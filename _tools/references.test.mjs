@@ -64,6 +64,14 @@ test('R-07: Safeguard 8 blocks heavy jobs missing live scraped leaders, visual r
     l.rejected = 'Antique static clock layout.';
   }
 
+  job.director.overlay = {
+    niche: 'Mobile lunar guide',
+    leadersCited: d.competitors.map(c => c.name),
+    nicheLaws: ['Label the time zone', 'Show the chosen date', 'Keep the phase legible outdoors'],
+    nicheSlopTells: ['Invented moonrise', 'Swapped phase dates', 'Unlabelled time zone'],
+    mustCarryFacts: ['The reference time is UTC'],
+  };
+
   // RED: empty modernReferences scaffold must fail Safeguard 8
   const red = checkDirection(job);
   assert.equal(red.ok, false);
