@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { sealReview } from './proof-fixture.mjs';
-import { checkPolish } from './lib/craft-polish.mjs';
+import { buildPolishPacket, checkPolish } from './lib/craft-polish.mjs';
 import { checkConcepts } from './lib/concepts.mjs';
 import { checkCreation, checkDirection, checkReview } from './lib/gates.mjs';
 import { buildDirectorPacket, checkTally, computeNextStep } from './lib/director.mjs';
@@ -133,7 +133,7 @@ test('a fictional shop gets brand craft checks without a predetermined identity'
   const job = JSON.parse(execCli(['init-job', prompt]).stdout);
   assert.equal(job.creation.isNewBrand, true);
   assert.equal(job.industry, 'ecommerce');
-  assert.equal(job.workflowVersion, 6);
+  assert.equal(job.workflowVersion, 7);
   assert.equal(job.director.probe, undefined);
   assert.equal(job.review.looksMachineMade, null);
   assert.equal(job.direction.thesis, undefined);
@@ -316,6 +316,16 @@ test('preserve the supplied identity, keep the blind comparison, and bind the bu
   fresh.review.observations.imagery = 'The doorway photo stays visible as the record starts playing.';
   sealReview(fresh);
   assert.equal(computeNextStep(fresh).state, 'READY_TO_PRESENT');
+  const current = structuredClone(fresh);
+  current.workflowVersion = 7;
+  assert.equal(computeNextStep(current).state, 'INDEPENDENT_CONCEPTS');
+  explore(t, current);
+  sealReview(current);
+  assert.equal(computeNextStep(current).state, 'READY_TO_PRESENT');
+  current.finalGate.selection = {};
+  assert.equal(computeNextStep(current).state, 'AWAIT_USER_SELECTION');
+  current.finalGate.conceptContrasts.pop();
+  assert.equal(computeNextStep(current).state, 'FINAL_GATE');
   delete fresh.director.overlay.mustCarryFacts;
   assert.match(checkDirection(fresh).failures.join(' '), /mustCarryFacts/);
   assert.equal(computeNextStep(fresh).state, 'DIRECTION_RESEARCH');
@@ -473,4 +483,40 @@ test('a task cannot duplicate ordinary or pre-edit pixels even with different me
   assert.match(checkPolish(job).failures.join(' '), /dark.*390-task/);
   writePngFile(dark, { ...dims, shade: 111 });
   assert.deepEqual(checkPolish(job).failures, []);
+});
+
+test('one concept per worker, three independent roughs and a critic, with saved packet compatibility', t => {
+  const job = research();
+  job.workflowVersion = 6;
+  const old = readPacket(t, job);
+  assert.match(old.task, /three unrelated proposals/);
+  job.workflowVersion = 7;
+  delete job.director.probe;
+  delete job.director.tally;
+  const current = readPacket(t, job);
+  assert.equal(current.proposalsPerWorker, 1);
+  assert.notEqual(current.packetId, old.packetId);
+  assert.doesNotMatch(computeNextStep(job).action, /three proposals per worker/);
+  assert.doesNotMatch(JSON.stringify(current), /Leader A|do not copy palette|private motif/);
+  explore(t, job);
+  assert.equal(computeNextStep(job).state, 'ANCHOR_BREAK_AND_CREATE');
+  job.finalGate.proposalReview.pairs.pop();
+  assert.equal(computeNextStep(job).state, 'INDEPENDENT_CONCEPTS');
+  job.workflowVersion = 6;
+  assert.deepEqual(readPacket(t, job), old);
+});
+
+test('new draft and polish packets omit unused probe instructions and include both task captures', () => {
+  const job = research();
+  job.workflowVersion = 7;
+  delete job.director.probe;
+  delete job.director.tally;
+  job.creation.screenshots = { light: { '390-task': 'day.png' }, dark: { '390-task': 'night.png' } };
+  const polish = buildPolishPacket(job);
+  assert.deepEqual(polish.taskViews, { light: 'day.png', dark: 'night.png' });
+  for (const packet of [polish, buildFinalGatePacket(job)]) {
+    assert.doesNotMatch(packet.director.cardText, /restart_probe/);
+    assert.match(packet.director.cardText, /Hard Fails/);
+  }
+  assert.match(buildDirectorPacket(job).director.cardText, /restart_probe/);
 });

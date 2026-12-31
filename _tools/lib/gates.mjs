@@ -15,7 +15,7 @@ import { verifyReceipt, sha256Buffer as hash } from './verify.mjs';
 import { getRequiredResearchFields, getResearchProfile, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
 import { inspectRasterImage, verifyPrintReceipt } from './print-verify.mjs';
 import { DIRECTORS, domainsFor, requestedOutputs } from './routing.cjs';
-import { canonicalModelFamily, checkTally, directorIssues, needsTally, normId, resolveScope } from './director.mjs';
+import { canonicalModelFamily, checkTally, DIRECTORS_DIR, directorIssues, needsTally, normId, resolveScope } from './director.mjs';
 import { needsConcepts, needsNewMark, validateConceptIntake } from './concepts.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
@@ -611,11 +611,32 @@ export function needsPolish(job, requirePolish = false) {
   return typeof p !== 'object' || Object.keys(p).some(k => k !== 'required' || p.required !== false);
 }
 
-export function checkCreation(job, { evidenceDir, requirePolish = false } = {}) {
-  const dirResult = checkDirection(job, { evidenceDir });
+// Share results only within a lookup, and only for checks with matching inputs.
+export function createGateLookup(job, { evidenceDir, requirePolish, directorsDir = DIRECTORS_DIR } = {}) {
+  const polishRequired = needsPolish(job, requirePolish);
+  let direction, final, polish, creation;
+  const directionGate = () => direction ??= checkDirection(job, { evidenceDir });
+  const finalGate = () => final ??= checkFinalGate(job, { requireSelection: true, requirePairedViews: polishRequired });
+  const polishGate = () => polish ??= checkPolish(job);
+  const creationGate = () => creation ??= validateCreation(job, polishRequired, directionGate, finalGate, polishGate);
+  return {
+    direction: directionGate,
+    final: directorsDir === DIRECTORS_DIR ? finalGate
+      : () => checkFinalGate(job, { requireSelection: true, requirePairedViews: polishRequired, directorsDir }),
+    polish: directorsDir === DIRECTORS_DIR ? polishGate : () => checkPolish(job, { directorsDir }),
+    creation: creationGate,
+    review: () => validateReview(job, creationGate()),
+  };
+}
+
+export function checkCreation(job, { evidenceDir, requirePolish } = {}) {
+  return createGateLookup(job, { evidenceDir, requirePolish }).creation();
+}
+
+function validateCreation(job, polishRequired, directionGate, finalGate, polishGate) {
+  const dirResult = directionGate();
   const failures = [];
   const warnings = [...dirResult.warnings];
-  const polishRequired = needsPolish(job, requirePolish);
   const triage = dirResult.triage || 'heavy';
 
   if (!dirResult.ok) {
@@ -783,13 +804,13 @@ export function checkCreation(job, { evidenceDir, requirePolish = false } = {}) 
     for (const f of checkTally(job).failures) failures.push('Stage 4 tally: ' + f);
   }
   if (triage === 'heavy' && (directed || polishRequired)) {
-    const gate = checkFinalGate(job, { requireSelection: true, requirePairedViews: polishRequired });
+    const gate = finalGate();
     for (const f of gate.failures) failures.push('Stage 6 final gate: ' + f);
   }
 
   // 9. Craft polish: only when required or the job has started recording it.
   if (polishRequired) {
-    const polishRes = checkPolish(job);
+    const polishRes = polishGate();
     failures.push(...polishRes.failures);
     warnings.push(...polishRes.warnings);
   }
@@ -843,8 +864,11 @@ export function captureReviewProof(job) {
 
 export const COLD_READ_REQUIRED = 'review.proof is missing or stale. Repeat the cold read and run review-proof before full inspection.';
 
-export function checkReview(job, { evidenceDir, requirePolish = false } = {}) {
-  const createResult = checkCreation(job, { evidenceDir, requirePolish });
+export function checkReview(job, { evidenceDir, requirePolish } = {}) {
+  return createGateLookup(job, { evidenceDir, requirePolish }).review();
+}
+
+function validateReview(job, createResult) {
   const failures = [];
   const warnings = [...createResult.warnings];
 

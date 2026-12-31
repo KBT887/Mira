@@ -8,18 +8,15 @@ import { REPO_ROOT } from './evidence.mjs';
 import { DIRECTORS, assessBriefClarity, classifyBrief, routeDirector } from './routing.cjs';
 import {
   NON_NEGOTIABLE_BANNED_FLAGS,
-  checkCreation,
-  checkDirection,
-  checkReview,
+  createGateLookup,
   isSelfReviewer,
   needsPolish,
 } from './gates.mjs';
 import { getResearchProfile } from './research-profiles.mjs';
-import { checkFinalGate } from './final-gate.mjs';
 import { checkConcepts, needsConcepts } from './concepts.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
 import { checkCanary } from './decoy-pool.mjs';
-import { checkPolish, MAX_POLISH_PASSES } from './craft-polish.mjs';
+import { MAX_POLISH_PASSES } from './craft-polish.mjs';
 
 export const DIRECTORS_DIR = path.join(REPO_ROOT, 'directors');
 
@@ -163,7 +160,8 @@ export function packetContext(safeJob, directorsDir, includeOutputs = false) {
       label: directorRoute.label,
       proofLane: directorRoute.proofLane,
       loadsCards: [...directorRoute.loadsCards],
-      cardText: card.content,
+      cardText: safeJob.workflowVersion >= 7 && !includeOutputs && !needsTally(safeJob)
+        ? card.content.split(/^## Tally Rules\s*$/m)[0].trimEnd() : card.content,
       overlay: safeJob.director?.overlay ? structuredClone(safeJob.director.overlay) : null,
     },
   };
@@ -234,6 +232,12 @@ export function needsTally(job) {
   return (job.workflowVersion ?? 0) < 6 || job.director?.probe !== undefined || job.director?.tally !== undefined;
 }
 
+function requiresOverlay(job, scope) {
+  const industry = String(job.industry || job.direction?.industry || '').trim().toLowerCase();
+  return scope === 'heavy' || industry === 'unfamiliar' ||
+    (job.workflowVersion >= 6 && getResearchProfile(industry).id === 'unfamiliar');
+}
+
 export function directorIssues(job, directorsDir = DIRECTORS_DIR) {
   const failures = [];
   const dirObj = job.director;
@@ -249,11 +253,8 @@ export function directorIssues(job, directorsDir = DIRECTORS_DIR) {
   }
 
   const scope = resolveScope(job);
-  const industry = String(job.industry || job.direction?.industry || '').trim().toLowerCase();
-  const requireOverlay = scope === 'heavy' || industry === 'unfamiliar' ||
-    (job.workflowVersion >= 6 && getResearchProfile(industry).id === 'unfamiliar');
   const overlay = dirObj.overlay;
-  if (requireOverlay) {
+  if (requiresOverlay(job, scope)) {
     if (!overlay || typeof overlay !== 'object' || Array.isArray(overlay)) {
       failures.push('Dynamic Niche Overlay (director.overlay) is required on heavy and unfamiliar-domain jobs.');
     } else {
@@ -474,19 +475,27 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
     };
   }
 
-  const dirRes = checkDirection(safeJob, { evidenceDir });
+  const gates = createGateLookup(safeJob, { evidenceDir, requirePolish, directorsDir });
+  const dirRes = gates.direction();
   if (!dirRes.ok) {
+    const action = scope === 'tweak' ? 'Describe the problem and exact defect. Justify one relevant lesson.'
+      : scope === 'light' ? 'Verify primary sources, audit the existing system or benchmark two competitors, and justify two lessons.'
+      : 'Complete the research required for this scope and pass check-direction.';
     return {
       ...base,
       state: 'DIRECTION_RESEARCH',
       owner: 'agent',
-      action: 'Complete Stage 2 research, benchmark packet, and Dynamic Niche Overlay until check-direction passes.',
+      action,
       command: 'node _tools/mira.mjs check-direction <private-job.json>',
-      requiredInputs: ['direction.understanding', 'direction.sources', 'direction.appliedLessons', 'director.overlay'],
+      requiredInputs: scope === 'tweak' ? ['direction.peopleProblem', 'direction.defectScope', 'direction.appliedLessons']
+        : ['direction.understanding', 'direction.sources',
+          ...(scope === 'light' ? ['direction.existingSystemAudit or direction.competitors'] : []),
+          'direction.appliedLessons',
+          ...(requiresOverlay(safeJob, scope) ? ['director.overlay'] : [])],
       blockers: dirRes.failures,
       hostHint: {
-        multiAgent: 'Run research and live leader scraping in parallel, then merge into job.json.',
-        singleAgent: 'Complete research, write job.json, then run check-direction before building.',
+        multiAgent: scope === 'heavy' ? 'Run research and live leader scraping in parallel, then merge into job.json.' : action,
+        singleAgent: 'Record the required inputs in job.json and run check-direction before building.',
       },
     };
   }
@@ -498,13 +507,15 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
       ...base,
       state: 'INDEPENDENT_CONCEPTS',
       owner: 'agent',
-      action: 'Send the same neutral concept-packet to three fresh contexts before building. Have an independent critic select one of three proposals per worker. Save the selected theses and concepts in finalGate.directions. Run check-concepts, record finalGate.proposalReview for the returned proposalId and recheck.',
+      action: 'Send the same neutral concept-packet to three fresh contexts. ' +
+        (safeJob.workflowVersion >= 7 ? 'Get one idea each. ' : 'Have an independent critic select one of three proposals per worker. ') +
+        'Save three concepts in finalGate.directions. Run check-concepts, have a fresh critic compare all pairs in finalGate.proposalReview for the returned proposalId and recheck.',
       command: 'node _tools/mira.mjs concept-packet <private-job.json>',
       requiredInputs: ['Original brief', 'Supplied or verified locks only'],
       blockers: concepts.failures,
       hostHint: {
-        multiAgent: 'One worker per set of proposals. Do not assign brands, assets, visual systems, archetypes or experiences.',
-        singleAgent: 'Use a fresh session per set of proposals with only the same packet. Keep each response private until all three return.',
+        multiAgent: 'One worker per direction. Do not assign brands, assets, visual systems, archetypes or experiences.',
+        singleAgent: 'Use a fresh session per direction with only the same packet. Keep each response private until all three return.',
       },
     };
   }
@@ -620,7 +631,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
     }
 
     const pairedFlag = polishRequired ? ' --require-paired-views' : '';
-    const fgRes = checkFinalGate(safeJob, { requireSelection: true, requirePairedViews: polishRequired, directorsDir });
+    const fgRes = gates.final();
     if (fgRes.summary.retryCapExceeded || fgRes.summary.allDropped) {
       return {
         ...base,
@@ -677,7 +688,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
   const hasTargets = (Array.isArray(targets) ? targets : [targets])
     .some((target) => typeof target === 'string' && target.trim());
   if (polishRequired && hasTargets) {
-    const polishRes = checkPolish(safeJob, { directorsDir });
+    const polishRes = gates.polish();
     if (!polishRes.ok) {
       if (polishRes.summary.passesUsed >= MAX_POLISH_PASSES) {
         return {
@@ -714,7 +725,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
     }
   }
 
-  const createRes = checkCreation(safeJob, { evidenceDir, requirePolish });
+  const createRes = gates.creation();
   if (!createRes.ok || (polishRequired && !hasTargets)) {
     const heavy = scope === 'heavy';
     return {
@@ -740,7 +751,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
     };
   }
 
-  const reviewRes = checkReview(safeJob, { evidenceDir, requirePolish });
+  const reviewRes = gates.review();
   if (!reviewRes.ok) {
     return {
       ...base,
