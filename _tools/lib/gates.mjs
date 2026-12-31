@@ -14,10 +14,12 @@ import { loadAllEvidence } from './evidence.mjs';
 import { screenshot } from './compare.mjs';
 import { verifyReceipt } from './verify.mjs';
 import { getRequiredResearchFields, getResearchProfile, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
-import { domainsFor } from './routing.cjs';
+import { verifyPrintReceipt } from './print-verify.mjs';
+import { DIRECTORS, domainsFor } from './routing.cjs';
 import { checkTally } from './director.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
+import { checkPolish } from './craft-polish.mjs';
 
 const PLACE_INDUSTRIES = new Set(['place', 'hospitality', 'retail']);
 const TOOL_INDUSTRIES = new Set(['trade', 'mobile-ios', 'mobile-android', 'mobile', 'saas']);
@@ -573,10 +575,19 @@ function usesDirectorWorkflow(job) {
   return Boolean(hasDirState || hasFgState);
 }
 
-export function checkCreation(job, { evidenceDir } = {}) {
+export function needsPolish(job, requirePolish = false) {
+  if (resolveTriage(job) === 'tweak') return false;
+  const p = job?.creation?.polish;
+  if (requirePolish || job?.workflowVersion >= 4 || p === null || Array.isArray(p)) return true;
+  if (p === undefined) return false;
+  return typeof p !== 'object' || Object.keys(p).some(k => k !== 'required' || p.required !== false);
+}
+
+export function checkCreation(job, { evidenceDir, requirePolish = false } = {}) {
   const dirResult = checkDirection(job, { evidenceDir });
   const failures = [];
   const warnings = [...dirResult.warnings];
+  const polishRequired = needsPolish(job, requirePolish);
   const triage = dirResult.triage || 'heavy';
 
   if (!dirResult.ok) {
@@ -708,11 +719,16 @@ export function checkCreation(job, { evidenceDir } = {}) {
 
   // 7. A web result needs actual render evidence for the submitted target.
   const industry = String(job?.industry || job?.direction?.industry || '').toLowerCase();
-  const web = !NON_WEB_INDUSTRIES.has(industry) || /\b(web|website|site|landing page|browser)\b/i.test(job?.brief);
+  const lane = DIRECTORS[job?.director?.id || job?.medium]?.proofLane;
+  const artwork = lane === 'raster';
+  const web = lane ? lane === 'dom' : !NON_WEB_INDUSTRIES.has(industry) || /\b(web|website|site|landing page|browser)\b/i.test(job?.brief);
+  if (artwork && polishRequired && !c.receiptPath) failures.push('Artwork requires creation.receiptPath from verify-print.');
   if (web && !c.receiptPath) failures.push('Web creation requires creation.receiptPath from verify --browser.');
   if (web && !c.targetFiles) failures.push('Web creation requires creation.targetFiles for the verified local target.');
   if (c.receiptPath) {
-    const rc = verifyReceipt(c.receiptPath, c.targetFiles, { requireBrowser: web });
+    const rc = artwork
+      ? verifyPrintReceipt(c.receiptPath, c.targetFiles)
+      : verifyReceipt(c.receiptPath, c.targetFiles, { requireBrowser: web, requireBothSchemes: true });
     warnings.push(...rc.warnings);
     if (web && Array.isArray(job.review?.keepSelectors) && job.review.keepSelectors.length) {
       const visible = rc.receipt?.browser?.selectors;
@@ -728,7 +744,7 @@ export function checkCreation(job, { evidenceDir } = {}) {
   }
 
   // 8. Director workflow enforcement (additive: triggers when job uses Stage 4/6 fields)
-  if (usesDirectorWorkflow(job)) {
+  if (usesDirectorWorkflow(job) || (polishRequired && triage === 'heavy')) {
     if (triage !== 'tweak' && job.director) {
       const tallyRes = checkTally(job);
       if (!tallyRes.ok) {
@@ -738,13 +754,20 @@ export function checkCreation(job, { evidenceDir } = {}) {
       }
     }
     if (triage === 'heavy') {
-      const fgRes = checkFinalGate(job, { requireSelection: true });
+      const fgRes = checkFinalGate(job, { requireSelection: true, requirePairedViews: polishRequired });
       if (!fgRes.ok) {
         for (const f of fgRes.failures) {
           failures.push(`Stage 6 final gate: ${f}`);
         }
       }
     }
+  }
+
+  // 9. Craft polish: only when required or the job has started recording it.
+  if (polishRequired) {
+    const polishRes = checkPolish(job);
+    failures.push(...polishRes.failures);
+    warnings.push(...polishRes.warnings);
   }
 
   return { ok: failures.length === 0, stage: 'creation', failures, warnings, artifactSha256 };
@@ -794,8 +817,8 @@ export function captureReviewProof(job) {
   return { recordedAt, sha256: coldDigest(job, recordedAt, artifactSha256) };
 }
 
-export function checkReview(job, { evidenceDir } = {}) {
-  const createResult = checkCreation(job, { evidenceDir });
+export function checkReview(job, { evidenceDir, requirePolish = false } = {}) {
+  const createResult = checkCreation(job, { evidenceDir, requirePolish });
   const failures = [];
   const warnings = [...createResult.warnings];
 

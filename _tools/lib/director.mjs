@@ -12,10 +12,12 @@ import {
   checkDirection,
   checkReview,
   isSelfReviewer,
+  needsPolish,
 } from './gates.mjs';
 import { checkFinalGate } from './final-gate.mjs';
 import { hasPopulatedDirections } from './divergence.mjs';
 import { gradeCanaryLineup } from './decoy-pool.mjs';
+import { checkPolish, MAX_POLISH_PASSES } from './craft-polish.mjs';
 
 export const DIRECTORS_DIR = path.join(REPO_ROOT, 'directors');
 
@@ -408,16 +410,23 @@ export function checkTally(job, { directorsDir = DIRECTORS_DIR } = {}) {
   };
 }
 
-export function computeNextStep(job, { evidenceDir, directorsDir = DIRECTORS_DIR } = {}) {
+export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir = DIRECTORS_DIR } = {}) {
   const safeJob = job && typeof job === 'object' ? job : {};
   const brief = typeof safeJob.brief === 'string' ? safeJob.brief : '';
   const clarity = assessBriefClarity(brief);
   const scope = resolveScope(safeJob);
+  const polishRequired = needsPolish(safeJob, requirePolish);
+  const polishFlag = polishRequired ? ' --require-polish' : '';
   const director = routeDirector(brief, {
     industry: safeJob.industry || safeJob.direction?.industry || '',
     medium: safeJob.director?.id || safeJob.medium || '',
   });
   const base = { scope, medium: director.id, director: director.file, proofLane: director.proofLane };
+  const views = {
+    dom: '390px mobile and 1440px desktop renders',
+    native: '320px and 390px native phone renders',
+    raster: 'full-resolution artwork and its 390px thumbnail',
+  }[director.proofLane];
   const gaps = blockingIntakeGaps(safeJob);
 
   if (!clarity.clear || gaps.length > 0) {
@@ -559,7 +568,8 @@ export function computeNextStep(job, { evidenceDir, directorsDir = DIRECTORS_DIR
       };
     }
 
-    const fgRes = checkFinalGate(safeJob, { requireSelection: false, directorsDir });
+    const pairedFlag = polishRequired ? ' --require-paired-views' : '';
+    const fgRes = checkFinalGate(safeJob, { requireSelection: false, requirePairedViews: polishRequired, directorsDir });
     if (fgRes.summary.retryCapExceeded || fgRes.summary.allDropped) {
       return {
         ...base,
@@ -568,7 +578,7 @@ export function computeNextStep(job, { evidenceDir, directorsDir = DIRECTORS_DIR
         action: fgRes.summary.allDropped
           ? 'All Stage 6 directions dropped — escalate to the human before building or restarting Stage 5.'
           : 'Stage 6 polish retry cap exceeded — escalate to the human or drop the failing direction slot.',
-        command: 'node _tools/mira.mjs check-final-gate <private-job.json>',
+        command: `node _tools/mira.mjs check-final-gate <private-job.json>${pairedFlag}`,
         requiredInputs: ['Human decision on resetting Stage 5 directions or dropping failing slot(s)'],
         blockers: fgRes.failures,
         hostHint: {
@@ -582,8 +592,9 @@ export function computeNextStep(job, { evidenceDir, directorsDir = DIRECTORS_DIR
         ...base,
         state: 'FINAL_GATE',
         owner: 'independent-judge',
-        action: 'Run the Stage 6 Final Slop & Divergence Gate on the 1-3 isolated comps using final-gate-packet (separate from builder and Stage 4 director).',
-        command: 'node _tools/mira.mjs check-final-gate <private-job.json>',
+        action: 'Run the Stage 6 Final Slop & Divergence Gate on the 1-3 isolated comps using final-gate-packet (separate from builder and Stage 4 director).'
+          + (polishRequired ? ` Inspect paired source PNGs for each comp (${views}).` : ''),
+        command: `node _tools/mira.mjs check-final-gate <private-job.json>${pairedFlag}`,
         requiredInputs: ['final-gate-packet JSON', 'finalGate (judge, modelFamily, directions with 32x32 skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps, prescanPassed)'],
         blockers: fgRes.judgeFailures,
         hostHint: {
@@ -593,14 +604,14 @@ export function computeNextStep(job, { evidenceDir, directorsDir = DIRECTORS_DIR
       };
     }
 
-    const selRes = checkFinalGate(safeJob, { requireSelection: true, directorsDir });
+    const selRes = checkFinalGate(safeJob, { requireSelection: true, requirePairedViews: polishRequired, directorsDir });
     if (!selRes.ok) {
       return {
         ...base,
         state: 'AWAIT_USER_SELECTION',
         owner: 'human',
         action: 'Present the 15-second Pick-or-Blend Board (thesis, bestFor, biggestRisk) and record the human selection before full-building ONLY the winner.',
-        command: 'node _tools/mira.mjs check-final-gate <private-job.json> --require-selection',
+        command: `node _tools/mira.mjs check-final-gate <private-job.json> --require-selection${pairedFlag}`,
         requiredInputs: ['finalGate.selection (by, mode, selectedIds, userWords, blendNotes if blend)', 'finalGate.verdict: "selected"'],
         blockers: selRes.selectionFailures.length ? selRes.selectionFailures : selRes.failures,
         hostHint: {
@@ -611,40 +622,81 @@ export function computeNextStep(job, { evidenceDir, directorsDir = DIRECTORS_DIR
     }
   }
 
-  const createRes = checkCreation(safeJob, { evidenceDir });
-  if (!createRes.ok) {
+  const targets = safeJob.creation?.targetFiles;
+  const hasTargets = (Array.isArray(targets) ? targets : [targets])
+    .some((target) => typeof target === 'string' && target.trim());
+  if (polishRequired && hasTargets) {
+    const polishRes = checkPolish(safeJob, { directorsDir });
+    if (!polishRes.ok) {
+      if (polishRes.summary.passesUsed >= MAX_POLISH_PASSES) {
+        return {
+          ...base,
+          state: 'ESCALATE_HUMAN',
+          owner: 'human',
+          action: `Winner polish failed after ${MAX_POLISH_PASSES} passes. Escalate the remaining blockers to the human.`,
+          command: 'node _tools/mira.mjs check-polish <private-job.json>',
+          requiredInputs: ['Human decision on the selected direction'],
+          blockers: polishRes.failures,
+          hostHint: {
+            multiAgent: 'Stop winner polish retries and present the remaining blockers.',
+            singleAgent: 'Stop winner polish retries and present the remaining blockers.',
+          },
+        };
+      }
+      return {
+        ...base,
+        state: 'WINNER_POLISH',
+        owner: 'agent',
+        action: `Inspect both source PNGs for the built artifact (${views}), fix visible defects from the 7-point craft checklist, recapture, and pass check-polish.`,
+        command: 'node _tools/mira.mjs check-polish <private-job.json>',
+        requiredInputs: [
+          'polish-packet JSON',
+          'creation.polish.artifactPath (absolute path to the built file in creation.targetFiles)',
+          'creation.polish (passesUsed 1..2, inspectedViews, beforeArtifactSha256, afterArtifactSha256, 7-point checklist, defectsFound/cleanEvidence, keepsPreserved, verdict: "pass")',
+        ],
+        blockers: polishRes.failures,
+        hostHint: {
+          multiAgent: 'Run a dedicated visual polish pass inspecting both source PNGs against the 7-point checklist.',
+          singleAgent: 'Open both rendered PNGs, fix every visual defect without changing the chosen direction, re-capture, and pass check-polish.',
+        },
+      };
+    }
+  }
+
+  const createRes = checkCreation(safeJob, { evidenceDir, requirePolish });
+  if (!createRes.ok || (polishRequired && !hasTargets)) {
     const heavy = scope === 'heavy';
     return {
       ...base,
       state: heavy ? 'ANCHOR_BREAK_AND_CREATE' : 'APPLY_REPAIR',
       owner: 'agent',
       action: heavy
-        ? 'Discard the probe layout and build 3 isolated divergent directions fed only by Benchmark, KEEP, and KILL.'
+        ? 'Build only the selected winner and complete its creation proof, preserving the locked KEEP truths.'
         : 'Apply the surgical repair respecting locked KEEP truths and pass check-creation.',
-      command: 'node _tools/mira.mjs check-creation <private-job.json>',
-      requiredInputs: heavy
-        ? ['creation.roughs (3 distinct skeletons)', 'creation.directionChallenge', 'DESIGN.md & tokens', 'verification receipt']
-        : ['targeted edit', 'DESIGN.md & tokens', 'verification receipt'],
-      blockers: createRes.failures,
+      command: `node _tools/mira.mjs check-creation <private-job.json>${polishFlag}`,
+      requiredInputs: [heavy ? 'selected winner' : 'targeted edit', 'creation.targetFiles', 'DESIGN.md & tokens', 'verification receipt'],
+      blockers: polishRequired && !hasTargets
+        ? ['Build the artifact and record creation.targetFiles before starting polish.']
+        : createRes.failures,
       hostHint: {
         multiAgent: heavy
-          ? 'Spawn 3 isolated workers in parallel, one per archetype, without passing Stage 3 layout code.'
+          ? 'Have one builder complete the selected winner and verify it.'
           : 'Run one focused builder pass and verify affected states.',
         singleAgent: heavy
-          ? 'Draft A, B, and C separately from the benchmark and tally rules without reusing probe markup.'
+          ? 'Complete the selected winner, verify it, and record its outputs in job.json.'
           : 'Apply the minimal fix, verify, and record outputs in job.json.',
       },
     };
   }
 
-  const reviewRes = checkReview(safeJob, { evidenceDir });
+  const reviewRes = checkReview(safeJob, { evidenceDir, requirePolish });
   if (!reviewRes.ok) {
     return {
       ...base,
       state: 'INDEPENDENT_REVIEW',
       owner: 'independent-reviewer',
       action: 'Run cold blind review (separate from the builder and tally co-fixer), seal review-proof, and pass check-review.',
-      command: 'node _tools/mira.mjs check-review <private-job.json>',
+      command: `node _tools/mira.mjs check-review <private-job.json>${polishFlag}`,
       requiredInputs: ['review.proof', 'review.observations', 'review.keepSelectors', 'review.findings'],
       blockers: reviewRes.failures,
       hostHint: {

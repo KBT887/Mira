@@ -12,38 +12,37 @@ Audits dashboards, SaaS workspaces, admin panels, tables, forms, checkout, and b
 
 ## Field Laws
 
-1. Lead with the primary operational job and one clear action; tuck secondary chrome away.
-2. Give tables stable row identity, right-aligned `tabular-nums`, keyboard sorting (`aria-sort`), and phone clarity.
-3. Keep user input across errors, declined payments, timeouts, and offline drops.
-4. Build real loading, empty, error, retry, and done states — zero toast-only placebos.
-5. Make urgency, selection, and destructive actions clear without colour alone.
-6. Size spacing intentionally (outer gap `>= 2x` inner gap); keep feedback crisp (`0ms` nav, `150–200ms` UI).
-7. Never invent live sync, background charging, or fake telemetry numbers.
+1. Lead with the primary job and committed shell authority (deep colored command bar or tinted workspace ground — flat white/grey with one timid button is NOT restraint).
+2. Separate critical/urgent states clearly from neutral row selection (never colour alone); hide or disable `Undo` until an action occurs.
+3. Give tables stable row IDs, right-aligned `tabular-nums`, keyboard sorting (`aria-sort`), and phone clarity.
+4. Keep timeline, axis, and badge labels collision-free at `390px`/`1440px` with zero duplicate time/status text and single-signal elevation (border OR soft offset shadow).
+5. Preserve input across errors, declined payments, timeouts, and offline drops; ship real loading, empty, error, retry, and done states (0 placebos).
+6. Size spacing intentionally (outer `>= 2x` inner); keep feedback crisp (`0ms` nav, `150–200ms` UI); never invent live sync or telemetry.
 
 ## Slop Blacklist
 
-- Generic 4-card KPI wall with fake green arrows burying the workflow.
-- White card + tinted icon tile + Inter monoculture, or bordered bento grids.
-- Empty status pills, pulsing "Live" dots, or fake charts with meaningless axes.
-- Side-tab card stripes, purple/indigo AI glow, or glassmorphism on dense data.
-- Destructive confirms missing Undo/consequence copy, or blaming raw error codes.
-- Mobile inputs `< 16px`, touch targets `< 44px`, or exposed developer jargon.
+- Washed-out header flattening urgent alerts into timid white/grey chrome.
+- 4-card KPI wall, white card + tinted icon tile + Inter, or bordered bento grids.
+- Colliding/truncated timeline or axis labels, duplicate status/time text, or premature always-active `Undo`.
+- Empty pills, pulsing "Live" dots, side-tab stripes, purple glow, or glass on dense data.
+- Destructive confirms missing consequence copy, raw error codes, mobile inputs `< 16px`, or targets `< 44px`.
 
 ## Hard Fails
 
-- Placebo control failing to mutate real UI/data state (`tool`).
-- Lost user input on validation error, declined card, or retry (`blind-eye`).
-- Contrast `< 4.5:1` text / `< 3.0:1` UI, overflow at `320/390/768/1440px`, or missing focus (`tool`).
-- Missing empty, error, or retry state on a primary data view (`blind-eye`).
-- Colour-only status cue or unreadable table cells at `320px` and `200%` zoom (`blind-eye`).
+- Placebo control failing to mutate state, or lost input on error/retry (`tool` / `blind-eye`).
+- Washed-out header flattening urgent alerts, premature always-active `Undo`, or duplicate status/time text (`blind-eye`).
+- Colliding/truncated timeline, axis, or badge labels at `390px` or `1440px` (`blind-eye`).
+- Contrast `< 4.5:1` / `< 3.0:1`, overflow (`320/390/768/1440px`), or missing focus (`tool`).
+- Missing empty/error/retry state, colour-only urgency cue, or unreadable cells at `320px`/`200%` zoom (`blind-eye`).
 
 ## Proof Captures
 
-- `390-first`, `390`, `320`, `768`, `1440-first`, `1440`, and `1440-stripped` PNGs across default, empty, error/retry, and filtered states.
-- `verify --browser` receipt (read only after cold inspection).
+- `390-first`, `390`, `320`, `768`, `1440-first`, `1440`, `1440-stripped` across default, empty, error/retry, filtered states.
+- `verify --browser` receipt (cold first) + Winner Polish (`390`+`1440`).
 
 ## Tally Rules
 
 - `KEEP`: `fact`, `asset`, `proof_order`, or `constraint` only (`locksLayout: false`).
 - `FIX`: one defect, visible `locus`, evidence, and observable `check`.
 - `KILL`: `slop_ban` across Stage 5, or capped `restart_probe`.
+- Anti-sterilization: never `KILL` strong semantic urgency or an authoritative command shell — unify alerts into one clear hierarchy instead of washing UI to grey/white. Require Winner Polish (`390`+`1440`).

@@ -1107,16 +1107,23 @@ function resolveBrowserUrl(targetUrlOrFile) {
   return pathToFileURL(abs).href;
 }
 
+function resolveSchemes(scheme) {
+  if (scheme === undefined || scheme === null || scheme === '' || scheme === 'both') return ['light', 'dark'];
+  if (scheme === 'light' || scheme === 'dark') return [scheme];
+  throw new Error(`Invalid scheme "${String(scheme)}". Expected "light", "dark", or "both".`);
+}
+
 // The original files may already have changed. Compare against the saved measurements.
-function readBaseline(file) {
+function readBaseline(file, requestedSchemes) {
   const receipt = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!receipt.ok || receipt.receiptSha256 !== computeReceiptSha256(receipt) ||
       receipt.browser?.browserStatus !== 'passed' || !['full','rendered'].includes(receipt.mode))
     throw new Error('Expected a passing browser baseline with its original receipt digest.');
-  for (const scheme of ['light','dark']) {
+  for (const scheme of requestedSchemes) {
     for (const {width} of BROWSER_VIEWPORTS) {
       if (!Array.isArray(receipt.browser.schemes?.[scheme]?.[width]?.wiring))
-        throw new Error('Missing baseline controls at ' + width + 'px.');
+        throw new Error('Missing baseline controls at ' + width + 'px' +
+          (requestedSchemes.length === 1 ? ` (${scheme})` : '') + '.');
     }
   }
   return receipt;
@@ -1136,12 +1143,15 @@ function checkWiring(before, after, issues) {
 }
 
 export async function verifyRendered(targetUrlOrFile, opts = {}) {
-  const baseline = opts.baseline && readBaseline(opts.baseline);
+  const requestedSchemes = resolveSchemes(opts.scheme);
+  // Recorded only for single-scheme runs, so default receipts keep their shape.
+  const schemeRecord = requestedSchemes.length === 1 ? { requestedScheme: requestedSchemes[0] } : {};
+  const baseline = opts.baseline && readBaseline(opts.baseline, requestedSchemes);
   const requireBrowser = Boolean(opts.baseline || opts.requireBrowser) || process.env.MIRA_REQUIRE_BROWSER === '1';
   const url = resolveBrowserUrl(targetUrlOrFile);
 
   if (!url) {
-    const browser = { browserStatus: 'skipped', reason: 'No index.html entry point found in directory.' };
+    const browser = { browserStatus: 'skipped', ...schemeRecord, reason: 'No index.html entry point found in directory.' };
     const res = {
       ok: !requireBrowser,
       mode: 'rendered',
@@ -1167,7 +1177,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
 
   let browserInstance = null;
   const findings = [];
-  const schemes = { light: {}, dark: {} };
+  const schemes = Object.fromEntries(requestedSchemes.map(scheme => [scheme, {}]));
   const selectors = new Set();
   const interactiveChecks = {
     checked: 0,
@@ -1236,7 +1246,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
         }
       }
     }
-    await page.emulateMedia({ colorScheme: 'light' });
+    await page.emulateMedia({ colorScheme: requestedSchemes[0] });
 
     // 320px CSS-strip mobile-first test
     await page.setViewportSize({ width: 320, height: 256 });
@@ -1306,6 +1316,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
     const browser = {
       browserStatus,
       url,
+      ...schemeRecord,
       schemes,
       ...(baseline && { baselineSha256: baseline.receiptSha256 }),
       selectors: [...selectors],
@@ -1341,6 +1352,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
     const reason = `Playwright browser launch/run unavailable: ${err.message}`;
     const browser = {
       browserStatus: requireBrowser ? 'failed' : 'skipped',
+      ...schemeRecord,
       reason,
       findings: requireBrowser
         ? [{ rule: 'browser_launch_failed', severity: 'error', detail: reason }]
@@ -1378,6 +1390,7 @@ export async function verifyRendered(targetUrlOrFile, opts = {}) {
  * Combined static + optional rendered verification for a local directory/file or live URL.
  */
 export async function verifyTarget(target, opts = {}) {
+  resolveSchemes(opts.scheme); // Reject a bad scheme even when the browser is skipped.
   if (opts.baseline && opts.skipBrowser) throw new Error('Cannot skip browser checks with a baseline.');
   if (/^https?:\/\//i.test(target) || /^file:\/\//i.test(target)) {
     return verifyRendered(target, opts);
@@ -1448,18 +1461,28 @@ function browserProofFailures(receipt) {
     return ['Missing or failed browser verification for this target.'];
   }
   const failures = [];
+  const requested = b.requestedScheme;
+  if (![undefined, 'both', 'light', 'dark'].includes(requested)) {
+    failures.push(`Invalid requestedScheme in receipt: ${JSON.stringify(requested)}.`);
+  }
+  const single = requested === 'light' || requested === 'dark';
+  const expectedSchemes = single ? [requested] : ['light', 'dark'];
+  if (single && Object.keys(b.schemes || {}).join() !== requested) {
+    failures.push(`Recorded schemes do not match requestedScheme "${requested}".`);
+  }
   {
     const ic = b.interactiveChecks;
     if (!ic || typeof ic !== 'object' ||
         !Number.isInteger(ic.checked) || ic.checked < 0 ||
         !Number.isInteger(ic.passed) || ic.passed < 0 ||
         !Number.isInteger(ic.failed) || ic.failed !== 0 ||
-        ic.passed !== ic.checked || !Array.isArray(ic.controls)) {
+        ic.passed !== ic.checked || !Array.isArray(ic.controls) ||
+        (single && ic.controls.some(c => c?.colorScheme !== requested))) {
       failures.push('Interactive control verification failed or is incomplete.');
     }
   }
   const ratio = (n, min) => Number.isFinite(n) && n >= min && n <= 21;
-  for (const scheme of ['light', 'dark']) {
+  for (const scheme of expectedSchemes) {
     for (const { width, height } of BROWSER_VIEWPORTS) {
       const r = b.schemes?.[scheme]?.[width];
       const badInteractive = (
@@ -1490,10 +1513,10 @@ function browserProofFailures(receipt) {
  *
  * @param {string} receiptPath
  * @param {string | string[]} [targetFiles]
- * @param {{ requireBrowser?: boolean }} [options]
+ * @param {{ requireBrowser?: boolean, requireBothSchemes?: boolean }} [options]
  * @returns {{ ok: boolean, failures: string[], warnings: string[], receipt: object | null, checkedFiles: Array<{ path: string, sha256: string, matched: boolean }> }}
  */
-export function verifyReceipt(receiptPath, targetFiles, { requireBrowser = false } = {}) {
+export function verifyReceipt(receiptPath, targetFiles, { requireBrowser = false, requireBothSchemes = false } = {}) {
   const failures = [];
   const warnings = [];
   const checkedFiles = [];
@@ -1540,6 +1563,9 @@ export function verifyReceipt(receiptPath, targetFiles, { requireBrowser = false
   } else {
     if (requireBrowser || receipt.mode === 'full' || receipt.browser?.browserStatus === 'passed') {
       failures.push(...browserProofFailures(receipt));
+      if (requireBothSchemes && (!receipt.browser?.schemes?.light || !receipt.browser?.schemes?.dark)) {
+        failures.push('Final browser proof requires both light and dark schemes.');
+      }
     }
     const collected = collectSourceFiles(root);
     const entries = collected.entries.filter(e => !collected.isDir || path.relative(receiptPath, e.absPath) !== '');

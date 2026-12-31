@@ -41,15 +41,22 @@ Strip color, custom fonts and photography. Save a 390px-wide PNG of each rough a
 
 Run `node _tools/mira.mjs select --stage create --industry <industry> --topics layout,typography,color,imagery,interaction,motion,accessibility` for verified master rules tied to this build.
 
+### Commit color at page scale
+- **Operate** — Give the workspace an authoritative colored command bar or shell. Reserve the alert color and a clear text cue for urgency. Mark selection separately, for example with a checkmark. Show each time and status once per row. Hide or disable `Undo` until a reversible action occurs.
+- **Persuade / Experience** — Set a subject-specific specimen against a tactile ground and give it a committed field of color. Open with a one-sentence thesis, one primary CTA and a quieter secondary CTA. Leave generous whitespace around the specimen and move raw tables below the first fold. At 390px, keep the thesis, specimen and actions ahead of supporting detail.
+- **Print** — Balance the visual weight of subject-authentic artwork across all four quadrants. Align the headline, lineup and venue details to one spine. Check the focal point at thumbnail size and read the full lineup and address at native scale.
+
 ### Layout & Hierarchy
 - **One focal point per viewport**, at most one filled primary CTA per view; hierarchy must survive blur and grayscale checks.
 - **Space groups first:** Outer gap between groups `>= 2x` inner gap within a group; boxes size cleanly to their content; nested radii obey `outer = inner + padding`.
 - **Varied section rhythm:** Every section gets the layout its real content demands — never stack repeating identical card grids down the page.
 - **Design viewports separately:** Craft **320px** (reflow), **390px** (mobile-first primary), and **1440px** (desktop) deliberately — mobile is never a squished desktop page.
+- Give a raised surface one elevation cue. Choose a border or a soft offset shadow, never both.
 
 ### Niche Typography, Contemporary Era & Multi-Font Canvas Blending
 - **Contemporary 2026 bar first:** Unless the brief explicitly asks for vintage, historical, or print-revival styling, anchor typography, surface depth, and control geometry in your live scraped niche leaders, Mobbin screens, and modern design library references — never slip into antique/Victorian serif-and-brass defaults from classic poster talks.
 - Match typeface skeleton (Dynamic / Rational / Geometric) to the niche's world — never default to generic monocultures (`Inter + Roboto`, `Poppins + Montserrat`).
+- Choose a refined display face for the subject and tune its weight, spacing and line breaks. Avoid blunt `Arial Black` or `Impact` defaults for editorial and print work. Use `text-wrap: balance` on short web headings and check the final breaks at both widths.
 - Use stack-matched UI & motion libraries from `cards/14.md` (`shadcn`/`@react-bits`/`base-ui`/`motion`/`NumberFlow` on React; `transitions.dev`/vanilla `GSAP`/lean CSS-JS ports on plain HTML) rather than clunky hand-hacked widgets.
 - Blend multiple fonts like a **map legend** (Hoefler): every voice owns one clear functional job (display/editorial, body/UI, tabular numerals/meta), unified either by shared skeleton or deliberate high contrast with optical x-height matching (`size-adjust` / `+-1-2px`).
 - Enforce legibility minimums: `>= 16px` mobile body & inputs (prevents iOS auto-zoom), `45-75ch` desktop measure, body line-height `1.45-1.6`, display `1.0-1.15`, `font-variant-numeric: tabular-nums` on times/prices/tables, open-aperture check (`esca`, `Il1`, `0O`, `dbqp`).
@@ -58,6 +65,7 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 ### Color, Contrast & Real Photography
 - Use OKLCH/HCT 60-30-10 discipline derived from verified subject photography and physical materials; dark-mode surfaces lighten as elevation rises.
 - **Measured contrast (never rounded up):** `>= 4.5:1` for body/small text, `>= 3.0:1` for large text and UI boundaries/focus rings, verified in every supported theme.
+- Never set dim grey text on dark or colored surfaces. Choose a light or dark ink that clears the measured threshold, including for secondary labels.
 - **Photography & atmosphere:** For hospitality, venues, food, craft, or physical products, real high-resolution photography (or explicitly labelled art-directed scenes when conceptual) is mandatory. Unify color temperature, pair with smooth multi-stop easing scrims (never flat muddy grey overlays) so overlaid type clears `>= 4.5:1`–`6:1`.
 
 ### Interactions, Motion & Platform Craft
@@ -81,7 +89,7 @@ Never leave a project with only throwaway `job.json` notes. Before handing off t
 
 When refining an already-built screen, pick one surgical steering mode rather than mutating unrelated sections:
 1. **`bolder`** — *"Scope is sovereign"*: amplify ONLY the designated focal moment; never touch neighboring sections or invent unapproved color/font/radius tokens.
-2. **`quieter`** — Dial back chrome noise without collapsing into flat grey: step heavy weights down, trim saturation slightly, tighten motion travel, and replace `#888` grey on color with a darker hue shade.
+2. **`quieter`** — Dial back chrome noise without collapsing into flat grey: step heavy weights down, trim saturation slightly, tighten motion travel, and replace `#888` grey on color with a contrasting shade that passes §3.
 3. **`distill`** — Subtractive edit: remove nested cards, card wrappers around plain prose, redundant badges, modal detours where inline edits work, and dead CSS variants.
 4. **`polish`** — Strict 5-tier defect triage without changing direction:
    1. Broken/blocked tasks & data loss
@@ -89,6 +97,22 @@ When refining an already-built screen, pick one surgical steering mode rather th
    3. Flow, hierarchy, or token drift
    4. Visual alignment, spacing, and motion polish
    5. Dead code and CSS cleanup
+
+### Mandatory Stage 6.5 Winner Visual Polish Loop
+
+`Tweak` triage is exempt from this loop: omit `creation.polish` and run `check-creation` without `--require-polish`. For heavy jobs, after the Stage 6 choice, run `node _tools/mira.mjs check-final-gate <private-job.json> --require-selection --require-paired-views`. Build only the selected winner. For light jobs, apply the scoped repair. Record the built artifact in `creation.targetFiles` before starting polish. Capture the two source PNGs for the proof lane. Use 390px mobile and 1440px desktop for web, 320px and 390px phone views for native apps, or full-resolution artwork and a 390px thumbnail for raster. Save the PNG paths in `creation.polish.beforeRenderPaths` and hash the artifact before editing. Run `node _tools/mira.mjs polish-packet <private-job.json> [--out <file>]`. Open **both renders** and work through the **7-point craft checklist**.
+
+1. **Mobile header order** — At 390px, the brand or title appears above or alongside the primary CTA. Check that supporting detail follows the essential proof.
+2. **Zero collisions and clipping** — Inspect axis labels, timeline markers, badges, text and artwork for overlap or truncation.
+3. **Balance and no dead voids** — Scan all four quadrants for accidental gaps, crowding and detached credits. Check the alignment spine and read the address and lineup at full scale.
+4. **Authority and urgency separation** — Keep the shell distinctive. Urgency must stand out from selection. Test when `Undo` becomes available.
+5. **Breathing room and focal thesis** — Check the one-sentence opening, primary and secondary CTA hierarchy and space around the focal specimen.
+6. **Zero redundant labels** — Read each row or card once. Remove repeated times, statuses and other metadata.
+7. **Typography and single elevation** — Check display and body contrast, balanced line breaks, more space above headings than below and a single border or shadow per raised surface.
+
+Fix every visible defect, recapture both views and inspect them again. In `creation.polish`, record the absolute PNG paths in `inspectedViews`, mark each verified checklist ID true and log each defect's viewport, observation, fix and verification in `defectsFound`. Set `creation.polish.artifactPath` to the built file, which must be one of `creation.targetFiles`. For SHA-256 edit proof, `beforeArtifactSha256` and `afterArtifactSha256` must differ when fixes were made. If the first pass is clean, leave `defectsFound` empty and describe concrete observations from both renders in `cleanEvidence`.
+
+Record `passesUsed` (**at most 2 passes**). Confirm `keepsPreserved` and set `verdict` to `pass` only after all defects are resolved. Run `node _tools/mira.mjs check-polish <private-job.json>`. If defects remain or the check fails at the cap, stop and follow [failure routing in §7](../04_review/review.md). Only a passing winner proceeds to final verification.
 
 ## 6. Non-Negotiable Slop Bans (Owner Rules & 2nd-Gen Tells)
 
@@ -107,10 +131,10 @@ Record all build artifacts, viewport screenshots (`320`, `390-first`, `390`, `14
 node _tools/mira.mjs lint-copy ../project/dist
 node _tools/mira.mjs check-divergence <path-to-private-job.json>
 node _tools/mira.mjs verify-print ../project/poster.html --width 1080 --height 1350 --job <path-to-private-job.json> --receipt ../print-proof.json
-node _tools/mira.mjs verify ../project/dist --browser --receipt ../proof.json
-node _tools/mira.mjs check-creation <path-to-private-job.json>
+node _tools/mira.mjs verify <target> --browser --scheme both --receipt <proof.json>
+node _tools/mira.mjs check-creation <private-job.json> --require-polish
 ```
-Pass `verify` and `check-creation` before handing off to `04_review/`.
+After Stage 6.5 passes, generate a fresh receipt for the final build. Use `verify-print` for artwork or `verify` for web. DOM gate receipts must cover both color schemes: keep `--scheme both` (the default); a `light` or `dark` run is for diagnosis only. Pass the applicable verification and `check-creation --require-polish` (no flag on `Tweak`) before handing the winner to `04_review/`. For jobs where polish is optional and has not started, run `node _tools/mira.mjs check-creation <private-job.json>`.
 
 For a web build, record absolute paths in `creation.receiptPath` (the receipt outside the target) and `creation.targetFiles` (the local build). Record a boolean for each ban in `creation.slopFlags`. Set `verified` only after inspecting the results.
 

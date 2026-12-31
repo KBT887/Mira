@@ -16,10 +16,11 @@ import {
   loadDirectorCard,
   normId,
 } from './director.mjs';
-import { NON_NEGOTIABLE_BANNED_FLAGS, isSelfReviewer } from './gates.mjs';
+import { NON_NEGOTIABLE_BANNED_FLAGS, isSelfReviewer, needsPolish } from './gates.mjs';
 import { checkDivergence } from './divergence.mjs';
 import { verifyReceipt } from './verify.mjs';
 import { verifyPrintReceipt } from './print-verify.mjs';
+import { inspectProofPng } from './craft-polish.mjs';
 import { gradeCanaryLineup } from './decoy-pool.mjs';
 
 export const MAX_POLISH_RETRIES = 2;
@@ -54,7 +55,7 @@ function receiptMatchesRenderPath(receiptTarget, renderPath) {
   return false;
 }
 
-function verifySlotReceipt(proofPath) {
+function verifySlotReceipt(proofPath, { requireBrowser }) {
   if (typeof proofPath !== 'string' || !proofPath.trim() || !path.isAbsolute(proofPath)) {
     return { ok: false, failures: [`proofPath must be an absolute path to a JSON receipt (got ${JSON.stringify(proofPath)}).`], receipt: null };
   }
@@ -71,9 +72,68 @@ function verifySlotReceipt(proofPath) {
     return { ok: false, failures: [`Invalid receipt JSON at ${proofPath}: ${err.message}`], receipt: null };
   }
   if (parsed?.kind === 'mira-print-receipt') {
+    if (requireBrowser) {
+      return { ok: false, failures: ['DOM proof requires a full browser verification receipt.'], receipt: null };
+    }
     return verifyPrintReceipt(proofPath);
   }
-  return verifyReceipt(proofPath);
+  const hasBrowserProof = parsed?.mode === 'full' || parsed?.browser?.browserStatus === 'passed';
+  return verifyReceipt(proofPath, undefined, { requireBrowser, requireBothSchemes: requireBrowser || hasBrowserProof });
+}
+
+const PAIRED_VIEWS = {
+  dom: {
+    description: 'paired mobile+desktop views (300-500px mobile and at least 1000px desktop, both at least 240px high)',
+    first: (width, height) => width >= 300 && width <= 500 && height >= 240,
+    second: (width, height) => width >= 1000 && height >= 240,
+  },
+  raster: {
+    description: 'paired thumbnail and full-resolution views (240-500px thumbnail and over 500px full, both at least 160px high)',
+    first: (width, height) => width >= 240 && width <= 500 && height >= 160,
+    second: (width, height) => width > 500 && height >= 160,
+  },
+  native: {
+    description: 'paired 320px and 390px native phone views (both at least 240px high)',
+    first: (width, height) => width === 320 && height >= 240,
+    second: (width, height) => width === 390 && height >= 240,
+  },
+};
+
+function inspectRender(file) {
+  try {
+    const { width, height, digest } = inspectProofPng(file);
+    return { width, height, digest: `${width}x${height}:${digest}` };
+  } catch {
+    return null;
+  }
+}
+
+function checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id) {
+  const { description, first, second } = PAIRED_VIEWS[proofLane];
+  let firstView = false;
+  let secondView = false;
+  const failures = [];
+  for (const file of renderPaths) {
+    if (!/\.png$/i.test(file)) continue;
+    const image = inspectRender(file);
+    if (!image || skeletons.has(image.digest)) continue;
+    const { width, height, digest } = image;
+    const isFirst = first(width, height);
+    const isSecond = second(width, height);
+    if (!isFirst && !isSecond) continue;
+    const owner = seenRenders.get(digest);
+    if (owner && owner !== id) {
+      failures.push(`Duplicate PNG render across passing directions "${owner}" and "${id}": ${file}.`);
+      continue;
+    }
+    seenRenders.set(digest, id);
+    firstView ||= isFirst;
+    secondView ||= isSecond;
+  }
+  if (!firstView || !secondView) {
+    failures.push(`Direction "${id}" lacks ${description} in renderPaths. Supply both source PNGs.`);
+  }
+  return failures;
 }
 
 /**
@@ -164,7 +224,7 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
 /**
  * Validate Stage 6 Final Slop & Divergence Gate and optional owner Pick-or-Blend selection.
  */
-export function checkFinalGate(job, { requireSelection = false, maxOverlap = 0.70, directorsDir = DIRECTORS_DIR } = {}) {
+export function checkFinalGate(job, { requireSelection = false, requirePairedViews = false, maxOverlap = 0.70, directorsDir = DIRECTORS_DIR } = {}) {
   const judgeFailures = [];
   const selectionFailures = [];
   const warnings = [];
@@ -177,7 +237,9 @@ export function checkFinalGate(job, { requireSelection = false, maxOverlap = 0.7
     allDropped: false,
     judgePassed: false,
     selected: false,
+    pairedViewsChecked: false,
   };
+  let allPassingHavePairedViews = true;
 
   if (!job || typeof job !== 'object' || Array.isArray(job)) {
     const failures = ['Job must be a valid JSON object.'];
@@ -269,20 +331,25 @@ export function checkFinalGate(job, { requireSelection = false, maxOverlap = 0.7
   const seenIds = new Set();
   const seenProofPaths = new Set();
   const seenReceiptTargets = new Set();
-  const proofLane = String(
-    job.director?.proofLane ||
-    DIRECTORS[directorId]?.proofLane ||
-    routeDirector(job.brief || '', {
-      industry: job.industry || job.direction?.industry || '',
-      medium: job.medium || '',
-    }).proofLane ||
-    ''
-  ).trim().toLowerCase();
+  const proofLane = (Object.hasOwn(DIRECTORS, directorId) ? DIRECTORS[directorId] : routeDirector(job.brief || '', {
+    industry: job.industry || job.direction?.industry || '',
+    medium: job.medium || '',
+  })).proofLane;
+  const declaredLane = job.director?.proofLane;
+  if (declaredLane !== undefined && declaredLane !== proofLane) {
+    judgeFailures.push(`director.proofLane must match the routed director lane "${proofLane}" (got ${JSON.stringify(declaredLane)}).`);
+  }
+  const enforcePairs = requirePairedViews || needsPolish(job);
+  const seenRenders = new Map();
 
   if (!Array.isArray(rawDirs) || rawDirs.length < 1 || rawDirs.length > 3) {
     judgeFailures.push('finalGate.directions must contain 1 to 3 direction slots.');
   } else {
     summary.total = rawDirs.length;
+    const skeletons = new Set(rawDirs
+      .map((slot) => typeof slot?.skeletonPath === 'string' && path.isAbsolute(slot.skeletonPath)
+        ? inspectRender(slot.skeletonPath)?.digest : undefined)
+      .filter(Boolean));
     for (let i = 0; i < rawDirs.length; i++) {
       const slot = rawDirs[i];
       if (!slot || typeof slot !== 'object' || Array.isArray(slot)) {
@@ -335,7 +402,7 @@ export function checkFinalGate(job, { requireSelection = false, maxOverlap = 0.7
           } else {
             seenProofPaths.add(proofNorm);
           }
-          const rc = verifySlotReceipt(slot.proofPath);
+          const rc = verifySlotReceipt(slot.proofPath, { requireBrowser: enforcePairs && proofLane === 'dom' });
           if (!rc.ok) {
             for (const f of rc.failures) {
               judgeFailures.push(`Direction "${id}" receipt check failed: ${f}`);
@@ -356,6 +423,11 @@ export function checkFinalGate(job, { requireSelection = false, maxOverlap = 0.7
           }
           if (rc.warnings?.length) warnings.push(...rc.warnings.map((w) => `Direction "${id}": ${w}`));
         }
+        const pairFailures = checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id);
+        if (pairFailures.length) {
+          allPassingHavePairedViews = false;
+          (enforcePairs ? judgeFailures : warnings).push(...pairFailures);
+        }
         passing.push(slot);
       } else {
         judgeFailures.push(`Direction "${id}" status must be "pass" or "drop" (got "${slot.status || 'missing'}").`);
@@ -363,6 +435,7 @@ export function checkFinalGate(job, { requireSelection = false, maxOverlap = 0.7
     }
 
     summary.passing = passing.length;
+    summary.pairedViewsChecked = passing.length > 0 && allPassingHavePairedViews;
     summary.dropped = dropped.length;
     summary.allDropped = rawDirs.length > 0 && dropped.length === rawDirs.length;
 

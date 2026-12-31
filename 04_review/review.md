@@ -27,17 +27,28 @@ On `Heavy` and `Light` jobs (skipped on `Tweak`), run a **blind Field Director t
    - `kill` records a `slop_ban` carried into all three Stage 5 directions, or `restart_probe` (capped by `director.probe.maxRestarts`, default `1`; hitting the cap escalates to the human).
 5. **Conflict-of-interest separation:** A Field Director who contributes Stage 4 fixes/bans never acts as the sole final approver. Final sign-off still requires the fresh `check-review` pass below.
 
+**Stage 4 Field Director — Anti-Sterilization Principle.** Reserve `kill` for genuine AI slop. Use `fix` when a specific change can restore the hierarchy without stripping the design of its visual authority.
+
+- **Operate** — Unify competing alerts into one urgency signal distinct from selection. Keep the colored command shell and check that the urgent row still stands out. Avoid a grey or white wash across the UI.
+- **Persuade / Experience** — Refine type hierarchy and mobile reading order. Keep the opening thesis, specimen and breathing room visible ahead of secondary detail.
+- **Print** — Rebalance the composition and improve text contrast while retaining authentic subject artwork. Recheck the thumbnail and read the lineup and address at full size.
+
 Run `node _tools/mira.mjs check-tally <private-job.json>` before leaving Stage 4.
 
 ## 2b. Stage 6 Final Slop & Divergence Gate (`check-final-gate`)
 
 On `Heavy` jobs, after Stage 5 creates 1–3 isolated comps, run a **fresh Stage 6 judge** before full-building the winner:
 1. **3-way independence:** Build a blind packet with `node _tools/mira.mjs final-gate-packet <private-job.json> --out <outside-packet.json>`. The Stage 6 judge must be separate from BOTH `creation.author` (and `authorModelFamily`) AND `director.tally.reviewer` (the Stage 4 co-fixer).
-2. **Canary decoy, pre-scan & receipt integrity:** Record `canaryChecked: true`, `canaryPassedDecoy: false`, `prescanPassed: true` per passing slot, and valid `proofPath` receipts (`verify` or `verify-print`). Optional `canaryRunDir` from `canary-prepare` / `canary-grade` can be wired into `finalGate` for anti-tamper grading; any decoy passing (`canaryPassedDecoy: true`) fails the gate.
+2. **Canary decoy, pre-scan & receipt integrity:**
+   - **Paired Stage 6 canary sheets.** Keep absolute paths to both source PNGs and the receipt target in each passing direction's `renderPaths`. The gate needs that original PNG pair for every passing direction; a composed sheet is for presentation only and never replaces them. DOM receipts must cover both color schemes. Run `node _tools/mira.mjs compose-sheet <left.png> <right.png> --out <sheet.png>` for every candidate. Place 390px mobile on the left and 1440px desktop on the right (`[390 | 1440]`). For artwork, pair the thumbnail with the full-resolution render (`[390 | native]`).
+   - Pass the sheets to `canary-prepare` with matching decoy sheets and the same format for any leaders so the layout cannot reveal the candidate. Read the left side first for mobile order, collisions and urgency, then inspect the right side for balance and detail. Never grade from desktop alone. Run `canary-grade` after the vote.
+   - Record `canaryChecked: true`, `canaryPassedDecoy: false`, `prescanPassed: true` per passing slot, and valid `proofPath` receipts (`verify` or `verify-print`). Optional `canaryRunDir` from `canary-prepare` / `canary-grade` can be wired into `finalGate` for anti-tamper grading; any decoy passing (`canaryPassedDecoy: true`) fails the gate.
 3. **32x32 wireframe divergence & never pad to 3:** Passing slots must use distinct archetypes, retain every Stage 4 `KEEP` item in `retainedKeeps`, stay at or under **70%** 32x32 structural overlap, and stay within `maxPolishRetries` (max `2`). Failed slots are dropped honestly with `droppedReason` — never pad back to 3.
 4. **15-second Pick-or-Blend selection:** Record `finalGate.selection` (`by: "user"` or `"owner"`, `mode: "pick"` or `"blend"`, passing `selectedIds`, `userWords`, and `blendNotes` for blends) before full-building only the chosen winner.
 
-Run `node _tools/mira.mjs check-final-gate <private-job.json>` (and `--require-selection` after owner choice).
+Run `node _tools/mira.mjs check-final-gate <private-job.json> --require-paired-views` before selection. After the owner chooses, run `node _tools/mira.mjs check-final-gate <private-job.json> --require-selection --require-paired-views` before full build.
+
+**Mandatory Stage 6.5 Winner Polish** (`Tweak` is exempt). The builder runs `node _tools/mira.mjs polish-packet <private-job.json> [--out <file>]` on the built winner and checks both renders against the [7-point craft checklist in §5](../03_create/craft.md). Require fresh captures and SHA-256 proof for edits, with at most two passes and `creation.polish.artifactPath` set to one of `creation.targetFiles`. Require `node _tools/mira.mjs check-polish <private-job.json>` and final `check-creation --require-polish` to pass before `check-review`. Keep the packet and results hidden from the independent reviewer until the §3 cold read is locked.
 
 ## 3. Blind A-before-B Critique (Cold First-Fold Before Verifier Output)
 

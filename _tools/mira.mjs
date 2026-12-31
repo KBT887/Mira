@@ -10,21 +10,24 @@
  *   node _tools/mira.mjs check-divergence <job.json | png1 png2 ...> [--max-overlap 0.70]
  *   node _tools/mira.mjs verify-print <html-or-image> [--width 1080] [--height 1350] [--bleed 0] [--safe-margin 36] [--require-text "..."] [--job <job.json>] [--receipt <path-outside-repo.json>] [--force]
  *   node _tools/mira.mjs final-gate-packet <job.json> [--out <path-outside-repo.json>] [--force]
- *   node _tools/mira.mjs check-final-gate <job.json> [--require-selection] [--max-overlap 0.70]
- *   node _tools/mira.mjs next <job.json>
+ *   node _tools/mira.mjs check-final-gate <job.json> [--require-selection] [--require-paired-views] [--max-overlap 0.70]
+ *   node _tools/mira.mjs polish-packet <job.json> [--out <file>]
+ *   node _tools/mira.mjs check-polish <job.json>
+ *   node _tools/mira.mjs compose-sheet <left.png> <right.png> --out <sheet.png> [--gap <px>] [--padding <px>]
+ *   node _tools/mira.mjs next <job.json> [--require-polish]
  *   node _tools/mira.mjs references "<prompt>" [--industry <name>] [--stack html|react] [--library-db <path>] [--ui-catalog <path>] [--open-ui <path>] [--design-md <path>] [--json]
  *   node _tools/mira.mjs benchmark <url1> [url2 ...] [--out <dir>]
  *   node _tools/mira.mjs init-job "<prompt>" [--industry <name>] [--medium <id>] [--out <path-outside-repo.json>] [--force]
- *   node _tools/mira.mjs verify <dir-or-url> [--browser] [--baseline <prior-receipt.json>] [--receipt <path>]
+ *   node _tools/mira.mjs verify <dir-or-url> [--browser] [--scheme <light|dark|both>] [--baseline <prior-receipt.json>] [--receipt <path>]
  *   node _tools/mira.mjs verify-receipt <receipt.json> [target]
  *   node _tools/mira.mjs lint-copy <target>
  *   node _tools/mira.mjs build-tokens|emit-design-md <palette.json> --out <directory>
  *   node _tools/mira.mjs cards
  *   node _tools/mira.mjs select --brief "..." [--stage direction|create|review] [--industry hospitality] [--topics research,logo] [--limit 15]
  *   node _tools/mira.mjs check-direction <job.json>
- *   node _tools/mira.mjs check-creation <job.json>
+ *   node _tools/mira.mjs check-creation <job.json> [--require-polish]
  *   node _tools/mira.mjs review-proof <job.json>
- *   node _tools/mira.mjs check-review <job.json>
+ *   node _tools/mira.mjs check-review <job.json> [--require-polish]
  *   node _tools/mira.mjs check-learning [--strict-tests] [--ledger <path>]
  *   node _tools/mira.mjs log-learning <entry.json> [--strict-tests] [--ledger <path>]
  *   node _tools/mira.mjs calibrate-log <entry.json> [--calibration <path>] [--ledger <path>]
@@ -51,6 +54,7 @@ import { listDirectors, loadDirectorCard, buildDirectorPacket, checkTally, compu
 import { checkDivergence, compareSkeletons } from './lib/divergence.mjs';
 import { verifyPrint, writePrintReceipt, verifyPrintReceipt } from './lib/print-verify.mjs';
 import { buildFinalGatePacket, checkFinalGate } from './lib/final-gate.mjs';
+import { buildPolishPacket, checkPolish, composeViewportSheet } from './lib/craft-polish.mjs';
 import { validateLedger, appendLearningEntry, LEDGER_PATH } from './lib/learning-loop.mjs';
 import { CALIBRATION_PATH, validateCalibration, appendCalibrationEntry, computeCalibrationStats } from './lib/calibration.mjs';
 import { addDecoy, listDecoys, prepareCanaryLineup, gradeCanaryLineup } from './lib/decoy-pool.mjs';
@@ -66,7 +70,7 @@ function parseFlags(argv) {
   const missingValueFlags = new Set();
   const invalidBoolFlags = new Map();
   const pos = [];
-  const boolFlags = new Set(['force', 'browser', 'strict-tests', 'list', 'json', 'require-selection', 'dry-run']);
+  const boolFlags = new Set(['force', 'browser', 'strict-tests', 'list', 'json', 'require-selection', 'require-polish', 'require-paired-views', 'dry-run']);
   const arrayFlags = new Set(['require-text', 'leader']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -170,7 +174,14 @@ function writeOutsideRepo(outPath, text, force = false, label = 'Output') {
 }
 
 if (!cmd || cmd === 'help' || cmd === '--help') {
-  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|director|director-packet|check-tally|check-divergence|verify-print|final-gate-packet|check-final-gate|next|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|review-proof|check-review|check-learning|log-learning|calibrate-log|check-calibration|calibration-stats|decoy-add|decoy-list|canary-prepare|canary-grade|promote-niche|validate|stats|trace> [options]');
+  console.log('Usage: node _tools/mira.mjs <audit|perf|live|watch|compare|brief|director|director-packet|check-tally|check-divergence|verify-print|final-gate-packet|check-final-gate|polish-packet|check-polish|compose-sheet|next|references|benchmark|init-job|cards|select|lint-copy|verify|verify-receipt|build-tokens|emit-design-md|check-direction|check-creation|review-proof|check-review|check-learning|log-learning|calibrate-log|check-calibration|calibration-stats|decoy-add|decoy-list|canary-prepare|canary-grade|promote-niche|validate|stats|trace> [options]');
+  console.log(`
+  polish-packet <job.json> [--out <file>]
+  check-polish <job.json>
+  compose-sheet <left.png> <right.png> --out <sheet.png> [--gap <px>] [--padding <px>]
+  check-creation <job.json> [--require-polish]
+  check-final-gate <job.json> [--require-selection] [--require-paired-views] [--max-overlap 0.70]
+  verify <dir-or-url> [--browser] [--scheme <light|dark|both>] [--baseline <prior-receipt.json>] [--receipt <path>]`);
   process.exit(0);
 }
 
@@ -226,19 +237,25 @@ if (cmd === 'benchmark') {
 }
 
 if (['verify', 'verify-receipt', 'lint-copy', 'build-tokens', 'emit-design-md'].includes(cmd)) {
+  let errorCode = 2;
   try {
     const [input, target] = pos;
     if (!input) throw new Error('Supply an input path or URL.');
     let result;
     if (cmd === 'verify') {
-      const required = !!flags.browser || !!flags.baseline || process.env.MIRA_REQUIRE_BROWSER === '1';
-      if (flags.baseline === true) throw new Error('Supply --baseline <prior-receipt.json>.');
-      result = await verifyTarget(input, { requireBrowser: required, skipBrowser: !required, baseline: flags.baseline });
-      if (flags.receipt) {
-        const file = flags.receipt === true ? 'mira-receipt.json' : flags.receipt;
-        if (path.extname(file) !== '.json') throw new Error('Use a .json receipt path.');
-        writeReceipt(result, file);
+      assertFlags(flags, missingValueFlags, {
+        allowed: ['browser', 'receipt', 'baseline', 'scheme'],
+        valueRequired: ['receipt', 'baseline', 'scheme'],
+      });
+      requireExactPositionals(1, '<dir-or-url>');
+      if (flags.scheme !== undefined && !['light', 'dark', 'both'].includes(flags.scheme)) {
+        throw new Error('Invalid --scheme: expected light, dark, or both.');
       }
+      if (flags.receipt && path.extname(flags.receipt) !== '.json') throw new Error('Use a .json receipt path.');
+      const required = !!flags.browser || !!flags.scheme || !!flags.baseline || process.env.MIRA_REQUIRE_BROWSER === '1';
+      errorCode = 1;
+      result = await verifyTarget(input, { requireBrowser: required, skipBrowser: !required, baseline: flags.baseline, scheme: flags.scheme });
+      if (flags.receipt) writeReceipt(result, flags.receipt);
     } else if (cmd === 'verify-receipt') {
       let parsedKind = null;
       try {
@@ -262,7 +279,7 @@ if (['verify', 'verify-receipt', 'lint-copy', 'build-tokens', 'emit-design-md'].
     process.exitCode = result.ok ? 0 : 1;
   } catch (err) {
     console.error(err.message);
-    process.exitCode = 2;
+    process.exitCode = errorCode;
   }
 } else if (cmd === 'cards') {
   console.log(JSON.stringify(listCards(), null, 2));
@@ -461,24 +478,16 @@ if (cmd === 'final-gate-packet') {
 }
 
 if (cmd === 'check-final-gate') {
-  const file = pos[0];
-  if (!file || !fs.existsSync(file)) {
-    console.error(`Missing job JSON file: ${file || '(none)'}`);
-    process.exit(2);
-  }
-  try {
-    assertFlags(flags, missingValueFlags, { allowed: ['require-selection', 'max-overlap'], valueRequired: ['max-overlap'] });
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, { allowed: ['require-selection', 'require-paired-views', 'max-overlap'], valueRequired: ['max-overlap'] });
+    requireExactPositionals(1, '<job.json>');
     const maxOverlap = parseFiniteFlag(flags, 'max-overlap', 0.70);
-    const res = checkFinalGate(readJson(file), {
-      requireSelection: flags['require-selection'] === true,
-      maxOverlap,
-    });
-    console.log(JSON.stringify(res, null, 2));
-    process.exit(res.ok ? 0 : 1);
-  } catch (err) {
-    console.error(err.message);
-    process.exit(2);
-  }
+    return { job: requireJsonFile(pos[0], 'job'), maxOverlap };
+  }, ({ job, maxOverlap }) => checkFinalGate(job, {
+    requireSelection: flags['require-selection'] === true,
+    requirePairedViews: Boolean(flags['require-paired-views']),
+    maxOverlap,
+  }));
 }
 
 if (cmd === 'next') {
@@ -488,7 +497,9 @@ if (cmd === 'next') {
     process.exit(2);
   }
   try {
-    const res = computeNextStep(readJson(file));
+    assertFlags(flags, missingValueFlags, { allowed: ['require-polish'] });
+    requireExactPositionals(1, '<job.json>');
+    const res = computeNextStep(readJson(file), { requirePolish: Boolean(flags['require-polish']) });
     console.log(JSON.stringify(res, null, 2));
     process.exit(0);
   } catch (err) {
@@ -504,6 +515,8 @@ if (cmd === 'init-job') {
     industry: flags.industry || '',
     medium: typeof flags.medium === 'string' ? flags.medium : '',
   });
+  tmpl.workflowVersion = 4;
+  if (tmpl.scope !== 'tweak') tmpl.creation.polish = { required: true };
   const jsonText = JSON.stringify(tmpl, null, 2) + '\n';
   if (flags.out) {
     try {
@@ -562,17 +575,13 @@ if (cmd === 'review-proof') {
   process.exit(0);
 }
 
-if (cmd === 'check-direction' || cmd === 'check-creation' || cmd === 'check-review') {
-  const file = pos[0];
-  if (!file || !fs.existsSync(file)) {
-    console.error(`Missing job JSON file: ${file || '(none)'}`);
-    process.exit(2);
-  }
-  const job = readJson(file);
-  const fn = cmd === 'check-direction' ? checkDirection : cmd === 'check-creation' ? checkCreation : checkReview;
-  const res = fn(job);
-  console.log(JSON.stringify(res, null, 2));
-  process.exit(res.ok ? 0 : 1);
+if (cmd === 'check-creation' || cmd === 'check-review' || cmd === 'check-direction') {
+  const check = { 'check-creation': checkCreation, 'check-review': checkReview, 'check-direction': checkDirection }[cmd];
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, { allowed: cmd === 'check-direction' ? [] : ['require-polish'] });
+    requireExactPositionals(1, '<job.json>');
+    return requireJsonFile(pos[0], 'job');
+  }, job => check(job, { requirePolish: Boolean(flags['require-polish']) }));
 }
 
 if (cmd === 'check-learning') {
@@ -618,6 +627,12 @@ function runPhase3(parse, execute) {
   }
   console.log(JSON.stringify(res, null, 2));
   process.exit(res.ok ? 0 : 1);
+}
+
+function requireExactPositionals(count, usage) {
+  if (pos.length !== count || pos.some(arg => !arg.trim())) {
+    throw new Error(`Unexpected positional argument(s): expected ${usage}, got ${pos.length}`);
+  }
 }
 
 function requireJsonFile(file, label) {
@@ -765,6 +780,55 @@ if (cmd === 'promote-niche') {
     dryRun: flags['dry-run'] === true,
     force: flags.force === true,
   }));
+}
+
+// ---- Phase 4: craft polish and paired viewport renders ----
+if (cmd === 'polish-packet') {
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, { allowed: ['out'], valueRequired: ['out'] });
+    requireExactPositionals(1, '<job.json>');
+    return requireJsonFile(pos[0], 'job');
+  }, job => {
+    const packet = buildPolishPacket(job);
+    const json = JSON.stringify(packet, null, 2);
+    if (!flags.out) {
+      console.log(json);
+      process.exit(0);
+    }
+    writeOutsideRepo(flags.out, json + '\n', false, 'polish packet');
+    return { ok: true, out: path.resolve(flags.out) };
+  });
+}
+
+if (cmd === 'check-polish') {
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, { allowed: [] });
+    requireExactPositionals(1, '<job.json>');
+    return requireJsonFile(pos[0], 'job');
+  }, job => checkPolish(job));
+}
+
+if (cmd === 'compose-sheet') {
+  runPhase3(() => {
+    assertFlags(flags, missingValueFlags, { allowed: ['out', 'gap', 'padding'], valueRequired: ['out', 'gap', 'padding'] });
+    requireExactPositionals(2, '<left.png> <right.png>');
+    requireStringFlags(['out']);
+    const opts = {};
+    for (const key of ['gap', 'padding']) {
+      if (flags[key] === undefined) continue;
+      if (!/^\d+$/.test(flags[key]) || !Number.isSafeInteger(Number(flags[key]))) {
+        throw new Error(`Invalid --${key}: expected a non-negative integer.`);
+      }
+      opts[key] = Number(flags[key]);
+    }
+    return opts;
+  }, opts => {
+    try {
+      return composeViewportSheet(pos[0], pos[1], flags.out, opts);
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
 }
 
 if (cmd === 'trace') {
