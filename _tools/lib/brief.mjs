@@ -175,13 +175,47 @@ export function buildPortableBrief({
   };
 }
 
-export function createJobTemplate({ brief = '', industry = '', medium = '', evidenceDir } = {}) {
+const lessonsFor = { tweak: 1, light: 2, heavy: 3 };
+
+// The coordinator already has the prompt. Return the evidence for the current
+// decision, leaving complete cards and the portable brief available on demand.
+export function buildAgentBrief({
+  brief = '', stage = 'direction', industry = '', medium = '', topics = [], maxCards = 2, lessonLimit,
+}, starterLessons) {
+  const clarity = assessBriefClarity(brief);
+  if (!clarity.clear) {
+    return { state: 'BLOCKED_INTAKE', reason: clarity.reason, questions: clarity.missingQuestions, lessons: [] };
+  }
+  industry ||= inferIndustry(brief);
+  const plan = classifyBrief(brief, industry);
+  const director = routeDirector(brief, { industry, medium });
+  const lessons = starterLessons ?? selectLessons({
+    brief, stage, industry, topics, limit: lessonLimit ?? lessonsFor[plan.scope],
+  }).lessons;
+  const action = stage === 'review' ? 'Independent cold read first. Seal review-proof before seeing results. See 04_review/review.md.'
+    : stage === 'create' ? 'Use the approved direction and current gate. See 03_create/craft.md.'
+    : plan.scope === 'tweak' ? 'Record direction.peopleProblem and defectScope. Preserve unrelated behavior. Test the affected states.'
+    : 'Complete direction intake and research in 02_direction/method.md. Respect supplied facts and assets.';
+  return {
+    ...plan, stage, industry, medium: director.id, proofLane: director.proofLane,
+    ...(director.outputs && { outputs: director.outputs }),
+    cards: routeCardIds(brief, { stage, industry, maxCards }).map(id => 'cards/' + id + '.md'),
+    action,
+    lessons: lessons.map(({ lessonId, when, do: apply, check }) => ({ lessonId, when, do: apply, check })),
+  };
+}
+
+export function createJobTemplate(options) {
+  return prepareJob(options).job;
+}
+
+export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir } = {}) {
   const resolvedIndustry = industry || inferIndustry(brief);
   const directorRoute = routeDirector(brief, { industry: resolvedIndustry, medium });
   const plan = classifyBrief(brief, resolvedIndustry);
   const heavy = plan.scope === 'heavy';
   const light = plan.scope === 'light';
-  const limit = heavy ? 3 : light ? 2 : 1;
+  const limit = lessonsFor[plan.scope];
   // Same stop as `brief`: a vague request gets no lessons until it is clarified.
   const selected = assessBriefClarity(brief).clear
     ? selectLessons({ brief, stage: 'direction', industry: resolvedIndustry, limit, evidenceDir })
@@ -192,7 +226,7 @@ export function createJobTemplate({ brief = '', industry = '', medium = '', evid
     .filter((id) => DOMAIN_CHECK_INDUSTRIES.has(id)).flatMap(getRequiredResearchFields))];
   const isUnfamiliar = getResearchProfile(resolvedIndustry).id === 'unfamiliar';
 
-  return {
+  const job = {
     industry: resolvedIndustry,
     medium: directorRoute.id,
     ...plan,
@@ -404,4 +438,5 @@ export function createJobTemplate({ brief = '', industry = '', medium = '', evid
       verdict: 'pending',
     },
   };
+  return { job, lessons: selected.lessons };
 }

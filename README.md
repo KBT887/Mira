@@ -107,6 +107,12 @@ My project: a website for a neighbourhood vinyl listening bar
 
 Run these from the Mira folder as `node _tools/mira.mjs <command>`.
 
+### Working with an agent
+
+Start once with `init-job "<request>" --out ../job.json --agent`. This writes the complete private job and returns the route and suggested lessons for its scope. Resume with `next ../job.json --agent`. Follow the named gate and its owner. Use `guide review 3` for a numbered playbook section or `view ../job.json direction.intake` for one field. [Agent output and evidence](./_tools/CONTEXT.md) explains which details remain in files.
+
+### Command reference
+
 | Command | What it does |
 | --- | --- |
 | `audit <file-or-url> --out <folder>` | [Annotated mobile and desktop reports](./_tools/auditor.md) ? [Before and after](./docs/audits/README.md) |
