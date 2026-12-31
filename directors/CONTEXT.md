@@ -1,6 +1,6 @@
 # Field Directors
 
-Medium-specific directors that audit a disposable Stage 3 diagnostic probe before Stage 5 builds three isolated directions. Each job pairs **1 medium director** below with a **dynamic niche overlay** ([_overlay.md](_overlay.md)) so unfamiliar niches get specific rules without duplicating card files.
+On v5 Heavy jobs, [check three independent concepts](../02_direction/method.md#6-three-independent-concepts) before creating a separate disposable Stage 3 probe. A medium director audits that probe before Stage 5 develops the isolated roughs. Each job pairs **1 medium director** below with a **dynamic niche overlay** ([_overlay.md](_overlay.md)) so unfamiliar niches get specific rules without duplicating card files.
 
 ## Reads
 
@@ -16,9 +16,15 @@ Medium-specific directors that audit a disposable Stage 3 diagnostic probe befor
 
 ### Stage 4 — Anti-Sterilization Principle
 
-**KILL** genuine AI slop. **FIX** hierarchy, collisions, balance and mobile reading order at the point of failure. Preserve visual authority, committed shell chrome, subject-authentic artwork, the opening thesis and editorial breathing room. Never reduce the work to a bare wireframe. The stripped skeleton tests divergence only. Carry the design intent forward without locking probe geometry.
+**KILL** genuine AI slop. **FIX** hierarchy, collisions, balance and mobile reading order at the point of failure. Preserve each direction's visual authority, subject-authentic artwork, opening thesis and editorial breathing room. The stripped skeleton tests divergence only. Never promote the probe's invented identity, artwork, thesis or geometry to `KEEP`.
 
 ### Stage 6 — Paired judging
+
+Use a fresh blind judge independent of the builders and Stage 4 director. For v5 Heavy jobs record one entry in `finalGate.conceptContrasts` for every pair of passing directions. If all pass, cover A/B, A/C and B/C. Confirm `distinct` only when you can point to a difference in the idea and the experience. Drop or redraw variants that change only labels, colors or layout.
+
+```json
+[{ "ids": ["A", "B"], "distinct": true, "evidence": "A lets visitors arrange a tasting by flavor. B guides them through a grower's harvest to choose a seasonal box." }]
+```
 
 For each direction, run `node _tools/mira.mjs compose-sheet <left.png> <right.png> --out <sheet.png>`. Pair the source PNGs for the proof lane. Use `[390 | 1440]` for web, `[320 | 390]` for native phones, or `[390 | full resolution]` for raster artwork. Sheets are presentation only: keep both original PNGs in each passing direction's `renderPaths`, and give DOM directions receipts covering both color schemes. Feed the sheets to `canary-prepare` with matching paired decoys. The judge must inspect both sides of every slot before voting. Each passing slot needs both source renders.
 

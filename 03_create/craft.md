@@ -1,10 +1,11 @@
 # Creation Craft — From Verified Direction to Buildable Screens
 
-Enter this stage ONLY after `node _tools/mira.mjs check-direction <job.json>` passes with zero blocking gaps (or after `Light`/`Tweak` triage scope is locked).
+Heavy jobs must pass `check-direction` with zero blocking gaps. For v5, also pass [check-concepts](../02_direction/method.md#6-three-independent-concepts) before the probe. Light and Tweak keep their scoped paths.
 
-## 1. Logo & Identity First (When Creating or Refreshing a Brand)
+## 1. Logo & Identity (When Creating or Refreshing a Brand)
 
-Existing brands keep their established marks unless a rebrand is requested. For a new brand, complete the mark before designing screens:
+Keep the supplied identity unless a rebrand is requested. In v5 Heavy exploration each designer develops and tests any new mark within their own concept. Wait for the owner's pick or blend before finalizing the winning identity. Repeat the checks on the final mark.
+
 1. **Direction Sheet first:** Anchor the mark in the verified Stage 0 place/culture/competitor truth and a concrete **Brand Noun List** (discard first-tier category cliches).
 2. **Earn the symbol:** Decide deliberately between Wordmark, Monogram, Pictorial/Abstract Symbol, or Flexible System — a symbol must earn its place over pure typography.
 3. **Prove in pure 1-color black first:** No gradients, shadows, glow, or effects until the silhouette reads cleanly at **16px** (favicon/tab), **24–32px** (nav bar), and **400px** (hero/signage), passes the **doodle/memory test** (Haviv: Appropriate -> Distinctive -> Simple), and maintains thick-line durability (Draplin).
@@ -15,7 +16,7 @@ Existing brands keep their established marks unless a rebrand is requested. For 
 
 For `Heavy` triage builds, avoid turning one early draft into three paint-swaps:
 1. **Disposable Diagnostic Probe (`director.probe.path`):** Build **one fast first-screen or poster comp** strictly to expose niche slop and hierarchy flaws. Do not build full secondary pages yet. Hand it through `director-packet` to the Field Director ([directors/CONTEXT.md](../directors/CONTEXT.md)).
-2. **Anchor-Break Cut:** After `check-tally` passes, **discard the probe's layout code and geometry**. Feed each Stage 5 context ONLY the Stage 2 Benchmark Packet, `KEEP` items (facts, real assets, proof order, constraints — never layout), and `KILL` bans.
+2. **After `check-tally` passes, discard the probe.** Each v5 Stage 5 worker continues only its own thesis and concept with checked requirements, factual `KEEP` items and `KILL` bans. Withhold the probe, its code, other directions and the full job. Earlier jobs keep the Stage 2 benchmark handoff.
 3. **Three isolated rough/comp directions:** Produce **three distinct first screens or poster comps in separate, isolated contexts** before full-building the winner:
    - **Interactive (Web/App) — 5 Behavioural Divergence Axes** *(from `Owl-Listener/designer-skills`)*:
      1. **Sequence:** Order in which information, proof, and action appear.
@@ -23,17 +24,14 @@ For `Heavy` triage builds, avoid turning one early draft into three paint-swaps:
      3. **Division of labour:** What the page/system auto-fills or calculates vs. what the user configures.
      4. **Entry point:** Door/place first, direct tool/search first, live sample first, or narrative problem first.
      5. **Commitment point:** Where the user commits (browse -> reserve, test -> save, configure -> checkout).
-   - **Static Visual (Flyer/Poster/Deck/Brand) — 3 Archetype Slots:**
-     1. **Full-Bleed Focal Hero:** Subject photography or focal visual owns the canvas.
-     2. **Typographic Architecture:** Type hierarchy and generous negative space carry the piece.
-     3. **Modular Editorial Grid:** Structured multi-beat rhythm built on a distinct layout axis.
+   - **Static visual (flyer, poster, deck, brand).** Compare what draws the eye, how the story unfolds and what the viewer remembers. In v5 describe each resulting `archetype` after the work exists. Never assign a layout to a slot in advance.
 
-When the decision depends on interaction, compare working variants outside the shipping build with the same data, tokens and surrounding UI. Switch instantly and replay from the same state. Keep comparison shortcuts out of editable controls. Test each variant, then integrate only the chosen behavior without importing the comparison harness.
+When testing an interaction **within one direction**, compare working variants outside the shipping build with the same data, tokens and surrounding UI. Switch instantly and replay from the same state. Keep comparison shortcuts out of editable controls. Test each variant, then integrate only the chosen behavior without importing the comparison harness.
 
 Strip color, custom fonts and photography. Save a 390px-wide PNG of each rough and record its absolute `skeletonPath` in `creation.roughs`. The gate rejects duplicate PNG content, and `node _tools/mira.mjs check-divergence <private-job.json>` decodes each PNG in pure Node to reject color/theme-swapped clones exceeding **70%** 32x32 structural wireframe overlap alongside distinct archetypes and Stage 4 `KEEP` retention. Compare the layouts visually as well.
 - **Hard rule:** Two concepts with the same user steps in the same order or the same layout skeleton are **ONE direction** — kill one and redraw from a different structural and behavioural thesis.
 - **Mandatory self-challenge (`weakness` per rough):** Every one of the 3 rough directions MUST record its own concrete **`weakness`** (how it breaks down, hides critical proof, slows a rushed visitor, or introduces friction). Never present three roughs as equally flawless.
-- **15-second Pick-or-Blend Board (Winner-Only Full Build):** Present the vetted options side-by-side with plain-language trade-offs (**1-line Thesis**, **Best for**, **Biggest risk**) so the owner can pick A, B, C — or blend elements — in 15 seconds. Full-build responsive pages, tokens, and interactive wiring **only for the chosen winner**.
+- **15-second Pick-or-Blend Board.** After [blind paired judging](../directors/CONTEXT.md#stage-6--paired-judging), present only passing options side by side with **1-line Thesis**, **Best for** and **Biggest risk**. Record the owner's pick or blend before committing to a new identity. Build responsive pages, tokens and interactions **only for the selected winner**.
 - **Mandatory selection & subtraction pass:** The winning choice MUST record both:
   - `whyItWinsAgainstObjectives` — specifically how it outperforms the other two against Safeguard 1's objectives and Safeguard 2's domain research, AND
   - **`whatWasRemoved`** — an explicit **subtraction pass** naming everything cut out (redundant cards, vanity widgets, decorative chrome, extra steps) so the chosen screen stays focused.

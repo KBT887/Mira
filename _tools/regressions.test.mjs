@@ -18,6 +18,9 @@ const venue = 'Design a restaurant website for guests checking opening hours';
 
 function heavyJob(brief = venue) {
   const job = createJobTemplate({ brief });
+  // Exercise the original, unversioned research and proof contract.
+  delete job.workflowVersion;
+  delete job.creation.polish;
   const marine = job.industry === 'unfamiliar';
   const fact = marine ? 'wave height' : 'opening time';
   const d = job.direction;

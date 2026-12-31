@@ -195,6 +195,9 @@ function makeChecklist(overrides = {}) {
 function makeDirectedJob() {
   const ids = validLessonIds(3);
   const job = createJobTemplate({ brief: 'Redesign website for a neighbourhood vinyl bar' });
+  // This fixture models saved jobs from before mandatory winner polish and concept packets.
+  delete job.workflowVersion;
+  delete job.creation.polish;
   job.industry = 'hospitality';
   job.medium = 'web';
   job.direction = {

@@ -58,9 +58,6 @@ test('R-07: Safeguard 8 blocks heavy jobs missing live scraped leaders, visual r
   d.competitors = Array.from({ length: 5 }, (_, i) => ({
     name: `Leader ${i + 1}`, barObserved: 'Fast date navigation', gapToBeat: 'Cluttered ad banners',
   }));
-  d.thesis = 'Live interactive lunar companion with precision scrubbing and exact phase telemetry.';
-  d.swapTestPassed = true;
-  d.paletteOrigin = 'Deep space slate, crisp lunar silver, cool orbital cyan accent.';
   for (const l of d.appliedLessons) {
     l.whyItApplies = 'Mobile skywatchers need fast one-handed controls with zero accidental taps.';
     l.choice = 'Bottom precision scrubber paired with segmented phase jumps.';
