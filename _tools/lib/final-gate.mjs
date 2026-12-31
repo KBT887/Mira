@@ -183,7 +183,8 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
       ...(needsConcepts(safeJob) ? ['conceptContrasts'] : []),
     ],
     ...(needsConcepts(safeJob) && {
-      conceptReview: 'Compare each draft with actual peers at delivery size. Name its weakest visible detail. Reject generic substitutes or misleading product views. Compare each passing pair on the renders. Record {ids, distinct, evidence} in conceptContrasts. Only confirm distinct when a different idea changes what people see and do. Discard changes of name, paint or layout alone. Respect supplied constraints.',
+      conceptReview: 'Compare each draft with actual peers at delivery size. Name its weakest visible detail. Reject generic substitutes or misleading product views. Compare each passing pair on the renders. Record {ids, distinct, evidence} in conceptContrasts. Only confirm distinct when a different idea changes what people see and do. Discard changes of name, paint or layout alone. Respect supplied constraints.' +
+        (safeJob.workflowVersion >= 9 ? ' Cover the name. What makes the whole composition recognizable at both sizes? Reject novelty confined to an accent or novelty that obscures the task.' : ''),
     }),
     firewall: {
       blind: true,
@@ -237,7 +238,7 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
     warnings.push(`Matched director card missing at directors/${directorId}.md.`);
   }
 
-  // 3-way judge independence: builder != Stage 4 director != Stage 6 judge
+  // A blind judge cannot have seen the proposals or contributed to a draft.
   const authorNorm = normId(job.creation?.author);
   const stage4Norm = normId(job.director?.tally?.reviewer);
   const judgeNorm = normId(fg.judge);
@@ -247,6 +248,9 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
     judgeFailures.push(`Stage 6 judge ("${fg.judge}") cannot be the builder or Mira (author: "${job.creation?.author || 'unspecified'}").`);
   } else if (stage4Norm && judgeNorm === stage4Norm) {
     judgeFailures.push(`Stage 6 judge ("${fg.judge}") cannot be the same Stage 4 Field Director who contributed fixes/bans.`);
+  } else if (job.workflowVersion >= 9 && (judgeNorm === normId(fg.proposalReview?.contextId) ||
+      (Array.isArray(fg.directions) && fg.directions.some(slot => judgeNorm === normId(slot?.concept?.contextId))))) {
+    judgeFailures.push('The blind judge cannot be a concept designer or the proposal critic.');
   }
 
   if (fg.independentContext !== true) {

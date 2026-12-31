@@ -503,13 +503,28 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
   const independent = needsConcepts(safeJob);
   if (independent) {
     const concepts = checkConcepts(safeJob);
+    if (safeJob.workflowVersion >= 9 && !concepts.ok && concepts.proposalId) return {
+      ...base,
+      state: 'INDEPENDENT_CONCEPTS',
+      owner: 'agent',
+      action: 'Have a fresh critic compare each proposal with the familiar solution and each pair with one another. Rework only rejected ideas in isolation. Repeat the review after any rewrite.',
+      command: 'node _tools/mira.mjs check-concepts <private-job.json>',
+      requiredInputs: ['finalGate.proposalReview with contextId, current proposalId, pairs and originality [{id, original, evidence}]'],
+      blockers: concepts.failures,
+      hostHint: {
+        multiAgent: 'Give the critic the brief and three proposals. Return a rejected idea only to its own worker.',
+        singleAgent: 'Review all three in a fresh context. Keep each rewrite isolated.',
+      },
+    };
     if (!concepts.ok) return {
       ...base,
       state: 'INDEPENDENT_CONCEPTS',
       owner: 'agent',
-      action: 'Send the same neutral concept-packet to three fresh contexts. ' +
-        (safeJob.workflowVersion >= 7 ? 'Get one idea each. ' : 'Have an independent critic select one of three proposals per worker. ') +
-        'Save three concepts in finalGate.directions. Run check-concepts, have a fresh critic compare all pairs in finalGate.proposalReview for the returned proposalId and recheck.',
+      action: safeJob.workflowVersion >= 9
+        ? 'Give the same neutral concept-packet to three isolated workers. On retry send it only to workers with failing concepts. Each privately explores three openings and returns one. Save the three ideas in finalGate.directions and run check-concepts.'
+        : 'Send the same neutral concept-packet to three fresh contexts. ' +
+          (safeJob.workflowVersion >= 7 ? 'Get one idea each. ' : 'Have an independent critic select one of three proposals per worker. ') +
+          'Save three concepts in finalGate.directions. Run check-concepts, have a fresh critic compare all pairs in finalGate.proposalReview for the returned proposalId and recheck.',
       command: 'node _tools/mira.mjs concept-packet <private-job.json>',
       requiredInputs: ['Original brief', 'Supplied or verified locks only'],
       blockers: concepts.failures,

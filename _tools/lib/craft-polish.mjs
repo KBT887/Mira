@@ -312,6 +312,7 @@ export function buildPolishPacket(job, { directorsDir } = {}) {
     ...(job.workflowVersion >= 8 && chosen.length > 0 && {
       selectedIdeas: chosen.map(({ id, concept }) => ({
         id, visualDevice: concept?.visualDevice, experience: concept?.experience,
+        ...(job.workflowVersion >= 9 && { composition: concept?.composition }),
       })),
       ...(String(job.finalGate.selection.mode).trim().toLowerCase() === 'blend' && { blendNotes: job.finalGate.selection.blendNotes }),
     }),
