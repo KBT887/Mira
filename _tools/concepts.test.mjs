@@ -100,6 +100,26 @@ test('naming a navigation item or product is separate from naming the business',
   assert.equal(readPacket(t, job).newName, true);
 });
 
+test('missing names and naming preferences still permit new names', t => {
+  const job = research();
+  job.creation.isNewBrand = true;
+  for (const clause of ['We do not have a name', 'It has no name yet', 'Do not use a generic name']) {
+    job.brief = 'Build a website for a fictional tea shop. ' + clause;
+    assert.equal(readPacket(t, job).newName, true, clause);
+  }
+  job.brief = "Redesign our tea shop website. We don't like the name. Rename our shop.";
+  assert.equal(readPacket(t, job).newName, true);
+});
+
+test('the object of a rename instruction matters even with a page qualifier', t => {
+  const job = research();
+  job.creation.isNewBrand = true;
+  job.brief = 'Build a website for a fictional tea shop. Do not rename it on any page.';
+  assert.equal(readPacket(t, job).newName, false);
+  job.brief = 'Redesign our tea shop website. Rename the Menu section to Shop.';
+  assert.equal(readPacket(t, job).newName, false);
+});
+
 test('a fictional shop gets brand craft checks without a predetermined identity', () => {
   const job = JSON.parse(execCli(['init-job', prompt]).stdout);
   assert.equal(job.creation.isNewBrand, true);

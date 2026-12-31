@@ -84,3 +84,9 @@ test('a description of the requested logo does not remove proof', () => {
     assert.equal(needsProof(`Design a ${adjective} logo for our bakery. Use the logo in the header.`), true);
   }
 });
+
+test('a mark request may have several modifiers but must not imply replacing supplied artwork', () => {
+  assert.equal(needsProof('We need a simple, modern logo for our bakery website. Use the logo in the header.'), true);
+  assert.equal(needsProof('Design a playful logo for our bakery. Logo size must work at 16px.'), true);
+  assert.equal(needsProof('Design a website using the supplied logo.'), false);
+});

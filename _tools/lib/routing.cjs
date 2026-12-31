@@ -130,7 +130,9 @@ function needsBrandProof(brief, industry, scope, lockedMark = false) {
   // Treat marks alike for proof only. An explicit redraw can refer to an existing logo.
   const mark = b.replace(/\b(?:wordmark|monogram|emblem|favicon|brand ?mark|mark|(?:brand |visual )?identity|branding|brand kit|brand guidelines)\b/g, 'logo')
     .replace(/\b(?:(?:have|has) no logo|no logo (?:yet|provided|supplied|attached)|(?:do not|don['’]?t|does not|doesn['’]?t) have (?:a )?logo)\b/g, '');
-  const requestedMark = mark.replace(/\b(?:simple|original|custom|modern|minimal|unique|bespoke|bold|fresh|distinctive) (?=(?:new )?logo\b)/g, '');
+  const requestedMark = mark.replace(
+    /\b(an?) (?:(?!(?:supplied|provided|attached|uploaded|existing|current|using|with|our|the|their|no|not|without|and|for|logo)\b)[\w-]+,? ){1,3}logo\b/g,
+    '$1 logo');
   const create = /(?<!\b(?:no|not|never|cannot|dont|\w+n['’]t|without|avoid|skip|instead of|rather than)\b[^.,;:!?]*)\b(?:design|create|draw|make) an? (?:new )?logo\b/;
   const request = /(?<!\b(?:no|not|never|cannot|dont|\w+n['’]t|without|avoid|skip|instead of|rather than)\b[^.,;:!?]*)\b(?:needs?|wants?|(?:design|make) (?:me|us|our \w+)|(?:build|create|design|make) (?:a )?(?:website|site|app) and) an? (?:new )?logo\b(?! (?:placement|spacing|size|alignment|alt text|provided|supplied|attached|uploaded)\b)/;
   if (REDO_LOGO.test(mark) || create.test(requestedMark) || (scope === 'heavy' && request.test(requestedMark))) return true;
