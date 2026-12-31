@@ -1408,7 +1408,7 @@ export async function verifyTarget(target, opts = {}) {
 /**
  * Write a cryptographically hash-bound verification receipt to disk.
  */
-export function writeReceipt(result, outPath) {
+export function writeReceipt(result, outPath, { exclusive = false } = {}) {
   if (!result || typeof result !== 'object') {
     throw new Error('writeReceipt requires a verification result object.');
   }
@@ -1421,7 +1421,7 @@ export function writeReceipt(result, outPath) {
   }
   receipt.receiptSha256 = computeReceiptSha256(receipt);
   fs.mkdirSync(path.dirname(absOut), { recursive: true });
-  fs.writeFileSync(absOut, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
+  fs.writeFileSync(absOut, `${JSON.stringify(receipt, null, 2)}\n`, { flag: exclusive ? 'wx' : 'w' });
   return { path: absOut, receiptSha256: receipt.receiptSha256 };
 }
 
@@ -1432,6 +1432,10 @@ function browserProofFailures(receipt) {
       b.cssStrip320OverflowPx !== 0 || b.reducedMotionVisible !== true || !Array.isArray(b.findings)) {
     return ['Missing or failed browser verification for this target.'];
   }
+  return browserMeasurementFailures(b);
+}
+
+export function browserMeasurementFailures(b) {
   const failures = [];
   const requested = b.requestedScheme;
   if (![undefined, 'both', 'light', 'dark'].includes(requested)) {

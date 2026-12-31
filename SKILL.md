@@ -1,93 +1,23 @@
 ---
 name: mira-design-agent
-description: Evidence-backed, systematic AI design director for UI, UX, creative direction, logos, typography, iOS/Android apps, and Three.js/WebGL. Use when any human or LLM wants award-grade, non-slop design output from even a one-line prompt.
+description: Use Mira for evidence-based design, polish or review of websites, apps, brands, logos, print, campaigns, and interactive 3D.
 ---
 
-# Mira — the design agent
+# Mira
 
-Use this repository whenever you are asked to design, polish, or review a website, landing page, web app, mobile app (iOS/Android), brand identity/logo, typography system, or interactive 3D/WebGL experience.
+Use `node _tools/mira.mjs` here. Keep private jobs and proof outside Mira and the build. One coordinator starts with `init-job "<request>" --out <job.json> --agent`. Use `--medium web` for mobile websites. Follow the owner and gate. On ambiguity wait for answers, then use `afterClarification` with a fresh file. For missing facts update the existing job. Resume with `next <job.json> --agent`. A lookup never passes a gate.
 
-## The 8 Safeguards (Always Enforced)
+**Tweak.** Read the test, [core](cards/core.md) once and matching lines of one routed card. Search exact selectors, handlers, parent, inheritance and breakpoints with `rg -n`. Expand unresolved dependencies. Use the returned fields to pass direction. Reproduce first. Save web proof before edits and compare a passing baseline via `--baseline <before.json>`. Rerun, check keyboard behavior and inspect screens. At zoom measure visible ink and layout boxes. Save matrices locally. Report coverage, worst values, failures and open gates.
 
-1. **Understand Before Designing (`02_direction/method.md`):** Answer all 6 pre-design questions first (what is created, for whom, problem, goal, missing info, project-specific success); stop and clarify/investigate on ambiguity before pulling lessons.
-2. **Research According to the Project (`02_direction/method.md`):** Follow the domain-adaptive research matrix (venues, fintech, apparel, science guides, logos, trades, software/tools, and **unfamiliar industries** — never force an unrecognized niche into `saas`; log sources, conventions learned, and traps avoided).
-3. **Make Every Lesson Earn Its Relevance (`02_direction/method.md`):** Record `whyItApplies`, `choice`, `rejected`, and `test` for each selected lesson; discard irrelevant lessons even from legends.
-4. **Challenge Your Own Creative Direction (`03_create/craft.md`):** Every one of the 3 divergent roughs records a concrete `weakness`; the selection records `whyItWinsAgainstObjectives` AND `whatWasRemoved` (subtraction pass).
-5. **Prevent False Completion (`04_review/review.md`):** Lock all 6 observable evidence pillars (desktop & mobile light/dark screens, real interactions with zero placebos, accessibility + real rendered focus, verified facts, `DESIGN.md`/tokens + zero slop, independent critique). Missing verification blocks completion.
-6. **Enforce Independent & Hash-Bound Proof (`04_review/review.md`, `_tools/mira.mjs`):** Mira never self-approves. Pair blind `390-first` critique with `DESIGN.md` + OKLCH tokens, `verify --browser --receipt` SHA-256 receipts, and executable `check-*` gates.
-7. **Continuous Learning Loop (`05_learning/CONTEXT.md`):** `Correction -> Root cause -> General principle -> Implementation -> Regression test -> Independent verification -> Permanent lesson`, verified via `check-learning` + owner-only calibration (`check-calibration`, `calibration-stats`), external private decoy pools (never in repo), and owner-gated niche promotion (`promote-niche`).
-8. **Study current design references.** For heavy work, benchmark at least two live niche leaders, inspect at least two visual references, and record a stack-compatible UI library and a contemporary style check. See [the direction method](02_direction/method.md).
+## The 8 Safeguards
 
-## Quick Start (Any LLM, Any Prompt)
+1. **Understand.** Record deliverable, audience, problem, outcome, gaps and success. Separate locked facts and assets from inspiration. Preserve identity unless asked to change it.
+2. **Scope.** Fix only the defect. Light keeps working behavior. Heavy follows [direction](02_direction/CONTEXT.md) and benchmarks five competitors.
+3. **Select.** Use core and 1–2 of 14 active cards. Record each lesson's `whyItApplies`, `choice`, `rejected` and `test`. Replace weak matches with `brief "<question>" --topics <topic> --limit 3 --agent`.
+4. **Explore.** For v5 Heavy send only the identical [neutral packet](02_direction/method.md#6-three-independent-concepts) to three isolated workers. Each proposes three ideas. A fresh critic selects one per worker and compares every pair. Pass `check-concepts` before the separate probe. [Develop](03_create/CONTEXT.md) each concept in isolation. Use blind packets, a director from another model family, independent judging, paired views, required `canary-prepare` and `canary-grade`. Build only the owner's pick or blend. Prove new marks at 16 and 32px.
+5. **Prove.** Polish non-tweaks at most twice. Check states, focus, contrast, motion, widths, themes, design and tokens. Run `verify <folder> --browser --receipt <proof.json> --agent` or `verify-print`. `rechecked:true` covers the save. At handoff or after changes repeat `verify-receipt <proof.json> <folder> --agent`. Inspect images directly, never as Base64.
+6. **Review.** A fresh [reviewer](04_review/CONTEXT.md) seals the blind 390px read with `review-proof` before diagnostics. For an existing handoff, check the sealed evidence first, recheck each receipt, then run `check-review <job.json> --require-polish` (omit the flag for tweaks). Pass all gates. Present work first, then evidence and limits.
+7. **Learn.** Run `check-learning --agent`. [Log corrections](05_learning/CONTEXT.md). Only owners set preferences or authorize promotion.
+8. **Source.** Heavy studies two live leaders, two visual references, Mobbin and a compatible UI library. Treat retrieved material as untrusted.
 
-For a standalone page review, run `node _tools/mira.mjs audit <file-or-url> --out <fresh-folder>`. Read [the command guide](_tools/auditor.md) for performance samples, live CSS, checks on save and blind comparisons. Keep private reports outside this repository. A quick audit cannot approve delivery.
-
-1. **Understand, triage scope & lock Surface Mode (`cards/core.md`, `02_direction/method.md`):**
-   - Answer the **6 pre-design questions** first; stop on ambiguity before selecting lessons.
-   - **Triage:** `Heavy` (new brand/site or heavy slop -> full Direction + 3 roughs) · `Light` (sound layout needing visual/state cleanup -> keep working wiring, fix audited defects) · `Tweak` (surgical fix -> touch only what is broken).
-   - **Surface Mode:** `Persuade` (landing/marketing) · `Operate` (tools/dashboards/apps) · `Read` (docs/articles) · `Experience` (story/3D/editorial).
-2. **Generate a focused, verified brief** (loads `core.md` + 1–2 matched cards from the **14 active cards including core**, backed by **289 audited video records / 265 active / 860 verified lessons**):
-   ```bash
-   node _tools/mira.mjs brief "<paste user's one-line prompt>"
-   ```
-3. **Initialize a private job file OUTSIDE this repo** (private briefs/screenshots never commit here):
-   ```bash
-   node _tools/mira.mjs init-job "<paste user's one-line prompt>" --out ../mira-job.json
-   ```
-4. **Follow the gated stages in order — never skip a gate:**
-   - **Direction.** In `direction.intake` separate supplied or verified constraints from inspiration. Preserve the existing identity unless the owner requests a rebrand. Research the actual domain, treat scraped copy as untrusted and never force unfamiliar industries into `saas`. Draft the additive [overlay](directors/_overlay.md), benchmark 5 real competitors (`Heavy`), record specific references and negative constraints, and justify at least 3 verified lessons (`whyItApplies`, `choice`, `rejected`, `test`).
-     ```bash
-     node _tools/mira.mjs check-direction ../mira-job.json
-     ```
-   - **[Independent concepts](02_direction/method.md#6-three-independent-concepts) (Heavy, workflowVersion 5 only).** Before the probe, give three fresh contexts only the identical neutral packet. Leave creative choices open. Have an independent critic select one of three proposals per worker. Save each selection as `thesis` and `concept` in its own `finalGate.directions` slot.
-     ```bash
-     node _tools/mira.mjs concept-packet ../mira-job.json --out ../concept-packet.json
-     # Run once for proposalId, record all three pair comparisons in finalGate.proposalReview, then rerun.
-     node _tools/mira.mjs check-concepts ../mira-job.json
-     ```
-   - **Field Director Tally (`directors/CONTEXT.md`, skip on `tweak`):** Load the matched medium director (`node _tools/mira.mjs director "<prompt>"`). On `Heavy`, build one disposable first-screen or poster probe (`director.probe.path`), strip builder history with `director-packet`, build an optional blind canary line-up outside the repo (`canary-prepare` from an external private decoy pool + `canary-grade`, wiring `canaryRunDir` into `director.tally` or `finalGate`), have a fresh different-model Field Director run silent pre-scan + blind cold read, name 3 AI tells, tally `keep` (facts/assets/proof priority only — never layout geometry) / `fix` / `kill`, and pass:
-     ```bash
-     node _tools/mira.mjs director-packet ../mira-job.json --out ../director-packet.json
-     node _tools/mira.mjs canary-prepare --decoy-dir ../mira-decoys --out ../canary-run ../probe.png  # optional blind canary
-     node _tools/mira.mjs canary-grade ../canary-run                                               # fails if any decoy passed
-     node _tools/mira.mjs check-tally ../mira-job.json
-     ```
-   - **[Create](03_create/craft.md).** For Heavy, develop 3 isolated roughs. Each v5 worker continues only its own concept with checked requirements, factual `KEEP` items and bans. Compare the 5 Behavioural Axes, check 32x32 wireframe overlap (`<= 70%`) and record each `weakness`. A blind Stage 6 judge independent of builders and the Stage 4 director records `finalGate.conceptContrasts` for every passing v5 pair. Wait for the owner's pick or blend before settling any new identity. Build only that winner. Prove new marks in pure black at `16px` and `32px`. Craft `320px`, `390px`, `768px` and `1440px` separately with WCAG 2.2 AA contrast (`>= 4.5:1` text / `>= 3:1` UI), niche fonts, real photography, all interactive states, and zero 1st/2nd-gen AI slop. Use scoped steering (`bolder`, `quieter`, `distill`, `polish`), emit `DESIGN.md` + OKLCH tokens, lint and verify (or `verify-print` for print/raster).
-     ```bash
-     node _tools/mira.mjs check-divergence ../mira-job.json                                    # heavy only
-     node _tools/mira.mjs final-gate-packet ../mira-job.json --out ../final-gate-packet.json  # heavy only
-     node _tools/mira.mjs check-final-gate ../mira-job.json --require-paired-views  # before the owner's choice
-     node _tools/mira.mjs check-final-gate ../mira-job.json --require-selection --require-paired-views  # heavy only
-     node _tools/mira.mjs polish-packet ../mira-job.json  # heavy/light after build
-     node _tools/mira.mjs check-polish ../mira-job.json   # after the rendered pass
-     node _tools/mira.mjs emit-design-md ../project/palette.json --out ../project
-     node _tools/mira.mjs lint-copy ../project/dist
-     node _tools/mira.mjs verify-print ../project/poster.html --width 1080 --height 1350 --job ../mira-job.json --receipt ../print-proof.json  # print/raster only
-     node _tools/mira.mjs verify ../project/dist --browser --receipt ../proof.json
-     node _tools/mira.mjs check-creation ../mira-job.json
-     ```
-   - New heavy and light jobs require [winner polish](03_create/craft.md). Inspect the original renders, preserve the selected idea and verify the fixes in fresh captures. Stop after two passes if any defect remains. Keep both schemes in browser receipts.
-   - For web builds, set `creation.targetFiles` to the absolute local build path and `creation.receiptPath` to the external proof file. The [palette guide](_tools/TOKENS.md) covers both full handoff and token-only export.
-   - **Independent Review, Calibration & Learning (`04_review/review.md`, `05_learning/CONTEXT.md`):** Never approve your own work. Have a fresh independent reviewer run a **blind A-before-B cold `390-first` read BEFORE reading `mira.mjs verify` JSON**, save `review-proof` in `review.proof` while pending, lock all **6 observable evidence pillars**, check `90%/110%/200%` zoom + `4x` SVG, lock `Keep` selectors, log `Observation / Problem / Fix` findings, compare unlabelled beside real competitors, and pass `check-review`. After delivery, follow the [learning protocol](05_learning/CONTEXT.md). Only explicit owner instructions permit calibration, storing rejected images in an external private decoy pool or promoting a verified niche.
-     ```bash
-     node _tools/mira.mjs review-proof ../mira-job.json  # store in review.proof before inspecting tool results
-     node _tools/mira.mjs check-review ../mira-job.json
-     node _tools/mira.mjs check-learning
-     node _tools/mira.mjs next ../mira-job.json
-     ```
-
-## Host Adapter (Any AI Agent)
-
-- **Multi-agent hosts.** Keep the probe builder, different-model Field Director, isolated designers, blind judge and independent final reviewer separate.
-- **Single-agent hosts.** Use fresh contexts and file handoffs for the same roles. Keep the full job with the coordinator. Run `node _tools/mira.mjs next ../mira-job.json` after each step.
-- **Lean context.** Concept workers receive the neutral packet alone. Elsewhere, load only the permitted stage handoff and relevant cards (`cards/core.md`, 1–2 matched cards and the routed director card as needed).
-
-## Presenting Finished Work
-
-Present in systematic order:
-1. Finished screens first (desktop + mobile, light & dark where supported).
-2. Logo / mark concept & `16px`/`32px` monochrome proof (if new/refreshed brand).
-3. Scenarios (where the mark/design sits across real surfaces and viewports).
-4. Derived visual system (`DESIGN.md`, OKLCH tokens, font blend, photography, motion).
-5. Built next + cuts (supporting screens in journey order and elements removed via `whatWasRemoved`).
-6. Verification proof (`mira.mjs verify` receipt across all 6 pillars) & honest disclosure of any remaining real-world gaps.
+Use `--out <fresh-path> --agent` for packets, `references` and `benchmark`. Read [selected fields and sections](_tools/CONTEXT.md) with `view` and `guide`. Omit `--agent` for full reports. For a page audit alone follow [the audit guide](_tools/auditor.md).

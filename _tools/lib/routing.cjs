@@ -83,6 +83,7 @@ const PURE_SOFTWARE = new Set(['saas', 'finance', 'mobile', 'mobile-ios', 'mobil
 const PLATFORMS = new Set(['mobile', 'mobile-ios', 'mobile-android', '3d-web']);
 const PLACE_BRIEF = /\b(storefront|street view|restaurant|cafe|coffee|bakery|bar|dining|venue|hotel|salon|barber|shopfront|physical location|food menu|cocktail menu)\b/i;
 const STOREFRONT_LESSON = /\b(storefront|street view|exterior entrance|curb appeal|cocktail menu|food menu|restaurant menu|dining room|seating photo|walk-in|shopfront|brick[- ]and[- ]mortar)\b/i;
+const MARK_CHANGE_LESSON = /\b(?:replace|rebuild|redesign|redraw|refresh|rework)\s+(?:\w+\s+){0,3}(?:logo|wordmark|monogram|emblem|favicon|identity)\b/i;
 
 function normalize(text) {
   return String(text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -90,13 +91,36 @@ function normalize(text) {
     .replace(/\b(tab|navigation|nav|progress|search|tool|action|status|side|menu|filter) bar\b/g, '$1bar');
 }
 
-function inferIndustry(brief) {
-  const b = normalize(brief);
+// A missing surface is background when the following request names a native
+// deliverable. "Create one that promotes our app" still refers to the site.
+function surfaceText(brief) {
+  let b = normalize(brief);
+  if (![IOS, ANDROID, MOBILE, NATIVE_FRAMEWORK].some(re => re.test(b))) return b;
+  const missing = /\b(?:no|without)\s+(?:an?\s+)?(?:mobile app|web\s*site|site)\b/.exec(b);
+  if (missing) {
+    const request = /\b(?:design|build|create|develop|make|needs?|wants?)\s+([^.,;!?]+)/.exec(b.slice(missing.index));
+    const target = request?.[1].split(/\b(?:one|that|to|but|not|without|with)\b/, 1)[0] || '';
+    const app = MOBILE_DELIVERABLE.exec(target) || NATIVE_FRAMEWORK.exec(target);
+    if (app && !WEB.test(target.slice(0, app.index))) {
+      const start = missing.index + request.index;
+      const background = b.slice(missing.index, start).replace(/\b(?:mobile app|web\s*site|site)\b/g, '');
+      b = b.slice(0, missing.index) + background + b.slice(start);
+    }
+  }
+  if (WEB.test(b)) {
+    b = b.replace(/(?<!\b(?:has|have|had|with|operates?|operating)\s+)\b(?:no|not|without|instead of|rather than)\s+(?:(?:a|an|the)\s+)?(?:native|mobile|iphone|ipad|ios|android|react native|expo)\s+app\b/g, '');
+  }
+  return b.replace(/(?<!\b(?:has|have|had|with|operates?|operating)\s+)\b(?:no|not|without|instead of|rather than)\s+(?:(?:a|an|the)\s+)?(?:mobile[-\s]+)?(?:web(?:\s*(?:site|page|app))?|browser|site|landing page|safari|chrome)\b(?!\s+yet\b)/g, '');
+}
+
+function inferIndustry(brief, medium) {
+  const b = surfaceText(brief);
   if (!b.trim()) return 'unfamiliar';
   // A logo for a bakery is brand work. A bakery website that also needs a logo is still a venue.
   if (makesLogo(b) && ![IOS, ANDROID, MOBILE, WEB, SURFACE, SPATIAL].some(re => re.test(b))) return 'brand';
-  if (IOS.test(b)) return ANDROID.test(b) ? 'mobile' : 'mobile-ios';
-  if (ANDROID.test(b)) return 'mobile-android';
+  const browser = browserOnly(b, medium);
+  if (!browser && IOS.test(b)) return ANDROID.test(b) ? 'mobile' : 'mobile-ios';
+  if (!browser && ANDROID.test(b)) return 'mobile-android';
   if (SPATIAL.test(b)) return '3d-web';
   if (TRADE.test(b)) return 'trade';
   if (PLACE.test(b)) return 'hospitality';
@@ -105,7 +129,7 @@ function inferIndustry(brief) {
   if (STORE.test(b)) return 'ecommerce';
   if (BRAND.test(b)) return 'brand';
   if (GUIDE.test(b) || EDITORIAL.test(b)) return 'editorial';
-  if ((MOBILE.test(b) || NATIVE_FRAMEWORK.test(b)) && !WEB.test(b)) return 'mobile';
+  if (!browser && (MOBILE.test(b) || NATIVE_FRAMEWORK.test(b)) && !WEB.test(b)) return 'mobile';
   if (SAAS.test(b)) return 'saas';
   return 'unfamiliar';
 }
@@ -113,6 +137,10 @@ function inferIndustry(brief) {
 function makesLogo(brief) {
   const b = normalize(brief);
   return LOGO.test(b) && (REDO_LOGO.test(b) || !KEPT_LOGO.test(b));
+}
+
+function retainedMark(b) {
+  return LOGO.test(b) && !needsBrandProof(b, '', 'heavy');
 }
 
 function newBusiness(brief) {
@@ -198,7 +226,7 @@ function assessBriefClarity(brief) {
 }
 
 function classifyBrief(brief, industry = inferIndustry(brief)) {
-  const b = normalize(brief);
+  const b = surfaceText(brief);
   const steering = [...new Set(b.match(/\b(bolder|quieter|distill|polish)\b/g) || [])];
   const rebuild = /\b(from scratch|rebuild|new (?:site|website|app|brand)|change direction|heavy slop|overhaul|rebrand)\b/.test(b);
   const tweak = /\b(tweak|typo|surgical|fix only|adjust only|just fix|only change|change only)\b|\b(fix|adjust|correct|change)\b.*\b(spacing|padding|contrast|overflow|margin|label|alignment|kerning|button|typo|font size|focus)\b/.test(b);
@@ -216,7 +244,7 @@ function classifyBrief(brief, industry = inferIndustry(brief)) {
 
 // Give the card and lesson selectors the same vocabulary while preserving the original brief.
 function frameworkTerms(brief) {
-  return normalize(brief)
+  return surfaceText(brief)
     .replace(/\bdon['\u2019]?t make me think\b/g, 'usability krug testing')
     .replace(/\b(?:the )?design of everyday things\b/g, 'usability don norman controls')
     .replace(/\blean ux\b/g, 'ux experiment behavior disprove')
@@ -224,16 +252,18 @@ function frameworkTerms(brief) {
     .replace(/\bsteve-jobs-design-review\b/g, 'design review');
 }
 
-function routeCardIds(brief, { stage = 'direction', industry, maxCards = 2, outputs = requestedOutputs(brief) } = {}) {
+function routeCardIds(brief, { stage = 'direction', industry, medium, maxCards = 2, outputs = requestedOutputs(brief) } = {}) {
   const b = frameworkTerms(brief);
   const ids = new Set();
   const add = id => ids.add(id);
   const research = stage === 'research' || RESEARCH.test(b);
   const review = stage === 'review';
   const place = PLACE.test(b) || ['place', 'hospitality', 'retail'].includes(industry);
-  const ios = IOS.test(b) || industry === 'mobile-ios';
-  const android = ANDROID.test(b) || industry === 'mobile-android';
-  const both = !ios && !android && (industry === 'mobile' || (MOBILE.test(b) && !WEB.test(b)));
+  const browser = browserOnly(b, medium);
+  const ios = !browser && (IOS.test(b) || industry === 'mobile-ios');
+  const android = !browser && (ANDROID.test(b) || industry === 'mobile-android');
+  const both = !browser && !ios && !android && (industry === 'mobile' ||
+    ((MOBILE.test(b) || NATIVE_FRAMEWORK.test(b)) && inferMedium(brief, { industry, medium, outputs }) === 'mobile'));
   if (!review && !research) for (const output of outputs) add(output.card);
   if (MODERN_REFS.test(b)) add('14');
   if (research) add('13');
@@ -253,7 +283,7 @@ function routeCardIds(brief, { stage = 'direction', industry, maxCards = 2, outp
   if (android || both) add('04');
   if (place && stage === 'direction' && classifyBrief(b).scope === 'heavy') add('13');
   if (/\b(brand system|walkthrough|scenarios|lockup|guidelines|brand sheet)\b/.test(b)) add('08');
-  if (BRAND.test(b) || industry === 'brand') add('12');
+  if ((BRAND.test(b) || industry === 'brand') && (!retainedMark(b) || /\b(?:naming|rebrand)\b/.test(b))) add('12');
   if (SPATIAL.test(b) || industry === '3d-web') add('01');
   if (/\b(fonts?|typefaces?|typography|serif|sans|pairing|type scale|kerning|headline)\b/.test(b)) add('11');
   if (/\b(buttons?|micro-?interactions?|motion|animations?|choreograph(?:y|ing)?|stagger(?:ed)?|spring|hover|transitions?|modal|popover|drawer|gestures?|swipes?|drag(?:gable|ging)?|bottom[ -]sheets?|loading|spinner)\b/.test(b)) add('02');
@@ -290,15 +320,22 @@ function tokens(text) {
 }
 
 function rankLessons(videos, {
-  brief = '', stage = 'direction', industry = '', topics = [],
+  brief = '', stage = 'direction', industry = '', medium, topics = [],
   limit = 15, maxPerVideo = 2, maxPerTopic = 4,
 } = {}) {
-  const b = normalize(brief);
-  const resolved = industry || inferIndustry(brief);
+  const b = surfaceText(brief);
+  const resolved = industry || inferIndustry(brief, medium);
   const explicit = new Set(String(topics).toLowerCase().split(',').map(t => t.trim()).filter(Boolean));
   const stageTopics = STAGE_TOPICS[stage] || STAGE_TOPICS.direction;
   const domain = INDUSTRY_TOPICS[resolved] || [];
   const query = new Set(tokens(frameworkTerms(brief)));
+  const retained = retainedMark(b);
+  if (retained) query.delete('logo');
+  const browser = browserOnly(b, medium);
+  if (browser) {
+    query.delete('ios');
+    query.delete('android');
+  }
   // Families seeking a service and directions to a place are not type or art direction cues.
   if (!query.has('font')) query.delete('families');
   if (!/\b(art|creative|visual|brand|identity|logo|design directions)\b/.test(b)) query.delete('directions');
@@ -319,6 +356,8 @@ function rankLessons(videos, {
     if (v.basis === 'excluded' || !(v.verified?.frames ?? v.frames) || v.verified?.keep?.length === 0) continue;
     for (const [i, l] of (v.lessons || []).entries()) {
       const lessonBlob = [v.title, l.when, l.do, l.check].join(' ');
+      if (retained && MARK_CHANGE_LESSON.test(lessonBlob)) continue;
+      if (browser && !explicit.has(l.topic) && (l.topic === 'ios' || l.topic === 'android')) continue;
       if (excludeCommerce && !explicit.has(l.topic) && COMMERCE_LESSON.test(lessonBlob)) continue;
       if (excludeStorefront && !explicit.has(l.topic) && STOREFRONT_LESSON.test(lessonBlob)) continue;
       const terms = tokens(lessonBlob);
@@ -382,10 +421,21 @@ function rankLessons(videos, {
 
 const PRINT_MEDIUM = /\b(flyer|flyers|poster|posters|print(?:ed)?(?:\s+menu)?|menu card|brochure|leaflet|handbill|postcard|door sign|signage|packaging|wine label|product label|label design|vinyl sleeve|business card|ticket design|booklet|zine)\b/i;
 const CAMPAIGN_MEDIUM = /\b(pitch deck|slide deck|investor deck|presentation deck|presentation slides|social post|social media (?:post|kit|pack|graphics?|campaign)|instagram (?:post|story|reel|carousel|ad|graphic)|tiktok (?:ad|graphic|cover|post)|(?:social|instagram|linkedin)\s+carousel|carousel (?:post|ad)|ad creative|banner ad|facebook ad|meta ad|youtube thumbnail|thumbnail|newsletter header|email header|transactional email|confirmation email|campaign graphics?)\b/i;
-const MOBILE_DELIVERABLE = /\b(?:ios|iphone|ipad|android|swiftui|jetpack compose)\b(?:\s+\w+){0,2}\s+\b(?:app|application|dashboard|ui|screen|client)\b|\b(?:mobile|phone|smartphone|native|cross-platform)\s+(?:\w+\s+)?app\b|\b(?:ios|android)\s+(?:booking|banking|habit|medicine|delivery|fitness|notes?|chat|clone)\b|\bapp\s+for\s+(?:ios|android|iphone|ipad)\b/i;
+const MOBILE_DELIVERABLE = /\b(?:ios|iphone|ipad|android|swiftui|jetpack compose)\b(?:\s+(?!web\b|(?:safari|chrome|browser)\s+(?:dashboard|ui|screen)\b)\w+){0,2}\s+\b(?:app|application|dashboard|ui|screen|client)\b|\b(?:mobile|phone|smartphone|native|cross-platform)\s+(?:(?!web\b)\w+\s+)?app\b|\b(?:ios|android)\s+(?:booking|banking|habit|medicine|delivery|fitness|notes?|chat|clone)\b|(?<!\bweb )\bapp\s+for\s+(?:ios|android|iphone|ipad)\b/i;
+const MOBILE_WEB = /\bmobile[-\s]+web\b(?!\s*app\b)/i;
 const WEB_DELIVERABLE = /\b(?:mobile\s+web\s+(?:landing\s+page|site|website)|landing\s+page|marketing\s+site|website|web\s*site|web\s*page|webpage|homepage|home\s+page|\bsite\b)\b/i;
 const UI_DELIVERABLE = /\b(?:web\s*app|saas\s+(?:dashboard|app|workspace|tool|crm)|dashboard|admin\s+panel|inventory\s+table|data\s+table|checkout\s+form|booking\s+form|ui\s+component|workspace|crm|erp|portal|kanban)\b/i;
 const BRAND_DELIVERABLE = /\b(?:logo|wordmark|monogram|emblem|favicon|brand\s+identity|visual\s+identity|brand\s+system|brand\s+guidelines)\b/i;
+
+// A browser device is test context unless the brief also requests native work.
+function browserOnly(b, medium = '') {
+  const explicit = String(medium || '').trim().toLowerCase();
+  if (explicit === 'mobile') return false;
+  if (['web', 'product-ui'].includes(explicit)) return true;
+  const browser = /\bmobile[-\s]+(?:web|webapp|browser|safari|chrome)\b/.test(b) ||
+    (/\b(?:ios|iphone|ipad|android)\b/.test(b) && (WEB.test(b) || /\b(?:safari|chrome|webapp)\b/.test(b)));
+  return browser && !MOBILE_DELIVERABLE.test(b) && !NATIVE_FRAMEWORK.test(b);
+}
 
 const DIRECTORS = {
   print: { id: 'print', label: 'Print & Physical Director', file: 'directors/print.md', proofLane: 'raster', loadsCards: ['11', '12'] },
@@ -441,7 +491,7 @@ function requestedOutputs(brief) {
 function inferMedium(brief, { industry = '', medium = '', outputs = requestedOutputs(brief) } = {}) {
   const explicit = String(medium || '').trim().toLowerCase();
   if (explicit && Object.prototype.hasOwnProperty.call(DIRECTORS, explicit)) return explicit;
-  const b = normalize(brief);
+  const b = surfaceText(brief);
   const resolvedIndustry = industry || inferIndustry(brief);
   const clean = text => text
     .replace(/\bprint[\s-]+on[\s-]+demand\b/gi, 'subject')
@@ -461,6 +511,7 @@ function inferMedium(brief, { industry = '', medium = '', outputs = requestedOut
     ['brand', makesLogo(cleaned) || /\b(?:brand\s+identity|visual\s+identity|brand\s+system|brand\s+guidelines)\b/i.test(cleaned) ? BRAND_DELIVERABLE : null],
     ['product-ui', UI_DELIVERABLE],
     ['web', WEB_DELIVERABLE],
+    ['web', MOBILE_WEB],
   ];
   const first = outputs[0];
   let best = first && { id: first.medium, index: clean(b.slice(0, first.index)).length, priority: -1 };
@@ -476,6 +527,7 @@ function inferMedium(brief, { industry = '', medium = '', outputs = requestedOut
   if (best) return best.id;
 
   if (SPATIAL.test(b) || resolvedIndustry === '3d-web') return 'spatial';
+  if (browserOnly(b)) return 'web';
   if (IOS.test(b) || ANDROID.test(b) || (MOBILE.test(b) && !WEB.test(b)) || ['mobile', 'mobile-ios', 'mobile-android'].includes(resolvedIndustry)) return 'mobile';
   if (makesLogo(b) || resolvedIndustry === 'brand') return 'brand';
   if (classifyBrief(brief, resolvedIndustry).mode === 'operate' || (resolvedIndustry === 'saas' && !/\b(landing page|marketing site)\b/i.test(b))) return 'product-ui';
@@ -483,7 +535,7 @@ function inferMedium(brief, { industry = '', medium = '', outputs = requestedOut
 }
 
 function routeDirector(brief, { industry = '', medium = '', outputs: matches = requestedOutputs(brief) } = {}) {
-  const resolvedIndustry = industry || inferIndustry(brief);
+  const resolvedIndustry = industry || inferIndustry(brief, medium);
   const id = inferMedium(brief, { industry: resolvedIndustry, medium, outputs: matches });
   const outputs = matches.map(({ id, check }) => ({ id, check }));
   return { ...DIRECTORS[id], industry: resolvedIndustry, overlayRequired: true, ...(outputs.length && { outputs }) };
