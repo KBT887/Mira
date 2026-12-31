@@ -17,8 +17,15 @@ export function agentProof(result, { command, receipt } = {}) {
         f === 'Source file set changed.' || f.startsWith('New or changed file: '))) {
     const previous = agentProof(report, { command: report.kind ? 'verify-print' : 'verify', receipt });
     if (previous !== report) {
+      // Include the old measurements for comparison without carrying a pass
+      // or a current target into this failed recheck.
+      const priorOnly = {};
+      for (const key of ['mode', 'sha256Prefix', 'filesChecked', 'schemes', 'widths', 'interactions',
+        'focusChecked', 'focusExpected', 'reducedMotionVisible', 'cssStrip320OverflowPx', 'maxOverflowPx']) {
+        if (key in previous) priorOnly[key] = previous[key];
+      }
       const matched = new Set(result.checkedFiles.filter(file => file.matched).map(file => file.path));
-      return { ok: false, receipt, failures: result.failures, warnings: result.warnings,
+      return { ok: false, receipt, failures: result.failures, warnings: result.warnings, priorOnly,
         recorded: report.files.filter(file => !matched.has(file.path)),
         unmatched: result.checkedFiles.filter(file => !file.matched) };
     }

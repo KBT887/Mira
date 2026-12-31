@@ -157,6 +157,13 @@ test('compact proof includes focus and motion evidence and both sides of stale f
   assert.equal(stale.ok, false);
   assert.deepEqual(stale.recorded, report.files);
   assert.notEqual(stale.unmatched[0].sha256, stale.recorded[0].sha256);
+  assert.deepEqual(stale.priorOnly, {
+    mode: 'full', filesChecked: 1, sha256Prefix: proof.sha256Prefix, schemes: ['light', 'dark'],
+    widths: [320, 390, 768, 1440], interactions: 0, focusChecked: 2, focusExpected: 2,
+    reducedMotionVisible: true, cssStrip320OverflowPx: 0, maxOverflowPx: 0,
+  });
+  assert.equal(stale.rechecked, undefined);
+  assert.equal(stale.browserStatus, undefined);
 });
 
 const browser = await hasBrowser();
@@ -195,6 +202,9 @@ test('real browser coverage includes actual interactions, schemes and a distinct
   assert.equal(stale.ok, false);
   assert.deepEqual(stale.failures, changed.failures);
   assert.equal(stale.receipt, receipt);
+  assert.equal(stale.priorOnly.sha256Prefix, baselineSha256.slice(0, 16));
+  assert.equal(stale.priorOnly.interactions, changed.receipt.browser.interactiveChecks.passed);
+  assert.equal(stale.priorOnly.ok, undefined);
   assert.deepEqual(stale.unmatched, changed.checkedFiles.filter(f => !f.matched));
   assert.ok(JSON.stringify(stale).length < JSON.stringify(changed).length / 4);
   const tampered = { ...changed, failures: ['Receipt integrity check failed.', ...changed.failures] };
