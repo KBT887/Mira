@@ -206,14 +206,14 @@ function routeCardIds(brief, { stage = 'direction', industry, maxCards = 2, outp
     if (/\binteractive\b/.test(b)) add('02');
     add('11');
   }
-  if (ios || both) add('03');
+  if (ios || both || (!android && /\b(apple[ -](style|design(?! awards?\b))|liquid glass)\b/.test(b))) add('03');
   if (android || both) add('04');
   if (place && stage === 'direction' && classifyBrief(b).scope === 'heavy') add('13');
   if (/\b(brand system|walkthrough|scenarios|lockup|guidelines|brand sheet)\b/.test(b)) add('08');
   if (BRAND.test(b) || industry === 'brand') add('12');
   if (SPATIAL.test(b) || industry === '3d-web') add('01');
   if (/\b(fonts?|typefaces?|typography|serif|sans|pairing|type scale|kerning|headline)\b/.test(b)) add('11');
-  if (/\b(buttons?|micro-?interactions?|motion|animation|spring|hover|transition|modal|popover|drawer|loading|spinner)\b/.test(b)) add('02');
+  if (/\b(buttons?|micro-?interactions?|motion|animation|spring|hover|transition|modal|popover|drawer|gestures?|swipes?|drag(?:gable|ging)?|bottom[ -]sheets?|loading|spinner)\b/.test(b)) add('02');
   if (/\b(awwwards|award|editorial|portfolio|agency|outside[ -]the[ -]box|art direction|hero|landing page|showcase|creative)\b/.test(b)) add('07');
   if (/\b(ux|usability|checkout|booking|form|onboarding|signup|flow|navigation|accessibility|wcag|keyboard|plumber|contractor|field service|tabbar)\b/.test(b)) add('06');
   if (SURFACE.test(b) || /\b(contrast|spacing|layout|redesign|dark mode|light mode)\b/.test(b)) add('05');

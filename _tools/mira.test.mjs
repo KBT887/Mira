@@ -266,6 +266,15 @@ test('Portable Playbook Cards & SKILL.md exist, stay compact, and route cleanly 
   assert.ok(routeCards('Outside the box Awwwards creative agency portfolio').some((c) => c.id === '07'));
 });
 
+test('Apple web materials and direct manipulation reach the relevant craft cards', () => {
+  const ids = brief => routeCards(brief).map(c => c.id);
+  assert.deepEqual(ids('Apple-style web toolbar with a draggable bottom sheet'), ['03', '02']);
+  assert.ok(ids('Swipe to dismiss a notification').includes('02'));
+  assert.ok(!ids('Android bottom sheet').includes('03'));
+  assert.ok(!ids('Apple orchard website').includes('03'));
+  assert.deepEqual(ids('Apple Design Award portfolio redesign'), ['07', '05']);
+});
+
 test('Portable brief builder & CLI work end-to-end for any LLM prompt (UI, creativity, mobile, place, tool)', () => {
   const uiBrief = buildPortableBrief({ brief: 'Design an outside-the-box creative SaaS dashboard UI with crisp micro-interactions' });
   assert.equal(uiBrief.routedCards.length, 2);
