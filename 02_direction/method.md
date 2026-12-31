@@ -14,6 +14,15 @@ Before pulling a single lesson or searching for aesthetics, answer all **6 manda
 
 > **Hard Stop on Ambiguity:** If the brief is ambiguous on what is being built, who uses it, or what success looks like, **stop and investigate or clarify before pulling lessons**. Never load generic templates or guess the product type to keep moving.
 
+### Intake Reference Split (`direction.intake`)
+Separate every supplied user input before researching aesthetics:
+- **Locked (`lockedFacts`, `lockedAssets`):** Real client logo/emblem, existing brand colors/fonts (unless a rebrand was requested), verified prices/hours/addresses/policies, and authentic photos. Never invent or replace locked inputs.
+- **Inspirational (`inspirationalRefs`):** Liked sites or mood references tagged with *one mechanic to study* and *what not to copy*.
+- **Hard Stop (`blockingGaps`):** List only missing load-bearing facts (what is built, audience, primary action, or unverified core pricing/location/hours). Non-empty `blockingGaps` fails `check-direction` and halts design until resolved. Missing optional photos become honest disclosed gaps instead of stalling research.
+
+### Dynamic Niche Overlay (`director.overlay`)
+Pair the project's matched medium director ([Field Directors](../directors/CONTEXT.md)) with an additive `director.overlay` synthesized from Stage 2 leaders ([_overlay.md](../directors/_overlay.md)): exact sub-niche, `>= 3` cited real leaders, `3–5` niche laws, `3–5` visible niche slop tells, and `1–5` must-carry facts. Overlays only add checks — they never delete a medium director's Hard Fails.
+
 ## 2. Triage Scope & Lock Surface Mode
 
 Once the 6 pre-design questions are answered, classify both **scope** and **surface job**:
