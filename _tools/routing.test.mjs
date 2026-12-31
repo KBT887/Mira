@@ -79,6 +79,27 @@ test('excluded browser work does not reroute native screens or remove platform l
   }
 });
 
+test('a missing website is context for building one, including on phone browsers', () => {
+  for (const [brief, industry] of [
+    ['Our bakery has no website. Design one that works well on iPhone and Android.', 'hospitality'],
+    ['The restaurant has no website yet. Create one for customers ordering on iPhone.', 'hospitality'],
+    ['Our plumbing company operates without a website. Build one with a booking form.', 'trade'],
+  ]) {
+    const route = routeDirector(brief);
+    assert.deepEqual([route.industry, route.id, route.proofLane], [industry, 'web', 'dom'], brief);
+    assert.ok(!routes(brief).some(id => ['03', '04'].includes(id)), brief);
+  }
+});
+
+test('excluding a website keeps both platforms for a generic native app', () => {
+  for (const prompt of ['Design a mobile app for tracking habits', 'Design a React Native app for runners']) {
+    const brief = prompt + ', not a website';
+    assert.deepEqual(routeDirector(brief), routeDirector(prompt));
+    assert.deepEqual(routes(brief), ['03', '04']);
+    assert.deepEqual(selectLessons({ brief, limit: 2 }).lessons, selectLessons({ brief: prompt, limit: 2 }).lessons);
+  }
+});
+
 test('an explicit mobile medium keeps the requested platform when a website is mentioned', () => {
   const brief = 'Design the iOS checkout for the website';
   const medium = 'mobile';

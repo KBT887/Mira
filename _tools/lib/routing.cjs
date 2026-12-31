@@ -91,8 +91,16 @@ function normalize(text) {
     .replace(/\b(tab|navigation|nav|progress|search|tool|action|status|side|menu|filter) bar\b/g, '$1bar');
 }
 
-function inferIndustry(brief, medium) {
+// Ignore excluded web deliverables consistently for native routing. A business
+// that "has no website" can still be asking for one that works on a phone.
+function surfaceText(brief) {
   const b = normalize(brief);
+  if (![IOS, ANDROID, MOBILE, NATIVE_FRAMEWORK].some(re => re.test(b))) return b;
+  return b.replace(/(?<!\b(?:has|have|had|with|operates?|operating)\s+)\b(?:no|not|without|instead of|rather than)\s+(?:(?:a|an|the)\s+)?(?:mobile[-\s]+)?(?:web(?:\s*(?:site|page|app))?|browser|site|landing page|safari|chrome)\b(?!\s+yet\b)/g, '');
+}
+
+function inferIndustry(brief, medium) {
+  const b = surfaceText(brief);
   if (!b.trim()) return 'unfamiliar';
   // A logo for a bakery is brand work. A bakery website that also needs a logo is still a venue.
   if (makesLogo(b) && ![IOS, ANDROID, MOBILE, WEB, SURFACE, SPATIAL].some(re => re.test(b))) return 'brand';
@@ -204,7 +212,7 @@ function assessBriefClarity(brief) {
 }
 
 function classifyBrief(brief, industry = inferIndustry(brief)) {
-  const b = normalize(brief);
+  const b = surfaceText(brief);
   const steering = [...new Set(b.match(/\b(bolder|quieter|distill|polish)\b/g) || [])];
   const rebuild = /\b(from scratch|rebuild|new (?:site|website|app|brand)|change direction|heavy slop|overhaul|rebrand)\b/.test(b);
   const tweak = /\b(tweak|typo|surgical|fix only|adjust only|just fix|only change|change only)\b|\b(fix|adjust|correct|change)\b.*\b(spacing|padding|contrast|overflow|margin|label|alignment|kerning|button|typo|font size|focus)\b/.test(b);
@@ -222,7 +230,7 @@ function classifyBrief(brief, industry = inferIndustry(brief)) {
 
 // Give the card and lesson selectors the same vocabulary while preserving the original brief.
 function frameworkTerms(brief) {
-  return normalize(brief)
+  return surfaceText(brief)
     .replace(/\bdon['\u2019]?t make me think\b/g, 'usability krug testing')
     .replace(/\b(?:the )?design of everyday things\b/g, 'usability don norman controls')
     .replace(/\blean ux\b/g, 'ux experiment behavior disprove')
@@ -300,7 +308,7 @@ function rankLessons(videos, {
   brief = '', stage = 'direction', industry = '', medium, topics = [],
   limit = 15, maxPerVideo = 2, maxPerTopic = 4,
 } = {}) {
-  const b = normalize(brief);
+  const b = surfaceText(brief);
   const resolved = industry || inferIndustry(brief, medium);
   const explicit = new Set(String(topics).toLowerCase().split(',').map(t => t.trim()).filter(Boolean));
   const stageTopics = STAGE_TOPICS[stage] || STAGE_TOPICS.direction;
@@ -404,14 +412,11 @@ const WEB_DELIVERABLE = /\b(?:mobile\s+web\s+(?:landing\s+page|site|website)|lan
 const UI_DELIVERABLE = /\b(?:web\s*app|saas\s+(?:dashboard|app|workspace|tool|crm)|dashboard|admin\s+panel|inventory\s+table|data\s+table|checkout\s+form|booking\s+form|ui\s+component|workspace|crm|erp|portal|kanban)\b/i;
 const BRAND_DELIVERABLE = /\b(?:logo|wordmark|monogram|emblem|favicon|brand\s+identity|visual\s+identity|brand\s+system|brand\s+guidelines)\b/i;
 
-const EXCLUDED_WEB = /\b(?:no|not|without|instead of|rather than)\s+(?:(?:a|an|the)\s+)?(?:mobile[-\s]+)?(?:web(?:\s*(?:site|page|app))?|browser|site|landing page|safari|chrome)\b/g;
-
 // A browser device is test context unless the brief also requests native work.
 function browserOnly(b, medium = '') {
   const explicit = String(medium || '').trim().toLowerCase();
   if (explicit === 'mobile') return false;
   if (['web', 'product-ui'].includes(explicit)) return true;
-  b = b.replace(EXCLUDED_WEB, '');
   const browser = /\bmobile[-\s]+(?:web|webapp|browser|safari|chrome)\b/.test(b) ||
     (/\b(?:ios|iphone|ipad|android)\b/.test(b) && (WEB.test(b) || /\b(?:safari|chrome|webapp)\b/.test(b)));
   return browser && !MOBILE_DELIVERABLE.test(b) && !NATIVE_FRAMEWORK.test(b);
@@ -471,10 +476,9 @@ function requestedOutputs(brief) {
 function inferMedium(brief, { industry = '', medium = '', outputs = requestedOutputs(brief) } = {}) {
   const explicit = String(medium || '').trim().toLowerCase();
   if (explicit && Object.prototype.hasOwnProperty.call(DIRECTORS, explicit)) return explicit;
-  const b = normalize(brief);
+  const b = surfaceText(brief);
   const resolvedIndustry = industry || inferIndustry(brief);
   const clean = text => text
-    .replace(EXCLUDED_WEB, '')
     .replace(/\bprint[\s-]+on[\s-]+demand\b/gi, 'subject')
     .replace(/\bbrochure[\s-]+(?:website|web\s*site|site)\b/gi, 'website')
     .replace(/\b(?:flyer|poster|menu|logo|deck|label|brochure|packaging|print|signage)[\s-]+(?:maker|builder|generator|creator|editor|shop|store|company|studio|agency|orders?|prints?|printing)\b/gi, 'subject')
