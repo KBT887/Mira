@@ -181,7 +181,7 @@ function classifyBrief(brief, industry = inferIndustry(brief)) {
   return { scope, mode, steering };
 }
 
-function routeCardIds(brief, { stage = 'direction', industry, maxCards = 2 } = {}) {
+function routeCardIds(brief, { stage = 'direction', industry, maxCards = 2, outputs = requestedOutputs(brief) } = {}) {
   const b = normalize(brief);
   const ids = new Set();
   const add = id => ids.add(id);
@@ -191,7 +191,7 @@ function routeCardIds(brief, { stage = 'direction', industry, maxCards = 2 } = {
   const ios = IOS.test(b) || industry === 'mobile-ios';
   const android = ANDROID.test(b) || industry === 'mobile-android';
   const both = !ios && !android && (industry === 'mobile' || (MOBILE.test(b) && !WEB.test(b)));
-  if (!review && !research) for (const output of requestedOutputs(b)) add(output.card);
+  if (!review && !research) for (const output of outputs) add(output.card);
   if (MODERN_REFS.test(b)) add('14');
   if (research) add('13');
   if (/\b(master synthesis|master lessons|distillation)\b/.test(b)) add('09');
@@ -356,46 +356,51 @@ const DIRECTORS = {
 
 // Only attach specialist proof to requested work. Keep surrounding surfaces in order.
 const OUTPUTS = [
-  ['typeface', 'brand', '11', /\b(?:custom (?:alphabet|font|(?:display )?typeface)|(?:fitted|original|custom|variable|new) (?:sans|serif|font) family|font family|typeface|installable (?:font|otf|ttf)|(?:otf|ttf) files?)\b(?! (?:size|picker|preview|menu))/,
+  ['typeface', /\.(otf|ttf|woff2?)$/i, 'brand', '11', /\b(?:custom (?:alphabet|font|(?:display )?typeface)|(?:fitted|original|custom|variable|new) (?:sans|serif|font) family|font family|typeface|installable (?:font|otf|ttf)|(?:otf|ttf) files?)\b(?! (?:size|picker|preview|menu))/g,
     'Confirm glyph coverage and source licensing. Fit sidebearings before kerning pairs. Install the export and test words, numerals and each weight.'],
-  ['mascot', 'spatial', '02', /\b(?:mascot|character)\b(?! (?:count|limit|counter|field))/,
+  ['mascot', /\.(svg|html|json|gif|webp|mp4|webm|mov)$/i, 'spatial', '02', /\b(?:mascot|character)\b(?! (?:count|limit|counter|field))/g,
     'Separate moving parts, set pivots and stagger the idle and gesture. Inspect the loop seam frame by frame and supply a reduced-motion pose.'],
-  ['line-art', 'spatial', '02', /\b(?:line[ -]?(?:art|drawing|work|illustration)|3d wireframe|isometric (?:illustration|drawing)|hidden[ -]line)\b/,
+  ['line-art', /\.(html|svg|js|mjs|jsx|tsx|vue|svelte)$/i, 'spatial', '02', /\b(?:line[ -]?(?:art|drawing|work|illustration)|3d wireframe|isometric (?:illustration|drawing)|hidden[ -]line)\b/g,
     'Build projected geometry with hidden edges removed. Check rotation, zoom and reset with keyboard and touch, plus a static fallback.'],
-  ['dimensions', 'product-ui', '05', /\b(?:dimensioned|measured ui|exact dimensions|measurements and annotations|redlines?|annotated (?:spec|handoff)|dimension annotations|spacing specs?)\b/,
+  ['dimensions', /\.(fig|sketch|svg|pen|html|xd)$/i, 'product-ui', '05', /\b(?:dimensioned|measured ui|exact dimensions|measurements and annotations|redlines?|annotated (?:spec|handoff)|dimension annotations|spacing specs?)\b/g,
     'Supply editable layers, constraints, measurements, units and states. Resize the component and compare the built spacing with the annotated source.'],
-  ['device-photo', 'campaign', '13', /\b(?:device|phone|iphone|tablet|laptop|in-hand) (?:product )?(?:photo(?:graph|graphy)?|shot)\b|\b(?:photograph|shoot|capture (?:a |an )?(?:photo|shot|image)|editorial (?:campaign )?image)\b.{0,60}\b(?:device|phone|iphone|tablet|laptop)\b/,
+  ['device-photo', /\.(jpe?g|png|webp|avif|heic|tiff?)$/i, 'campaign', '13', /\b(?:device|phone|iphone|tablet|laptop|in-hand) (?:product )?(?:photo(?:graph|graphy)?|shot)\b|\b(?:photograph|shoot|capture (?:a |an )?(?:photo|shot|image)|editorial (?:campaign )?image)\b.{0,60}\b(?:device|phone|iphone|tablet|laptop)\b/g,
     'Capture the working UI on the real device. Check screen legibility, grip, glare and perspective at delivery size. Label any composite or render.'],
-  ['launch-film', 'campaign', '02', /\b(?:launch|promo|product|release|teaser|announcement) (?:film|video|movie|reel|trailer)\b/,
+  ['launch-film', /\.(mp4|webm|mov|m4v)$/i, 'campaign', '02', /\b(?:launch|promo|product|release|teaser|announcement) (?:film|video|movie|reel|trailer)\b/g,
     'Storyboard the opening, working demo and end frame. Play the final export through and check duration, cuts, captions and the final hold.'],
 ];
 
-function requestedOutputs(b) {
+function requestedOutputs(brief) {
+  const b = normalize(brief);
   const results = [];
-  for (const [id, medium, card, pattern, check] of OUTPUTS) {
-    const match = pattern.exec(b);
-    if (!match) continue;
-    const before = b.slice(0, match.index).split(/[.;!?]|\b(?:and|then|but)\b/).pop();
-    const after = b.slice(match.index + match[0].length);
-    if (/\b(?:without|no|not|avoid|skip|current|existing|supplied|provided|already|embed|reuse|previewing|choose|select|use|ignore|using|show|watch|play|link to|storyboard for|script for|poster for|pick|compare)\b/.test(before) ||
-        /^s? (?:studio|company|agency|poster|script|storyboard|player|picker|gallery|library|editor|generator|maker|service|template|examples?)\b/.test(after)) continue;
-    if (/\b(?:website|app|page|logo|form|dashboard|site|player) (?:for|about|showing|with|featuring)\b/.test(before)) continue;
-    if (/^(typeface|font family)$/.test(match[0]) && !/\b(?:new|custom|fitted|original|glyphs?|kerning|installable|otf|ttf|draw)\b/.test(b)) continue;
-    if (id === 'typeface' && !/\b(?:draw|design|make|create|build|develop|export|installable|kern|glyphs?)\b/.test(b)) continue;
-    if (id === 'mascot' && !/\b(?:animat\w+|loops?|looping|motion|blink\w*|waves?|idle)\b/.test(b)) continue;
-    if (id === 'line-art' && !/\b(?:interactive|3d|rotate|rotation|zoom|drag|draggable|orbit)\b/.test(b)) continue;
-    if (id === 'dimensions' && !/\b(?:handoff|hand-off|specs?|layers?|component|annotat\w*|redlines?|developers?|figma|dashboard|ui)\b/.test(b)) continue;
-    results.push({ id, medium, card, check, index: match.index });
+  for (const [id, formats, medium, card, pattern, check] of OUTPUTS) {
+    for (const match of b.matchAll(pattern)) {
+      const before = b.slice(0, match.index).split(/[.;!?]|\b(?:and(?!\s+(?:its|their|the same)\b)|then|but|plus)\b/).pop();
+      const after = b.slice(match.index + match[0].length);
+      if (/\b(?:without|no|not|avoid|skip|already|embed|reuse|previewing|choose|select|use|ignore|using|show|watch|play|links? to|copy for|storyboard for|script for|poster for|pick|compare)\b/.test(before) ||
+          /^s? (?:studio|company|agency|thumbnail|poster|script|storyboard|player|picker|gallery|library|editor|generator|maker|service|template|examples?)\b/.test(after)) continue;
+      if (/\b(?:website|app|page|logo|form|dashboard|site|player) (?:for|about|showing|with|featuring)\b/.test(before)) continue;
+      if (/\b(?:current|existing|supplied|provided)\b/.test(before) &&
+          !(id === 'mascot' && /\banimate\b/.test(before))) continue;
+      if (/^(typeface|font family)$/.test(match[0]) && !/\b(?:new|custom|fitted|original|glyphs?|kerning|installable|otf|ttf|draw)\b/.test(b)) continue;
+      if (id === 'typeface' && !/\b(?:draw|design|make|create|build|develop|export|installable|kern|glyphs?)\b/.test(b)) continue;
+      if (id === 'mascot' && /\bstatic\b/.test(before)) continue;
+      if (id === 'mascot' && !/\b(?:animat\w+|loops?|looping|motion|blink\w*|waves?|idle)\b/.test(before + ' ' + after.split(/[.;!?]/)[0])) continue;
+      if (id === 'line-art' && !/\b(?:interactive|3d|rotate|rotation|zoom|drag|draggable|orbit)\b/.test(b)) continue;
+      if (id === 'dimensions' && !/\b(?:handoff|hand-off|specs?|layers?|component|annotat\w*|redlines?|developers?|figma|dashboard|ui)\b/.test(b)) continue;
+      results.push({ id, formats, medium, card, check, index: match.index });
+      break;
+    }
   }
   return results.sort((a, b) => a.index - b.index);
 }
 
-function inferMedium(brief, { industry = '', medium = '' } = {}) {
+function inferMedium(brief, { industry = '', medium = '', outputs = requestedOutputs(brief) } = {}) {
   const explicit = String(medium || '').trim().toLowerCase();
   if (explicit && Object.prototype.hasOwnProperty.call(DIRECTORS, explicit)) return explicit;
   const b = normalize(brief);
   const resolvedIndustry = industry || inferIndustry(brief);
-  const cleaned = b
+  const clean = text => text
     .replace(/\bprint[\s-]+on[\s-]+demand\b/gi, 'subject')
     .replace(/\bbrochure[\s-]+(?:website|web\s*site|site)\b/gi, 'website')
     .replace(/\b(?:flyer|poster|menu|logo|deck|label|brochure|packaging|print|signage)[\s-]+(?:maker|builder|generator|creator|editor|shop|store|company|studio|agency|orders?|prints?|printing)\b/gi, 'subject')
@@ -403,6 +408,7 @@ function inferMedium(brief, { industry = '', medium = '' } = {}) {
     .replace(/\btable[\s-]+settings\b/gi, 'subject')
     .replace(/\b(?:slides?|carousel)[\s-]+(?:component|widget|block)\b/gi, 'ui component');
 
+  const cleaned = clean(b);
   const candidates = [
     ['spatial', SPATIAL],
     ['mobile', MOBILE_DELIVERABLE],
@@ -412,8 +418,8 @@ function inferMedium(brief, { industry = '', medium = '' } = {}) {
     ['product-ui', UI_DELIVERABLE],
     ['web', WEB_DELIVERABLE],
   ];
-  const first = requestedOutputs(cleaned)[0];
-  let best = first && { id: first.medium, index: first.index, priority: -1 };
+  const first = outputs[0];
+  let best = first && { id: first.medium, index: clean(b.slice(0, first.index)).length, priority: -1 };
   for (let priority = 0; priority < candidates.length; priority++) {
     const [id, re] = candidates[priority];
     if (!re) continue;
@@ -432,10 +438,10 @@ function inferMedium(brief, { industry = '', medium = '' } = {}) {
   return 'web';
 }
 
-function routeDirector(brief, { industry = '', medium = '' } = {}) {
+function routeDirector(brief, { industry = '', medium = '', outputs: matches = requestedOutputs(brief) } = {}) {
   const resolvedIndustry = industry || inferIndustry(brief);
-  const id = inferMedium(brief, { industry: resolvedIndustry, medium });
-  const outputs = requestedOutputs(normalize(brief)).map(({ id, check }) => ({ id, check }));
+  const id = inferMedium(brief, { industry: resolvedIndustry, medium, outputs: matches });
+  const outputs = matches.map(({ id, check }) => ({ id, check }));
   return { ...DIRECTORS[id], industry: resolvedIndustry, overlayRequired: true, ...(outputs.length && { outputs }) };
 }
 
@@ -445,6 +451,7 @@ module.exports = {
   makesLogo,
   assessBriefClarity,
   classifyBrief,
+  requestedOutputs,
   routeCardIds,
   rankLessons,
   DIRECTORS,

@@ -71,7 +71,7 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 ### Interactions, Motion & Platform Craft
 - **Frequency-of-use speed law:** `0ms` on 100+/day keyboard/nav actions; `150-200ms` small UI feedback; `200-280ms` dialogs; `< 450ms` large sheets; `ease-out` / critically damped springs (never `ease-in`, never `scale(0)` entrances).
 - **Tactile controls:** `:active` `scale(0.97)`, `@media (hover: hover) and (pointer: fine)` touch-safe hovers, `2px` visible `:focus-visible` outline (`0ms`, Forced Colours safe), `>= 44x44px` touch targets (`>= 24x24px` WCAG 2.2 minimum) with safe spacing.
-- **Every interactive state real and tested:** hover, focus, active, loading (fixed button width, delayed spinner), empty, error (human fixable message), done, and Undo/confirm on destructive actions. Respect `prefers-reduced-motion`.
+- **Every interactive state real and tested:** hover, focus, active, loading (fixed button width, delayed spinner), empty, error (human fixable message), done, and [recovery and destructive actions](../cards/06.md#complex-flows-ai--key-niches). Respect `prefers-reduced-motion`.
 - **Platform fidelity:** Native iOS (bottom-third Tab Bar 3–5 items, Safe Areas, detent sheets, Dynamic Type, springs); Native Android (Material 3 Expressive Spatial vs Effects springs, HCT `surfaceContainerLowest..Highest`, predictive back); Three.js/WebGL ONLY when interactive 3D/shader state earns the GPU budget (`dpr <= 2`, HDR IBL, tone mapping, clean `.dispose()`, zero WebGL on ordinary editorial/SaaS pages).
 
 ## 4. Per-Project `DESIGN.md` & 3-Tier OKLCH Token Handoff

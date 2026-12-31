@@ -13,19 +13,17 @@ Load [card 05](../cards/05.md), [card 06](../cards/06.md), and [card 02](../card
 ## Field Laws
 
 1. Lead with the primary job. Anchor it with a deep colored command bar or tinted workspace.
-2. Separate critical/urgent states clearly from neutral row selection (never colour alone); hide or disable `Undo` until the action can be reversed.
-3. Give tables stable row IDs, right-aligned `tabular-nums`, keyboard sorting (`aria-sort`), and phone clarity.
-4. Keep timeline, axis, and badge labels collision-free at `390px`/`1440px` with zero duplicate time/status text and single-signal elevation (border OR soft offset shadow).
-5. Preserve input across errors, declined payments, timeouts, and offline drops; ship real loading, empty, error, retry, and done states (0 placebos).
-6. Keep outer gaps `>= 2x` inner, nav `0ms`, UI `150–200ms`. Never invent live sync or telemetry.
+2. Select an urgent row. Its status must remain distinguishable after selection and on keyboard focus.
+3. Sort by keyboard and check that the same record stays selected by ID. Verify the announced order against the visible rows.
+4. Test the longest labels and busiest timeline before approving the default view.
+5. Disconnect during a save. Reconnect and retry. Confirm exactly one update reached the intended record.
+6. Trace the sync indicator or telemetry to a real event. Simulate a stale response and check the displayed time.
 
 ## Slop Blacklist
 
-- Washed-out header flattening urgent alerts into timid white/grey chrome.
 - 4-card KPI wall, white card + tinted icon tile + Inter, or bordered bento grids.
-- Colliding/truncated timeline or axis labels, duplicate status/time text, or premature always-active `Undo`.
 - Empty pills, pulsing "Live" dots, side-tab stripes, purple glow, or glass on dense data.
-- Destructive confirms missing consequence copy, raw error codes, mobile inputs `< 16px`, or targets `< 44px`.
+- Destructive confirms missing consequence copy, raw error codes or mobile inputs and targets below card 05 minimums.
 
 ## Hard Fails
 
