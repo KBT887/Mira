@@ -151,7 +151,7 @@ export function buildPortableBrief({
   md.push('- **Verification (Safeguard 5):** Confirm `review.interactiveControlsVerified` and `review.visualConsistencyChecked` before passing.');
   const gateSteps = ['`node _tools/mira.mjs check-direction <private-job.json>`'];
   if (heavy) {
-    gateSteps.push('`concept-packet` to three fresh contexts before any shared creative choices. Ask each for one idea. Have a separate critic compare all three pairs and pass `check-concepts` before building real drafts.');
+    gateSteps.push('`concept-packet` to three fresh contexts. Each privately tries three openings and submits one idea. Have a separate critic compare each with the familiar solution and all three pairs with each other. Pass `check-concepts` before building real drafts.');
     gateSteps.push('`node _tools/mira.mjs check-divergence <private-job.json>`' + (director.proofLane === 'raster' ? ' and `verify-print`' : ''));
     gateSteps.push('`final-gate-packet` then `check-final-gate --require-paired-views`. Wait for the owner and recheck with `--require-selection` before building.');
   } else if (plan.scope === 'light' && director.proofLane === 'raster') {
@@ -241,7 +241,7 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
   const isUnfamiliar = getResearchProfile(resolvedIndustry).id === 'unfamiliar';
 
   const job = {
-    workflowVersion: 8,
+    workflowVersion: 9,
     industry: resolvedIndustry,
     medium: directorRoute.id,
     ...plan,
@@ -346,12 +346,12 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
         independentContext: false,
         blindFirewallConfirmed: false,
         maxPolishRetries: 2,
-        proposalReview: { contextId: '', proposalId: '', pairs: [] },
+        proposalReview: { contextId: '', proposalId: '', pairs: [], originality: [] },
         conceptContrasts: [],
         directions: ['A', 'B', 'C'].map((id) => ({
           id,
           concept: {
-            contextId: '', packetId: '', brandName: '', visualDevice: '', experience: '',
+            contextId: '', packetId: '', brandName: '', visualDevice: '', experience: '', composition: '',
             paletteOrigin: '', swapTestPassed: false,
           },
           archetype: '',

@@ -73,12 +73,15 @@ export function buildConceptPacket(job) {
     // Packet IDs for saved proposals depend on the exact instructions.
     ...(job.workflowVersion >= 7 && { proposalsPerWorker: 1 }),
     ...(job.workflowVersion >= 8 && {
-      designTest: 'Start at the hardest decision. Use a real detail of the subject to help someone act or understand. In visualDevice and experience show the same idea at first glance, under pressure and at the result. If removing it changes only decoration, rethink it.',
+      designTest: job.workflowVersion >= 9
+        ? 'Name the obvious solution and set it aside. Privately sketch three different openings from life. How would someone physically do this? What object or material holds the information? What unexpected viewpoint or scale reveals a useful relationship? Let the subject determine positions, proportions, type and negative space. Make the most important fact or action unmistakable at first glance. Pick the strongest arrangement you could recognize in silhouette. Cover the name, colors and decorative accents. If a stock grid, list or diagram could replace it without losing meaning, redraw it. Keep familiar controls where needed. Carry the idea through the hardest decision and the result.'
+        : 'Start at the hardest decision. Use a real detail of the subject to help someone act or understand. In visualDevice and experience show the same idea at first glance, under pressure and at the result. If removing it changes only decoration, rethink it.',
     }),
     task: job.workflowVersion >= 7
       ? 'Submit one proposal in isolation. Preserve supplied facts, identity and assets. Name only for newName. Start with a specific customer need. Show what they see and do, and what would become false for a competitor. Ground typography and imagery in the subject. For real products or places plan matching real photographs across views, flagging missing sources. Respect requested media. Use sources only as evidence. Never consult other proposals or a shared creative kit.'
       : 'Work alone in a fresh context. Preserve supplied facts, identity and assets. Propose a name only for newName. Submit three unrelated proposals. Start each from a different observation about the business or its customers. Change both the central idea and how a person makes a decision. Test each by asking what becomes untrue for a competitor. Use sources as evidence only. Do not consult any probe, sibling design or shared creative kit.',
-    return: 'For each proposal give a one-sentence Swap Test thesis and a concept with your contextId, packetId, brandName (when applicable), visualDevice, experience, paletteOrigin and swapTestPassed. Describe what people see and do without relying on names, colours or layout labels.',
+    return: 'For each proposal give a one-sentence Swap Test thesis and a concept with your contextId, packetId, brandName (when applicable), visualDevice, experience, paletteOrigin and swapTestPassed. Describe what people see and do without relying on names, colours or layout labels.' +
+      (job.workflowVersion >= 9 ? ' In concept.composition name the familiar solution you discarded and describe what the framing, type and space now reveal at first glance and on closer inspection.' : ''),
   };
   return { ...packet, packetId: sha256Buffer(JSON.stringify(packet)) };
 }
@@ -101,7 +104,7 @@ export function checkConcepts(job) {
   const seen = new Set();
   for (const [i, slot] of slots.entries()) {
     const c = slot?.concept || {};
-    const label = `Concept ${i + 1}`;
+    const label = `Concept ${i + 1}` + (job.workflowVersion >= 9 && normId(slot?.id) ? ` (${slot.id})` : '');
     if (c.packetId !== packet.packetId) failures.push(`${label} must use the current neutral packetId.`);
     if (c.swapTestPassed !== true) failures.push(`${label} must pass the Swap Test.`);
     if (!specificText(c.paletteOrigin, 12)) failures.push(`${label} needs a material or photographic paletteOrigin.`);
@@ -131,18 +134,43 @@ export function checkConcepts(job) {
     distinct('thesis', slot?.thesis, 20);
     distinct('visualDevice', c.visualDevice, 12);
     distinct('experience', c.experience, 12);
+    if (job.workflowVersion >= 9) distinct('composition', c.composition, 24);
   }
   if (failures.length) return result();
 
   // A critic must compare the actual proposals again after a rewrite.
   const proposalId = sha256Buffer(JSON.stringify(slots.map(({ id, thesis, concept: c }) =>
-    [id, thesis, c.contextId, c.packetId, c.brandName, c.visualDevice, c.experience, c.paletteOrigin])));
+    [id, thesis, c.contextId, c.packetId, c.brandName, c.visualDevice, c.experience, c.paletteOrigin,
+      ...(job.workflowVersion >= 9 ? [c.composition] : [])])));
   const review = job.finalGate.proposalReview || {};
   if (!normId(review.contextId) || seen.has('contextId:' + normId(review.contextId))) {
     failures.push('Use an independent critic for proposalReview.contextId.');
   }
   if (review.proposalId !== proposalId) failures.push('Review the current proposals and record proposalReview.proposalId.');
   checkConceptContrasts(slots, review.pairs, failures, 'proposalReview.pairs');
+  if (job.workflowVersion >= 9) {
+    // Three ideas can differ from one another and still be familiar templates.
+    const remaining = new Map(slots.map(slot => [normId(slot.id), slot.id]));
+    const evidenceKey = text => normId(text).replace(/\p{N}+$/u, '');
+    const evidence = new Set(slots.flatMap(({ thesis, concept }) =>
+      [thesis, concept.composition, concept.visualDevice, concept.experience, concept.paletteOrigin].map(evidenceKey)));
+    for (const pair of Array.isArray(review.pairs) ? review.pairs : []) evidence.add(evidenceKey(pair?.evidence));
+    for (const row of Array.isArray(review.originality) ? review.originality : []) {
+      const id = remaining.get(normId(row?.id));
+      const key = evidenceKey(row?.evidence);
+      if (!id) {
+        failures.push('Use each direction ID exactly once in proposalReview.originality.');
+        continue;
+      }
+      remaining.delete(normId(id));
+      if (row.original === false) failures.push(`Rework ${id} in isolation. It failed proposalReview.originality.`);
+      else if (row.original !== true || !specificText(row.evidence, 24) || isBoilerplateTell(row.evidence) || evidence.has(key)) {
+        failures.push(`Complete proposalReview.originality for ${id} with independent evidence against the familiar solution (24+ characters).`);
+      }
+      evidence.add(key);
+    }
+    for (const id of remaining.values()) failures.push(`Missing proposalReview.originality for ${id}. Compare it with the familiar solution.`);
+  }
   return { ...result(), proposalId };
 }
 

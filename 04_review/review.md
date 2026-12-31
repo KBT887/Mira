@@ -21,7 +21,7 @@ For legacy jobs requiring a probe and any submitted probe or tally, run `node _t
 
 ## 2b. Stage 6 Final Slop & Divergence Gate (`check-final-gate`)
 
-Give a fresh judge from another model family only `final-gate-packet` and the actual renders. Exclude builders, previous reviewers and contributors to fixes.
+Give a fresh judge from another model family only `final-gate-packet` and the actual renders. Exclude builders, previous reviewers and contributors to fixes. From v9 keep pitches, `concept.composition` and originality evidence away from the judge. The judge compares the actual images with those of real category peers and says what visibly sets each draft apart. Owner selection and later fixes must keep the art direction that earned the choice. Familiar controls remain valid when they serve the task.
 
 1. Inspect each draft with the matched director and niche checks. In `renderPaths` keep the receipt target and both original PNGs. Pair 390px and 1440px for web, 320px and 390px for native, or thumbnail and full artwork. Verify `proofPath`, `prescanPassed` and both web color schemes. Follow [paired judging](../directors/CONTEXT.md#stage-6--paired-judging) for private judge tests, optional from v6. Honor every submitted result.
 2. Compare every passing pair in `finalGate.conceptContrasts`. With labels removed, point to what changes in the idea and the visitor's experience. Distinct archetypes must retain applicable `KEEP` items in `retainedKeeps` and stay within 70% structural overlap at 32x32. Respect `maxPolishRetries` (at most 2). Record `droppedReason` for failures. Keep only genuine passes, even if just 1 of 3 survives. If all fail, stop for the owner's decision.
