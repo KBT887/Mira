@@ -343,6 +343,7 @@ export async function inspectPage(page, touch, { auditOnly = false } = {}) {
   await inspection.dispose();
 
   const interactive = await inspectInteractiveControls(page);
+  report.media = interactive.media;
   for (const issue of interactive.issues) report.issues.push(issue);
   report.interactiveChecks = {
     checked: interactive.checked,
@@ -356,7 +357,7 @@ export async function inspectPage(page, touch, { auditOnly = false } = {}) {
 // Non-destructively activate tabs, ARIA radios, aria-pressed toggles, and <details>/<summary>
 // to catch dead/no-op placebo controls while restoring initial page state.
 export async function inspectInteractiveControls(page) {
-  const handle = await page.evaluateHandle(() => {
+  const handle = await page.evaluateHandle(async () => {
     const root = document.querySelector('dialog:modal,[aria-modal=true]:not([hidden])') || document;
     const initialUrl = location.href;
     const saved = {
@@ -410,6 +411,46 @@ export async function inspectInteractiveControls(page) {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     }
+
+    // Keep URLs and data payloads in the page. Source numbers are local to this viewport.
+    const sources = new Map(), broken = new Set();
+    function imageFormat(src) {
+      const format = /^data:/i.test(src)
+        ? /^data:image\/(svg\+xml|jpe?g|png|gif|webp|avif|bmp|ico)(?=[;,])/i.exec(src)?.[1]
+        : /\.(svg|jpe?g|png|gif|webp|avif|bmp|ico)$/i.exec(src.split(/[?#]/, 1)[0])?.[1];
+      return format?.toLowerCase().replace('svg+xml', 'svg').replace(/^jpg$/, 'jpeg') || 'unknown';
+    }
+
+    async function visibleMedia() {
+      const entries = new Map();
+      for (const el of document.querySelectorAll('img, svg, canvas')) {
+        if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const { width, height } = el.getBoundingClientRect();
+        if (!width || !height) continue;
+        const item = { kind: el.localName, width: Math.round(width), height: Math.round(height) };
+        if (el instanceof HTMLImageElement) {
+          const { currentSrc, naturalWidth, naturalHeight, complete } = el;
+          const src = currentSrc || el.src;
+          if (src && !sources.has(src)) sources.set(src, sources.size + 1);
+          Object.assign(item, { sourceId: sources.get(src) ?? null, format: imageFormat(src),
+            naturalWidth, naturalHeight, complete, broken: false });
+          // Empty slots, pending lazy loads and valid zero-size SVGs aren't broken images.
+          if (currentSrc && complete && !naturalWidth) {
+            try { await el.decode(); } catch {
+              if (el.currentSrc === currentSrc && el.complete) {
+                item.broken = true;
+                broken.add(item.sourceId);
+              }
+            }
+          }
+        }
+        const key = JSON.stringify(item);
+        if (!entries.has(key)) entries.set(key, { ...item, count: 0 });
+        entries.get(key).count++;
+      }
+      return entries;
+    }
+    const media = [...(await visibleMedia()).values()];
 
     const allDetails = [...root.querySelectorAll('details')];
     const allTabs = [...root.querySelectorAll('[role="tab"]')];
@@ -579,19 +620,32 @@ export async function inspectInteractiveControls(page) {
       return { open, ariaExpanded, visDesc, nonSummaryText, rectSig: rects.join(',') };
     }
 
-    function takeBaseline(task) {
+    async function takeBaseline(task) {
       if (document.activeElement && document.activeElement !== document.body) {
         document.activeElement.blur();
       }
       const el = resolveEl(task);
       const detailsEl = task.kind === 'details' ? resolveDetails(task) : null;
       return {
+        media: await visibleMedia(),
         content: contentState(task, el),
         details: detailsEl ? captureDetailsState(detailsEl, el) : null,
       };
     }
 
-    function checkMutation(task, before) {
+    function mediaDifference(a, b) {
+      const changes = [];
+      for (const [key, item] of a) {
+        const count = item.count - (b.get(key)?.count ?? 0);
+        if (count > 0) changes.push({ ...item, count });
+      }
+      return changes;
+    }
+
+    async function checkMutation(task, before) {
+      const after = await visibleMedia();
+      const added = mediaDifference(after, before.media), removed = mediaDifference(before.media, after);
+      if (added.length || removed.length) task.mediaChanges = { added, removed };
       const el = resolveEl(task);
       if (task.kind === 'details') {
         const detailsEl = resolveDetails(task);
@@ -624,8 +678,8 @@ export async function inspectInteractiveControls(page) {
       await flush();
       const search = isQueryControl(task);
       const formField = !search && !el.hasAttribute('aria-controls') && el.form?.querySelector(':is(button, input)[type=submit], button:not([type])');
-      if (!formField && !checkMutation(task, before)) await new Promise(resolve => setTimeout(resolve, 350));
-      const ok = checkMutation(task, before) || Boolean(formField && initial !== (choice ? el.checked : el.value));
+      if (!formField && !await checkMutation(task, before)) await new Promise(resolve => setTimeout(resolve, 350));
+      const ok = await checkMutation(task, before) || Boolean(formField && initial !== (choice ? el.checked : el.value));
       if (search && !choice) {
         el.value = initial;
         el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -672,13 +726,13 @@ export async function inspectInteractiveControls(page) {
       if (!el || !isTestable(el)) {
         return { skipped: true };
       }
-      const before = takeBaseline(task);
+      const before = await takeBaseline(task);
       task.before = before;
       if (task.kind === 'input') return exerciseField(task, el, before);
 
       el.click();
       await flush();
-      if (checkMutation(task, before)) {
+      if (await checkMutation(task, before)) {
         if (task.groupId !== null) groupMutated.set(task.groupId, true);
         await restoreAfterPointer(task, 'click');
         return { done: true, ok: true, kind: task.kind, label: task.label };
@@ -688,7 +742,7 @@ export async function inspectInteractiveControls(page) {
       if (live) {
         dispatchPointerPress(live);
         await flush();
-        if (checkMutation(task, before)) {
+        if (await checkMutation(task, before)) {
           if (task.groupId !== null) groupMutated.set(task.groupId, true);
           await restoreAfterPointer(task, 'pointer');
           return { done: true, ok: true, kind: task.kind, label: task.label };
@@ -730,7 +784,7 @@ export async function inspectInteractiveControls(page) {
     async function checkAfterKeys(index, focusTargetForManual = false, refocusAlt = false) {
       const task = tasks[index];
       await flush();
-      if (checkMutation(task, task.before)) {
+      if (await checkMutation(task, task.before)) {
         if (task.groupId !== null) groupMutated.set(task.groupId, true);
         return { mutated: true, kind: task.kind, label: task.label };
       }
@@ -758,11 +812,13 @@ export async function inspectInteractiveControls(page) {
       }
     }
 
-    return { count: tasks.length, tryPointer, checkAfterKeys, cleanup };
+    const evidence = () => ({ media, broken: [...broken], changes: tasks.filter(t => t.before).map(t => t.mediaChanges) });
+    return { count: tasks.length, tryPointer, checkAfterKeys, cleanup, evidence };
   });
 
   const controls = [];
   const issues = [];
+  let evidence;
   try {
     const count = await handle.evaluate(s => s.count);
     for (let i = 0; i < count; i++) {
@@ -799,6 +855,11 @@ export async function inspectInteractiveControls(page) {
         issues.push(['placebo_control', `${step.kind} "${step.label}" did not mutate visible DOM or ARIA state when activated.`]);
       }
     }
+    evidence = await handle.evaluate(s => s.evidence());
+    evidence.changes.forEach((changes, i) => {
+      if (changes) controls[i].mediaChanges = changes;
+    });
+    for (const id of evidence.broken) issues.push(['broken_image', 'Visible image source ' + id + ' failed to decode.']);
   } finally {
     await handle.evaluate(s => s.cleanup()).catch(() => {});
     await handle.dispose();
@@ -806,6 +867,6 @@ export async function inspectInteractiveControls(page) {
 
   const passed = controls.filter(c => c.ok).length;
   const failed = controls.length - passed;
-  return { checked: controls.length, passed, failed, controls, issues };
+  return { checked: controls.length, passed, failed, controls, issues, media: evidence.media };
 }
 

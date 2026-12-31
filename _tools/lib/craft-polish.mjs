@@ -30,12 +30,12 @@ export const CRAFT_POLISH_CHECKLIST = [
   {
     id: 'authorityAndUrgencySeparation',
     label: 'Authority and urgency separation',
-    question: 'Committed shell/surface authority (never flat washed-out grey/white); urgent/critical cues dominate cleanly over neutral selection; premature controls like Undo hidden or disabled until applicable.',
+    question: 'Can people distinguish an urgent warning from a selection? Are actions available only when they work?',
   },
   {
     id: 'breathingRoomAndFocalThesis',
     label: 'Breathing room and focal thesis',
-    question: 'Editorial/persuade surfaces open with concise 1-sentence thesis + unmistakable primary/secondary CTA hierarchy + single committed focal proof/specimen with generous breathing room (never a cramped classified-ad sheet).',
+    question: 'Does the subject lead naturally to the next action? Compare every product view at 1x and 2x. Reject mismatched media, rough cutouts or invented details.',
   },
   {
     id: 'zeroRedundantLabels',
@@ -213,26 +213,7 @@ function encodeRgba(width, height, rgba) {
   ]);
 }
 
-export function composeViewportSheet(leftPngPath, rightPngPath, outPath, { gap = 24, padding = 24, bg = [242, 243, 245, 255] } = {}) {
-  for (const [name, value] of Object.entries({ leftPngPath, rightPngPath, outPath })) {
-    if (typeof value !== 'string' || !value.trim()) throw new Error(`${name} must be a non-empty string.`);
-  }
-  for (const [name, value] of Object.entries({ leftPngPath, rightPngPath })) {
-    if (!isFile(value)) throw new Error(`${name} is not an existing regular file: ${value}`);
-  }
-  for (const [name, value] of Object.entries({ gap, padding })) {
-    if (!Number.isInteger(value) || value < 0) throw new Error(`${name} must be a non-negative integer.`);
-  }
-  if (!Array.isArray(bg) || bg.length !== 4 || ![...bg].every((v) => Number.isInteger(v) && v >= 0 && v <= 255)) {
-    throw new Error('bg must be a [r, g, b, a] array of bytes.');
-  }
-
-  const resolved = path.resolve(outPath);
-  if (path.extname(resolved).toLowerCase() !== '.png') throw new Error('outPath must end in .png.');
-  assertOutsideRepo(resolved, 'Sheet output');
-  if (fs.lstatSync(resolved, { throwIfNoEntry: false })) {
-    throw new Error('outPath must not overwrite an input render or any existing file.');
-  }
+export function viewportSheet(leftPngPath, rightPngPath, { gap = 24, padding = 24, bg = [242, 243, 245, 255] } = {}) {
   const left = readPng(leftPngPath, 'leftPngPath');
   const right = readPng(rightPngPath, 'rightPngPath');
   const width = padding * 2 + left.width + gap + right.width;
@@ -260,6 +241,30 @@ export function composeViewportSheet(leftPngPath, rightPngPath, outPath, { gap =
   }
 
   const png = encodeRgba(width, height, canvas);
+  return { png, width, height, left, right };
+}
+
+export function composeViewportSheet(leftPngPath, rightPngPath, outPath, { gap = 24, padding = 24, bg = [242, 243, 245, 255] } = {}) {
+  for (const [name, value] of Object.entries({ leftPngPath, rightPngPath, outPath })) {
+    if (typeof value !== 'string' || !value.trim()) throw new Error(`${name} must be a non-empty string.`);
+  }
+  for (const [name, value] of Object.entries({ leftPngPath, rightPngPath })) {
+    if (!isFile(value)) throw new Error(`${name} is not an existing regular file: ${value}`);
+  }
+  for (const [name, value] of Object.entries({ gap, padding })) {
+    if (!Number.isInteger(value) || value < 0) throw new Error(`${name} must be a non-negative integer.`);
+  }
+  if (!Array.isArray(bg) || bg.length !== 4 || ![...bg].every((v) => Number.isInteger(v) && v >= 0 && v <= 255)) {
+    throw new Error('bg must be a [r, g, b, a] array of bytes.');
+  }
+
+  const resolved = path.resolve(outPath);
+  if (path.extname(resolved).toLowerCase() !== '.png') throw new Error('outPath must end in .png.');
+  assertOutsideRepo(resolved, 'Sheet output');
+  if (fs.lstatSync(resolved, { throwIfNoEntry: false })) {
+    throw new Error('outPath must not overwrite an input render or any existing file.');
+  }
+  const { png, width, height, left, right } = viewportSheet(leftPngPath, rightPngPath, { gap, padding, bg });
   fs.mkdirSync(path.dirname(resolved), { recursive: true });
   assertOutsideRepo(resolved, 'Sheet output');
   fs.writeFileSync(resolved, png, { flag: 'wx' });
@@ -300,6 +305,7 @@ export function buildPolishPacket(job, { directorsDir } = {}) {
     ...packetContext(job, directorsDir),
     selectedIds,
     beforeRenderPaths,
+    ...(job.creation?.screenshots?.light?.['390-task'] && { taskView: job.creation.screenshots.light['390-task'] }),
     keepFacts: byVerdict('keep'),
     killBans: byVerdict('kill'),
     checklist: structuredClone(CRAFT_POLISH_CHECKLIST),
@@ -419,6 +425,26 @@ export function checkPolish(job, { directorsDir } = {}) {
     }
   }
   if (proofLane === 'dom') {
+    if (job.workflowVersion >= 6) {
+      const blend = String(job.finalGate?.selection?.mode).trim().toLowerCase() === 'blend';
+      const unchanged = !blend && typeof p.staticReason === 'string' && p.staticReason.trim().length >= 20 && !isBoilerplateTell(p.staticReason);
+      const themes = job.creation.darkModeSupported === false ? ['light'] : ['light', 'dark'];
+      const ordinary = themes.flatMap(theme => Object.entries(job.creation.screenshots?.[theme] || {})
+        .filter(([name]) => name !== '390-task').map(([, file]) => file));
+      const prior = Array.isArray(p.beforeRenderPaths) ? p.beforeRenderPaths : [];
+      let previous;
+      for (const theme of themes) {
+        const task = job.creation.screenshots?.[theme]?.['390-task'];
+        if (unchanged && task === undefined) continue;
+        const detail = typeof task === 'string' && isFile(task) ? views.get(fs.realpathSync.native(task)) : null;
+        if (!detail || detail.width !== 390 || detail.height < 240 ||
+            !renders.some(view => view.width >= 300 && view.width <= 500 && view.digest !== detail.digest) ||
+            (previous ??= renderDigests([...ordinary, ...prior])).has(detail.digest)) {
+          failures.push('Include a distinct 390px task view in creation.screenshots.' + theme + '["390-task"] and polish.inspectedViews.' +
+            (blend ? '' : ' If no alternate state exists, explain why in polish.staticReason.'));
+        }
+      }
+    }
     if (!renders.some(({ width, height }) => width >= 300 && width <= 500 && height >= 240)) {
       failures.push(`${proofLane} proof needs a mobile PNG (300-500px wide, at least 240px tall).`);
     }

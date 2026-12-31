@@ -13,38 +13,30 @@ Audits Three.js, WebGL, shaders, React Three Fiber, and interactive 3D web exper
 ## Field Laws
 
 1. Earn the GPU budget: use 3D only when depth, lighting, or inspection beats crisp 2D media.
-2. Frame an intentional lit hero composition on `390px` and `1440px` with optical balance across quadrants — no clipping, dead voids, or runaway zoom.
-3. Commit to a physical surface palette and deliberate lighting (HDR/IBL, tone mapping, material contrast) over washed-out fog or flat grey/white shells with one timid accent.
-4. Keep brand/title readable (`>= 4.5:1`) above the fold before secondary CTAs, with refined typography (never blunt `Arial Black`/`Impact`) and single-signal HUD elevation.
-5. Keep HUD clean: zero colliding, truncated, or duplicate HUD/status labels; hide/disable premature controls (`Undo`, empty actions) until applicable.
+2. At `390px` and `1440px`, frame the feature people need to inspect. Test the closest and widest views and let people return to the starting position.
+3. Compare geometry, material and lighting with the subject. Check that a change of angle reveals detail and that performance cuts preserve distinctive shapes and surface contrast.
+4. Test labels and controls against the brightest and darkest frames and during transitions. Make sure they leave the inspected area visible.
+5. For product views compare the model with the actual product photos, including the selected variant and its close-up details.
 6. Cap `dpr <= 2`, call `.dispose()`, hold smooth frame pacing, and ship graceful non-WebGL and `prefers-reduced-motion` fallbacks.
 7. Provide clear interaction cues and keyboard controls that never trap scroll or focus.
 
 ## Slop Blacklist
 
-- Spinning neon wireframe sphere, cyan/purple torus knot, washed-out fog void, or starfield haze.
-- Heavy bloom hiding flat geometry, muddy materials, or weak silhouettes.
-- Uncontrolled `OrbitControls`, scroll-jacking, or dead voids trapping visitors.
-- Brand/title under secondary CTAs, or white text over bright shaders without a scrim.
-- Colliding/duplicate HUD labels, blunt `Arial Black`/`Impact` titles, stacked chrome, or active premature controls.
-- Unbounded DPR leaving a blank load, or gimmick 3D on ordinary docs/dashboards.
+- A generic scene unrelated to the inspection task, or bloom and fog that hide poor geometry or materials.
+- Uncontrolled `OrbitControls` or scroll hijacking that leaves the visitor stuck.
 
 ## Hard Fails
 
-- Blank screen, WebGL console error, or dead reduced-motion fallback (`tool` / `blind-eye`).
-- Brand/title or CTA `< 4.5:1` text / `< 3.0:1` UI, unreadable above fold, or outranked by secondary CTA (`tool` / `blind-eye`).
-- Controls trap scroll/focus, subject clips outside `390px`/`1440px`, or HUD labels collide/duplicate (`blind-eye`).
-- Gimmick 3D, unbounded DPR, active premature control, or severe jank (`blind-eye`).
+- Blank screen, WebGL console error, or dead reduced-motion fallback.
+- Contrast below 4.5:1 for normal text or 3:1 for large text and essential controls in any camera state.
+- Controls trap scroll/focus, subject clips outside `390px`/`1440px`, or HUD labels collide/duplicate.
+- Unbounded DPR, severe jank or misleading material or scale.
 
 ## Proof Captures
 
 - Inspect for blank frames across scroll and lighting states. Record the renderer with frame costs. Software rendering cannot establish GPU performance.
-
 - `390-first`, `1440-first`, interacted, and reduced-motion PNGs plus console-clean `verify --browser`.
 
 ## Tally Rules
 
 [Shared tally rules](CONTEXT.md#tally-rules)
-
-- **Anti-Sterilization**: Preserve depth and material contrast when reducing geometry or lighting cost.
-- **Winner Polish**: mandatory rendered pass inspecting `390px` mobile and `1440px` desktop captures before delivery.

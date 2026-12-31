@@ -42,6 +42,7 @@ for (const [id, brief] of Object.entries(tasks)) {
       return;
     }
     assert.equal(result.clarity.clear, true);
+    assert.ok(result.markdown.includes('mira.mjs check-creation'));
     assert.ok(result.markdown.indexOf('mira.mjs review-proof') > result.markdown.indexOf('mira.mjs check-creation'));
     assert.ok(result.markdown.indexOf('mira.mjs check-review') > result.markdown.indexOf('mira.mjs review-proof'));
     assert.ok(result.routedCards.includes(id), result.routedCards.join(', '));

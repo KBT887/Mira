@@ -33,7 +33,7 @@ test('agent intake routes a single edit, a refresh and a full build without copy
     assert.deepEqual(job, data('init-job', prompt));
     assert.equal(info.job, file);
     assert.equal(info.workflowVersion, job.workflowVersion);
-    assert.equal(job.workflowVersion, 5);
+    assert.equal(job.workflowVersion, 6);
     const step = computeNextStep(job);
     assert.equal(info.state, step.state);
     assert.equal(info.owner, step.owner);
@@ -343,4 +343,12 @@ test('agent routing preserves v4 jobs and sends only the neutral packet to v5 co
   assert.doesNotMatch(fs.readFileSync(packet, 'utf8'), /private inspiration|core\.md|cardText|probePath/);
   assert.doesNotMatch(compact.stdout, /lockedAssets/);
   assert.notEqual(run('concept-packet', file, '--out', packet, '--agent').status, 0);
+});
+
+test('shop quantities and mobile-friendly wording do not request signup or logo lessons', () => {
+  const brief = 'Build a mobile-friendly website for a fictional shop where I can fill a box of six, change my picks, and see the total in Canadian dollars.';
+  for (const stage of ['direction', 'create']) {
+    const ids = brief => buildAgentBrief({ brief, stage }).lessons.map(l => l.lessonId);
+    assert.deepEqual(ids(brief), ids(brief.replace('mobile-friendly', 'mobile').replace('box of six', 'six')));
+  }
 });
