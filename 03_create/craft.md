@@ -74,6 +74,13 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 - **Every interactive state real and tested:** hover, focus, active, loading (fixed button width, delayed spinner), empty, error (human fixable message), done, and [recovery and destructive actions](../cards/06.md#complex-flows-ai--key-niches). Respect `prefers-reduced-motion`.
 - **Platform fidelity:** Native iOS (bottom-third Tab Bar 3–5 items, Safe Areas, detent sheets, Dynamic Type, springs); Native Android (Material 3 Expressive Spatial vs Effects springs, HCT `surfaceContainerLowest..Highest`, predictive back); Three.js/WebGL ONLY when interactive 3D/shader state earns the GPU budget (`dpr <= 2`, HDR IBL, tone mapping, clean `.dispose()`, zero WebGL on ordinary editorial/SaaS pages).
 
+### Apple-style web surfaces
+- Start with the system face. Scale padding and gaps with text in `em` or `rem`. Compare line breaks at enlarged sizes before choosing a custom font.
+- For [floating chrome](../cards/03.md#liquid-glass-type-color), use a tinted fill over static backdrop blur. Give wide structural panels more depth than small controls. Strengthen separation over busy content and soften it over quiet areas. Fade the scroll edge only where content passes underneath.
+- Check labels over the lightest and darkest frames. Increase weight or background opacity if needed. Keep saturated accents on solid surfaces.
+- Dim the background for a blocking task. Offset a parallel inspector without a scrim so the underlying work stays usable.
+- Avoid full-screen drift, repeating slow oscillation and brightness flashes on theme changes. For large moves, fade out, reposition, then reveal. Verify [access preferences](../cards/03.md#haptics--access).
+
 ## 4. Per-Project `DESIGN.md` & 3-Tier OKLCH Token Handoff
 
 Never leave a project with only throwaway `job.json` notes. Before handing off to Dev or finishing `03_create/`:
