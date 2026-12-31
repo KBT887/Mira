@@ -1,3 +1,4 @@
+import { PNG_SIGNATURE } from './png.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomInt, randomUUID } from 'node:crypto';
@@ -11,7 +12,7 @@ const write = (file, value) => fs.writeFileSync(file, JSON.stringify(value, null
 // Keep pixel data, palette and colour information, dropping attribution and timestamps.
 export function screenshot(file, width) {
   const data = fs.readFileSync(file);
-  if (data.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || data.readUInt32BE(16) !== width)
+  if (!data.subarray(0, 8).equals(PNG_SIGNATURE) || data.readUInt32BE(16) !== width)
     throw new Error(`Expected a ${width}px PNG at ${file}`);
   if (data.toString('ascii', 12, 16) !== 'IHDR' || !data.readUInt32BE(20))
     throw new Error('Missing PNG header or height.');

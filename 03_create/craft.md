@@ -77,12 +77,7 @@ Run `node _tools/mira.mjs select --stage create --industry <industry> --topics l
 ## 4. Per-Project `DESIGN.md` & 3-Tier OKLCH Token Handoff
 
 Never leave a project with only throwaway `job.json` notes. Before handing off to Dev or finishing `03_create/`:
-- Prepare [the project palette](../_tools/TOKENS.md). The first command includes tokens. Use the second alone for color-only work.
-- Emit a durable **`DESIGN.md`** and **3-tier OKLCH DTCG token files** (`tokens.css` + `tokens.json` covering primitive, semantic, and component layers with `omitted:` reasons and `@components/*.html` references where applicable):
-  ```bash
-  node _tools/mira.mjs emit-design-md ../project/palette.json --out ../project
-  node _tools/mira.mjs build-tokens ../project/palette.json --out ../project
-  ```
+- Use [the palette and export guide](../_tools/TOKENS.md) to emit `DESIGN.md`, `tokens.css` and `tokens.json` together. Include all three OKLCH DTCG tiers (primitive, semantic and component), reasons for omissions and relevant `@components/*.html` references.
 - Future turns and downstream engineers must consume `DESIGN.md` and `tokens.css` / `tokens.json` so later screens never drift back into AI slop.
 
 ## 5. Scoped Post-Build Steering Modes *(from `pbakaus/impeccable`)*

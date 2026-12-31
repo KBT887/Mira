@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { tmpdir } from 'node:os';
+import { makeTempDir } from './temp-fixture.mjs';
 import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import {
@@ -20,8 +20,7 @@ import { checkDirection } from './lib/gates.mjs';
 const browser = await hasBrowser();
 
 test('explicit interactions rank title before anatomy and exclude industry-only hits', t => {
-  const openUiPath = fs.mkdtempSync(path.join(tmpdir(), 'mira-rank-'));
-  t.after(() => fs.rmSync(openUiPath, { recursive: true, force: true }));
+  const openUiPath = makeTempDir(t, 'mira-rank-');
   fs.mkdirSync(path.join(openUiPath, 'guides'));
   const entries = { a: 'photos.md', b: 'menu.md', c: 'action.md' };
   fs.writeFileSync(path.join(openUiPath, 'guides/index.json'), JSON.stringify({ entries }));
@@ -100,8 +99,7 @@ test('R-07: Safeguard 8 blocks heavy jobs missing live scraped leaders, visual r
 });
 
 test('R-07: Local SQLite design library search, UI catalog parser, and card 14 routing work end-to-end', (t) => {
-  const dir = fs.mkdtempSync(path.join(tmpdir(), 'mira-refs-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-refs-');
 
   const dbPath = path.join(dir, 'library.db');
   const thumbFile = path.join(dir, 'demo.webp');
@@ -145,8 +143,7 @@ test('R-07: Local SQLite design library search, UI catalog parser, and card 14 r
 });
 
 test('R-07: Live benchmark extractor captures computed fonts, colors, screenshots, and 390px overflow on a real browser page', { skip: !browser }, async (t) => {
-  const dir = fs.mkdtempSync(path.join(tmpdir(), 'mira-bench-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-bench-');
   const htmlPath = path.join(dir, 'sample.html');
   fs.writeFileSync(htmlPath, `<!doctype html><html><head><title>Sample Modern Leader</title><style>
     body{margin:0;background:#0b0e14;color:#f1f5f9;font:16px/1.5 system-ui,sans-serif}
@@ -169,8 +166,7 @@ test('R-07: Live benchmark extractor captures computed fonts, colors, screenshot
 });
 
 test('R-08: open-ui interaction recordings and brand DESIGN.md library are searched from local clones, and stay optional', (t) => {
-  const root = fs.mkdtempSync(path.join(tmpdir(), 'mira-refs-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const root = makeTempDir(t, 'mira-refs-');
   const openUi = path.join(root, 'open-ui');
   const entry = (code, title, anatomy) => {
     fs.mkdirSync(path.join(openUi, 'guides', 'references', code), { recursive: true });
@@ -220,8 +216,7 @@ test('R-15 Error pages cannot count as benchmarks', { skip: !browser }, async t 
 });
 
 function brandLibrary(t, names) {
-  const dir = fs.mkdtempSync(path.join(tmpdir(), 'mira-brands-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const dir = makeTempDir(t, 'mira-brands-');
   const rows = names.map(name => {
     const slug = name.toLowerCase().replaceAll(' ', '-');
     const folder = path.join(dir, 'design-md', slug);

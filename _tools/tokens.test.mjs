@@ -1,13 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
+import { makeTempDir } from './temp-fixture.mjs';
 import path from 'node:path';
 import { buildTokens, emitDesignMd } from './lib/tokens.mjs';
 
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-tokens-'));
-  t.after(() => fs.rmSync(dir, { recursive: true }));
+  const dir = makeTempDir(t, 'mira-tokens-');
   const input = {
     name: 'Station', direction: 'Align times for comparing train departures.',
     voice: 'Lead with the destination.', omitted: { motion: 'Static timetable.' },

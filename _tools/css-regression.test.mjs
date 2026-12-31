@@ -1,13 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
+import { makeTempDir } from './temp-fixture.mjs';
 import path from 'node:path';
 import { verifyStatic } from './lib/verify.mjs';
 
 function scan(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-css-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const root = makeTempDir(t, 'mira-css-');
   return (css, markup = '') => {
     fs.writeFileSync(path.join(root, 'a.css'), css);
     fs.writeFileSync(path.join(root, 'index.html'), markup);

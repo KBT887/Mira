@@ -41,15 +41,11 @@ const BROWSER_VIEWPORTS = [
   { width: 1440, height: 900, touch: false },
 ];
 
-function sha256Buffer(buf) {
+export function sha256Buffer(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
 }
 
-function sha256String(str) {
-  return crypto.createHash('sha256').update(str, 'utf8').digest('hex');
-}
-
-function toPosix(p) {
+export function toPosix(p) {
   return p.split(path.sep).join('/');
 }
 
@@ -255,36 +251,26 @@ function extractVisibleText(source, ext) {
 
     // Extract user-visible string props in JSX (placeholder, alt, title, label, etc.)
     const propRe = /\b(?:placeholder|alt|title|label|aria-label|heading|subtitle|description|cta|text)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*(?:"([^"]*)"|'([^']*)')\s*\})/gi;
-    while ((m = propRe.exec(noComments)) !== null) {
-      const val = (m[1] ?? m[2] ?? m[3] ?? m[4] ?? '').trim();
-      if (!val) continue;
-      const ln = lineNumberAt(noComments, m.index) - 1;
-      if (ln >= 0 && ln < visibleLines.length) {
-        visibleLines[ln] = `${visibleLines[ln]} ${val}`.trim();
-      }
-    }
-
-    return visibleLines.join('\n');
+    return appendVisibleStrings(noComments, propRe, visibleLines);
   }
 
   if (MOBILE_EXTS.has(ext)) {
     const noComments = stripJsComments(source);
-    const lines = noComments.split(/\r?\n/);
-    const visibleLines = lines.map(() => '');
     const uiStrRe = /\b(?:Text|Label|Button|navigationTitle|hintText|labelText)\s*\(\s*(?:text\s*=\s*)?(?:"([^"\n]+)"|'([^'\n]+)')/g;
-    let m;
-    while ((m = uiStrRe.exec(noComments)) !== null) {
-      const val = (m[1] ?? m[2] ?? '').trim();
-      if (!val) continue;
-      const ln = lineNumberAt(noComments, m.index) - 1;
-      if (ln >= 0 && ln < visibleLines.length) {
-        visibleLines[ln] = `${visibleLines[ln]} ${val}`.trim();
-      }
-    }
-    return visibleLines.join('\n');
+    return appendVisibleStrings(noComments, uiStrRe, noComments.split(/\r?\n/).map(() => ''));
   }
 
   return '';
+}
+
+function appendVisibleStrings(source, pattern, lines) {
+  for (const match of source.matchAll(pattern)) {
+    const value = (match[1] ?? match[2] ?? match[3] ?? match[4] ?? '').trim();
+    if (!value) continue;
+    const index = lineNumberAt(source, match.index) - 1;
+    lines[index] = (lines[index] + ' ' + value).trim();
+  }
+  return lines.join('\n');
 }
 
 function parseLetterSpacingEm(valueStr) {
@@ -832,34 +818,19 @@ function checkPlaceboSubmitInScript(code, relPath, baseLine, addFinding) {
     const hasStateOrDomUpdate = /\bset[A-Z]\w*\s*\(|\bdispatch\s*\(|\.(?:textContent|innerHTML|innerText|value|classList|appendChild|insertAdjacentHTML)\b/.test(snippet);
     const hasFakeSuccessText = /\b(?:sent|reserved|booked|subscribed|thank\s+you|message\s+received)\b/i.test(snippet);
 
+    let detail;
     if (hasAlert) {
-      addFinding({
-        file: relPath,
-        rule: 'placebo_form',
-        severity: 'error',
-        line,
-        match: snippet.split(/\r?\n/)[0].trim().slice(0, 80),
-        detail: 'Form submit handler uses alert() as a placebo response instead of real submission/state feedback.',
-      });
+      detail = 'Form submit handler uses alert() as a placebo response instead of real submission/state feedback.';
     } else if (hasPrevent && !hasRealTransport && !hasStateOrDomUpdate) {
-      addFinding({
-        file: relPath,
-        rule: 'placebo_form',
-        severity: 'error',
-        line,
-        match: snippet.split(/\r?\n/)[0].trim().slice(0, 80),
-        detail: 'Form submit handler calls preventDefault() without any real network submission or state update.',
-      });
+      detail = 'Form submit handler calls preventDefault() without any real network submission or state update.';
     } else if (hasPrevent && !hasRealTransport && hasFakeSuccessText) {
-      addFinding({
-        file: relPath,
-        rule: 'placebo_form',
-        severity: 'error',
-        line,
-        match: snippet.split(/\r?\n/)[0].trim().slice(0, 80),
-        detail: 'Fake form submission prints a confirmation string without fetch/XHR/submit transport.',
-      });
-    }
+      detail = 'Fake form submission prints a confirmation string without fetch/XHR/submit transport.';
+    } else continue;
+    addFinding({
+      file: relPath, rule: 'placebo_form', severity: 'error', line,
+      match: snippet.split(/\r?\n/)[0].trim().slice(0, 80),
+      detail,
+    });
   }
 }
 
@@ -891,9 +862,9 @@ function scanMobileContent(raw, relPath, ext, addFinding) {
   }
 }
 
-function computeReceiptSha256(result) {
+export function computeReceiptSha256(result) {
   const { receiptSha256, ...canonical } = result;
-  return sha256String(JSON.stringify(canonical));
+  return sha256Buffer(JSON.stringify(canonical));
 }
 
 /**
@@ -1443,7 +1414,8 @@ export function writeReceipt(result, outPath) {
   }
   const absOut = path.resolve(outPath);
   const receipt = { ...result };
-  if (result.files?.length && path.isAbsolute(result.target) && fs.statSync(result.target).isDirectory()) {
+  if (result.files?.length && path.isAbsolute(result.target) &&
+      (result.kind !== 'mira-print-receipt' || fs.existsSync(result.target)) && fs.statSync(result.target).isDirectory()) {
     receipt.files = result.files.filter(f => path.relative(absOut, path.resolve(result.target, f.path)) !== '');
     receipt.summary = { ...result.summary, filesChecked: receipt.files.length };
   }
@@ -1507,6 +1479,30 @@ function browserProofFailures(receipt) {
   return failures;
 }
 
+export function readReceipt(receiptPath, label, failures) {
+  if (typeof receiptPath !== 'string' || !fs.existsSync(receiptPath)) {
+    failures.push(label + ' receipt not found: ' + (receiptPath || '(none)'));
+    return null;
+  }
+  try {
+    return JSON.parse(fs.readFileSync(receiptPath, 'utf8').replace(/^\uFEFF/, ''));
+  } catch (err) {
+    failures.push('Invalid receipt JSON at ' + receiptPath + ': ' + err.message);
+    return null;
+  }
+}
+
+export function checkReceiptFiles(entries, receipt, failures, checkedFiles) {
+  const expected = new Map(receipt.files.map(f => [f?.path, f?.sha256]));
+  if (expected.size !== entries.length || expected.size !== receipt.files.length) failures.push('Source file set changed.');
+  for (const { absPath, relPath } of entries) {
+    const sha256 = sha256Buffer(fs.readFileSync(absPath));
+    const matched = expected.get(relPath) === sha256;
+    checkedFiles.push({ path: relPath, sha256, matched });
+    if (!matched) failures.push('New or changed file: ' + relPath);
+  }
+}
+
 /**
  * Verify a previously written receipt against both its own SHA-256 integrity hash
  * and the current live SHA-256 hashes of all target source files on disk.
@@ -1521,28 +1517,8 @@ export function verifyReceipt(receiptPath, targetFiles, { requireBrowser = false
   const warnings = [];
   const checkedFiles = [];
 
-  if (typeof receiptPath !== 'string' || !fs.existsSync(receiptPath)) {
-    return {
-      ok: false,
-      failures: [`Verification receipt not found: ${receiptPath || '(none)'}`],
-      warnings,
-      receipt: null,
-      checkedFiles,
-    };
-  }
-
-  let receipt;
-  try {
-    receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8').replace(/^\uFEFF/, ''));
-  } catch (err) {
-    return {
-      ok: false,
-      failures: [`Invalid receipt JSON at ${receiptPath}: ${err.message}`],
-      warnings,
-      receipt: null,
-      checkedFiles,
-    };
-  }
+  const receipt = readReceipt(receiptPath, 'Verification', failures);
+  if (failures.length) return { ok: false, failures, warnings, receipt, checkedFiles };
 
   if (!receipt || !Array.isArray(receipt.files) || !receipt.files.length ||
       !receipt.target || typeof receipt.target !== 'string') {
@@ -1577,14 +1553,7 @@ export function verifyReceipt(receiptPath, targetFiles, { requireBrowser = false
                !targetFiles.trim() || path.resolve(targetFiles) !== root)) {
       failures.push('Target path mismatch.');
     }
-    const expected = new Map(receipt.files.map(f => [f?.path, f?.sha256]));
-    if (expected.size !== entries.length || expected.size !== receipt.files.length) failures.push('Source file set changed.');
-    for (const { absPath, relPath } of entries) {
-      const sha256 = sha256Buffer(fs.readFileSync(absPath));
-      const matched = expected.get(relPath) === sha256;
-      checkedFiles.push({ path: relPath, sha256, matched });
-      if (!matched) failures.push('New or changed file: ' + relPath);
-    }
+    checkReceiptFiles(entries, receipt, failures, checkedFiles);
   }
   return { ok: !failures.length, failures, warnings, receipt, checkedFiles };
 }

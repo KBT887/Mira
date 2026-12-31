@@ -1,4 +1,7 @@
 // Private decoy pool and blind canary lineups. Pool and run folders always live outside the repo.
+import { privacyFindings } from './privacy.mjs';
+import { sha256Buffer as sha256 } from './verify.mjs';
+import { PNG_SIGNATURE } from './png.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,39 +12,9 @@ import { isBoilerplateTell } from './director.mjs';
 
 export const DECOY_ID_RE = /^[a-z0-9][a-z0-9._-]{2,63}$/;
 
-const PNG_SIGNATURE = Buffer.from('89504e470d0a1a0a', 'hex');
 const PNG_KEEP = new Set(['IHDR', 'PLTE', 'tRNS', 'sRGB', 'gAMA', 'cHRM', 'IDAT', 'IEND']);
 const ROLES = new Set(['candidate', 'leader', 'decoy']);
-const ADDRESS_STOP_WORDS = ['the', 'a', 'an', 'of', 'to', 'in', 'on', 'at', 'and', 'or', 'for', 'all', 'down', 'up', 'out',
-  'is', 'are', 'was', 'with', 'by', 'from', 'that', 'this', 'it', 'as', 'but', 'not', 'no', 'way'];
-const ADDRESS_STOP = ADDRESS_STOP_WORDS.flatMap((w) => [w, w[0].toUpperCase() + w.slice(1), w.toUpperCase()]).join('|');
-const ADDRESS_MIDDLE = `(?:(?!(?:${ADDRESS_STOP})\\b)[A-Za-z0-9'.-]+\\s+){1,3}`;
-const STREET_ANY_CASE = new RegExp(`\\b\\d{1,5}\\s+${ADDRESS_MIDDLE}(?:street|avenue|road|boulevard|crescent)\\b`, 'i');
-const STREET_CAPITALISED = new RegExp(
-  `\\b\\d{1,5}\\s+${ADDRESS_MIDDLE}(?:(?:Drive|DRIVE|Lane|LANE|Court|COURT|St|ST|Ave|AVE|Rd|RD|Blvd|BLVD|Dr|DR|Ln|LN|Ct|CT)\\b` +
-  `|(?:Way|WAY)(?=\\s*(?:$|[,.;:)\\]"'])))`
-);
 
-// Aligned with calibration.mjs (not imported: it would be circular), so addDecoy's template always validates.
-const PRIVATE_TEXT = [
-  ['image file reference', /\.(?:png|jpe?g|webp|gif|svg|avif|bmp|tiff?|heic|heif)\b/i],
-  ['data URI', /data:image\//i],
-  ['Windows user path', /[A-Za-z]:[\\/]+Users[\\/]/i],
-  ['Windows drive path', /\b[A-Za-z]:[\\/]+[^\s"'`]+/],
-  ['network share path', /(?:^|[\s"'`(=])(?:\\\\|\/\/)[^\s\\/]+[\\/][^\s"'`]+/],
-  ['POSIX home path', /(?:^|[^A-Za-z0-9_])(?:\/users\/|\/home\/)[A-Za-z0-9._-]+/i],
-  ['POSIX root or mount path', /(?:^|[^A-Za-z0-9_])(?:\/root\/|\/mnt\/[a-z0-9_-]+\/|\/[a-z]\/users\/|~[\\/])/i],
-  ['home variable', /%(?:USERPROFILE|APPDATA|LOCALAPPDATA|HOMEPATH|HOMEDRIVE)%|\$\{?HOME\}?(?![A-Za-z0-9_])|\$env:USERPROFILE/i],
-  ['file URI', /file:\/\//i],
-  ['parent traversal', /(?:^|[^A-Za-z0-9_])(?:\.|%2e){2}(?:[\\/]|%2f|%5c)/i],
-  ['email address', /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/],
-  ['phone number', /(?<![A-Za-z0-9])(?:\+?1[-.\s]?)?\(?[2-9]\d{2}\)?[-.\s]?[2-9]\d{2}[-.\s]?\d{4}(?![A-Za-z0-9])/],
-  ['phone number', /(?<![A-Za-z0-9])\+\d{1,3}[-.\s]?\(?\d{1,4}\)?(?:[-.\s]?\d{2,4}){2,4}(?!\d)/],
-  ['street address', STREET_ANY_CASE],
-  ['street address', STREET_CAPITALISED],
-];
-
-const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const foldPath = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
 
 function lstatOrNull(target) {
@@ -177,8 +150,8 @@ export function addDecoy({
   }
   const inputs = { decoyId: [decoyId], niche: [trimmedNiche], reason: [trimmedReason], tags: cleanTags };
   for (const [field, values] of Object.entries(inputs)) {
-    const hit = PRIVATE_TEXT.find(([, re]) => values.some((value) => re.test(value)));
-    if (hit) throw new Error(`${field} must not contain private data or file names (found: ${hit[0]}).`);
+    const [hit] = privacyFindings(values);
+    if (hit) throw new Error(`${field} must not contain private data or file names (found: ${hit}).`);
   }
 
   const inspection = checkRaster(imagePath, 'decoy image');

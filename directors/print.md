@@ -43,7 +43,6 @@ Audits flyers, posters, menus, labels, packaging, brochures, door signs, and car
 
 ## Tally Rules
 
-- `KEEP`: `fact`, `asset`, `proof_order`, or `constraint` only (`locksLayout: false`).
-- `FIX`: one defect, visible `locus`, evidence, and observable `check`.
-- `KILL`: `slop_ban` across Stage 5, or capped `restart_probe`.
+[Shared tally rules](CONTEXT.md#tally-rules)
+
 - Anti-sterilization: refine composition and contrast rather than killing authentic music/venue/cultural artwork into bare text. Require Winner Polish (`native` + `390` thumb) before delivery.

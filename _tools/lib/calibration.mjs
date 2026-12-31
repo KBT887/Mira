@@ -7,66 +7,28 @@ import path from 'node:path';
 import { REPO_ROOT, readJson } from './evidence.mjs';
 import { DIRECTORS } from './routing.cjs';
 import { canonicalModelFamily, isBoilerplateTell } from './director.mjs';
-import { LEDGER_PATH } from './learning-loop.mjs';
+import { privacyFindings } from './privacy.mjs';
+import { LEDGER_PATH, isValidIsoDate } from './learning-loop.mjs';
 
 export const CALIBRATION_PATH = path.join(REPO_ROOT, '05_learning', 'calibration.json');
 export const CALIBRATION_VERDICTS = ['pick', 'blend', 'reject_slop', 'reject_other'];
 export const REVIEWER_VERDICTS = ['pass', 'fail', 'drop', 'restart_probe'];
 
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MIN_DATE_YEAR = 2020;
 const MAX_DATE_YEAR = 2100;
 const INVISIBLE_RE = /[\u200B\u200C\u200D\uFEFF]/g;
 const LOCK_TIMEOUT_MS = 10000;
 
-// Street addresses: "<number> <1-3 words> <street type>". Words that are plain English connectors
-// ("3 columns all the way down", "3 lanes down the road") never count as part of an address.
-const ADDRESS_STOP_WORDS = ['the', 'a', 'an', 'of', 'to', 'in', 'on', 'at', 'and', 'or', 'for', 'all', 'down', 'up', 'out',
-  'is', 'are', 'was', 'with', 'by', 'from', 'that', 'this', 'it', 'as', 'but', 'not', 'no', 'way'];
-const ADDRESS_STOP = ADDRESS_STOP_WORDS.flatMap(w => [w, w[0].toUpperCase() + w.slice(1), w.toUpperCase()]).join('|');
-const ADDRESS_MIDDLE = `(?:(?!(?:${ADDRESS_STOP})\\b)[A-Za-z0-9'.-]+\\s+){1,3}`;
-// Unambiguous street types match in any case; verbs and nouns that double as street types
-// (drive, lane, court, way) and abbreviations only match capitalised or upper-case.
-const STREET_ANY_CASE = new RegExp(`\\b\\d{1,5}\\s+${ADDRESS_MIDDLE}(?:street|avenue|road|boulevard|crescent)\\b`, 'i');
-const STREET_CAPITALISED = new RegExp(
-  `\\b\\d{1,5}\\s+${ADDRESS_MIDDLE}(?:(?:Drive|DRIVE|Lane|LANE|Court|COURT|St|ST|Ave|AVE|Rd|RD|Blvd|BLVD|Dr|DR|Ln|LN|Ct|CT)\\b` +
-  `|(?:Way|WAY)(?=\\s*(?:$|[,.;:)\\]"'])))`);
-
-const PRIVACY_PATTERNS = [
-  ['Windows user path', /[A-Za-z]:[\\/]+Users[\\/]/i],
-  ['POSIX home path', /(?:^|[^A-Za-z0-9_])(?:\/users\/|\/home\/)[A-Za-z0-9._-]+/i],
-  ['POSIX root or mount path', /(?:^|[^A-Za-z0-9_])(?:\/root\/|\/mnt\/[a-z0-9_-]+\/|\/[a-z]\/users\/|~[\\/])/i],
-  ['home variable', /%(?:USERPROFILE|APPDATA|LOCALAPPDATA|HOMEPATH|HOMEDRIVE)%|\$\{?HOME\}?(?![A-Za-z0-9_])|\$env:USERPROFILE/i],
-  ['Windows drive path', /\b[A-Za-z]:[\\/]+[^\s"'`]+/],
-  ['network share path', /(?:^|[\s"'`(=])(?:\\\\|\/\/)[^\s\\/]+[\\/][^\s"'`]+/],
-  ['file URI', /file:\/\//i],
-  ['data URI', /data:image\//i],
-  ['email address', /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/],
-  ['phone number', /(?<![A-Za-z0-9])(?:\+?1[-.\s]?)?\(?[2-9]\d{2}\)?[-.\s]?[2-9]\d{2}[-.\s]?\d{4}(?![A-Za-z0-9])/],
-  ['phone number', /(?<![A-Za-z0-9])\+\d{1,3}[-.\s]?\(?\d{1,4}\)?(?:[-.\s]?\d{2,4}){2,4}(?!\d)/],
-  ['street address', STREET_ANY_CASE],
-  ['street address', STREET_CAPITALISED],
-  ['parent traversal', /(?:^|[^A-Za-z0-9_])(?:\.|%2e){2}(?:[\\/]|%2f|%5c)/i],
-  ['image file reference', /\.(?:png|jpe?g|webp|gif|svg|avif|bmp|tiff?|heic|heif)\b/i],
-];
-
 function checkPrivacy(text, prefix, errors, strings = []) {
   // Decode once so a JSON newline after "A:" isn't mistaken for a drive path.
   const decoded = text.replace(/\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})/g, escape => JSON.parse(`"${escape}"`));
-  const reported = new Set();
-  for (const [label, re] of PRIVACY_PATTERNS) {
-    if (reported.has(label)) continue;
-    if (re.test(decoded) || strings.some(value => re.test(value))) {
-      reported.add(label);
-      errors.push(`${prefix}: Privacy leak (${label})`);
-    }
+  for (const label of privacyFindings([decoded, ...strings])) {
+    errors.push(`${prefix}: Privacy leak (${label})`);
   }
 }
 
-function isValidIsoDate(value) {
-  if (typeof value !== 'string' || !ISO_DATE_RE.test(value)) return false;
-  const ms = Date.parse(value);
-  if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== value) return false;
+function validCalibrationDate(value) {
+  if (!isValidIsoDate(value)) return false;
   const year = Number(value.slice(0, 4));
   return year >= MIN_DATE_YEAR && year <= MAX_DATE_YEAR;
 }
@@ -102,7 +64,7 @@ export function validateCalibrationEntry(entry, { repoRoot = REPO_ROOT, ledgerPa
   if (typeof entry.toJSON === 'function') return [`${prefix}: entry must not define toJSON`];
 
   if (typeof entry.id !== 'string' || !/^CAL-\d{2,}$/.test(entry.id)) errors.push(`${prefix}: invalid id (expected CAL-XX)`);
-  if (!isValidIsoDate(entry.date)) errors.push(`${prefix}: invalid date (expected YYYY-MM-DD)`);
+  if (!validCalibrationDate(entry.date)) errors.push(`${prefix}: invalid date (expected YYYY-MM-DD)`);
   if (entry.by !== 'owner') errors.push(`${prefix}: by must be exactly "owner"`);
   if (typeof entry.medium !== 'string' || !Object.hasOwn(DIRECTORS, entry.medium)) errors.push(`${prefix}: invalid medium`);
   if (!trimmedString(entry.niche, 3)) errors.push(`${prefix}: niche must be a trimmed string of at least 3 characters`);

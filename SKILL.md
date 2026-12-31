@@ -54,25 +54,18 @@ For a standalone page review, run `node _tools/mira.mjs audit <file-or-url> --ou
      node _tools/mira.mjs polish-packet ../mira-job.json  # heavy/light after build
      node _tools/mira.mjs check-polish ../mira-job.json   # after the rendered pass
      node _tools/mira.mjs emit-design-md ../project/palette.json --out ../project
-     node _tools/mira.mjs build-tokens ../project/palette.json --out ../project
      node _tools/mira.mjs lint-copy ../project/dist
      node _tools/mira.mjs verify-print ../project/poster.html --width 1080 --height 1350 --job ../mira-job.json --receipt ../print-proof.json  # print/raster only
      node _tools/mira.mjs verify ../project/dist --browser --receipt ../proof.json
      node _tools/mira.mjs check-creation ../mira-job.json
      ```
    - New heavy and light jobs require [winner polish](03_create/craft.md). Inspect the original renders, preserve the selected idea and verify the fixes in fresh captures. Stop after two passes if any defect remains. Keep both schemes in browser receipts.
-   - For web builds, set `creation.targetFiles` to the absolute local build path and `creation.receiptPath` to the external proof file. Prepare the palette as described in `_tools/TOKENS.md`.
-   - **Independent Review, Calibration & Learning (`04_review/review.md`, `05_learning/CONTEXT.md`):** Never approve your own work. Have a fresh independent reviewer run a **blind A-before-B cold `390-first` read BEFORE reading `mira.mjs verify` JSON**, save `review-proof` in `review.proof` while pending, lock all **6 observable evidence pillars**, check `90%/110%/200%` zoom + `4x` SVG, lock `Keep` selectors, log `Observation / Problem / Fix` findings, compare unlabelled beside real competitors, and pass `check-review`. After delivery, only `by: "owner"` verdicts may enter [05_learning/calibration.json](05_learning/calibration.json) (`calibrate-log`, zero paths/PII/slop assets in repo; `reject_slop` requires `imageSha256`), add rejected slop images to an **external private decoy pool** (`decoy-add` / `decoy-list`, strictly outside this repo), or promote a verified `director.overlay` additively to `directors/niches/<slug>.md` (`promote-niche` linked to a verified ledger ID):
+   - For web builds, set `creation.targetFiles` to the absolute local build path and `creation.receiptPath` to the external proof file. The [palette guide](_tools/TOKENS.md) covers both full handoff and token-only export.
+   - **Independent Review, Calibration & Learning (`04_review/review.md`, `05_learning/CONTEXT.md`):** Never approve your own work. Have a fresh independent reviewer run a **blind A-before-B cold `390-first` read BEFORE reading `mira.mjs verify` JSON**, save `review-proof` in `review.proof` while pending, lock all **6 observable evidence pillars**, check `90%/110%/200%` zoom + `4x` SVG, lock `Keep` selectors, log `Observation / Problem / Fix` findings, compare unlabelled beside real competitors, and pass `check-review`. After delivery, follow the [learning protocol](05_learning/CONTEXT.md). Only explicit owner instructions permit calibration, storing rejected images in an external private decoy pool or promoting a verified niche.
      ```bash
-     node _tools/mira.mjs verify ../project/dist --browser --receipt ../proof.json
+     node _tools/mira.mjs review-proof ../mira-job.json  # store in review.proof before inspecting tool results
      node _tools/mira.mjs check-review ../mira-job.json
      node _tools/mira.mjs check-learning
-     node _tools/mira.mjs calibrate-log ../owner-verdict.json           # owner-only (by: "owner")
-     node _tools/mira.mjs check-calibration
-     node _tools/mira.mjs calibration-stats --min-samples 3 --threshold 0.60
-     node _tools/mira.mjs decoy-add ../slop.png --decoy-dir ../mira-decoys --id <slug> --medium <id> --niche "<text>" --reason "<text>" --by owner
-     node _tools/mira.mjs decoy-list --decoy-dir ../mira-decoys
-     node _tools/mira.mjs promote-niche ../mira-job.json --slug <slug> --by owner --ledger-id <L-XX> [--calibration-id <CAL-XX>] --dry-run
      node _tools/mira.mjs next ../mira-job.json
      ```
 

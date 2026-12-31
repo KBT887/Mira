@@ -1,13 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import zlib from 'node:zlib';
 import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { REPO_ROOT, loadAllEvidence, EVIDENCE_DIR } from './lib/evidence.mjs';
+import { REPO_ROOT } from './lib/evidence.mjs';
 import { hasBrowser } from './lib/browser.mjs';
 import {
   CALIBRATION_PATH,
@@ -40,374 +37,20 @@ import { validateLedger } from './lib/learning-loop.mjs';
 import { inspectRasterImage, verifyPrint } from './lib/print-verify.mjs';
 import { checkFinalGate } from './lib/final-gate.mjs';
 import { checkTally, computeNextStep } from './lib/director.mjs';
-import { verifyStatic, writeReceipt } from './lib/verify.mjs';
-import { createJobTemplate } from './lib/brief.mjs';
-import { checkedFlags, roughPaths, artifacts, sealReview, critique } from './proof-fixture.mjs';
+import { makeCompleteHeavyJob, makeMinimalJpeg, makeTempDir, sha256, writePngFile } from './phase4-fixture.mjs';
 
 const browser = await hasBrowser();
 const SECRET = 'secret-owner-note';
 const SLOP_REASON = 'Neon laser stock overlay hides the real room behind the headline.';
 const EVIDENCE = 'Headline sits flush over the doorway photo with one clear hours line.';
 
-// Job and image helpers below mirror phase2.test.mjs; importing that file would run its suite.
-function crc32(buf) {
-  let c = 0xffffffff;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
-  }
-  return (c ^ 0xffffffff) >>> 0;
-}
-
-function pngChunk(type, data) {
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length, 0);
-  const typeBuf = Buffer.from(type, 'ascii');
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
-  return Buffer.concat([len, typeBuf, data, crc]);
-}
-
-function encodePng({ width, height, pixelFn }) {
-  const raw = Buffer.alloc(height * (1 + width * 3));
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) raw.set(pixelFn(x, y), y * (1 + width * 3) + 1 + x * 3);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 2;
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', zlib.deflateSync(raw)),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}
-
-function makeMinimalJpeg(width, height) {
-  return Buffer.from([
-    0xff, 0xd8, // SOI
-    0xff, 0xdb, 0x00, 0x84, 0x00, ...new Array(64).fill(0x10), 0x01, ...new Array(64).fill(0x10), // DQT tables 0 & 1
-    0xff, 0xc0, 0x00, 0x11, 0x08, // SOF0, len 17, 8-bit
-    (height >> 8) & 0xff, height & 0xff,
-    (width >> 8) & 0xff, width & 0xff,
-    0x03, 0x01, 0x11, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01,
-    0xff, 0xda, 0x00, 0x0c, 0x03, 0x01, 0x00, 0x02, 0x11, 0x03, 0x11, 0x00, 0x3f, 0x00, // SOS header
-    0x42, 0x80, // entropy-coded scan payload bytes
-    0xff, 0xd9, // EOI
-  ]);
-}
-
 function writePng(file, shade = 90, { text = '' } = {}) {
-  const png = encodePng({ width: 64, height: 80, pixelFn: (x, y) => [shade, (x * 3) & 0xff, (y * 2) & 0xff] });
-  // IHDR ends at byte 33, the first legal position for a tEXt chunk.
-  const bytes = text
-    ? Buffer.concat([png.subarray(0, 33), pngChunk('tEXt', Buffer.from(`Comment\0${text}`, 'latin1')), png.subarray(33)])
-    : png;
-  fs.writeFileSync(file, bytes);
-  return file;
-}
-
-function writeArchetypePngs(dir) {
-  const save = (name, pixelFn) => {
-    const p = path.join(dir, name);
-    fs.writeFileSync(p, encodePng({ width: 96, height: 96, pixelFn }));
-    return p;
-  };
-  return {
-    fullBleed: save('arch-a.png', (x, y) => (y < 50 ? [20, 20, 20] : [245, 245, 245])),
-    typographic: save('arch-b.png', (x, y) => (
-      x < 26 ? [22, 22, 22] : (y >= 20 && y < 32 && x >= 34 && x < 84 ? [95, 95, 95] : [246, 246, 246])
-    )),
-    modular: save('arch-c.png', (x, y) => (
-      (x >= 50 && x < 90 && y >= 6 && y < 36) ||
-      (x >= 6 && x < 44 && y >= 54 && y < 90) ||
-      (x >= 52 && x < 90 && y >= 54 && y < 90)
-        ? [30, 30, 30]
-        : [246, 246, 246]
-    )),
-  };
-}
-
-function makeTempDir(t, prefix) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  return dir;
-}
-
-function validLessonIds(count = 3) {
-  const { videos } = loadAllEvidence(EVIDENCE_DIR);
-  const out = [];
-  for (const v of videos) {
-    if (v.basis === 'excluded' || !v.lessons?.length) continue;
-    out.push(`${v.id}#1`);
-    if (out.length >= count) break;
-  }
-  return out;
-}
-
-function makeDomReceiptForFile(dir, name) {
-  const targetFiles = path.join(dir, name);
-  const receiptPath = path.join(dir, `${name}.receipt.json`);
-  fs.writeFileSync(targetFiles, '<main id="visit"><p id="hours">Opening hours</p><p id="open">Noon</p></main>');
-  const reports = {};
-  const interactiveChecks = { checked: 0, passed: 0, failed: 0, controls: [] };
-  for (const [width, height] of [[320, 256], [390, 844], [768, 1024], [1440, 900]]) {
-    reports[width] = {
-      width, height, samples: 10, horizontalOverflowPx: 0, errors: [],
-      interactiveChecks, wiring: [], minTextRatio: 21, minLargeTextRatio: null, minUiRatio: null,
-      focusExpected: 0, focusChecked: 0, minFocusRatio: null,
-    };
-  }
-  writeReceipt({
-    ...verifyStatic(targetFiles),
-    mode: 'full',
-    browser: {
-      browserStatus: 'passed',
-      url: pathToFileURL(targetFiles).href,
-      schemes: { light: reports, dark: reports },
-      cssStrip320OverflowPx: 0,
-      interactiveChecks,
-      selectors: critique().keepSelectors,
-      reducedMotionVisible: true,
-      findings: [],
-    },
-  }, receiptPath);
-  return { targetFiles, receiptPath };
-}
-
-function makePhase2Job(t, dir, skels) {
-  const ids = validLessonIds(3);
-  const paths = roughPaths(t);
-  const site = makeDomReceiptForFile(dir, 'site.html');
-  const compA = makeDomReceiptForFile(dir, 'comp-a.html');
-  const compB = makeDomReceiptForFile(dir, 'comp-b.html');
-  const compC = makeDomReceiptForFile(dir, 'comp-c.html');
-
-  const job = createJobTemplate({ brief: 'Redesign website for a neighbourhood vinyl bar' });
-  job.industry = 'hospitality';
-  job.medium = 'web';
-  job.direction = {
-    intake: {
-      lockedFacts: ['Opens at 8pm Tue-Sun'],
-      lockedAssets: ['Blue-door entrance photo'],
-      inspirationalRefs: ['Leader A: framing only'],
-      blockingGaps: [],
-    },
-    understanding: {
-      whatIsCreated: 'A visit planner for a neighbourhood vinyl bar.',
-      audience: 'First-time guests checking the room on a phone.',
-      currentProblem: 'Old street photos and mismatched hours confuse arrivals.',
-      targetOutcome: 'Picture the entrance and confirm opening time immediately.',
-      missingInfo: 'Wide seating photo unavailable — disclosed honestly.',
-      successCriteria: 'Cold mobile viewer finds door photo and 8pm opening without scrolling.',
-    },
-    peopleProblem: 'Visitors cannot recognize the blue entrance door or confirm tonight hours.',
-    nextDecision: 'Confirm tonight opening hours, see the real room, and decide to visit.',
-    sources: [
-      { url: 'https://maps.example.test/venue', observedAt: '2026-12-28', observation: 'Verified map pin and blue entrance door photo.', status: 'verified' },
-      { url: 'https://venue.example.test', observedAt: '2026-12-28', observation: 'Owner confirms 8pm opening and Tue-Sun schedule.', status: 'verified' },
-    ],
-    placeCheck: {
-      mapsChecked: true, satelliteChecked: true, streetViewDate: '2026-11',
-      currentTenantConfirmed: true, stockUsedAsPlaceProof: false,
-      entranceObserved: true, interiorObserved: true, offeringsAndHoursVerified: true,
-    },
-    competitors: Array.from({ length: 5 }, (_, i) => ({
-      name: `Competitor ${i + 1}`,
-      barObserved: 'Authentic room photography',
-      gapToBeat: 'Buries entrance cues below fold',
-    })),
-    modernReferences: {
-      scrapedLeaders: [
-        { url: 'https://leader-1.example.test', typographyObserved: 'Grotesk display + readable sans', whyItWorks: 'Door photo and hours appear above fold.', whatNotToCopy: 'Do not copy brand name.' },
-        { url: 'https://leader-2.example.test', typographyObserved: 'Clean editorial sans', whyItWorks: 'Sticky visit bar aids phone navigation.', whatNotToCopy: 'Do not copy grid.' },
-      ],
-      visualReferences: [
-        { source: 'local-design-library', titleOrQuery: 'venue room photo', takeaway: 'Full-bleed room imagery replaces boxed cards.' },
-        { source: 'mobbin-mcp', titleOrQuery: 'schedule sheet', takeaway: 'Clear one-thumb tonight status.' },
-      ],
-      uiLibraries: [{ library: 'transitions.dev', stack: 'html', use: 'Lean CSS motion', licenseNote: 'Commercial OK' }],
-      aestheticEraCheck: 'Contemporary 2026 hospitality site anchored in live leaders.',
-    },
-    thesis: 'Step through the blue door straight into tonight vinyl schedule.',
-    swapTestPassed: true,
-    paletteOrigin: 'Sampled from blue entrance door and warm brick.',
-    appliedLessons: ids.map((lessonId, i) => ({
-      lessonId,
-      whyItApplies: `Prevents stale listing confusion for first-time vinyl bar guests (${i + 1}).`,
-      choice: `Lead with verified door photo and dated hours (${i + 1}).`,
-      rejected: 'Generic dark card template with stock lounge photos',
-      test: 'Cold 390px viewer identifies entrance and 8pm opening without scrolling.',
-    })),
-    discardedLessons: [],
-  };
-  job.director = {
-    id: 'web',
-    card: 'directors/web.md',
-    proofLane: 'dom',
-    overlay: {
-      niche: 'vinyl listening bar',
-      leadersCited: ['https://leader-1.example.test', 'https://leader-2.example.test', 'https://leader-3.example.test'],
-      nicheLaws: [
-        'Show date, doors, and neighborhood street at one glance.',
-        'Anchor the frame in authentic room or record-sleeve imagery.',
-        'Keep lineup hierarchy scannable from three metres with two sizes.',
-      ],
-      nicheSlopTells: [
-        'Neon synthesizer stock art unrelated to the real room.',
-        'Centered stacked lines with identical weight and spacing.',
-        'Fake QR placeholder boxes or unverified ticket prices.',
-      ],
-      mustCarryFacts: ['Doors 8pm', '241 Main St'],
-    },
-    probe: { path: 'C:/tmp/probe/index.html', disposable: true, restartsUsed: 0, maxRestarts: 1 },
-    tally: {
-      probePath: 'C:/tmp/probe/index.html',
-      reviewer: 'director-claude',
-      modelFamily: 'claude',
-      independentContext: true,
-      blindFirewallConfirmed: true,
-      prescanPassed: true,
-      canaryChecked: true,
-      canaryPassedDecoy: false,
-      aiTells: [
-        'Hero top-left micro label reads like a generic template eyebrow.',
-        'Bottom event card stacks three equal pills with identical muted tint.',
-        'Headline uses decorative em-dash split phrasing instead of direct copy.',
-      ],
-      items: [
-        { verdict: 'keep', id: 'keep-hours', kind: 'fact', locus: 'doors 8pm schedule', evidence: 'Matches owner-confirmed schedule in direction.sources.', locksLayout: false },
-        { verdict: 'fix', locus: 'venue address line', evidence: 'Low contrast over doorway shadow.', check: 'Measured contrast reaches >= 4.5:1.' },
-        { verdict: 'kill', scope: 'slop_ban', locus: 'background texture', evidence: 'Neon laser stock overlay clashes with wood room.', banRule: 'No neon stock overlays.' },
-      ],
-      verdict: 'proceed',
-    },
-  };
-  job.finalGate = {
-    judge: 'stage6-judge-openai',
-    modelFamily: 'openai',
-    independentContext: true,
-    blindFirewallConfirmed: true,
-    canaryChecked: true,
-    canaryPassedDecoy: false,
-    maxPolishRetries: 2,
-    directions: [
-      {
-        id: 'A',
-        archetype: 'atmosphere-story',
-        skeletonPath: skels.fullBleed,
-        renderPaths: [compA.targetFiles],
-        proofPath: compA.receiptPath,
-        retainedKeeps: ['keep-hours'],
-        thesis: 'Full-bleed entrance photo leads directly into tonight vinyl schedule.',
-        bestFor: 'First-time guests deciding whether to walk in tonight.',
-        biggestRisk: 'Large hero image pushes drink pricing below the mobile fold.',
-        prescanPassed: true,
-        polishRetriesUsed: 0,
-        status: 'pass',
-        droppedReason: '',
-      },
-      {
-        id: 'B',
-        archetype: 'direct-utility',
-        skeletonPath: skels.typographic,
-        renderPaths: [compB.targetFiles],
-        proofPath: compB.receiptPath,
-        retainedKeeps: ['doors 8pm schedule'],
-        thesis: 'Sidebar schedule puts tonight DJ times and directions at the top.',
-        bestFor: 'Regulars checking set times quickly from a phone.',
-        biggestRisk: 'Sidebar rail gets tight at 320px narrow reflow.',
-        prescanPassed: true,
-        polishRetriesUsed: 0,
-        status: 'pass',
-        droppedReason: '',
-      },
-      {
-        id: 'C',
-        archetype: 'asymmetric-proof',
-        skeletonPath: skels.modular,
-        renderPaths: [compC.targetFiles],
-        proofPath: compC.receiptPath,
-        retainedKeeps: ['keep-hours'],
-        thesis: 'Modular proof cards pair room photos beside verified prices.',
-        bestFor: 'Skeptical planners comparing atmosphere and drink prices.',
-        biggestRisk: 'Card grid slows the single fastest entrance recognition cue.',
-        prescanPassed: true,
-        polishRetriesUsed: 0,
-        status: 'pass',
-        droppedReason: '',
-      },
-    ],
-    selection: {
-      by: 'owner',
-      mode: 'pick',
-      selectedIds: ['A'],
-      blendNotes: '',
-      userWords: 'Pick A for the real doorway first.',
-    },
-    verdict: 'selected',
-  };
-  Object.assign(job.creation, {
-    author: 'mira',
-    authorModelFamily: 'gemini',
-    isNewBrand: false,
-    roughs: [
-      {
-        name: 'A', skeleton: 'full-bleed-door-first', greySkeletonChecked: true, skeletonPath: paths[0],
-        sequence: 'door then hours', unitOfInteraction: 'guided tour', divisionOfLabour: 'venue orders',
-        entryPoint: 'entrance', commitmentPoint: 'visit', weakness: 'Long photo pushes menu lower.',
-      },
-      {
-        name: 'B', skeleton: 'asymmetric-menu-split', greySkeletonChecked: true, skeletonPath: paths[1],
-        sequence: 'drinks then room', unitOfInteraction: 'split browse', divisionOfLabour: 'guest compares',
-        entryPoint: 'menu', commitmentPoint: 'order', weakness: 'Tight split on narrow phones.',
-      },
-      {
-        name: 'C', skeleton: 'modular-schedule-grid', greySkeletonChecked: true, skeletonPath: paths[2],
-        sequence: 'tonight then map', unitOfInteraction: 'schedule list', divisionOfLabour: 'guest filters',
-        entryPoint: 'schedule', commitmentPoint: 'save night', weakness: 'Delays entrance photo.',
-      },
-    ],
-    directionChallenge: {
-      chosenRough: 'A',
-      whyItWinsAgainstObjectives: 'Door photo and confirmed 8pm opening solve arrival confusion.',
-      whatWasRemoved: ['Auto-playing intro carousel'],
-    },
-    viewports: {
-      '320': { checked: true, horizontalOverflowPx: 0 },
-      '768': { checked: true, horizontalOverflowPx: 0 },
-      '390': { checked: true, horizontalOverflowPx: 0 },
-      '1440': { checked: true, horizontalOverflowPx: 0 },
-    },
-    contrast: { minTextRatio: 5.4, minUiRatio: 3.3 },
-    typography: { families: ['Bricolage Grotesque', 'Plus Jakarta Sans'] },
-    interactiveStates: { hover: true, focus: true, loading: true, empty: true, error: true, retry: true, done: true },
-    reducedMotionChecked: true,
-    slopFlags: checkedFlags(),
-    targetFiles: site.targetFiles,
-    receiptPath: site.receiptPath,
-    ...artifacts(t),
+  return writePngFile(file, {
+    width: 64, height: 80, shade,
+    extraChunks: text ? [['tEXt', Buffer.from('Comment\0' + text, 'latin1')]] : [],
   });
-  Object.assign(job.review, {
-    ...critique(),
-    reviewer: 'fresh-reviewer-gpt',
-    cold390FirstChecked: true,
-    firstThingSeen: 'Blue doorway photo with 8pm opening hours',
-    purposeUnderstood: 'Neighbourhood vinyl listening bar',
-    nextActionObvious: 'Check tonight schedule or directions',
-    factsVerifiedAgainstSources: true,
-    interactiveControlsVerified: true,
-    visualConsistencyChecked: true,
-    blindBenchmarkDone: true,
-    looksMachineMade: false,
-    verdict: 'pass',
-  });
-  sealReview(job);
-  return { job, receiptPath: site.receiptPath, targetFiles: site.targetFiles, compA, compB, compC };
 }
+
 
 const readJsonFile = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const writeJsonFile = (file, value) => {
@@ -415,7 +58,6 @@ const writeJsonFile = (file, value) => {
   fs.writeFileSync(file, JSON.stringify(value, null, 2));
   return file;
 };
-const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 
 function calEntry(overrides = {}) {
   return {
@@ -1010,7 +652,7 @@ test('niche promotion: dry run previews, a real run writes once and validates', 
 
 test('canaryRunDir is optional, and when set the graded run overrides self-reported canary flags', (t) => {
   const dir = makeTempDir(t, 'mira-canary-gates-');
-  const { job } = makePhase2Job(t, dir, writeArchetypePngs(dir));
+  const { job } = makeCompleteHeavyJob(t, dir);
   const runs = makeCanaryRuns(dir);
   const withRun = (stage, runDir) => {
     const copy = structuredClone(job);
@@ -1037,7 +679,7 @@ test('canaryRunDir is optional, and when set the graded run overrides self-repor
 
 test('READY_TO_PRESENT sends the owner verdict to calibrate-log', (t) => {
   const dir = makeTempDir(t, 'mira-ready-');
-  const { job } = makePhase2Job(t, dir, writeArchetypePngs(dir));
+  const { job } = makeCompleteHeavyJob(t, dir);
   const next = computeNextStep(job);
   assert.equal(next.state, 'READY_TO_PRESENT', JSON.stringify(next.blockers));
   assert.match(next.action, /calibrate-log/);

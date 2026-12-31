@@ -4,10 +4,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { sha256Buffer } from './verify.mjs';
 import zlib from 'node:zlib';
-import { loadDirectorCard, isBoilerplateTell, normId } from './director.mjs';
-import { DIRECTORS, routeDirector, classifyBrief } from './routing.cjs';
+import { PNG_SIGNATURE, PNG_CHANNELS, unfilterPng } from './png.mjs';
+import { packetContext, routeJob, isBoilerplateTell, normId } from './director.mjs';
+import { DIRECTORS } from './routing.cjs';
 import { assertOutsideRepo } from './decoy-pool.mjs';
 
 export const CRAFT_POLISH_CHECKLIST = [
@@ -50,27 +51,15 @@ export const CRAFT_POLISH_CHECKLIST = [
 
 export const MAX_POLISH_PASSES = 2;
 
-const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const MAX_DIMENSION = 8192;
 const MAX_PIXELS = 32_000_000;
-const CHANNELS = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
 const HEX64 = /^[0-9a-f]{64}$/;
 
 const isPlainObject = (v) => v !== null && typeof v === 'object'
   && [Object.prototype, null].includes(Object.getPrototypeOf(v));
-const sha256Of = (buf) => createHash('sha256').update(buf).digest('hex');
 const isFile = (p) => {
   try { return fs.statSync(p).isFile(); } catch { return false; }
 };
-
-function paeth(a, b, c) {
-  const p = a + b - c;
-  const pa = Math.abs(p - a);
-  const pb = Math.abs(p - b);
-  const pc = Math.abs(p - c);
-  if (pa <= pb && pa <= pc) return a;
-  return pb <= pc ? b : c;
-}
 
 // divergence.mjs decodePng returns luminance only, so compositing needs its own RGBA decode.
 function decodeRgba(buf, label) {
@@ -131,7 +120,7 @@ function decodeRgba(buf, label) {
   if (interlace !== 0) fail('interlaced PNGs are not supported.');
   if (compression !== 0 || filterMethod !== 0) fail('unsupported PNG compression or filter method.');
   if (bitDepth !== 8) fail(`unsupported PNG bit depth ${bitDepth} (expected 8).`);
-  const bpp = CHANNELS[colorType];
+  const bpp = PNG_CHANNELS[colorType];
   if (!bpp) fail(`unsupported PNG color type ${colorType}.`);
   if (colorType === 3 && !palette) fail('indexed PNG missing PLTE chunk.');
   if (trns && ((colorType === 0 && trns.length !== 2) || (colorType === 2 && trns.length !== 6))) fail('invalid PNG tRNS chunk.');
@@ -150,23 +139,7 @@ function decodeRgba(buf, label) {
   }
   if (inflated.length !== expected) fail(`inflated PNG size mismatch (got ${inflated.length}, expected ${expected}).`);
 
-  const raw = Buffer.alloc(height * stride);
-  for (let y = 0; y < height; y++) {
-    const src = y * (stride + 1);
-    const filterType = inflated[src];
-    if (filterType > 4) fail(`invalid PNG scanline filter type ${filterType}.`);
-    const dst = y * stride;
-    for (let x = 0; x < stride; x++) {
-      const left = x >= bpp ? raw[dst + x - bpp] : 0;
-      const up = y ? raw[dst - stride + x] : 0;
-      const upLeft = y && x >= bpp ? raw[dst - stride + x - bpp] : 0;
-      const predicted = filterType === 1 ? left
-        : filterType === 2 ? up
-          : filterType === 3 ? (left + up) >> 1
-            : filterType === 4 ? paeth(left, up, upLeft) : 0;
-      raw[dst + x] = inflated[src + 1 + x] + predicted; // Buffer write wraps mod 256
-    }
-  }
+  const raw = unfilterPng(inflated, height, stride, bpp, type => fail(`invalid PNG scanline filter type ${type}.`));
 
   const rgba = Buffer.alloc(width * height * 4);
   for (let i = 0; i < width * height; i++) {
@@ -211,7 +184,7 @@ export function inspectProofPng(file) {
   if (pixels.every(pixel => pixel === pixels[0]) || pixels.every((_, i) => rgba[4 * i + 3] === 0)) {
     throw new Error('A blank PNG cannot establish visual proof.');
   }
-  return { width, height, digest: sha256Of(rgba) };
+  return { width, height, digest: sha256Buffer(rgba) };
 }
 
 function pngChunk(type, data) {
@@ -296,17 +269,10 @@ export function composeViewportSheet(leftPngPath, rightPngPath, outPath, { gap =
     outPath: resolved,
     width,
     height,
-    sha256: sha256Of(png),
+    sha256: sha256Buffer(png),
     left: { width: left.width, height: left.height },
     right: { width: right.width, height: right.height },
   };
-}
-
-function routeJob(job) {
-  const brief = typeof job.brief === 'string' ? job.brief : '';
-  const industry = job.industry || job.direction?.industry || '';
-  const medium = job.director?.id || job.medium || '';
-  return { brief, route: routeDirector(brief, { industry, medium }) };
 }
 
 function selectedSlot(ids, slot) {
@@ -315,9 +281,6 @@ function selectedSlot(ids, slot) {
 
 export function buildPolishPacket(job, { directorsDir } = {}) {
   if (!isPlainObject(job)) throw new Error('buildPolishPacket: job must be a plain object.');
-  const { brief, route } = routeJob(job);
-  const card = loadDirectorCard(route.id, directorsDir);
-
   const items = Array.isArray(job.director?.tally?.items) ? job.director.tally.items : [];
   const byVerdict = (verdict) => structuredClone(
     items.filter((item) => String(item?.verdict || '').trim().toLowerCase() === verdict),
@@ -334,20 +297,7 @@ export function buildPolishPacket(job, { directorsDir } = {}) {
       .flatMap((slot) => slot.renderPaths);
 
   return {
-    brief,
-    scope: String(job.scope ?? job.triage ?? job.direction?.triage ?? 'heavy').trim().toLowerCase(),
-    mode: job.mode || classifyBrief(brief, route.industry).mode,
-    industry: route.industry,
-    medium: route.id,
-    director: {
-      id: route.id,
-      file: route.file,
-      label: route.label,
-      proofLane: route.proofLane,
-      loadsCards: [...route.loadsCards],
-      cardText: card.content,
-      overlay: job.director?.overlay ? structuredClone(job.director.overlay) : null,
-    },
+    ...packetContext(job, directorsDir),
     selectedIds,
     beforeRenderPaths,
     keepFacts: byVerdict('keep'),
@@ -506,7 +456,7 @@ export function checkPolish(job, { directorsDir } = {}) {
         typeof target === 'string' && path.isAbsolute(target) && isFile(target) && fs.realpathSync.native(target) === real)) {
         failures.push('creation.polish.artifactPath must match a file in creation.targetFiles.');
       }
-      if (sha256Of(fs.readFileSync(real)) !== after) {
+      if (sha256Buffer(fs.readFileSync(real)) !== after) {
         failures.push('creation.polish.afterArtifactSha256 does not match the live artifactPath file.');
       }
     } catch (err) {

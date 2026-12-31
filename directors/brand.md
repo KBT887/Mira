@@ -41,8 +41,7 @@ Audits logos, wordmarks, monograms, emblems, favicons, and brand systems. Load [
 
 ## Tally Rules
 
-- `KEEP`: `fact`, `asset`, `proof_order`, or `constraint` only (`locksLayout: false`).
-- `FIX`: one defect, visible `locus`, evidence, and observable `check`.
-- `KILL`: `slop_ban` across Stage 5, or capped `restart_probe`.
-- **Anti-Sterilization**: kill real AI slop only — never strip subject-grounded visual authority, committed palette/lighting, authentic focal imagery, or breathing room into a bare wireframe.
+[Shared tally rules](CONTEXT.md#tally-rules)
+
+- **Anti-Sterilization**: Preserve the distinctive silhouette and negative space when simplifying a mark for small sizes.
 - **Winner Polish**: mandatory rendered pass inspecting mobile/thumb (`16px`/`32px`) and full-res lockups before delivery.
