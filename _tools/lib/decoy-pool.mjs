@@ -551,7 +551,7 @@ export function gradeCanaryLineup(runDir, _options = {}) {
     candidates: byRole('candidate'),
     leaders: byRole('leader'),
     errors: failed
-      ? ['Canary failed: judge passed a rejected slop decoy â€” void this verdict and re-run on a different model family.']
+      ? ['Canary failed: judge passed a rejected slop decoy — void this verdict and re-run on a different model family.']
       : [],
   };
 }

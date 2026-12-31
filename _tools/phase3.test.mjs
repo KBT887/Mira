@@ -528,6 +528,7 @@ test('canary line-up: grading separates clean, failed and void ballots', (t) => 
   const passed = gradeCanaryLineup(runs.passed);
   assert.deepEqual(verdictOf(passed), { ok: false, canaryChecked: true, canaryPassedDecoy: true });
   assert.deepEqual(passed.passedDecoys.map((d) => d.decoyId), ['neon-overlay']);
+  assert.doesNotMatch(passed.errors.join(' '), /\u00e2\u20ac|\ufffd/);
 
   assert.deepEqual(verdictOf(gradeCanaryLineup(runs.incomplete)), UNGRADED, 'untouched ballot');
   assert.deepEqual(verdictOf(gradeCanaryLineup(runs.tampered)), UNGRADED, 'swapped candidate');
