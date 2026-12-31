@@ -77,3 +77,10 @@ for (const brief of [
     assert.equal(needsNewMark(job), true);
   });
 }
+
+test('a description of the requested logo does not remove proof', () => {
+  for (const adjective of ['simple', 'original', 'custom', 'modern']) {
+    assert.equal(needsProof(`We need a ${adjective} logo for our bakery website. Logo size must work at 16px.`), true);
+    assert.equal(needsProof(`Design a ${adjective} logo for our bakery. Use the logo in the header.`), true);
+  }
+});

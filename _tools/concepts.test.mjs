@@ -79,11 +79,24 @@ test('a separate critic checks all proposal pairs before the probe, even with un
 
 test('instructions to preserve naming override identity work', t => {
   const job = research();
-  for (const clause of ['Do not rename it', 'Without renaming it', 'Keep the naming', 'Don’t rename us', 'No naming changes']) {
+  for (const clause of ['Do not rename it', 'Without renaming it', 'Keep the naming', 'Don’t rename us', 'No naming changes', 'No need to rename it', "We won't rename it", 'You cannot rename it', 'Do not change the naming']) {
     job.brief = 'Rebrand the website and identity of our Toronto chocolate shop. ' + clause;
     assert.equal(readPacket(t, job).newName, false, clause);
   }
+  job.creation.isNewBrand = true;
+  for (const clause of ['Keep the supplied brand name', 'Keep the shop name', 'Do not change the name']) {
+    job.brief = 'Build a website for a fictional tea shop. ' + clause;
+    assert.equal(readPacket(t, job).newName, false, clause);
+  }
   job.brief = 'Rename our Toronto chocolate shop and redesign its website.';
+  assert.equal(readPacket(t, job).newName, true);
+});
+
+test('naming a navigation item or product is separate from naming the business', t => {
+  const job = research();
+  job.brief = 'Redesign our Toronto chocolate shop website. Rename the Menu tab to Shop.';
+  assert.equal(readPacket(t, job).newName, false);
+  job.brief = 'Redesign our Toronto chocolate shop website. Rename our shop. Do not rename the products.';
   assert.equal(readPacket(t, job).newName, true);
 });
 
