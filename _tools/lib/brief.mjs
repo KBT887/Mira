@@ -205,7 +205,7 @@ export function buildAgentBrief({
     : stage === 'create' ? 'Use the approved direction and current gate. See 03_create/craft.md.'
     : plan.scope === 'tweak' ? 'Date the source or baseline. Set direction.peopleProblem (20+ chars), direction.defectScope (10+) and direction.appliedLessons[0] with whyItApplies (15+), choice, rejected and test. Check affected states and preserve other behavior.'
     : plan.scope === 'light' ? 'Preserve working behavior. Audit the existing system and verify affected facts in 02_direction/method.md.'
-    : purpose[plan.mode] + ' Preserve verified facts and assets. Compare five peers, two live leaders and the owner’s references in 02_direction/method.md.';
+    : purpose[plan.mode] + ' Preserve verified facts and assets. Compare five peers, two live leaders and the owner’s references at the hardest decision in 02_direction/method.md.';
   return {
     ...plan, stage, industry, medium: director.id, proofLane: director.proofLane,
     ...(director.outputs && { outputs: director.outputs }),
@@ -241,7 +241,7 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
   const isUnfamiliar = getResearchProfile(resolvedIndustry).id === 'unfamiliar';
 
   const job = {
-    workflowVersion: 7,
+    workflowVersion: 8,
     industry: resolvedIndustry,
     medium: directorRoute.id,
     ...plan,

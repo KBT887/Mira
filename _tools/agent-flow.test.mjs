@@ -33,7 +33,7 @@ test('agent intake routes a single edit, a refresh and a full build without copy
     assert.deepEqual(job, data('init-job', prompt));
     assert.equal(info.job, file);
     assert.equal(info.workflowVersion, job.workflowVersion);
-    assert.equal(job.workflowVersion, 7);
+    assert.equal(job.workflowVersion, 8);
     const step = computeNextStep(job);
     assert.equal(info.state, step.state);
     assert.equal(info.owner, step.owner);

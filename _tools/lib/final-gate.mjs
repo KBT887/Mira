@@ -161,14 +161,16 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
     .filter((entry) => entry && typeof entry === 'object' && !Array.isArray(entry))
     .map((entry) => ({
       id: entry.id || '',
-      archetype: entry.archetype || '',
+      ...(!(safeJob.workflowVersion >= 8) && { archetype: entry.archetype || '' }),
       skeletonPath: entry.skeletonPath || '',
       renderPaths: Array.isArray(entry.renderPaths) ? structuredClone(entry.renderPaths) : [],
       proofPath: entry.proofPath || '',
       retainedKeeps: Array.isArray(entry.retainedKeeps) ? structuredClone(entry.retainedKeeps) : [],
-      thesis: entry.thesis || '',
-      bestFor: entry.bestFor || '',
-      biggestRisk: entry.biggestRisk || '',
+      ...(!(safeJob.workflowVersion >= 8) && {
+        thesis: entry.thesis || '',
+        bestFor: entry.bestFor || '',
+        biggestRisk: entry.biggestRisk || '',
+      }),
     }));
 
   return {
@@ -193,6 +195,7 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
         'director.tally.items[verdict=fix]',
         'review',
         'finalGate.judge',
+        ...(safeJob.workflowVersion >= 8 ? ['directions[].archetype', 'directions[].thesis', 'directions[].bestFor', 'directions[].biggestRisk'] : []),
       ],
     },
   };

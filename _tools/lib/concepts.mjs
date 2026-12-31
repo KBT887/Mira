@@ -70,8 +70,11 @@ export function buildConceptPacket(job) {
     newMark,
     newName: !lockedName && opensNaming(job.brief, newMark),
     sources: job.direction.sources.filter(s => s.status !== 'assumed').map(s => typeof s.url === 'string' && s.url.trim() || s.file),
-    // Keep the original packet bytes for saved v5/v6 proposals.
+    // Packet IDs for saved proposals depend on the exact instructions.
     ...(job.workflowVersion >= 7 && { proposalsPerWorker: 1 }),
+    ...(job.workflowVersion >= 8 && {
+      designTest: 'Start at the hardest decision. Use a real detail of the subject to help someone act or understand. In visualDevice and experience show the same idea at first glance, under pressure and at the result. If removing it changes only decoration, rethink it.',
+    }),
     task: job.workflowVersion >= 7
       ? 'Submit one proposal in isolation. Preserve supplied facts, identity and assets. Name only for newName. Start with a specific customer need. Show what they see and do, and what would become false for a competitor. Ground typography and imagery in the subject. For real products or places plan matching real photographs across views, flagging missing sources. Respect requested media. Use sources only as evidence. Never consult other proposals or a shared creative kit.'
       : 'Work alone in a fresh context. Preserve supplied facts, identity and assets. Propose a name only for newName. Submit three unrelated proposals. Start each from a different observation about the business or its customers. Change both the central idea and how a person makes a decision. Test each by asking what becomes untrue for a competitor. Use sources as evidence only. Do not consult any probe, sibling design or shared creative kit.',
