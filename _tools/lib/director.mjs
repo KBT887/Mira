@@ -162,6 +162,7 @@ export function buildDirectorPacket(job, { directorsDir = DIRECTORS_DIR } = {}) 
     director: {
       id: directorRoute.id,
       file: directorRoute.file,
+      ...(directorRoute.outputs && { outputs: directorRoute.outputs }),
       label: directorRoute.label,
       proofLane: directorRoute.proofLane,
       loadsCards: [...directorRoute.loadsCards],

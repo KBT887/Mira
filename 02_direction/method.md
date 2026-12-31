@@ -68,6 +68,12 @@ Every load-bearing claim must be cross-checked against primary sources and tagge
 - **Narrow pauses only:** Missing optional data pauses only the decision that depends on it — never stall unrelated research.
 - **Zero unsupported capabilities:** Never promise live inventory, automatic background sync, queued charges, or automated messaging unless verified or explicitly scoped.
 
+When the brief crosses surfaces, plan each part of the journey.
+
+- On each task screen, name the key datum. Try its real shape (route, elevation, dates) as a control. Keep a readable value and drop the treatment if it distorts data or hides text.
+- For mixed media, decide whether each asset explains a state, sets a style or lets people inspect the product. Record its placement, format, source, reuse rights and fallback. Check crops and motion at delivery size.
+- For confirmation emails, compare real messages for the same trigger. Match status, booking details, time zone, reference and next action to the app. Test subject and preheader together, images off and the plain-text link.
+
 ## 4. Safeguard 3 & Safeguard 8 — Live Niche Scraping, Mobbin, Local Library, UI Libraries & Earned Lessons
 
 Never design a modern screen from classic talks or LLM memory alone. Before picking typography or layout on `Heavy` work:

@@ -24,7 +24,65 @@ function luminance(name, color) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * blue;
 }
 
+const tokenName = /^[a-z][a-z0-9-]*$/;
+
+function namedEntries(key, group = {}) {
+  if (!group || typeof group !== 'object' || Array.isArray(group))
+    throw new Error(`Expected a map for ${key}`);
+  const entries = Object.entries(group);
+  for (const [name] of entries) {
+    if (!tokenName.test(name)) throw new Error(`Invalid ${key} name: ${name}`);
+  }
+  return entries;
+}
+
+function plainText(key, value) {
+  if (typeof value !== 'string' || !value.trim() || /[\x00-\x1f\u2028\u2029]/.test(value))
+    throw new Error(`${key} needs non-empty single-line text`);
+  return value.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/[\\`*_\[\]|~#]|^[-+]/g, '\\$&').replace(/^(\d+)([.)])/, '$1\\$2');
+}
+
+function checkFields(input, allowed, prefix = '') {
+  for (const key of Object.keys(input)) {
+    if (!allowed.includes(key)) throw new Error(`Unknown palette field: ${prefix}${key}`);
+  }
+}
+
+function designDecisions(input, tokens, css) {
+  const lines = [];
+  for (const [key, title] of [['spacing', 'Spacing'], ['radii', 'Radii']]) {
+    const entries = namedEntries(key, input[key]);
+    if (!entries.length) continue;
+    lines.push('', `## ${title}`, '');
+    tokens[key] = {};
+    for (const [name, value] of entries) {
+      if (!Number.isFinite(value) || value < 0) throw new Error(`${key}.${name} needs non-negative pixels`);
+      tokens[key][name] = { $type: 'dimension', $value: { value, unit: 'px' } };
+      css.push(`  --${key}-${name}: ${value}px;`);
+      lines.push(`- \`--${key}-${name}\` · ${value}px`);
+    }
+  }
+  const roles = namedEntries('typography', input.typography);
+  if (roles.length) lines.push('', '## Typography', '');
+  for (const [name, role] of roles) {
+    const { family, size, weight, lineHeight } = role ?? {};
+    if (!Number.isFinite(size) || size <= 0 || !Number.isFinite(weight) || weight < 1 || weight > 1000
+        || !Number.isFinite(lineHeight) || lineHeight <= 0)
+      throw new Error(`Invalid typography.${name} size, weight or lineHeight`);
+    checkFields(role, ['family', 'size', 'weight', 'lineHeight'], `typography.${name}.`);
+    lines.push(`- ${name} · ${plainText('typography.' + name, family)} · ${size}px · weight ${weight} · line height ${lineHeight}`);
+  }
+  const { rules = [] } = input;
+  if (!Array.isArray(rules)) throw new Error('Expected an array of rules');
+  if (rules.length) lines.push('', '## Rules', '');
+  for (const rule of rules) lines.push(`- ${plainText('rules', rule)}`);
+  return lines;
+}
+
 function compile(input) {
+  checkFields(input, ['primitive', 'semantic', 'component', 'contrast', 'name', 'direction', 'voice', 'omitted',
+    'spacing', 'radii', 'typography', 'rules']);
   const tokens = {}, css = [':root {'], raw = new Map(), roles = new Map();
   for (const [tier, parent] of [['primitive'], ['semantic', 'primitive'], ['component', 'semantic']]) {
     const group = input[tier];
@@ -32,7 +90,7 @@ function compile(input) {
       throw new Error(`Missing ${tier} tokens`);
     tokens[tier] = {};
     for (const [name, value] of Object.entries(group)) {
-      if (!/^[a-z][a-z0-9-]*$/.test(name)) throw new Error(`Invalid token name: ${name}`);
+      if (!tokenName.test(name)) throw new Error(`Invalid token name: ${name}`);
       if (parent && (typeof value !== 'string' || !Object.hasOwn(tokens[parent], value)))
         throw new Error(`${tier}.${name} needs a ${parent} reference`);
       if (tier === 'component' && roles.has(name)) throw new Error(`Ambiguous role: ${name}`);
@@ -62,9 +120,10 @@ function compile(input) {
   });
   if (unchecked.size) throw new Error(`Unchecked component colors: ${[...unchecked].join(', ')}`);
   if (!Number.isFinite(min.text + min.ui)) throw new Error('Test at least one text and one ui pair');
+  const decisions = designDecisions(input, tokens, css);
   return {
     files: { 'tokens.css': [...css, '}', ''].join('\n'), 'tokens.json': JSON.stringify(tokens, null, 2) + '\n' },
-    pairs, minTextRatio: min.text, minUiRatio: min.ui,
+    pairs, decisions, minTextRatio: min.text, minUiRatio: min.ui,
   };
 }
 
@@ -96,6 +155,7 @@ export function emitDesignMd(input, outDir) {
     '', '## Colors', '', 'Use [tokens.css](tokens.css) in the UI and [tokens.json](tokens.json) in design tools.', '',
     ...Object.entries(input.component).map(([key, role]) => `- \`--component-${key}\` uses \`--semantic-${role}\``),
     '', '## Contrast', '', ...compiled.pairs,
+    ...compiled.decisions,
     '', '## Omitted', '', ...Object.entries(omitted).map(([key, why]) => `- ${key} — ${why}`),
     ...(Object.keys(omitted).length ? [] : ['No omissions recorded.']), '',
   ].join('\n');

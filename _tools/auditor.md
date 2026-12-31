@@ -15,9 +15,13 @@ Both commands sample 390×844 and 1440×900 in separate browser contexts. They w
 
 The audit checks overflow, missing image alternatives, potentially unnamed controls and images that finished loading with no usable pixels. After sampling initial performance the audit requests laid-out native lazy images and waits up to three seconds. Pending images are excluded. It flags jumps over heading levels in the visible document outline, including explicit ARIA headings. Text below 12 CSS pixels gets a readability warning, not a conformance verdict.
 
+Two spacing checks offer suggestions during an audit. `label_proximity` looks for a visible label linked with `for` that sits much closer to the preceding text field in its column than to its own field. `card_action_drift` compares adjacent, similarly sized cards with one visible action each, directly inside the card or in a single wrapper. It looks for a vertical offset of at least 16 CSS pixels explained by a difference in copy height. Different button labels qualify only for `.card` or `[data-card]` peers or a `.card-row` container. Align actions when that helps readers compare the choices. Neither check blocks verification.
+
 The audit samples rendered text against background pixels using the same masks as browser verification. It flags ratios below 4.5:1 for ordinary text or 3:1 for large text. Review text filled with background artwork separately. The audit skips those fills, SVG text and unsampled glyphs. It does not exercise controls or keyboard focus.
 
 The audit also flags clipped or gradient headings, competing actions, badge clusters, repeated feature cards and vague repeated links. Review each in context. A pattern cannot establish who made the page. Run `node --test _tools/patterns.test.mjs` to measure precision and recall on the 18 labeled examples. Keep [full verification](../04_review/review.md) separate.
+
+Each viewport lists distinct positive gaps in `audit.json` under `gaps`. The HTML report shows the same list when measurements exist. The audit measures sibling border boxes aligned at the left or top edge in normal flow, flex and grid layouts. It rounds to whole CSS pixels and skips floats and absolutely or fixed-positioned children. Check the list against the project's spacing scale. Optical adjustments can be intentional.
 
 ## Iterate locally
 
