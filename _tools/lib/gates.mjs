@@ -14,7 +14,12 @@ import { loadAllEvidence } from './evidence.mjs';
 import { screenshot } from './compare.mjs';
 import { verifyReceipt } from './verify.mjs';
 import { getRequiredResearchFields, getResearchProfile, DOMAIN_CHECK_INDUSTRIES } from './research-profiles.mjs';
-import { domainsFor } from './routing.cjs';
+import { verifyPrintReceipt } from './print-verify.mjs';
+import { DIRECTORS, domainsFor } from './routing.cjs';
+import { checkTally } from './director.mjs';
+import { checkFinalGate } from './final-gate.mjs';
+import { hasPopulatedDirections } from './divergence.mjs';
+import { checkPolish } from './craft-polish.mjs';
 
 const PLACE_INDUSTRIES = new Set(['place', 'hospitality', 'retail']);
 const TOOL_INDUSTRIES = new Set(['trade', 'mobile-ios', 'mobile-android', 'mobile', 'saas']);
@@ -341,6 +346,14 @@ export function checkDirection(job, { evidenceDir } = {}) {
   const competitors = checkedEntries(d.competitors, 'direction.competitors', failures);
   const applied = Array.isArray(d.appliedLessons) ? d.appliedLessons : [];
 
+  // Intake hard stop (enforced only when direction.intake is present for backwards compatibility)
+  if (d.intake && typeof d.intake === 'object' && !Array.isArray(d.intake) && Array.isArray(d.intake.blockingGaps)) {
+    const gaps = d.intake.blockingGaps.filter((g) => typeof g === 'string' && g.trim().length > 0).map((g) => g.trim());
+    if (gaps.length > 0) {
+      failures.push(`Intake hard stop: resolve direction.intake.blockingGaps before designing (${gaps.join('; ')}).`);
+    }
+  }
+
   // Guardrails that apply across every triage level
   if (d.placeCheck && d.placeCheck.stockUsedAsPlaceProof !== false) {
     failures.push('Stock or AI imagery may NEVER be used as proof of a real storefront, entrance, or interior.');
@@ -533,10 +546,48 @@ function validateArtifacts(c, failures) {
   return hash(JSON.stringify(hashes));
 }
 
-export function checkCreation(job, { evidenceDir } = {}) {
+function usesDirectorWorkflow(job) {
+  if (!job || typeof job !== 'object') return false;
+  const dir = job.director;
+  const fg = job.finalGate;
+  const hasDirState = dir && typeof dir === 'object' && (
+    (typeof dir.probe?.path === 'string' && dir.probe.path.trim().length > 0) ||
+    (typeof dir.tally?.reviewer === 'string' && dir.tally.reviewer.trim().length > 0) ||
+    (typeof dir.tally?.verdict === 'string' && dir.tally.verdict.trim().length > 0 && dir.tally.verdict.trim().toLowerCase() !== 'pending') ||
+    dir.tally?.canaryPassedDecoy === true
+  );
+  const sel = fg?.selection;
+  const hasSel = sel && typeof sel === 'object' && (
+    (typeof sel.by === 'string' && sel.by.trim().length > 0) ||
+    (typeof sel.mode === 'string' && sel.mode.trim().length > 0) ||
+    (Array.isArray(sel.selectedIds) && sel.selectedIds.length > 0) ||
+    (typeof sel.userWords === 'string' && sel.userWords.trim().length > 0)
+  );
+  const hasFgState = fg && typeof fg === 'object' && (
+    (typeof fg.judge === 'string' && fg.judge.trim().length > 0) ||
+    (typeof fg.modelFamily === 'string' && fg.modelFamily.trim().length > 0) ||
+    fg.canaryChecked === true ||
+    fg.canaryPassedDecoy === true ||
+    (typeof fg.verdict === 'string' && fg.verdict.trim().length > 0 && fg.verdict.trim().toLowerCase() !== 'pending') ||
+    hasPopulatedDirections(fg.directions) ||
+    hasSel
+  );
+  return Boolean(hasDirState || hasFgState);
+}
+
+export function needsPolish(job, requirePolish = false) {
+  if (resolveTriage(job) === 'tweak') return false;
+  const p = job?.creation?.polish;
+  if (requirePolish || job?.workflowVersion >= 4 || p === null || Array.isArray(p)) return true;
+  if (p === undefined) return false;
+  return typeof p !== 'object' || Object.keys(p).some(k => k !== 'required' || p.required !== false);
+}
+
+export function checkCreation(job, { evidenceDir, requirePolish = false } = {}) {
   const dirResult = checkDirection(job, { evidenceDir });
   const failures = [];
   const warnings = [...dirResult.warnings];
+  const polishRequired = needsPolish(job, requirePolish);
   const triage = dirResult.triage || 'heavy';
 
   if (!dirResult.ok) {
@@ -668,11 +719,16 @@ export function checkCreation(job, { evidenceDir } = {}) {
 
   // 7. A web result needs actual render evidence for the submitted target.
   const industry = String(job?.industry || job?.direction?.industry || '').toLowerCase();
-  const web = !NON_WEB_INDUSTRIES.has(industry) || /\b(web|website|site|landing page|browser)\b/i.test(job?.brief);
+  const lane = DIRECTORS[job?.director?.id || job?.medium]?.proofLane;
+  const artwork = lane === 'raster';
+  const web = lane ? lane === 'dom' : !NON_WEB_INDUSTRIES.has(industry) || /\b(web|website|site|landing page|browser)\b/i.test(job?.brief);
+  if (artwork && polishRequired && !c.receiptPath) failures.push('Artwork requires creation.receiptPath from verify-print.');
   if (web && !c.receiptPath) failures.push('Web creation requires creation.receiptPath from verify --browser.');
   if (web && !c.targetFiles) failures.push('Web creation requires creation.targetFiles for the verified local target.');
   if (c.receiptPath) {
-    const rc = verifyReceipt(c.receiptPath, c.targetFiles, { requireBrowser: web });
+    const rc = artwork
+      ? verifyPrintReceipt(c.receiptPath, c.targetFiles)
+      : verifyReceipt(c.receiptPath, c.targetFiles, { requireBrowser: web, requireBothSchemes: true });
     warnings.push(...rc.warnings);
     if (web && Array.isArray(job.review?.keepSelectors) && job.review.keepSelectors.length) {
       const visible = rc.receipt?.browser?.selectors;
@@ -687,13 +743,40 @@ export function checkCreation(job, { evidenceDir } = {}) {
     }
   }
 
+  // 8. Director workflow enforcement (additive: triggers when job uses Stage 4/6 fields)
+  if (usesDirectorWorkflow(job) || (polishRequired && triage === 'heavy')) {
+    if (triage !== 'tweak' && job.director) {
+      const tallyRes = checkTally(job);
+      if (!tallyRes.ok) {
+        for (const f of tallyRes.failures) {
+          failures.push(`Stage 4 tally: ${f}`);
+        }
+      }
+    }
+    if (triage === 'heavy') {
+      const fgRes = checkFinalGate(job, { requireSelection: true, requirePairedViews: polishRequired });
+      if (!fgRes.ok) {
+        for (const f of fgRes.failures) {
+          failures.push(`Stage 6 final gate: ${f}`);
+        }
+      }
+    }
+  }
+
+  // 9. Craft polish: only when required or the job has started recording it.
+  if (polishRequired) {
+    const polishRes = checkPolish(job);
+    failures.push(...polishRes.failures);
+    warnings.push(...polishRes.warnings);
+  }
+
   return { ok: failures.length === 0, stage: 'creation', failures, warnings, artifactSha256 };
 }
 
 const identity = value => typeof value === 'string' ? value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '') : '';
 
 export function isSelfReviewer(value) {
-  return /^(?:the)?(?:mira|self|builder|author|sameagent)(?:v?\d|ai|review(?:er)?|agent)*$/.test(identity(value));
+  return /^(?:the)?(?:mira|self|builder|author|sameagent)(?:v?\d|ai|review(?:er)?|agent|field|director|tally|final|judge|gate)*$/.test(identity(value));
 }
 
 function validateColdRead(job, failures) {
@@ -734,8 +817,8 @@ export function captureReviewProof(job) {
   return { recordedAt, sha256: coldDigest(job, recordedAt, artifactSha256) };
 }
 
-export function checkReview(job, { evidenceDir } = {}) {
-  const createResult = checkCreation(job, { evidenceDir });
+export function checkReview(job, { evidenceDir, requirePolish = false } = {}) {
+  const createResult = checkCreation(job, { evidenceDir, requirePolish });
   const failures = [];
   const warnings = [...createResult.warnings];
 
@@ -745,6 +828,10 @@ export function checkReview(job, { evidenceDir } = {}) {
 
   const r = job?.review || {};
   validateColdRead(job, failures);
+  const stage4Reviewer = identity(job?.director?.tally?.reviewer);
+  if (stage4Reviewer && identity(r.reviewer) === stage4Reviewer) {
+    failures.push('Final reviewer cannot be the same Stage 4 Field Director who contributed fixes/bans.');
+  }
   const stamp = r.proof?.recordedAt;
   if (typeof stamp !== 'string' || !Number.isFinite(Date.parse(stamp)) ||
       r.proof.sha256 !== coldDigest(job, stamp, createResult.artifactSha256)) {

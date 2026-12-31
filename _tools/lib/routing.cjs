@@ -336,4 +336,79 @@ function rankLessons(videos, {
   return { stage, industry: resolved, brief, count: lessons.length, lessons };
 }
 
-module.exports = { inferIndustry, domainsFor, makesLogo, assessBriefClarity, classifyBrief, routeCardIds, rankLessons };
+const PRINT_MEDIUM = /\b(flyer|flyers|poster|posters|print(?:ed)?(?:\s+menu)?|menu card|brochure|leaflet|handbill|postcard|door sign|signage|packaging|wine label|product label|label design|vinyl sleeve|business card|ticket design|booklet|zine)\b/i;
+const CAMPAIGN_MEDIUM = /\b(pitch deck|slide deck|investor deck|presentation deck|presentation slides|social post|social media (?:post|kit|pack|graphics?|campaign)|instagram (?:post|story|reel|carousel|ad|graphic)|tiktok (?:ad|graphic|cover|post)|(?:social|instagram|linkedin)\s+carousel|carousel (?:post|ad)|ad creative|banner ad|facebook ad|meta ad|youtube thumbnail|thumbnail|newsletter header|email header|campaign graphics?)\b/i;
+const MOBILE_DELIVERABLE = /\b(?:ios|iphone|ipad|android|swiftui|jetpack compose)\b(?:\s+\w+){0,2}\s+\b(?:app|application|dashboard|ui|screen|client)\b|\b(?:mobile|phone|smartphone|native|cross-platform)\s+(?:\w+\s+)?app\b|\b(?:ios|android)\s+(?:booking|banking|habit|medicine|delivery|fitness|notes?|chat|clone)\b|\bapp\s+for\s+(?:ios|android|iphone|ipad)\b/i;
+const WEB_DELIVERABLE = /\b(?:mobile\s+web\s+(?:landing\s+page|site|website)|landing\s+page|marketing\s+site|website|web\s*site|web\s*page|webpage|homepage|home\s+page|\bsite\b)\b/i;
+const UI_DELIVERABLE = /\b(?:web\s*app|saas\s+(?:dashboard|app|workspace|tool|crm)|dashboard|admin\s+panel|inventory\s+table|data\s+table|checkout\s+form|booking\s+form|ui\s+component|workspace|crm|erp|portal|kanban)\b/i;
+const BRAND_DELIVERABLE = /\b(?:logo|wordmark|monogram|emblem|favicon|brand\s+identity|visual\s+identity|brand\s+system|brand\s+guidelines)\b/i;
+
+const DIRECTORS = {
+  print: { id: 'print', label: 'Print & Physical Director', file: 'directors/print.md', proofLane: 'raster', loadsCards: ['11', '12'] },
+  web: { id: 'web', label: 'Web & Editorial Director', file: 'directors/web.md', proofLane: 'dom', loadsCards: ['07', '13', '14'] },
+  'product-ui': { id: 'product-ui', label: 'Product UI & Systems Director', file: 'directors/product-ui.md', proofLane: 'dom', loadsCards: ['05', '06', '02'] },
+  mobile: { id: 'mobile', label: 'Mobile App Director (iOS & Android)', file: 'directors/mobile.md', proofLane: 'native', loadsCards: ['03', '04', '06'] },
+  brand: { id: 'brand', label: 'Brand & Identity Director', file: 'directors/brand.md', proofLane: 'raster', loadsCards: ['12', '08', '11'] },
+  campaign: { id: 'campaign', label: 'Campaign, Decks & Social Director', file: 'directors/campaign.md', proofLane: 'raster', loadsCards: ['07', '11'] },
+  spatial: { id: 'spatial', label: 'Spatial, 3D & Motion Director', file: 'directors/spatial.md', proofLane: 'dom', loadsCards: ['01', '02', '07'] },
+};
+
+function inferMedium(brief, { industry = '', medium = '' } = {}) {
+  const explicit = String(medium || '').trim().toLowerCase();
+  if (explicit && Object.prototype.hasOwnProperty.call(DIRECTORS, explicit)) return explicit;
+  const b = normalize(brief);
+  const resolvedIndustry = industry || inferIndustry(brief);
+  const cleaned = b
+    .replace(/\bprint[\s-]+on[\s-]+demand\b/gi, 'subject')
+    .replace(/\bbrochure[\s-]+(?:website|web\s*site|site)\b/gi, 'website')
+    .replace(/\b(?:flyer|poster|menu|logo|deck|label|brochure|packaging|print|signage)[\s-]+(?:maker|builder|generator|creator|editor|shop|store|company|studio|agency|orders?|prints?|printing)\b/gi, 'subject')
+    .replace(/\b(?:instagram|tiktok|facebook|twitter|linkedin)[\s-]+clone\b/gi, 'subject')
+    .replace(/\btable[\s-]+settings\b/gi, 'subject')
+    .replace(/\b(?:slides?|carousel)[\s-]+(?:component|widget|block)\b/gi, 'ui component');
+
+  const candidates = [
+    ['spatial', SPATIAL],
+    ['mobile', MOBILE_DELIVERABLE],
+    ['print', PRINT_MEDIUM],
+    ['campaign', CAMPAIGN_MEDIUM],
+    ['brand', makesLogo(cleaned) || /\b(?:brand\s+identity|visual\s+identity|brand\s+system|brand\s+guidelines)\b/i.test(cleaned) ? BRAND_DELIVERABLE : null],
+    ['product-ui', UI_DELIVERABLE],
+    ['web', WEB_DELIVERABLE],
+  ];
+  let best = null;
+  for (let priority = 0; priority < candidates.length; priority++) {
+    const [id, re] = candidates[priority];
+    if (!re) continue;
+    const match = re.exec(cleaned);
+    if (!match) continue;
+    if (!best || match.index < best.index || (match.index === best.index && priority < best.priority)) {
+      best = { id, index: match.index, priority };
+    }
+  }
+  if (best) return best.id;
+
+  if (SPATIAL.test(b) || resolvedIndustry === '3d-web') return 'spatial';
+  if (IOS.test(b) || ANDROID.test(b) || (MOBILE.test(b) && !WEB.test(b)) || ['mobile', 'mobile-ios', 'mobile-android'].includes(resolvedIndustry)) return 'mobile';
+  if (makesLogo(b) || resolvedIndustry === 'brand') return 'brand';
+  if (classifyBrief(brief, resolvedIndustry).mode === 'operate' || (resolvedIndustry === 'saas' && !/\b(landing page|marketing site)\b/i.test(b))) return 'product-ui';
+  return 'web';
+}
+
+function routeDirector(brief, { industry = '', medium = '' } = {}) {
+  const resolvedIndustry = industry || inferIndustry(brief);
+  const id = inferMedium(brief, { industry: resolvedIndustry, medium });
+  return { ...DIRECTORS[id], industry: resolvedIndustry, overlayRequired: true };
+}
+
+module.exports = {
+  inferIndustry,
+  domainsFor,
+  makesLogo,
+  assessBriefClarity,
+  classifyBrief,
+  routeCardIds,
+  rankLessons,
+  DIRECTORS,
+  inferMedium,
+  routeDirector,
+};

@@ -3,6 +3,7 @@
 - [Start and handoffs](CONTEXT.md)
 - [Drop-in agent skill](SKILL.md)
 - [Playbook cards (UI, UX, logos, fonts, iOS, Android, Three.js, Awwwards)](cards/CONTEXT.md)
+- [Field Directors & dynamic niche overlays](directors/CONTEXT.md)
 - [Browse verified evidence index](01_evidence/INDEX.md)
 - [Check a video or add a lesson](01_evidence/CONTEXT.md)
 - [Plan a real design assignment](02_direction/CONTEXT.md)
