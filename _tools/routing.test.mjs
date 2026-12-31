@@ -65,6 +65,32 @@ test('mobile browser context does not request native cards or lessons', () => {
   }
 });
 
+test('excluded browser work does not reroute native screens or remove platform lessons', () => {
+  for (const [brief, platform, card] of [
+    ['Design iPad kiosk screens for a museum, no browser', 'ios', '03'],
+    ['Design a native iPhone checkout, not a website', 'ios', '03'],
+    ['Design Android onboarding without a web app', 'android', '04'],
+  ]) {
+    const route = routeDirector(brief);
+    assert.equal(route.proofLane, 'native', brief);
+    assert.equal(route.industry, 'mobile-' + platform, brief);
+    assert.equal(routes(brief)[0], card, brief);
+    assert.equal(selectLessons({ brief, limit: 1 }).lessons[0].topic, platform, brief);
+  }
+});
+
+test('an explicit mobile medium keeps the requested platform when a website is mentioned', () => {
+  const brief = 'Design the iOS checkout for the website';
+  const medium = 'mobile';
+  const job = createJobTemplate({ brief, medium });
+  assert.equal(job.industry, 'mobile-ios');
+  assert.equal(buildPortableBrief({ brief, medium }).industry, job.industry);
+  assert.equal(routeDirector(brief, { medium }).proofLane, 'native');
+  assert.equal(routes(brief, { medium })[0], '03');
+  assert.equal(selectLessons({ brief, medium, limit: 1 }).lessons[0].topic, 'ios');
+  assert.equal(routeDirector(brief).proofLane, 'dom');
+});
+
 test('native requests remain native and mixed work preserves deliverable order', () => {
   const native = 'Design an iOS booking app and a mobile-web site';
   assert.equal(routeDirector(native).proofLane, 'native');

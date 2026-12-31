@@ -575,6 +575,7 @@ if (cmd === 'next') {
 
 if (cmd === 'init-job') {
   const prompt = flags.brief || pos.join(' ');
+  if (agent && !prompt.trim()) usageExit('Supply a request before starting an agent job.');
   const options = {
     brief: prompt,
     industry: flags.industry || '',
@@ -590,9 +591,9 @@ if (cmd === 'init-job') {
       process.exit(1);
     }
     if (agent) {
-      const { state, owner, command } = computeNextStep(tmpl);
+      const { state, owner, command } = agentNext(computeNextStep(tmpl), tmpl);
       console.log(JSON.stringify({ job: flags.out, workflowVersion: tmpl.workflowVersion, state, owner,
-        ...(owner !== 'human' && { command }), ...buildAgentBrief(options, lessons) }));
+        ...(owner === 'human' ? { afterClarification: command } : { command }), ...buildAgentBrief(options, lessons) }));
       process.exit(0);
     }
     console.log(`Wrote starter job file to ${flags.out}`);

@@ -91,12 +91,12 @@ function normalize(text) {
     .replace(/\b(tab|navigation|nav|progress|search|tool|action|status|side|menu|filter) bar\b/g, '$1bar');
 }
 
-function inferIndustry(brief) {
+function inferIndustry(brief, medium) {
   const b = normalize(brief);
   if (!b.trim()) return 'unfamiliar';
   // A logo for a bakery is brand work. A bakery website that also needs a logo is still a venue.
   if (makesLogo(b) && ![IOS, ANDROID, MOBILE, WEB, SURFACE, SPATIAL].some(re => re.test(b))) return 'brand';
-  const browser = browserOnly(b);
+  const browser = browserOnly(b, medium);
   if (!browser && IOS.test(b)) return ANDROID.test(b) ? 'mobile' : 'mobile-ios';
   if (!browser && ANDROID.test(b)) return 'mobile-android';
   if (SPATIAL.test(b)) return '3d-web';
@@ -301,7 +301,7 @@ function rankLessons(videos, {
   limit = 15, maxPerVideo = 2, maxPerTopic = 4,
 } = {}) {
   const b = normalize(brief);
-  const resolved = industry || inferIndustry(brief);
+  const resolved = industry || inferIndustry(brief, medium);
   const explicit = new Set(String(topics).toLowerCase().split(',').map(t => t.trim()).filter(Boolean));
   const stageTopics = STAGE_TOPICS[stage] || STAGE_TOPICS.direction;
   const domain = INDUSTRY_TOPICS[resolved] || [];
@@ -404,9 +404,14 @@ const WEB_DELIVERABLE = /\b(?:mobile\s+web\s+(?:landing\s+page|site|website)|lan
 const UI_DELIVERABLE = /\b(?:web\s*app|saas\s+(?:dashboard|app|workspace|tool|crm)|dashboard|admin\s+panel|inventory\s+table|data\s+table|checkout\s+form|booking\s+form|ui\s+component|workspace|crm|erp|portal|kanban)\b/i;
 const BRAND_DELIVERABLE = /\b(?:logo|wordmark|monogram|emblem|favicon|brand\s+identity|visual\s+identity|brand\s+system|brand\s+guidelines)\b/i;
 
+const EXCLUDED_WEB = /\b(?:no|not|without|instead of|rather than)\s+(?:(?:a|an|the)\s+)?(?:mobile[-\s]+)?(?:web(?:\s*(?:site|page|app))?|browser|site|landing page|safari|chrome)\b/g;
+
 // A browser device is test context unless the brief also requests native work.
 function browserOnly(b, medium = '') {
-  if (['web', 'product-ui'].includes(medium.trim().toLowerCase())) return true;
+  const explicit = String(medium || '').trim().toLowerCase();
+  if (explicit === 'mobile') return false;
+  if (['web', 'product-ui'].includes(explicit)) return true;
+  b = b.replace(EXCLUDED_WEB, '');
   const browser = /\bmobile[-\s]+(?:web|webapp|browser|safari|chrome)\b/.test(b) ||
     (/\b(?:ios|iphone|ipad|android)\b/.test(b) && (WEB.test(b) || /\b(?:safari|chrome|webapp)\b/.test(b)));
   return browser && !MOBILE_DELIVERABLE.test(b) && !NATIVE_FRAMEWORK.test(b);
@@ -469,6 +474,7 @@ function inferMedium(brief, { industry = '', medium = '', outputs = requestedOut
   const b = normalize(brief);
   const resolvedIndustry = industry || inferIndustry(brief);
   const clean = text => text
+    .replace(EXCLUDED_WEB, '')
     .replace(/\bprint[\s-]+on[\s-]+demand\b/gi, 'subject')
     .replace(/\bbrochure[\s-]+(?:website|web\s*site|site)\b/gi, 'website')
     .replace(/\b(?:flyer|poster|menu|logo|deck|label|brochure|packaging|print|signage)[\s-]+(?:maker|builder|generator|creator|editor|shop|store|company|studio|agency|orders?|prints?|printing)\b/gi, 'subject')
@@ -510,7 +516,7 @@ function inferMedium(brief, { industry = '', medium = '', outputs = requestedOut
 }
 
 function routeDirector(brief, { industry = '', medium = '', outputs: matches = requestedOutputs(brief) } = {}) {
-  const resolvedIndustry = industry || inferIndustry(brief);
+  const resolvedIndustry = industry || inferIndustry(brief, medium);
   const id = inferMedium(brief, { industry: resolvedIndustry, medium, outputs: matches });
   const outputs = matches.map(({ id, check }) => ({ id, check }));
   return { ...DIRECTORS[id], industry: resolvedIndustry, overlayRequired: true, ...(outputs.length && { outputs }) };

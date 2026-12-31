@@ -53,7 +53,7 @@ export function buildPortableBrief({
   cardsDir = CARDS_DIR,
 } = {}) {
   const clarity = assessBriefClarity(brief);
-  const resolvedIndustry = industry || clarity.industry || inferIndustry(brief);
+  const resolvedIndustry = industry || inferIndustry(brief, medium);
   const outputs = requestedOutputs(brief);
   const director = routeDirector(brief, { industry: resolvedIndustry, medium, outputs });
   const profile = getResearchProfile(resolvedIndustry);
@@ -188,7 +188,7 @@ export function buildAgentBrief({
   if (!clarity.clear) {
     return { state: 'BLOCKED_INTAKE', reason: clarity.reason, questions: clarity.missingQuestions, lessons: [] };
   }
-  industry ||= inferIndustry(brief);
+  industry ||= inferIndustry(brief, medium);
   const plan = classifyBrief(brief, industry);
   const director = routeDirector(brief, { industry, medium });
   const lessons = starterLessons ?? selectLessons({
@@ -196,7 +196,7 @@ export function buildAgentBrief({
   }).lessons;
   const action = stage === 'review' ? 'Independent cold read first. Seal review-proof before seeing results. See 04_review/review.md.'
     : stage === 'create' ? 'Use the approved direction and current gate. See 03_create/craft.md.'
-    : plan.scope === 'tweak' ? 'Record direction.peopleProblem (20+ chars), defectScope and one justified lesson. Test affected states only and preserve other behavior.'
+    : plan.scope === 'tweak' ? 'Set direction.peopleProblem (20+ chars), direction.defectScope (10+) and direction.appliedLessons[0] with whyItApplies (15+), choice, rejected and test. Check affected states and preserve other behavior.'
     : 'Separate locked facts and assets from inspiration. Complete intake and research in 02_direction/method.md.';
   return {
     ...plan, stage, industry, medium: director.id, proofLane: director.proofLane,
@@ -214,7 +214,7 @@ export function createJobTemplate(options) {
 }
 
 export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir } = {}) {
-  const resolvedIndustry = industry || inferIndustry(brief);
+  const resolvedIndustry = industry || inferIndustry(brief, medium);
   const directorRoute = routeDirector(brief, { industry: resolvedIndustry, medium });
   const plan = classifyBrief(brief, resolvedIndustry);
   const heavy = plan.scope === 'heavy';

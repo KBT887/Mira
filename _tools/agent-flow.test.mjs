@@ -72,6 +72,30 @@ test('agent intake stops on ambiguity and will not replace a private job', t => 
   assert.equal(run('brief', large, '--agent=false').stdout, run('brief', large).stdout);
 });
 
+test('clarified agent intake reroutes from scratch without replacing the ambiguous job', t => {
+  const dir = makeTempDir(t, 'mira-clarify-');
+  const file = path.join(dir, 'original.json');
+  const stop = data('init-job', 'make it pop', '--agent', '--out', file);
+  const original = fs.readFileSync(file);
+  const resume = data('next', file, '--agent');
+  assert.match(stop.afterClarification, /init-job "<clarified prompt>" --out <new-private-job.json> --agent$/);
+  assert.equal(resume.command, stop.afterClarification);
+  assert.doesNotMatch(resume.command, /--force/);
+  const prompt = 'Fix the button padding on our iOS banking app checkout screen';
+  const out = path.join(dir, 'clarified.json');
+  const info = data('init-job', prompt, '--out', out, '--agent');
+  assert.deepEqual([info.scope, info.industry, info.medium, info.proofLane, info.lessons.length],
+    ['tweak', 'mobile-ios', 'mobile', 'native', 1]);
+  assert.deepEqual(readJson(out), createJobTemplate({ brief: prompt }));
+  assert.deepEqual(fs.readFileSync(file), original);
+});
+
+test('agent intake never routes a missing request through the placeholder job', t => {
+  const file = path.join(makeTempDir(t, 'mira-empty-'), 'job.json');
+  assert.equal(run('init-job', '--agent', '--out', file).status, 2);
+  assert.ok(!fs.existsSync(file));
+});
+
 test('agent intake points builders to core, their director and the actual rules for locked inputs', () => {
   for (const brief of [large, 'Polish the existing dashboard and preserve the layout.']) {
     const job = createJobTemplate({ brief });

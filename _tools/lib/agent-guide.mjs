@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT } from './evidence.mjs';
 import { COLD_READ_REQUIRED } from './gates.mjs';
+import { assessBriefClarity } from './routing.cjs';
 
 const guides = new Map([
   ['direction', '02_direction/method.md'],
@@ -67,7 +68,14 @@ export function agentNext(result, job = {}) {
     READY_TO_PRESENT: 'guide review 8',
   }[state];
   if (state === 'BLOCKED_INTAKE') {
-    command = 'node _tools/mira.mjs next <private-job.json> --agent';
+    // A vague starter has no lessons and its inferred scope may be wrong.
+    // Gaps in an otherwise clear job should never discard its existing work.
+    if (assessBriefClarity(job.brief).clear) {
+      command = 'node _tools/mira.mjs next <private-job.json> --agent';
+    } else {
+      command = 'node _tools/mira.mjs init-job "<clarified prompt>" --out <new-private-job.json> --agent';
+      action = 'Clarify the request with the owner first. Carry all supplied facts, assets and open gaps into the new job.';
+    }
   } else if (state === 'DIRECTION_RESEARCH' && tweak) {
     action = 'Describe the problem and exact defect. Justify one relevant lesson.';
     requiredInputs = ['direction.peopleProblem', 'direction.defectScope', 'direction.appliedLessons'];
