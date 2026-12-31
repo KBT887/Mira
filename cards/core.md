@@ -5,11 +5,11 @@ Save proof. **Triage:** Heavy (1–8) · Light (keep wiring, fix defects) · Twe
 
 **2. Research.** Places: Maps, satellite, Street View date/tenant, entrance/interior photos, prices, hours (no stock proof). Tools: 1–3★ complaints, offline/retry. Unfamiliar: no forced `saas`; log sources, conventions, traps.
 
-**3. Benchmark & lessons.** Heavy: `mira.mjs benchmark` 2+ live leaders, `mira.mjs references` (library/Mobbin), stack libs (React: `shadcn`/`@react-bits`/`base-ui`/`motion`; HTML: `transitions.dev`/GSAP/CSS), Contemporary unless specified. 5 rivals+`01_evidence/`; log `whyItApplies->choice->rejected->test`. Borrow reasoning, never layout.
+**3. Heavy.** Study 5 rivals, benchmark 2+ live leaders. Check library/Mobbin, stack fit, era and `01_evidence/`. Justify lessons. Never copy layouts.
 
-**4. Idea, mark & anti-sterilization.** 1-sentence Swap-Test thesis; Color-From-World. Keep marks; new marks prove black 16/32px, dark/light, phone, 1 object. Stage 4 cuts slop but preserves visual authority, subject art and space.
+**4. Heavy v5.** Same neutral `concept-packet` alone, 3 fresh contexts. Keep supplied identity. Independent Swap-Test theses and palettes. Pass `check-concepts` before probe/tally.
 
-**5. Roughs (Heavy).** 3 isolated (5 axes, grey skeleton; same=redraw). Log `weakness`; winner logs `whyItWinsAgainstObjectives`+`whatWasRemoved`.
+**5. Heavy.** Own concept + requirements, factual KEEP, bans. Anti-sterilization keeps art and space. New marks in black 16/32px, dark/light, phone, object. Compare 5 axes, grey skeletons and ideas blind. Build only the owner's pick/blend.
 
 **6. Build & craft.** 1 focal point; varied rhythm; refined display/body (no blunt `Arial Black`/`Impact` editorial/print); `text-wrap: balance`; more space above headings than below; 0 repeated time/status labels; single elevation (border OR soft shadow); no dim grey on dark/colored grounds; 320/390/1440; `<300ms` feedback; all states; `DESIGN.md`+OKLCH `tokens.css`/`tokens.json`.
 **Mode commit:** `Operate` = colored command shell/header, urgency separate from selection, hide/disable `Undo` until applicable; `Persuade`/`Experience` = tactile ground, focal color field/specimen, 1-sentence thesis, primary/secondary CTAs, generous whitespace (no fold-1 table cram); `Print` = 4-quadrant subject art, unified spine, legible address & lineup.

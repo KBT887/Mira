@@ -1,0 +1,135 @@
+import { checkDirection, specificText } from './gates.mjs';
+import { isBoilerplateTell, normId, resolveScope } from './director.mjs';
+import { assessBriefClarity, needsBrandProof, newBusiness } from './routing.cjs';
+import { sha256Buffer } from './verify.mjs';
+
+export function needsConcepts(job) {
+  return job?.workflowVersion >= 5 && resolveScope(job) === 'heavy';
+}
+
+export function needsNewMark(job) {
+  if (!needsConcepts(job)) return job?.creation?.isNewBrand;
+  const intake = job.direction?.intake;
+  const locked = Boolean(intake?.lockedMark && Array.isArray(intake.lockedAssets) && intake.lockedAssets.includes(intake.lockedMark));
+  return (!locked && job.creation?.isNewBrand === true) || needsBrandProof(job.brief, job.industry, 'heavy', locked);
+}
+
+function suppliedName(name, inputs) {
+  return normId(name) && inputs.some(s => normId(s).includes(normId(name)));
+}
+
+export function validateConceptIntake(job, failures) {
+  const d = job.direction || {};
+  const clarity = assessBriefClarity(job.brief);
+  if (!clarity.clear) failures.push(clarity.reason);
+  if (d.thesis || d.paletteOrigin || d.swapTestPassed) {
+    failures.push('Keep the shared brief neutral. Record thesis, paletteOrigin and swapTestPassed per concept.');
+  }
+  const intake = d.intake || {};
+  for (const key of ['lockedFacts', 'lockedAssets', 'blockingGaps']) {
+    if (!Array.isArray(intake[key]) || intake[key].some(value => typeof value !== 'string' || !value.trim())) {
+      failures.push(`direction.intake.${key} must be a list of non-empty strings.`);
+    }
+  }
+  if (intake.lockedMark && (!Array.isArray(intake.lockedAssets) || !intake.lockedAssets.includes(intake.lockedMark))) {
+    failures.push('A lockedMark must identify an asset in direction.intake.lockedAssets.');
+  }
+  if (intake.lockedName && !suppliedName(intake.lockedName, [job.brief, intake.lockedFacts, intake.lockedAssets].flat())) {
+    failures.push('An existing lockedName must come from the brief or a verified locked fact or asset.');
+  }
+  if (!intake.lockedName && newBusiness(job.brief) && /\b(?:called|named)\s+\S/i.test(job.brief)) {
+    failures.push('Record the supplied business name in direction.intake.lockedName before exploring.');
+  }
+}
+
+// An allowlist keeps the probe, designer recommendations and sibling work out of every worker context.
+export function buildConceptPacket(job) {
+  if (!needsConcepts(job)) throw new Error('Concept exploration requires a new heavy job.');
+  const research = checkDirection(job);
+  if (!research.ok) throw new Error(`Pass check-direction before exploring concepts. ${research.failures.join(' ')}`);
+  const { lockedName = '', lockedMark = '', lockedFacts, lockedAssets } = job.direction.intake;
+  const newMark = needsNewMark(job);
+  const packet = {
+    brief: job.brief,
+    lockedName,
+    lockedMark,
+    lockedFacts: [...lockedFacts],
+    lockedAssets: [...lockedAssets],
+    newMark,
+    newName: !lockedName && ((newMark && newBusiness(job.brief)) || /\b(?:rename|naming)\b/i.test(job.brief)),
+    sources: job.direction.sources.filter(s => s.status !== 'assumed').map(s => typeof s.url === 'string' && s.url.trim() || s.file),
+    task: 'Work alone in a fresh context. Preserve supplied facts, identity and assets. Propose a name only for newName. Explore an original idea and experience within those constraints. Use sources as evidence only. Do not consult any probe, sibling design or shared creative kit.',
+    return: 'Give a one-sentence Swap Test thesis and a concept with your contextId, packetId, brandName (when applicable), visualDevice, experience, paletteOrigin and swapTestPassed. Describe what people see and do without relying on names, colours or layout labels.',
+  };
+  return { ...packet, packetId: sha256Buffer(JSON.stringify(packet)) };
+}
+
+export function checkConcepts(job) {
+  const failures = [];
+  const result = () => ({ ok: !failures.length, stage: 'concepts', failures, warnings: [] });
+  let packet;
+  try {
+    packet = buildConceptPacket(job);
+  } catch (err) {
+    failures.push(`Concept packet unavailable. ${err.message}`);
+    return result();
+  }
+  const slots = job.finalGate?.directions;
+  if (!Array.isArray(slots) || slots.length !== 3) {
+    failures.push('Record three independent concepts before judging or dropping any direction.');
+    return result();
+  }
+  const seen = new Set();
+  for (const [i, slot] of slots.entries()) {
+    const c = slot?.concept || {};
+    const label = `Concept ${i + 1}`;
+    if (c.packetId !== packet.packetId) failures.push(`${label} must use the current neutral packetId.`);
+    if (c.swapTestPassed !== true) failures.push(`${label} must pass the Swap Test.`);
+    if (!specificText(c.paletteOrigin, 12)) failures.push(`${label} needs a material or photographic paletteOrigin.`);
+    if (packet.lockedName && c.brandName !== packet.lockedName) {
+      failures.push(`${label} must preserve the supplied lockedName.`);
+    }
+    function distinct(field, value, min = 1) {
+      const name = normId(c.brandName);
+      let key = normId(value);
+      if (min > 1) {
+        if (name) key = key.replaceAll(name, '');
+        key = key.replace(/\p{N}+$/u, '');
+      }
+      if (!key || (min > 1 && (!specificText(value, min) || isBoilerplateTell(value)))) {
+        failures.push(`${label} needs a concrete ${field}.`);
+      } else if (seen.has(field + ':' + key)) {
+        failures.push(`${label} repeats ${field}. Re-explore it independently.`);
+      }
+      seen.add(field + ':' + key);
+    }
+    distinct('id', slot?.id);
+    distinct('contextId', c.contextId);
+    if (packet.newName) distinct('brandName', c.brandName);
+    else if (!packet.lockedName && c.brandName && !suppliedName(c.brandName, [packet.brief, ...packet.lockedFacts, ...packet.lockedAssets])) {
+      failures.push(`${label} cannot replace the existing name. Record the verified lockedName at intake.`);
+    }
+    distinct('thesis', slot?.thesis, 20);
+    distinct('visualDevice', c.visualDevice, 12);
+    distinct('experience', c.experience, 12);
+  }
+  return result();
+}
+
+// Only the blind judge can tell whether distinct words actually changed the rendered experience.
+export function checkConceptContrasts(passing, contrasts, failures) {
+  const required = new Set();
+  const pair = ids => ids.map(normId).sort().join('/');
+  for (const [i, a] of passing.entries()) {
+    for (const b of passing.slice(i + 1)) required.add(pair([a.id, b.id]));
+  }
+  const seen = new Set();
+  for (const row of Array.isArray(contrasts) ? contrasts : []) {
+    if (!Array.isArray(row?.ids) || !required.delete(pair(row.ids)) || row.distinct !== true ||
+        !specificText(row.evidence, 24) || isBoilerplateTell(row.evidence) || seen.has(normId(row.evidence))) {
+      failures.push('Each conceptContrasts entry needs a different passing pair and specific visible evidence.');
+    }
+    seen.add(normId(row?.evidence));
+  }
+  for (const key of required) failures.push(`Missing conceptContrasts for ${key}. Compare the visible idea and experience.`);
+}

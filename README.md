@@ -35,14 +35,14 @@ Mira works out that this is a real venue, and tells the agent what to find out b
 <p>
   <img src="docs/images/mira-ask.png" alt="" width="104" align="left"><br>
   <strong>1. Direction</strong><br>
-  The agent studies your subject and its competitors, then writes down one idea.
+  The agent studies your subject and competitors. Three designers independently explore the same brief, keeping your supplied identity intact.
   <br clear="left">
 </p>
 
 <p>
   <img src="docs/images/mira-work.png" alt="" width="104" align="left"><br>
   <strong>2. Create</strong><br>
-  It makes three rough versions of a new design and builds the strongest.
+  A blind judge compares the roughs. You pick a direction or blend the ideas, and Mira builds only your choice.
   <br clear="left">
 </p>
 
@@ -123,6 +123,8 @@ Run these from the Mira folder as `node _tools/mira.mjs <command>`.
 | `verify <folder> --browser --receipt ../proof.json` | Tests the page in a browser and saves a receipt |
 | `verify-receipt ../proof.json <folder>` | Confirms nothing changed since that test |
 | `director "<project>"` | Routes and prints the matched Field Director card (`--list` lists all 7) |
+| `concept-packet ../job.json --out ../concepts.json` | Gives three isolated designers the same neutral brief after research (Heavy v5) |
+| `check-concepts ../job.json` | Checks the three independent concepts before the disposable probe (Heavy v5) |
 | `director-packet ../job.json --out ../packet.json` | Emits a blind-firewalled audit packet outside this repo |
 | `check-tally ../job.json` | Passes or fails the Field Director's `keep / fix / kill` tally |
 | `check-divergence ../job.json` | Checks 32x32 wireframe overlap (`<= 70%`), archetypes, `KEEP` retention and Pick-or-Blend cards (also accepts 2+ PNGs) |
@@ -130,7 +132,7 @@ Run these from the Mira folder as `node _tools/mira.mjs <command>`.
 | `final-gate-packet ../job.json --out ../fg.json` | Emits a blind-firewalled Stage 6 judge packet outside this repo |
 | `check-final-gate ../job.json` | Passes or fails Stage 6 3-way independence, retries, honest drops, divergence and `--require-selection` |
 | `next ../job.json` | Reports the next permitted step, owner, command and blockers |
-| `check-direction ../job.json` | Passes or fails the research and idea |
+| `check-direction ../job.json` | Checks the brief, constraints and research |
 | `check-creation ../job.json` | Passes or fails the build |
 | `review-proof ../job.json` | Prints the [cold review record](04_review/review.md) for `review.proof` |
 | `check-review ../job.json` | Passes or fails the review |

@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createJobTemplate } from './lib/brief.mjs';
+
+function needsProof(brief) {
+  return createJobTemplate({ brief }).creation.isNewBrand;
+}
+
+test('an open fictional business needs a mark even when it already has a name', () => {
+  for (const brief of [
+    'Build a website for a fictional Toronto doughnut shop.',
+    'Design a site for an invented café called Briar.',
+    'Design a fictional tea shop. Keep the supplied brand name.',
+    'Build a website for a fictional shop. We do not have a logo.',
+    'Build a site for a fictional shop. No logo provided.',
+    'Make a landing page for a made-up bicycle repair business.',
+    'Build a website for a new bakery brand.',
+  ]) assert.equal(needsProof(brief), true, brief);
+});
+
+test('supplied or retained identities and existing site work do not imply new marks', () => {
+  for (const brief of [
+    'Build a website for an invented café using the attached logo.',
+    'Design a fictional bakery site. The wordmark is provided.',
+    'Build a fictional shop with the supplied visual identity.',
+    'Build a site for a fictional bookstore. Logo attached.',
+    'Build a website for a fictional shop. Use the provided brand mark.',
+    'Build a site for a fictional shop. Use the attached brand kit.',
+    'Design a site for a fictional cafe. Reuse their brand guidelines.',
+    'Create a fictional shop website with the logo I provided.',
+    'Redesign the fictional shop website but keep the existing mark.',
+    'Build a website for a fictional shop. Do not redesign our logo.',
+    'Build a fictional shop website. Do not create a new logo.',
+    'Design a site for a fictional shop. Don’t create a new logo.',
+    'Redesign our brand website.',
+    'Build a homepage for our existing brand.',
+    'Rebuild our site. Do not rebrand.',
+    'Build a new website for our Toronto doughnut shop.',
+    'Add fictional reviews to the existing shop website.',
+    'Polish the fictional bakery site.',
+    'Fix only logo spacing.',
+  ]) assert.equal(needsProof(brief), false, brief);
+});
+
+test('explicit logo and identity work still needs proof', () => {
+  for (const brief of [
+    'Design a website and logo for a new bakery.',
+    'Design a logo for a bakery. Do not use a stock logo.',
+    'Create a logo for a cafe. Logo size should work at 16px.',
+    'Create a visual identity for a publisher without a script logo.',
+    'Redesign our bakery website and replace the current logo.',
+    'Design a bakery website, including a redesign of our logo.',
+    'Polish the site and design a new logo.',
+    'Create a visual identity for a cafe.',
+    'Design an identity for a new shop and keep the shop name.',
+    'Rebrand a bicycle shop.',
+  ]) assert.equal(needsProof(brief), true, brief);
+});

@@ -16,7 +16,7 @@ Before pulling a single lesson or searching for aesthetics, answer all **6 manda
 
 ### Intake Reference Split (`direction.intake`)
 Separate every supplied user input before researching aesthetics:
-- **Locked (`lockedFacts`, `lockedAssets`):** Real client logo/emblem, existing brand colors/fonts (unless a rebrand was requested), verified prices/hours/addresses/policies, and authentic photos. Never invent or replace locked inputs.
+- **Locked inputs.** Put only supplied or verified constraints in `lockedFacts` and `lockedAssets` (prices, hours, address, policies, required photos). Preserve the existing logo, colors and fonts unless a rebrand was requested. On v5 Heavy jobs put the supplied name in `direction.intake.lockedName`. For a supplied mark, set `lockedMark` to its exact entry in `lockedAssets`. A name alone leaves the mark open.
 - **Inspirational (`inspirationalRefs`):** Liked sites or mood references tagged with *one mechanic to study* and *what not to copy*.
 - **Hard Stop (`blockingGaps`):** List only missing load-bearing facts (what is built, audience, primary action, or unverified core pricing/location/hours). Non-empty `blockingGaps` fails `check-direction` and halts design until resolved. Missing optional photos become honest disclosed gaps instead of stalling research.
 
@@ -30,7 +30,7 @@ Once the 6 pre-design questions are answered, classify both **scope** and **surf
 ### Scope Triage *(adapted from `heydamir/unslop`, CC-BY-4.0)*
 | Tier | When to use | Required rigor |
 | --- | --- | --- |
-| **Heavy** | New brand, new site/app, or Heavy-slop overhaul whose layout and hierarchy are broken | Full Direction & Creation rigor: primary source audit, 5 real competitors, 1-sentence Swap-Test thesis, Color-From-World, 3 divergent directions with recorded weaknesses. |
+| **Heavy** | New brand, new site/app, or Heavy-slop overhaul whose layout and hierarchy are broken | Audit primary sources and 5 real competitors. Develop 3 independent concepts, each with its own Swap Test, Color-From-World and recorded weakness. |
 | **Light** | Existing site/app with sound IA and working flows needing visual/contrast/hierarchy cleanup | Preserve working layout and interactive wiring; verify key facts and owners' primary sources; audit and fix real defects without greenfield ceremony. |
 | **Tweak** | Surgical copy, contrast, state, or component fix on a healthy screen | Verify affected facts and states; make the smallest clean fix. Never alter a working screen just to make it look different. |
 
@@ -104,11 +104,22 @@ Never design a modern screen from classic talks or LLM memory alone. Before pick
 ## 5. Strategize & Pass the Direction Gate
 
 1. **Specific Reference over Adjectives + Negative Constraints *(from `google-labs-code/design.md` `PHILOSOPHY.md`)*:** Ban vague adjectives (`modern, clean, sleek, minimal, premium`). Point to **specific real-world references** (materials, publications, spaces, tools) and write explicit **negative constraints** (*what this design deliberately refuses to do*).
-2. **Write the 1-sentence Graphic Thesis (Swap Test):** One sentence describing the organizing idea that would become false if a competitor's name were swapped in.
-3. **Color-From-World & Material Truth:** Derive surfaces, inks, and the single primary accent from real photography, physical materials, and category light — never arbitrary colors detached from the subject.
-4. **Include / Exclude Table:** List what stays on screen one, what moves deeper, and what is ruthlessly cut (zero unnecessary features or vanity widgets).
-5. **Run the Direction Gate (mandatory before `03_create/`):**
+2. **Include / Exclude Table.** Identify essential proof, secondary detail and unnecessary features. Leave the composition to each designer.
+3. **Check the research.** For new Heavy jobs (`workflowVersion: 5`), leave `direction.thesis`, `direction.swapTestPassed` and `direction.paletteOrigin` unset. Earlier Heavy jobs keep their original shared Swap Test and Color-From-World fields. Light and Tweak keep their existing checks.
    ```bash
-   node _tools/mira.mjs check-direction <path-to-private-job.json>
+   node _tools/mira.mjs check-direction <job.json>
    ```
-   If any check fails, return to Stage 2/3 and fix the evidence gap before drawing a single screen.
+   Resolve any evidence gaps before proceeding.
+
+## 6. Three independent concepts
+
+For v5 Heavy only, after `check-direction` passes and **before the disposable probe**, run `node _tools/mira.mjs concept-packet <job.json> --out <external-file>`.
+
+Give three fresh, isolated contexts the identical neutral packet alone. Each invents freely within the givens. Never send sibling work, a preferred answer, preset archetypes or a shared invented name, theme, palette, type, logo, photos, asset kit or UI. Keep supplied identities intact. `newName` opens naming and `newMark` requires mark proof. If the constraints change, issue a fresh packet and repeat exploration.
+
+Save each response in its own A, B or C slot in `finalGate.directions` with two fields.
+
+- `thesis` is one sentence explaining the idea. Swapping in a competitor's name must make it false.
+- `concept` holds a unique `contextId`, the packet's `packetId`, `brandName` when naming or preserving a `lockedName`, `visualDevice`, `experience`, `paletteOrigin` and `swapTestPassed`. Copy a locked name exactly. Describe what people see and do. Ground colors in the subject's photography, materials or light. Mark the Swap Test passed only after trying it.
+
+Run `node _tools/mira.mjs check-concepts <job.json>`. Once all three pass, start the [separate probe and tally](../03_create/craft.md).

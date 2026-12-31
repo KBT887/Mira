@@ -9,6 +9,7 @@ import { sha256Buffer } from './verify.mjs';
 import zlib from 'node:zlib';
 import { readPngChunks, PNG_CHANNELS, unfilterPng } from './png.mjs';
 import { isBoilerplateTell } from './director.mjs';
+import { checkConcepts, needsConcepts } from './concepts.mjs';
 
 const GRID_SIZE = 32;
 const MIN_SKEL_WIDTH = 32;
@@ -442,6 +443,8 @@ export function checkDivergence(job, { maxOverlap = 0.70, directionsOverride } =
       warnings,
     };
   }
+
+  if (needsConcepts(job)) failures.push(...checkConcepts(job).failures);
 
   let directions;
   if (Array.isArray(directionsOverride)) {

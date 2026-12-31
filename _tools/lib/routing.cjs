@@ -115,6 +115,33 @@ function makesLogo(brief) {
   return LOGO.test(b) && (REDO_LOGO.test(b) || !KEPT_LOGO.test(b));
 }
 
+function newBusiness(brief) {
+  const b = normalize(brief);
+  if (/\bnew (?:\w+ )?brand\b/.test(b)) return true;
+  // Limit the fiction cue to the business itself, not sample content elsewhere in the brief.
+  const subject = b.match(/\b(?:fictional|fictitious|imaginary|invented|made[- ]up|invent|make up)\s+([\w-]+(?:\s+[\w-]+){0,4})/)?.[1]
+    ?.split(/\b(?:for|on|to|with|existing|our)\b/)[0] || '';
+  return PLACE.test(subject) || TRADE.test(subject) ||
+    /\b(?:shop|store|bookstore|boutique|brand|business|company|studio|agency|startup|bank)\b/.test(subject);
+}
+
+function needsBrandProof(brief, industry, scope, lockedMark = false) {
+  const b = normalize(brief);
+  // Treat marks alike for proof only. An explicit redraw can refer to an existing logo.
+  const mark = b.replace(/\b(?:wordmark|monogram|emblem|favicon|brand ?mark|mark|(?:brand |visual )?identity|branding|brand kit|brand guidelines)\b/g, 'logo')
+    .replace(/\b(?:no logo (?:yet|provided|supplied|attached)|(?:do not|don['’]?t|does not|doesn['’]?t) have (?:a )?logo)\b/g, '');
+  const create = /(?<!\b(?:no|not|never|cannot|dont|\w+n['’]t|without|avoid|skip|instead of|rather than)\b[^.,;:!?]*)\b(?:design|create|draw|make) an? (?:new )?logo\b/;
+  if (REDO_LOGO.test(mark) || create.test(mark)) return true;
+  if (KEPT_LOGO.test(mark) ||
+      /\b(?:no|not|never|don['’]?t|without|avoid|skip)\s+(?:\w+\s+){0,3}(?:logo|rebrand)\b/.test(mark) ||
+      /\b(?:supplied|provided|attached|uploaded|preserve|retain|reuse|use|using)\s+(?:\w+\s+){0,2}logo\b/.test(mark) ||
+      /\blogo\s+(?:(?:is|was|already|has been|i|we)\s+)?(?:supplied|provided|attached|uploaded|unchanged|placement|spacing|size|alignment|alt text)\b/.test(mark)) return false;
+  if (/\b(?:new|(?:design|create|draw|make) (?:an?|the)) logo\b/.test(mark)) return true;
+  if (scope !== 'heavy') return false;
+  return makesLogo(b) || /\brebrand\b/.test(b) ||
+    (!lockedMark && (newBusiness(b) || (industry === 'brand' && !WEB_DELIVERABLE.test(b) && !SURFACE.test(b))));
+}
+
 // A platform label must not hide the subject: an iPhone banking app still needs the finance checks.
 function domainsFor(brief, industry) {
   if (!PLATFORMS.has(industry)) return [industry];
@@ -462,6 +489,8 @@ module.exports = {
   inferIndustry,
   domainsFor,
   makesLogo,
+  newBusiness,
+  needsBrandProof,
   assessBriefClarity,
   classifyBrief,
   requestedOutputs,
