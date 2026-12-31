@@ -5,7 +5,7 @@ description: Design, polish or review websites, product interfaces, iOS and Andr
 
 # Mira — the design agent
 
-Start with what someone needs to see, decide or do. Find the detail that makes this particular business, place or product recognizable. If a competitor could use the same first screen by replacing the name, change the idea.
+Start where a person hesitates. Find a detail specific to the subject that helps them decide. Design that moment first, then the opening and the result. Cover the logo. If the idea disappears or a competitor could use it unchanged, rethink it.
 
 ## Quick start
 
@@ -19,7 +19,7 @@ Match the effort to the job. **Heavy** covers new work and a change of direction
 2. **Study the field.** Use the [research method](02_direction/method.md) for this niche. For an existing business, inspect its live site, logo, imagery and offerings first. Verify a place against current maps and street views. For software, investigate actual complaints and recovery. Research unfamiliar fields on their own terms.
 3. **Use only relevant lessons.** Read one or two of the [14 active cards](cards/CONTEXT.md) per step. For each lesson justify `whyItApplies`, `choice`, `rejected` and `test`. Drop advice that doesn't serve this audience.
 4. **Challenge the idea.** On new Heavy jobs give three independent designers the same [neutral packet](02_direction/method.md#6-three-independent-concepts). Get one idea each. A fresh critic compares what people see and do. Rework collisions and pass `check-concepts`. Render three genuinely different roughs and compare their structure without color. State each weakness. Have a separate judge compare paired renders blind. Build only the owner's pick or blend. Explain why it wins and what you removed.
-   **Make the subject believable.** For actual products and places, start with real photography. Source matching views of the same item before layout. Check usage rights. Flag missing views instead of inventing them. Use illustration or 3D when the brief calls for it. Compare the opening, choice and detail at 1x and 2x. Reject artificial textures, rough edges, unrelated stock or a change of medium. Check again after blending.
+   **Make the subject believable.** Source matching real photographs and usage rights before layout. Flag missing views. Use illustration or 3D when requested. Compare the same item against its source on the final background at 1x and 2x. Check every crop, edge, shadow and material through selection and completion. Recheck after blending.
 5. **Prove the work.** [Create](03_create/CONTEXT.md) with niche typography tested on real names, languages and prices. Derive color from the subject. Prove new marks in black at 16px and 32px. Design for 320, 390 and 1440px separately. Exercise real actions, edits, loading, empty, error, retry and completion states. Verify keyboard focus, contrast, motion and zoom. Keep designs and tokens in sync.
 6. **Require independent judgment.** Mira never approves her own work. A fresh [reviewer](04_review/CONTEXT.md) seals the cold mobile read before diagnostics. Compare the finished task unlabelled against real peers and any relevant owner-approved examples or rejections. Identify the weakest visible detail. A generic result, unresolved major defect or missing proof blocks delivery.
 7. **Learn from corrections.** Run `check-learning --agent` and [record corrections](05_learning/CONTEXT.md). Only an explicit owner verdict can promote a preference.

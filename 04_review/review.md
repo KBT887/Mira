@@ -36,7 +36,7 @@ Send the selected result through [winner polish](../03_create/craft.md#mandatory
 
 The coordinator records `review.reviewer`, `independentContext`, `cold390FirstChecked`, `firstThingSeen`, `purposeUnderstood` and `nextActionObvious`. While `verdict` is `pending` and `completedAt` empty, run `node _tools/mira.mjs review-proof ../job.json`. Save the returned object in `review.proof`. Only then reveal the brief and diagnostics. Changed answers, reviewer, author, brief, build, captures or handoff invalidate the seal. The digest checks consistency and timing. It cannot authenticate the reviewer.
 
-**B.** Inspect `320`, `390`, `1440-first`, `1440` and `1440-stripped` alongside the opening and task views in each supported theme. Apply §§1 and 4–7. In `review.observations` describe the task in `surface`, compare a rendered value with `tokens` and reproduce loading, empty, error, retry and done. Explain any inapplicable state. For Light, Tweak or steered work, record neighboring sections and differences in `scope`.
+**B.** Inspect `320`, `390`, `1440-first`, `1440` and `1440-stripped` alongside the opening and required [task views](../03_create/craft.md#mandatory-stage-65-winner-visual-polish-loop) in each supported theme. Apply §§1 and 4–7. In `review.observations` describe the task in `surface`, compare a rendered value with `tokens` and reproduce loading, empty, error, retry and done. Explain any inapplicable state. For Light, Tweak or steered work, record neighboring sections and differences in `scope`.
 
 ## 4. Factual, Source & Honesty Verification
 
@@ -55,9 +55,9 @@ Check every visible claim against dated `given` or `verified` sources. Reconcile
 
 ## 6. Blind Benchmark, `Observation / Problem / Fix` & Locked `Keep` List
 
-Randomize unlabelled renders beside real published niche leaders at the same size and task. Try the decision each way. Where does the leader still make it easier to trust, compare or act? Identify the weakest visible detail and compare it with relevant owner approvals and rejections. Point to the exact moment this work earns an advantage or falls behind. Would you deliver it to a paying client today?
+Randomize unlabelled renders beside real published niche leaders at the same size and task. Try the decision each way. Where is it easier to trust, compare or finish? Identify the weakest visible detail and compare it with relevant owner approvals and rejections. Point to the exact moment this work earns an advantage or falls behind. Would you deliver it to a paying client today?
 
-Open the source, first view, main task and every changed product view together, especially after a blend. At 1x and 2x compare identity, material, lighting, scale and cut edges. Reject invented details, mixed media for the same item, unapproved substitutes and missing or unclear views. In `review.observations.imagery` identify the state and what you saw, or why imagery does not apply. Explicitly answer `review.looksMachineMade` after inspection.
+Run the [source and seam inspection](../03_create/craft.md#color-contrast--real-photography) yourself on every changed view. Follow the decision through the hardest step to completion. Fail the design if the idea becomes decoration or the next step vanishes. Reject invented details, unapproved substitutes and missing views. In `review.observations.imagery` identify the state and what you saw, or why imagery does not apply. Explicitly answer `review.looksMachineMade` after inspection.
 
 For each `review.findings` row record `severity` (`pass`, `minor`, `major`, `critical` or `blocker`), `observation`, `problem` and `fix`. Include steps, actual result and expected result. For example, selecting “available today” leaves sold-out items in the results. Apply the filter to the displayed list and verify the empty state too. Keep a pass row for a clean review. Lock 3–5 distinct visible `.class` or `#id` selectors in `review.keepSelectors` and verify them after edits.
 

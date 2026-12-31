@@ -20,7 +20,7 @@ export const CRAFT_POLISH_CHECKLIST = [
   {
     id: 'zeroCollisionsAndClipping',
     label: 'Zero collisions and clipping',
-    question: 'Zero overlapping axis/timeline/badge labels, text truncation, or clipped artwork across mobile and desktop/native renders.',
+    question: 'Check the longest labels and every crop on its final background at 1x and 2x. Look for clipped edges, seams, halos, stray pixels and overlapping controls.',
   },
   {
     id: 'balanceAndNoDeadVoids',
@@ -35,7 +35,7 @@ export const CRAFT_POLISH_CHECKLIST = [
   {
     id: 'breathingRoomAndFocalThesis',
     label: 'Breathing room and focal thesis',
-    question: 'Does the subject lead naturally to the next action? Compare every product view at 1x and 2x. Reject mismatched media, rough cutouts or invented details.',
+    question: 'Follow the same choice from opening to result. Where does the chosen idea help? Reject a generic middle step, a switch in medium or a detail that contradicts the source.',
   },
   {
     id: 'zeroRedundantLabels',
@@ -284,6 +284,10 @@ function selectedSlot(ids, slot) {
   return ids.some(id => normId(id) === normId(slot?.id));
 }
 
+function supportedThemes(job) {
+  return job.creation?.darkModeSupported === false ? ['light'] : ['light', 'dark'];
+}
+
 export function buildPolishPacket(job, { directorsDir } = {}) {
   if (!isPlainObject(job)) throw new Error('buildPolishPacket: job must be a plain object.');
   const items = Array.isArray(job.director?.tally?.items) ? job.director.tally.items : [];
@@ -295,21 +299,29 @@ export function buildPolishPacket(job, { directorsDir } = {}) {
   const selectedIds = Array.isArray(selection) ? [...selection] : [];
   const recorded = job.creation?.polish?.beforeRenderPaths;
   const slots = Array.isArray(job.finalGate?.directions) ? job.finalGate.directions : [];
+  const chosen = slots.filter(slot => slot && selectedSlot(selectedIds, slot));
   const beforeRenderPaths = Array.isArray(recorded) && recorded.length
-    ? [...recorded]
-    : slots
-      .filter((slot) => selectedSlot(selectedIds, slot) && Array.isArray(slot.renderPaths))
-      .flatMap((slot) => slot.renderPaths);
+    ? [...recorded] : chosen.flatMap(slot => Array.isArray(slot.renderPaths) ? slot.renderPaths : []);
+  const context = packetContext(job, directorsDir);
+  const taskPaths = key => Object.fromEntries(supportedThemes(job)
+    .map(theme => [theme, job.creation?.screenshots?.[theme]?.[key]]).filter(([, file]) => file));
 
   return {
-    ...packetContext(job, directorsDir),
+    ...context,
     selectedIds,
+    ...(job.workflowVersion >= 8 && chosen.length > 0 && {
+      selectedIdeas: chosen.map(({ id, concept }) => ({
+        id, visualDevice: concept?.visualDevice, experience: concept?.experience,
+      })),
+      ...(String(job.finalGate.selection.mode).trim().toLowerCase() === 'blend' && { blendNotes: job.finalGate.selection.blendNotes }),
+    }),
     beforeRenderPaths,
     ...(!(job.workflowVersion >= 7) && job.creation?.screenshots?.light?.['390-task'] && { taskView: job.creation.screenshots.light['390-task'] }),
-    ...(job.workflowVersion >= 7 && { taskViews: Object.fromEntries(
-      ['light', 'dark'].filter(theme => theme !== 'dark' || job.creation?.darkModeSupported !== false)
-        .map(theme => [theme, job.creation?.screenshots?.[theme]?.['390-task']]).filter(([, file]) => file),
-    ) }),
+    ...(job.workflowVersion >= 7 && { taskViews: taskPaths('390-task') }),
+    ...(job.workflowVersion >= 8 && context.director.proofLane === 'dom' && {
+      desktopTaskViews: taskPaths('1440-task'),
+      taskCheck: 'Inspect 390-first and 1440-first in every supported theme. Compare the same decision in fresh 390-task and 1440-task views. Record all in screenshots and inspectedViews. A staticReason can excuse only task views, never a blend.',
+    }),
     keepFacts: byVerdict('keep'),
     killBans: byVerdict('kill'),
     checklist: structuredClone(CRAFT_POLISH_CHECKLIST),
@@ -411,19 +423,23 @@ export function checkPolish(job, { directorsDir } = {}) {
   const renders = [...views.values()];
   const selected = job.finalGate?.selection?.selectedIds;
   const directions = job.finalGate?.directions;
+  const selectedPaths = [];
   if (Array.isArray(selected) && selected.length && Array.isArray(directions)) {
-    const unselected = renderDigests(directions
-      .filter(slot => !selectedSlot(selected, slot) && Array.isArray(slot?.renderPaths))
-      .flatMap(slot => slot.renderPaths));
+    const otherPaths = [];
+    for (const slot of directions) {
+      if (!Array.isArray(slot?.renderPaths)) continue;
+      const paths = selectedSlot(selected, slot) ? selectedPaths : otherPaths;
+      paths.push(...slot.renderPaths);
+    }
+    const unselected = renderDigests(otherPaths);
     if (renders.some(view => unselected.has(view.digest))) {
       failures.push('creation.polish.inspectedViews includes a render from an unselected direction.');
     }
   }
+  const beforePaths = Array.isArray(p.beforeRenderPaths) ? p.beforeRenderPaths : [];
+  let previous;
   if (p.defectsFound?.length && renders.length) {
-    const beforePaths = Array.isArray(p.beforeRenderPaths) ? p.beforeRenderPaths : [];
-    const selectedPaths = Array.isArray(directions) && Array.isArray(selected)
-      ? directions.filter(slot => selectedSlot(selected, slot)).flatMap(slot => slot.renderPaths || []) : [];
-    const previous = renderDigests([...beforePaths, ...selectedPaths]);
+    previous = renderDigests([...beforePaths, ...selectedPaths]);
     if (renders.every(view => previous.has(view.digest))) {
       failures.push('Recorded fixes require at least one changed view since beforeRenderPaths.');
     }
@@ -432,22 +448,36 @@ export function checkPolish(job, { directorsDir } = {}) {
     if (job.workflowVersion >= 6) {
       const blend = String(job.finalGate?.selection?.mode).trim().toLowerCase() === 'blend';
       const unchanged = !blend && typeof p.staticReason === 'string' && p.staticReason.trim().length >= 20 && !isBoilerplateTell(p.staticReason);
-      const themes = job.creation.darkModeSupported === false ? ['light'] : ['light', 'dark'];
+      const themes = supportedThemes(job);
+      const paired = job.workflowVersion >= 8;
+      const widths = paired ? [390, 1440] : [390];
+      const inspected = file => typeof file === 'string' && isFile(file) ? views.get(fs.realpathSync.native(file)) : null;
+      const tasks = themes.flatMap(theme => widths.map(width => {
+        const key = width + '-task';
+        const file = job.creation.screenshots?.[theme]?.[key];
+        return { theme, width, key, file, detail: inspected(file) };
+      }));
+      const staticOnly = unchanged && (!paired || tasks.every(task => task.file === undefined));
       const ordinary = themes.flatMap(theme => Object.entries(job.creation.screenshots?.[theme] || {})
-        .filter(([name]) => name !== '390-task').map(([, file]) => file));
-      const prior = Array.isArray(p.beforeRenderPaths) ? p.beforeRenderPaths : [];
-      let previous;
-      for (const theme of themes) {
-        const task = job.creation.screenshots?.[theme]?.['390-task'];
-        if (unchanged && task === undefined) continue;
-        const detail = typeof task === 'string' && isFile(task) ? views.get(fs.realpathSync.native(task)) : null;
-        if (!detail || detail.width !== 390 || detail.height < 240 ||
-            !renders.some(view => view.width >= 300 && view.width <= 500 && view.digest !== detail.digest) ||
-            (previous ??= renderDigests([...ordinary, ...prior])).has(detail.digest)) {
-          failures.push('Include a distinct 390px task view in creation.screenshots.' + theme + '["390-task"] and polish.inspectedViews.' +
+        .filter(([name]) => !tasks.some(task => task.key === name)).map(([, file]) => file));
+      const seen = renderDigests(ordinary);
+      const prior = paired ? previous ?? renderDigests([...beforePaths, ...selectedPaths]) : renderDigests(beforePaths);
+      const openings = new Set();
+      for (const { theme, width, key, file, detail } of tasks) {
+        if (paired) {
+          const opening = inspected(job.creation.screenshots?.[theme]?.[width + '-first']);
+          if (opening?.width !== width || opening.height < 240 || openings.has(opening.digest)) {
+            failures.push('Inspect a distinct opening view from creation.screenshots.' + theme + '["' + width + '-first"] in polish.inspectedViews.');
+          } else openings.add(opening.digest);
+        }
+        if (staticOnly && file === undefined) continue;
+        if (!detail || detail.width !== width || detail.height < 240 ||
+            (!paired && !renders.some(view => view.digest !== detail.digest && view.width >= 300 && view.width <= 500)) ||
+            seen.has(detail.digest) || prior.has(detail.digest)) {
+          failures.push('Include a distinct ' + width + 'px task view in creation.screenshots.' + theme + '["' + key + '"] and polish.inspectedViews.' +
             (blend ? '' : ' If no alternate state exists, explain why in polish.staticReason.'));
         } else {
-          previous.add(detail.digest);
+          seen.add(detail.digest);
         }
       }
     }

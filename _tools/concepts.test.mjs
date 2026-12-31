@@ -133,7 +133,7 @@ test('a fictional shop gets brand craft checks without a predetermined identity'
   const job = JSON.parse(execCli(['init-job', prompt]).stdout);
   assert.equal(job.creation.isNewBrand, true);
   assert.equal(job.industry, 'ecommerce');
-  assert.equal(job.workflowVersion, 7);
+  assert.equal(job.workflowVersion, 8);
   assert.equal(job.director.probe, undefined);
   assert.equal(job.review.looksMachineMade, null);
   assert.equal(job.direction.thesis, undefined);
@@ -322,6 +322,27 @@ test('preserve the supplied identity, keep the blind comparison, and bind the bu
   explore(t, current);
   sealReview(current);
   assert.equal(computeNextStep(current).state, 'READY_TO_PRESENT');
+  const paired = structuredClone(current);
+  paired.workflowVersion = 8;
+  explore(t, paired);
+  assert.match(checkPolish(paired).failures.join(' '), /1440-task/);
+  const desktop = writePngFile(path.join(dir, 'desktop-task.png'), { width: 1440, height: 900, shade: 39 });
+  paired.creation.screenshots.light['1440-task'] = desktop;
+  paired.creation.polish.inspectedViews.push(desktop);
+  const light = paired.creation.screenshots.light;
+  [light['390-first'], light['1440-first']] = paired.creation.polish.inspectedViews;
+  sealReview(paired);
+  assert.equal(computeNextStep(paired).state, 'READY_TO_PRESENT');
+  const incomplete = structuredClone(paired);
+  incomplete.finalGate.directions[0].bestFor = '';
+  const repair = computeNextStep(incomplete);
+  assert.match(repair.blockers.join(' '), /bestFor/);
+  assert.equal(repair.owner, 'agent');
+  assert.match(repair.command, /check-divergence/);
+  incomplete.finalGate.directions[0].status = 'pending';
+  assert.equal(computeNextStep(incomplete).owner, 'agent');
+  writePngFile(desktop, { width: 1440, height: 900, shade: 40 });
+  assert.match(checkReview(paired).failures.join(' '), /review.proof is missing or stale/);
   current.finalGate.selection = {};
   assert.equal(computeNextStep(current).state, 'AWAIT_USER_SELECTION');
   current.finalGate.conceptContrasts.pop();
@@ -519,4 +540,110 @@ test('new draft and polish packets omit unused probe instructions and include bo
     assert.match(packet.director.cardText, /Hard Fails/);
   }
   assert.match(buildDirectorPacket(job).director.cardText, /restart_probe/);
+});
+
+test('blind judges see the work without the pitch and polish receives only the chosen ideas', t => {
+  const job = research();
+  job.workflowVersion = 8;
+  delete job.director.probe;
+  delete job.director.tally;
+  explore(t, job);
+  const [a, b, c] = job.finalGate.directions;
+  Object.assign(a, { archetype: 'tour', bestFor: 'fans', biggestRisk: 'pace', renderPaths: ['a.png'] });
+  job.finalGate.selection = { mode: ' Blend ', selectedIds: ['a', 'B'], blendNotes: 'Keep the route and the playable sleeve.' };
+  const packet = buildFinalGatePacket(job);
+  assert.deepEqual(packet.directions[0].renderPaths, ['a.png']);
+  for (const key of ['archetype', 'thesis', 'bestFor', 'biggestRisk']) assert.ok(!(key in packet.directions[0]));
+  assert.ok(!JSON.stringify(packet).includes(a.thesis));
+  const polish = buildPolishPacket(job);
+  assert.deepEqual(polish.selectedIdeas, [a, b].map(({id, concept}) => ({
+    id, visualDevice: concept.visualDevice, experience: concept.experience,
+  })));
+  assert.equal(polish.blendNotes, job.finalGate.selection.blendNotes);
+  assert.ok(!JSON.stringify(polish).includes(c.concept.visualDevice));
+  assert.equal(buildFinalGatePacket({ ...job, workflowVersion: 7 }).directions[0].thesis, a.thesis);
+});
+
+test('paired task views require fresh mobile and desktop proof per theme, or an entirely static task', t => {
+  const dir = makeTempDir(t, 'mira-paired-task-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  job.workflowVersion = 8;
+  const p = job.creation.polish = makeValidDomPolish(dir).polish;
+  p.staticReason = 'Only printed opening hours changed on the sign.';
+  const { light, dark } = job.creation.screenshots;
+  const capture = (name, width, shade) => writePngFile(path.join(dir, name + '.png'), { width, height: 844, shade });
+  [light['390-first'], light['1440-first']] = p.inspectedViews;
+  dark['390-first'] = capture('night-opening', 390, 17);
+  dark['1440-first'] = capture('night-wide', 1440, 18);
+  const errors = () => checkPolish(job).failures.join(' ');
+  assert.match(errors(), /dark.*390-first/);
+  p.inspectedViews.push(dark['390-first'], dark['1440-first']);
+  assert.equal(errors(), '');
+  p.inspectedViews.pop();
+  light['390-task'] = capture('phone', 390, 13);
+  p.inspectedViews.push(light['390-task']);
+  assert.match(errors(), /light.*1440-task/);
+  delete p.staticReason;
+  light['1440-task'] = capture('desktop', 1440, 14);
+  assert.match(errors(), /1440-task/);
+  p.inspectedViews.push(light['1440-task']);
+  assert.match(errors(), /dark.*1440-task/);
+  dark['390-task'] = capture('night', 390, 15);
+  dark['1440-task'] = capture('duplicate', 1440, 14);
+  p.inspectedViews.push(dark['390-task'], dark['1440-task']);
+  assert.match(errors(), /dark.*1440-task/);
+  capture('duplicate', 1440, 16);
+  assert.match(errors(), /dark.*1440-first/);
+  p.inspectedViews.push(dark['1440-first']);
+  assert.equal(errors(), '');
+  const originals = p.inspectedViews.splice(0, 2);
+  assert.match(errors(), /light.*1440-first/);
+  p.inspectedViews.push(...originals);
+  const packet = buildPolishPacket(job);
+  assert.deepEqual(packet.desktopTaskViews, { light: light['1440-task'], dark: dark['1440-task'] });
+  p.beforeRenderPaths = [capture('old', 1440, 16)];
+  assert.match(errors(), /dark.*1440-task/);
+  job.creation.darkModeSupported = false;
+  assert.equal(errors(), '');
+  assert.deepEqual(buildPolishPacket(job).desktopTaskViews, { light: light['1440-task'] });
+  light['1440-task'] = light['390-task'];
+  assert.match(errors(), /1440-task/);
+});
+
+test('a dark opening needs its own pixels even with a distinct filename', t => {
+  const dir = makeTempDir(t, 'mira-theme-opening-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  job.workflowVersion = 8;
+  const p = job.creation.polish = makeValidDomPolish(dir).polish;
+  const { light, dark } = job.creation.screenshots;
+  [light['390-first'], light['1440-first']] = p.inspectedViews;
+  for (const width of [390, 1440]) {
+    const key = width + '-first';
+    fs.copyFileSync(light[key], dark[key]);
+    p.inspectedViews.push(dark[key]);
+    for (const [i, shots] of [light, dark].entries()) {
+      const file = path.join(dir, width + '-' + i + '.png');
+      shots[width + '-task'] = writePngFile(file, { width, height: 844, shade: 10 + i });
+      p.inspectedViews.push(file);
+    }
+  }
+  assert.match(checkPolish(job).failures.join(' '), /dark.*390-first/);
+});
+
+test('an original selected draft cannot serve as a fresh task capture', t => {
+  const dir = makeTempDir(t, 'mira-selected-task-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  job.workflowVersion = 8;
+  job.creation.darkModeSupported = false;
+  addPairedViews(job, dir);
+  const p = job.creation.polish = makeValidDomPolish(dir).polish;
+  const shots = job.creation.screenshots.light;
+  [shots['390-first'], shots['1440-first']] = p.inspectedViews;
+  const [, phone, desktop] = job.finalGate.directions[0].renderPaths;
+  shots['390-task'] = phone;
+  shots['1440-task'] = desktop;
+  p.inspectedViews.push(phone, desktop);
+  const errors = checkPolish(job).failures.join(' ');
+  assert.match(errors, /390-task/);
+  assert.match(errors, /1440-task/);
 });

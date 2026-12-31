@@ -91,7 +91,9 @@ Run `node _tools/mira.mjs check-direction <job.json>`. Resolve failures before d
 
 After Heavy direction passes, run `node _tools/mira.mjs concept-packet <job.json> --out <external-file>`. Give three fresh, isolated workers only the same neutral packet. Keep sibling work, creative preferences, reference designs and invented asset kits private. If the givens change, refresh the packet and repeat.
 
-**v7 gets one proposal per worker, three total.** Start from a specific observation about the subject or audience. Turn it into something a visitor can see and do. For v5/v6 follow the original packet, with a fresh critic selecting one of three proposals per worker.
+**From v7, get one proposal per worker, three total.** For v5/v6 follow the original packet, with a fresh critic selecting one of three proposals per worker.
+
+Start with a difficult choice. What does someone in this field notice that a newcomer misses? Make that visible. A concert venue could use a seat’s actual sightline to explain a restricted view before purchase. An identification guide might keep two similar markings aligned as the reader changes species. Remove the device and try again. If the decision is just as easy, find a stronger idea.
 
 Save A, B and C in `finalGate.directions`. Each `thesis` is one sentence. Substitute a competitor's name and say what becomes false. If nothing does, find a sharper idea. In `concept` record a unique `contextId`, the current `packetId`, `visualDevice`, `experience`, `paletteOrigin` from real materials, light or photography, and `swapTestPassed` after testing. Copy `lockedName` exactly to `brandName`. Invent a name only for `newName` and prove a mark for `newMark`.
 

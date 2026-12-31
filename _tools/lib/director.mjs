@@ -14,7 +14,7 @@ import {
 } from './gates.mjs';
 import { getResearchProfile } from './research-profiles.mjs';
 import { checkConcepts, needsConcepts } from './concepts.mjs';
-import { hasPopulatedDirections } from './divergence.mjs';
+import { checkDivergence, hasPopulatedDirections } from './divergence.mjs';
 import { checkCanary } from './decoy-pool.mjs';
 import { MAX_POLISH_PASSES } from './craft-polish.mjs';
 
@@ -651,6 +651,23 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
     }
     const verdict = String(safeJob.finalGate?.verdict || '').trim().toLowerCase();
     if (!fgRes.summary.judgePassed || !['ready_for_selection', 'selected'].includes(verdict)) {
+      // The blind judge cannot repair missing or duplicate owner-facing descriptions.
+      const drafts = safeJob.workflowVersion >= 8 && checkDivergence(safeJob);
+      if (drafts && !drafts.ok) {
+        return {
+          ...base,
+          state: 'ANCHOR_BREAK_AND_CREATE',
+          owner: 'agent',
+          action: 'Repair the drafts and owner descriptions before dispatching the blind judge.',
+          command: 'node _tools/mira.mjs check-divergence <private-job.json>',
+          requiredInputs: ['finalGate.directions'],
+          blockers: drafts.failures,
+          hostHint: {
+            multiAgent: 'Return each draft to its own builder. Give the judge only the corrected blind packet and renders.',
+            singleAgent: 'Correct the drafts, regenerate the blind packet and reset context before judging.',
+          },
+        };
+      }
       return {
         ...base,
         state: 'FINAL_GATE',
@@ -658,7 +675,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
         action: 'Judge the real drafts blind with final-gate-packet. Reject mismatched or unconvincing product imagery.'
           + (polishRequired ? ` Inspect paired source PNGs for each comp (${views}).` : ''),
         command: `node _tools/mira.mjs check-final-gate <private-job.json>${pairedFlag}`,
-        requiredInputs: ['final-gate-packet JSON', 'finalGate (judge, modelFamily, directions with 32x32 skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps for recorded KEEP items, prescanPassed)'],
+        requiredInputs: ['final-gate-packet JSON', 'Paired renders and proof for each direction. Return independent verdicts and visible differences. Keep the pitch for the owner.'],
         blockers: fgRes.judgeFailures.length ? fgRes.judgeFailures : ['Set finalGate.verdict to ready_for_selection after judging.'],
         hostHint: {
           multiAgent: 'Dispatch a fresh judge separate from Stage 3 and Stage 4 with ONLY the final-gate-packet JSON and comp renders.',
@@ -733,7 +750,8 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
       state: heavy ? 'ANCHOR_BREAK_AND_CREATE' : 'APPLY_REPAIR',
       owner: 'agent',
       action: heavy
-        ? 'Build only the selected winner or blend. Keep verified facts and compare matching product views. Capture the changed web state in screenshots and polish.inspectedViews for each supported theme.'
+        ? 'Build only the selected winner or blend. Keep verified facts and compare matching product views. Capture the changed web state in screenshots and polish.inspectedViews for each supported theme.' +
+          (safeJob.workflowVersion >= 8 && director.proofLane === 'dom' ? ' Pair 390-task and 1440-task at the same decision and inspect both opening views.' : '')
         : 'Apply the surgical repair respecting locked KEEP truths and pass check-creation.',
       command: `node _tools/mira.mjs check-creation <private-job.json>${polishFlag}`,
       requiredInputs: [heavy ? 'selected winner' : 'targeted edit', 'creation.targetFiles', 'DESIGN.md & tokens', 'verification receipt'],

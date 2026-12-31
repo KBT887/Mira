@@ -16,9 +16,9 @@ If the current step requires a probe, record `director.probe.path`, issue `direc
 
 For Heavy work, continue each checked idea in isolation. Give each builder only their own proposal, verified constraints and relevant facts. Make 3 real first screens or static compositions.
 
-**Test the idea under pressure.** Let someone try the decisive moment with real content. Cover the name. What makes this unmistakably theirs? Try the hardest case, such as the last available seat for two people who need to sit together. Record a concrete `weakness` for each rough (10+ characters). Say who loses what and where. “The seating plan hides the surcharge until both seats are selected” gives the owner a real trade-off.
+**Test the idea under pressure.** Use a detail of the subject to help someone decide. Tide times can order ferry departures, explain a cancellation and appear on the boarding pass. Voice parts can organize a choir’s files and reveal a missing alto. Cover the name. Try real content through the hardest step and check the result. Record each rough’s `weakness` (10+ characters). Say who loses what and where.
 
-**Compare what changes.** In `creation.roughs` describe each draft's `entryPoint`, `sequence`, `unitOfInteraction`, `divisionOfLabour` and `commitmentPoint` (adapted from `Owl-Listener/designer-skills`). What starts the task, when does proof appear, what does a person manipulate, what can the system handle and where do they commit? For static work use the actual reading path, what the viewer must infer and what they remember. Describe `archetype` after seeing the work.
+**Compare what changes.** In `creation.roughs` describe each draft's `entryPoint`, `sequence`, `unitOfInteraction`, `divisionOfLabour` and `commitmentPoint` (adapted from `Owl-Listener/designer-skills`). For static work use reading path, inference and memory. Describe `archetype` after seeing the work.
 
 Strip color, custom type and photography. Compare the 3 layouts to each other and past work. Save each distinct 390px PNG at an absolute `skeletonPath`. Record `skeleton` and `greySkeletonChecked`. Run `node _tools/mira.mjs check-divergence <private-job.json>`. The 32x32 overlap limit is 70%. Redraw a repeated structure or journey even if the pixels pass.
 
@@ -26,7 +26,7 @@ If testing variants within one direction, replay with identical data and surroun
 
 **Wait for [blind judging and the owner's choice](../04_review/review.md#2b-stage-6-final-slop--divergence-gate-check-final-gate).** Build only that choice. For a blend, check the borrowed interaction against the winning assets first. A detail view needs real detail. Source the missing view or flag the gap.
 
-In `creation.directionChallenge`, set `chosenRough` to a selected rough's name. Explain `whyItWinsAgainstObjectives` (15+ characters) against the other drafts and the strongest rival. Try taking away a step, a label or a whole section. Keep the cut if the decision gets easier and essential evidence survives. List at least 1 concrete simplification in `whatWasRemoved` (5+ characters).
+Set `creation.directionChallenge.chosenRough` to a selected rough's name. Explain `whyItWinsAgainstObjectives` (15+ characters) against the other drafts and the strongest rival. Keep a cut step, label or section if deciding gets easier and evidence survives. List at least 1 concrete simplification in `whatWasRemoved` (5+ characters).
 
 ## 3. Universal UI, Typography, Color & Media Craft
 
@@ -42,11 +42,11 @@ Use the relevant lessons from `node _tools/mira.mjs select --stage create --indu
 
 ### Layout & Hierarchy
 
-Design for 320px reflow, 390px handheld use, 768px and 1440px separately. Blur and remove color. Can someone still follow the intended order? Let content determine the grouping and rhythm. Size boxes to content, align actions to gutters and test group gaps at least 2x inner spacing where separation is unclear. For concentric corners add inset and border width to the inner radius. Use one clear elevation cue.
+Design for 320px reflow, 390px handheld use, 768px and 1440px separately. Blurred and colorless, order must still read. Let content set grouping and rhythm. Size boxes to content, align actions to gutters and test group gaps at least 2x inner spacing where separation is unclear. For concentric corners add inset and border width to the inner radius. Use one clear elevation cue.
 
 ### Niche Typography, Contemporary Era & Multi-Font Canvas Blending
 
-Start with the actual identity, current niche leaders, the owner's library and shipped examples. Set the same difficult passage in candidate faces. Which belongs to this subject and still reads under pressure? Try long names, local scripts and diacritics, prices, times, `esca`, `Il1`, `0O` and `dbqp`. Check fallback fonts and real breaks on both widths.
+Start with identity, niche leaders, the owner's library and shipped work. Set the same difficult passage in candidate faces. Which belongs to this subject and still reads under pressure? Try long names, local scripts and diacritics, prices, times, `esca`, `Il1`, `0O` and `dbqp`. Check fallback fonts and real breaks on both widths.
 
 Give each of 1–3 families a distinct job. Pair voices through shared letterforms or purposeful contrast. Match apparent x-height (`size-adjust` or 1–2px optical adjustment). Tune weight and spacing on the real words. Use tabular numerals for comparisons. Check `text-wrap: balance` on short headlines.
 
@@ -58,11 +58,11 @@ Sample actual materials, packaging, light and brand colors. Check what the palet
 
 **Where realism matters, source real high-resolution photographs first.** Show the actual place, food, craft or product. Plan each requested view before layout. If a shot is missing, obtain it, simplify the view honestly or disclose the gap. A synthetic stand-in requires an explicit brief or owner permission, even for a fictional shop. Never use it as documentary proof.
 
-Keep one medium for the same product through selection, detail and checkout. Compare every variant against the source at 1x and 2x. Look at light direction, material, scale, cut edges and halos. A believable whole product cannot excuse an invented interior. Recheck every added view after a blend.
+Keep one medium and art direction from selection through completion. Place each source on its final backgrounds and view both widths at 1x and 2x. Hunt for box edges, halos, colour fringes, stray sprite neighbours, clipped tops, soft enlargement, bands short of an edge and whole/detail mismatches. Mark each flaw on the capture, repair its asset or layout cause, then recapture. A believable bicycle cannot excuse an invented gear hub.
 
 ### Interactions, Motion & Platform Craft
 
-- Test hover on fine pointers, focus, active, loading, empty, error, retry and done. Keep controls stable as labels change. Show what failed and how to recover. Check [destructive actions](../cards/06.md#complex-flows-ai--key-niches) and `prefers-reduced-motion`.
+- Test hover on fine pointers, focus, active, loading, empty, error, retry and done. Switch views and change a choice. Measure whether the next control moves. Keep the facts needed to compare or undo a choice in view, such as unit price alongside quantity. Show what failed and how to recover. Check [destructive actions](../cards/06.md#complex-flows-ai--key-niches) and `prefers-reduced-motion`.
 - Aim for 44x44px touch targets with safe spacing. Check the 24x24px minimum. Make `:focus-visible` immediate (0ms), visible at 2px and legible in forced colors.
 - Test 0ms for frequent keyboard navigation, 150–200ms for brief feedback, 200–280ms for dialogs and under 450ms for large sheets. Shorten anything that makes a repeat user wait.
 - Follow the platform. Test iOS safe areas, Dynamic Type and detents, Android predictive back and Material motion. For interactive 3D verify that depth earns the GPU cost. Cap `dpr` at 2, check lighting and tone mapping, and dispose of resources.
@@ -102,7 +102,7 @@ Tweaks omit `creation.polish` and `--require-polish`. For Heavy work pass `check
 
 1. Set `creation.polish.artifactPath` to a built file in `creation.targetFiles`. Save `beforeArtifactSha256` and two source PNGs in `beforeRenderPaths`. Pair 390px and 1440px for web, 320px and 390px for native, or full artwork and a 390px thumbnail for raster. Run `node _tools/mira.mjs polish-packet <private-job.json> [--out <file>]`.
 2. Open both renders. Apply the 7 packet checks. Exercise the main task and compare the opening, changed state and every alternate product view against the source at 1x and 2x. Check the same item, medium, lighting and material throughout.
-3. For v6+ web, include a fresh 390px-wide task PNG (at least 240px high) in `creation.screenshots.light["390-task"]` and `creation.polish.inspectedViews`. Repeat for dark unless `creation.darkModeSupported` is false. Keep each distinct from opening, ordinary and pre-edit images. A genuinely static pick or repair may explain the absence of another state in `staticReason` (20+ characters). A blend always needs the combined detail in context.
+3. For v6+ web, capture the decisive state as a fresh `390-task` PNG. From v8, add `1440-task` in the same state. Always inspect distinct `390-first` and `1440-first` openings per theme in v8. Use exact widths and at least 240px height under `creation.screenshots.light` and, unless `creation.darkModeSupported` is false, `.dark`. List these views in `creation.polish.inspectedViews`. Task images must differ from ordinary views, drafts and pre-edit renders. A static pick or repair with no alternate state may omit only the task views with a `staticReason` (20+ characters). A blend always shows the combined detail.
 4. Record each defect's `checkId`, `viewport`, `observation`, `fixApplied` and `verified` in `defectsFound`. Recapture and inspect affected views. Record absolute final PNG paths in `inspectedViews` and mark only verified checklist IDs true. Save the final `afterArtifactSha256` even on a clean pass. Fixes require a changed hash and a visibly changed render. If clean, leave `defectsFound` empty and describe both renders in `cleanEvidence` (24+ characters).
 5. Record `passesUsed` (1–2), confirm `keepsPreserved` and set `verdict` to `pass` only when clear. Run `node _tools/mira.mjs check-polish <private-job.json>`. Stop and escalate [remaining failures](../04_review/review.md#7-failure-routing-never-patch-slop) at the cap.
 
