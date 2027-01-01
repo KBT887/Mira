@@ -238,7 +238,7 @@ export function specificText(value, min) {
     /\p{L}/u.test(value.replace(/\b(modern|clean|minimal|premium|sleek|beautiful|bold|elegant|professional|and|a|the|an|look|feel|design|style|layout|site|website|page|ui|app|with|for|to|use|avoid|do|not|copy)\b/gi, ''));
 }
 
-function validateModernReferences(mr, failures) {
+function validateModernReferences(mr, failures, workflowVersion) {
   if (!mr || typeof mr !== 'object' || Array.isArray(mr)) {
     failures.push('Safeguard 8: Heavy work requires direction.modernReferences (scrapedLeaders >=2, visualReferences >=2, uiLibraries >=1, aestheticEraCheck).');
     return;
@@ -272,6 +272,24 @@ function validateModernReferences(mr, failures) {
     const l = libs[i] || {};
     if (![l.library, l.stack, l.use, l.licenseNote].every(value => typeof value === 'string' && value.trim())) {
       failures.push(`Safeguard 8: uiLibraries[${i}] must record library, stack, use, and licenseNote.`);
+    }
+    if (workflowVersion >= 13) {
+      const field = `Safeguard 8: uiLibraries[${i}]`;
+      if (!evidenceKey({ url: l.url })) {
+        const file = evidenceKey({ file: l.file });
+        if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+          failures.push(`${field} must link the inspected HTTP(S) url or an existing local file.`);
+        }
+      }
+      const date = typeof l.observedAt === 'string' ? Date.parse(l.observedAt) : NaN;
+      const today = new Date();
+      if (!Number.isFinite(date) || new Date(date).toISOString().slice(0, 10) !== l.observedAt ||
+          date > Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) {
+        failures.push(`${field}.observedAt must be a valid YYYY-MM-DD inspection date through today.`);
+      }
+      if (!specificText(l.observation, 12) || isGenericWhy(l.observation) || normId(l.observation) === normId(l.use)) {
+        failures.push(`${field}.observation must describe a detail seen in the source, distinct from use (>=12 chars).`);
+      }
     }
   }
   if (typeof mr.aestheticEraCheck !== 'string' || mr.aestheticEraCheck.trim().length < 15) {
@@ -456,7 +474,7 @@ export function checkDirection(job, { evidenceDir } = {}) {
   validateAppliedLessons(applied, 3, evidenceDir, failures);
 
   // 7. Safeguard 8: Live scraped niche leaders, visual references (Mobbin/library/galleries), UI libraries & contemporary era check
-  validateModernReferences(d.modernReferences, failures);
+  validateModernReferences(d.modernReferences, failures, job.workflowVersion);
 
   return { ok: failures.length === 0, stage: 'direction', triage, failures, warnings };
 }

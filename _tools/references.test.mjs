@@ -88,7 +88,8 @@ test('R-07: Safeguard 8 blocks heavy jobs missing live scraped leaders, visual r
       { source: 'local-design-library', titleOrQuery: 'darkmodedesign interactive data', takeaway: 'Deep slate layered surfaces with subtle 1px translucent borders.' },
     ],
     uiLibraries: [
-      { library: 'React Bits / Bencho / NumberFlow (plain CSS/JS port)', stack: 'html', use: 'Sliding pill active indicator, smooth rolling telemetry digits, blur-in phase transitions', licenseNote: 'MIT / MIT + Commons Clause plain CSS/JS rebuild' },
+      { library: 'NumberFlow', stack: 'html', use: 'Keep the phase percentage aligned during a change', licenseNote: 'Reference only, no code reused',
+        url: 'https://number-flow.barvian.me/', observedAt: '2026-12-28', observation: 'Only the changing digits roll while the percent sign stays still.' },
     ],
     aestheticEraCheck: 'Contemporary 2026 iOS/web companion using geometric sans + JetBrains Mono, layered glass tiles, and bottom scrubber — zero antique serif defaults.',
   };
@@ -101,6 +102,31 @@ test('R-07: Safeguard 8 blocks heavy jobs missing live scraped leaders, visual r
     assert.ok(checkDirection(job).failures.some(s => s.includes('uiLibraries[0]')), field);
     library[field] = original;
   }
+});
+
+test('v13 requires dated inspection evidence for every UI library and preserves earlier jobs', () => {
+  const job = createJobTemplate({ brief: 'Design an interactive Moon guide app for phones' });
+  const libs = job.direction.modernReferences.uiLibraries;
+  const choice = { library: 'NumberFlow', stack: 'html', use: 'Keep the phase percentage aligned', licenseNote: 'No code reused' };
+  const inspected = { ...choice, url: 'https://number-flow.barvian.me/', observedAt: '2026-12-28',
+    observation: 'Only the changing digits roll while the percent sign stays still.' };
+  const issues = () => checkDirection(job).failures.filter(f => f.includes('uiLibraries['));
+  libs[0] = inspected;
+  libs.push(choice);
+  assert.ok(issues().some(f => f.includes('uiLibraries[1]')));
+  job.workflowVersion = 12;
+  assert.deepEqual(issues(), []);
+  job.workflowVersion = 13;
+  for (const bad of [
+    { url: 'not a URL' }, { url: 'javascript:alert(1)' }, { url: '', file: 'missing-preview.html' },
+    { observedAt: '2026-02-29' }, { observedAt: '2099-01-01' },
+    { observation: 'Good' }, { observation: '   ' + choice.use.toUpperCase() },
+  ]) {
+    libs[1] = { ...inspected, ...bad };
+    assert.ok(issues().some(f => f.includes('uiLibraries[1]')), JSON.stringify(bad));
+  }
+  libs[1] = { ...inspected, url: '', file: import.meta.filename };
+  assert.deepEqual(issues(), []);
 });
 
 test('R-07: Local SQLite design library search, UI catalog parser, and card 14 routing work end-to-end', (t) => {
