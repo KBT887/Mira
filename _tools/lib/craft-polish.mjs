@@ -318,7 +318,9 @@ export function buildPolishPacket(job, { directorsDir } = {}) {
         ...(useFirstRead && job.workflowVersion >= 11 && decisionPath && { decisionPath }),
       })),
       ...(useFirstRead && {
-        clarityCheck: job.workflowVersion >= 11
+        clarityCheck: job.workflowVersion >= 12
+          ? 'Replay the choice at the smallest size. Compare the leading cue and its nearest rival against firstRead.contrast. Check that repeated targets stay easy to find. Remove the main graphic temporarily. If the same relationship is just as clear without it, change the composition. Recheck both sizes.'
+          : job.workflowVersion >= 11
           ? 'Compare the smallest view before and after against each selected firstRead. Make the first action or distinction unmistakable where it matters. Preserve the relationship in signature that a plain list would lose. If either fails, rework the composition. Repeat the choice and recheck both sizes.'
           : 'Compare the smallest view before and after against each selected firstRead. Use the existing form and type to show where to act. Put a familiar action word on its target and critical facts beside the choice. Remove a competing step or ambiguous symbol. For reading or static work, make the comparison legible in place. If repeated controls or a second diagram weaken the composition, simplify the cue and recheck both sizes.',
       }),

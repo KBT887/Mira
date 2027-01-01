@@ -99,6 +99,8 @@ Start with a difficult choice. What does someone in this field notice that a new
 
 From v11 start with the mistake a newcomer might make. Change one meaningful choice or fact in each sketch. Which arrangement shows the consequence most clearly? Compare it with the simplest familiar solution. Keep a concept only if its form makes the decision easier or reveals a distinction the familiar solution hides. Give each action one obvious home.
 
+From v12 draw the decision twice at the smallest size before styling. Show the evidence before a choice and what changes afterward. For a fixed page, show the detail that turns a first impression into understanding. Use that difference to organize the work. Keep related values and repeated targets easy to scan. Remove the graphic to check what it explains.
+
 Save A, B and C in `finalGate.directions`. Each `thesis` is one sentence. Substitute a competitor's name and say what becomes false. If nothing does, find a sharper idea. In `concept` record a unique `contextId`, the current `packetId`, `visualDevice`, `experience`, `paletteOrigin` from real materials, light or photography, and `swapTestPassed` after testing. Copy `lockedName` exactly to `brandName`. Invent a name only for `newName` and prove a mark for `newMark`.
 
 Run `node _tools/mira.mjs check-concepts <job.json>` to get the `proposalId`. It blocks pending review. A fresh independent critic compares A/B, A/C and B/C without relying on names, colors or layout labels. What differs in the idea and how a person decides? Record the critic's `contextId`, `proposalId` and `pairs` (`ids`, boolean `distinct`, concrete `evidence`) in `finalGate.proposalReview`.

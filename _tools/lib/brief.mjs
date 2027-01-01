@@ -241,7 +241,7 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
   const isUnfamiliar = getResearchProfile(resolvedIndustry).id === 'unfamiliar';
 
   const job = {
-    workflowVersion: 11,
+    workflowVersion: 12,
     industry: resolvedIndustry,
     medium: directorRoute.id,
     ...plan,
@@ -364,7 +364,7 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
           bestFor: '',
           biggestRisk: '',
           prescanPassed: false,
-          firstRead: { cue: '', meaning: '', signature: '' },
+          firstRead: { cue: '', meaning: '', signature: '', focus: '', contrast: '' },
           polishRetriesUsed: 0,
           status: 'pending',
           droppedReason: '',

@@ -530,6 +530,9 @@ export function checkDivergence(job, { maxOverlap = 0.70, directionsOverride } =
       continue;
     }
     const label = String(dir.id || dir.name || `#${i + 1}`);
+    if (job.workflowVersion >= 12 && decisionLane && ['competing', 'decorative'].includes(dir.firstRead?.focus)) {
+      failures.push(`Direction "${label}" has a ${dir.firstRead.focus} focal point. Repair the draft using firstRead.contrast or drop it. After repair, refresh the renders and clear firstRead for a new blind review.`);
+    }
     if (skeletons && !checkDecisionView(dir, decisionLane, skeletons)) {
       failures.push(`Direction "${label}" needs a decisionPath in renderPaths showing the changed choice at the same mobile dimensions as the opening, or a staticReason (20+ characters) for work with no alternate state.`);
     }
