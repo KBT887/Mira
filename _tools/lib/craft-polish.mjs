@@ -317,7 +317,7 @@ export function buildPolishPacket(job, { directorsDir } = {}) {
         ...(useFirstRead && { firstRead: structuredClone(firstRead) }),
       })),
       ...(useFirstRead && {
-        clarityCheck: 'Compare the smallest view before and after against each selected firstRead. Put a familiar action word on its target, keep critical facts beside the choice and remove a competing step or ambiguous symbol. For reading or static work, make the message legible in place. If clarity costs the defining feature, fix the cue inside the original composition. Recheck both sizes.',
+        clarityCheck: 'Compare the smallest view before and after against each selected firstRead. Use the existing form and type to show where to act. Put a familiar action word on its target and critical facts beside the choice. Remove a competing step or ambiguous symbol. For reading or static work, make the comparison legible in place. If repeated controls or a second diagram weaken the composition, simplify the cue and recheck both sizes.',
       }),
       ...(String(job.finalGate.selection.mode).trim().toLowerCase() === 'blend' && { blendNotes: job.finalGate.selection.blendNotes }),
     }),

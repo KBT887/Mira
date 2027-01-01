@@ -100,7 +100,7 @@ Keep changes inside the requested area and approved tokens. Compare neighboring 
 
 Tweaks omit `creation.polish` and `--require-polish`. For Heavy work pass `check-final-gate <private-job.json> --require-selection --require-paired-views` and build the owner's choice. For Light work inspect the actual repair.
 
-From v10 compare the selected [first impressions](../04_review/review.md#2b-stage-6-final-slop--divergence-gate-check-final-gate) in `polish-packet` with the finished result. Keep the defining feature. Put an action word on the target, move deciding facts beside it or remove a competing step. For static work, make the message or comparison legible in place. Check the smallest view again.
+From v10 compare the selected [first impressions](../04_review/review.md#2b-stage-6-final-slop--divergence-gate-check-final-gate) in `polish-packet` with the finished result. Start with the existing forms and type. Put an action word on the target, move deciding facts beside it or remove a competing step. For static work, make the message or comparison legible in place. Check that the defining feature still leads at the smallest size.
 
 1. Set `creation.polish.artifactPath` to a built file in `creation.targetFiles`. Save `beforeArtifactSha256` and two source PNGs in `beforeRenderPaths`. Pair 390px and 1440px for web, 320px and 390px for native, or full artwork and a 390px thumbnail for raster. Run `node _tools/mira.mjs polish-packet <private-job.json> [--out <file>]`.
 2. Open both renders. Apply the 7 packet checks. Exercise the main task and compare the opening, changed state and every alternate product view against the source at 1x and 2x. Check the same item, medium, lighting and material throughout.
