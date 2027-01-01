@@ -241,7 +241,7 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
   const isUnfamiliar = getResearchProfile(resolvedIndustry).id === 'unfamiliar';
 
   const job = {
-    workflowVersion: 10,
+    workflowVersion: 11,
     industry: resolvedIndustry,
     medium: directorRoute.id,
     ...plan,
@@ -357,6 +357,7 @@ export function prepareJob({ brief = '', industry = '', medium = '', evidenceDir
           archetype: '',
           skeletonPath: '',
           renderPaths: [],
+          ...(directorRoute.proofLane !== 'raster' && { decisionPath: '', staticReason: '' }),
           proofPath: '',
           retainedKeeps: [],
           thesis: '',

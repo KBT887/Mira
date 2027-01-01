@@ -95,7 +95,9 @@ After Heavy direction passes, run `node _tools/mira.mjs concept-packet <job.json
 
 Start with a difficult choice. What does someone in this field notice that a newcomer misses? Make that visible. A concert venue could use a seat’s actual sightline to explain a restricted view before purchase. An identification guide might keep two similar markings aligned as the reader changes species. Remove the device and try again. If the decision is just as easy, find a stronger idea.
 
-**From v9, explore before submitting.** Use the same neutral packet in isolation. Set aside the obvious solution. Try three quick compositions from a real gesture, a material or object, and an unexpected viewpoint or scale. What useful relationship could someone see in the proportions alone? Submit the strongest. In `concept.composition` (24+ characters) name the discarded approach and what the framing, type and space reveal. Keep familiar controls where they help people act.
+**From v9, explore before submitting.** Use the same neutral packet in isolation. Try three quick compositions from a real gesture, a material or object, and an unexpected viewpoint or scale. In `concept.composition` (24+ characters) name the discarded approach and what the framing, type and space reveal.
+
+From v11 start with the mistake a newcomer might make. Change one meaningful choice or fact in each sketch. Which arrangement shows the consequence most clearly? Compare it with the simplest familiar solution. Keep a concept only if its form makes the decision easier or reveals a distinction the familiar solution hides. Give each action one obvious home.
 
 Save A, B and C in `finalGate.directions`. Each `thesis` is one sentence. Substitute a competitor's name and say what becomes false. If nothing does, find a sharper idea. In `concept` record a unique `contextId`, the current `packetId`, `visualDevice`, `experience`, `paletteOrigin` from real materials, light or photography, and `swapTestPassed` after testing. Copy `lockedName` exactly to `brandName`. Invent a name only for `newName` and prove a mark for `newMark`.
 
