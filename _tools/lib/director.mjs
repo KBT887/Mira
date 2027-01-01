@@ -776,7 +776,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
       owner: 'agent',
       action: heavy
         ? (blend
-          ? `Build only the ${selection}. Keep one base identity and name what each selected direction improves. Retest the same decision, including change and recovery, against the selected originals. `
+          ? `Build only the ${selection}. Keep one base identity and name what each selected direction improves. Compare the same decision against the selected originals. For interactive work, replay a change and recovery. `
           : 'Build only the selected winner or blend. ') +
           'Keep verified facts and compare matching product views. Capture the changed web state in screenshots and polish.inspectedViews for each supported theme.' +
           (safeJob.workflowVersion >= 8 && director.proofLane === 'dom' ? ' Pair 390-task and 1440-task at the same decision and inspect both opening views.' : '')

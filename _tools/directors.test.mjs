@@ -400,7 +400,7 @@ test('next carries the selected blend and owner notes into the build', (t) => {
     assert.doesNotMatch(instruction, /winner/i);
   }
   assert.match(next.action, /one base identity.*what each selected direction improves/i);
-  assert.match(next.action, /same decision.*change.*recovery.*originals/i);
+  assert.match(next.action, /same decision.*originals.*interactive work.*change.*recovery/i);
 });
 
 test('CLI director, director-packet, check-tally, next and brief integration work cleanly', (t) => {
