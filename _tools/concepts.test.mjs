@@ -96,6 +96,18 @@ test('v9 explores multiple openings privately and carries only the selected comp
   assert.match(checkConcepts(job).failures.join(' '), /concrete composition/);
 });
 
+test('v10 repairs with a previous selection do not request a blind first read', () => {
+  const job = research();
+  job.workflowVersion = 10;
+  job.finalGate.selection = { selectedIds: ['A'] };
+  job.finalGate.directions[0].firstRead = { cue: 'Earlier selection' };
+  for (const scope of ['light', 'tweak']) {
+    const packet = buildPolishPacket({ ...job, scope });
+    assert.equal(packet.clarityCheck, undefined);
+    assert.ok(!('firstRead' in packet.selectedIdeas[0]));
+  }
+});
+
 test('v9 needs independent originality evidence for every idea even when all pairs differ', t => {
   const job = research();
   job.workflowVersion = 9;
@@ -228,7 +240,8 @@ test('a fictional shop gets brand craft checks without a predetermined identity'
   const job = JSON.parse(execCli(['init-job', prompt]).stdout);
   assert.equal(job.creation.isNewBrand, true);
   assert.equal(job.industry, 'ecommerce');
-  assert.equal(job.workflowVersion, 9);
+  assert.equal(job.workflowVersion, 10);
+  assert.deepEqual(job.finalGate.directions[0].firstRead, { cue: '', meaning: '', signature: '' });
   assert.deepEqual(job.finalGate.proposalReview.originality, []);
   assert.equal(job.finalGate.directions[0].concept.composition, '');
   assert.equal(job.director.probe, undefined);
@@ -435,6 +448,43 @@ test('preserve the supplied identity, keep the blind comparison, and bind the bu
   explore(t, latest);
   sealReview(latest);
   assert.equal(computeNextStep(latest).state, 'READY_TO_PRESENT');
+  const clear = structuredClone(latest);
+  clear.workflowVersion = 10;
+  explore(t, clear);
+  const gate = clear.finalGate;
+  const [a, b, c] = gate.directions;
+  assert.match(checkFinalGate(clear).judgeFailures.join(' '), /firstRead/);
+  assert.match(readPacket(t, clear).designTest, /smallest view/);
+  assert.equal(computeNextStep(clear).state, 'FINAL_GATE');
+  const blind = buildFinalGatePacket(clear);
+  assert.match(blind.conceptReview, /firstRead/);
+  a.firstRead = { cue: 'Listen beside the door', meaning: 'Hear the room before entering', signature: 'A queue curls around the doorframe' };
+  b.firstRead = { cue: 'Queue beside the title', meaning: 'Play this set next', signature: 'Spines expand into a timetable' };
+  c.firstRead = { cue: 'Linked ingredients', meaning: 'Both flights share a base', signature: 'Two glass stems align on one ingredient' };
+  assert.deepEqual(buildFinalGatePacket(clear), blind);
+  sealReview(clear);
+  assert.equal(computeNextStep(clear).state, 'READY_TO_PRESENT');
+  const polish = buildPolishPacket(clear);
+  assert.deepEqual(polish.selectedIdeas.map(s => s.firstRead), [a.firstRead, b.firstRead]);
+  assert.ok(!JSON.stringify(polish).includes(c.firstRead.signature));
+  assert.match(polish.clarityCheck, /composition/);
+  for (const signature of [a.firstRead.signature + ' 2', b.concept.composition, gate.proposalReview.originality[1].evidence]) {
+    const copy = structuredClone(clear);
+    copy.finalGate.directions[1].firstRead.signature = signature;
+    assert.match(checkFinalGate(copy).judgeFailures.join(' '), /firstRead.signature/);
+  }
+  gate.selection = { by: 'owner', mode: 'pick', selectedIds: ['A'], userWords: 'Take the doorway' };
+  gate.conceptContrasts = [];
+  for (const slot of [b, c]) {
+    delete slot.firstRead;
+    Object.assign(slot, { status: 'drop', droppedReason: 'The price is hidden behind the artwork.' });
+  }
+  assert.deepEqual(checkFinalGate(clear).failures, []);
+  for (const field of ['cue', 'meaning', 'signature']) {
+    const copy = structuredClone(clear);
+    copy.finalGate.directions[0].firstRead[field] = '   ';
+    assert.match(checkFinalGate(copy).judgeFailures.join(' '), new RegExp('firstRead.' + field));
+  }
   const conflicted = structuredClone(latest);
   conflicted.finalGate.judge = 'CRITIC';
   assert.match(checkFinalGate(conflicted).judgeFailures.join(' '), /proposal critic/);
