@@ -8,8 +8,50 @@ import path from 'node:path';
 import { sha256Buffer } from './verify.mjs';
 import zlib from 'node:zlib';
 import { readPngChunks, PNG_CHANNELS, unfilterPng } from './png.mjs';
-import { isBoilerplateTell } from './director.mjs';
+import { isBoilerplateTell, routeJob } from './director.mjs';
+import { inspectProofPng } from './craft-polish.mjs';
 import { checkConcepts, needsConcepts } from './concepts.mjs';
+
+export function hasDecisionPath({ decisionPath, renderPaths }) {
+  return typeof decisionPath === 'string' && path.isAbsolute(decisionPath) && /\.png$/i.test(decisionPath) &&
+    Array.isArray(renderPaths) && renderPaths.includes(decisionPath);
+}
+
+export function inspectRender(file) {
+  try {
+    const { width, height, digest } = inspectProofPng(file);
+    return { width, height, digest: `${width}x${height}:${digest}` };
+  } catch {
+    return null;
+  }
+}
+
+export function skeletonDigests(directions) {
+  return new Set(directions
+    .map((slot) => typeof slot?.skeletonPath === 'string' && path.isAbsolute(slot.skeletonPath)
+      ? inspectRender(slot.skeletonPath)?.digest : undefined)
+    .filter(Boolean));
+}
+
+function checkDecisionView(dir, lane, skeletons) {
+  const { decisionPath, staticReason, renderPaths } = dir;
+  if (!decisionPath) {
+    return typeof staticReason === 'string' && staticReason.trim().length >= 20 && !isBoilerplateTell(staticReason);
+  }
+  if (staticReason || !hasDecisionPath(dir)) return false;
+  const changed = inspectRender(decisionPath);
+  if (!changed || skeletons.has(changed.digest) || changed.height < 240) return false;
+  if (lane === 'native' ? changed.width !== 320 : changed.width < 300 || changed.width > 500) return false;
+  let matched = false;
+  for (const file of renderPaths) {
+    if (file === decisionPath || typeof file !== 'string' || !path.isAbsolute(file) || !/\.png$/i.test(file)) continue;
+    const before = inspectRender(file);
+    if (!before || before.digest === changed.digest) return false;
+    if (skeletons.has(before.digest)) continue;
+    if (before.width === changed.width && before.height === changed.height) matched = true;
+  }
+  return matched;
+}
 
 const GRID_SIZE = 32;
 const MIN_SKEL_WIDTH = 32;
@@ -478,6 +520,8 @@ export function checkDivergence(job, { maxOverlap = 0.70, directionsOverride } =
   const seenTheses = new Set();
   const seenBestFor = new Set();
   const validSkeletons = [];
+  const decisionLane = job.workflowVersion >= 11 && needsConcepts(job) && routeJob(job).route.proofLane;
+  const skeletons = decisionLane && decisionLane !== 'raster' && skeletonDigests(directions);
 
   for (let i = 0; i < directions.length; i++) {
     const dir = directions[i];
@@ -486,6 +530,9 @@ export function checkDivergence(job, { maxOverlap = 0.70, directionsOverride } =
       continue;
     }
     const label = String(dir.id || dir.name || `#${i + 1}`);
+    if (skeletons && !checkDecisionView(dir, decisionLane, skeletons)) {
+      failures.push(`Direction "${label}" needs a decisionPath in renderPaths showing the changed choice at the same mobile dimensions as the opening, or a staticReason (20+ characters) for work with no alternate state.`);
+    }
 
     const archetype = typeof dir.archetype === 'string' ? dir.archetype.trim() : '';
     const archetypeNorm = normKey(archetype);

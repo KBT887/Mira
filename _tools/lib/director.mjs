@@ -507,7 +507,9 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
       ...base,
       state: 'INDEPENDENT_CONCEPTS',
       owner: 'agent',
-      action: 'Have a fresh critic compare each proposal with the familiar solution and each pair with one another. Rework only rejected ideas in isolation. Repeat the review after any rewrite.',
+      action: 'Have a fresh critic compare each proposal with the familiar solution and each pair with one another. ' +
+        (safeJob.workflowVersion >= 11 ? 'Which mistake does the composition prevent? Reject it if the familiar solution works as well. ' : '') +
+        'Rework only rejected ideas in isolation. Repeat the review after any rewrite.',
       command: 'node _tools/mira.mjs check-concepts <private-job.json>',
       requiredInputs: ['finalGate.proposalReview with contextId, current proposalId, pairs and originality [{id, original, evidence}]'],
       blockers: concepts.failures,
@@ -630,7 +632,10 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
         state: 'ANCHOR_BREAK_AND_CREATE',
         owner: 'agent',
         action: independent
-          ? 'Continue each worker’s own concept with verified constraints and plan matching imagery across all views. Build three isolated comps, then run check-divergence and final-gate-packet.'
+          ? 'Continue each worker’s own concept with verified constraints and plan matching imagery across all views. ' +
+            (safeJob.workflowVersion >= 11 && director.proofLane !== 'raster'
+              ? 'Add a changed-choice PNG at the smaller opening size to renderPaths and identify it as decisionPath. For static work explain why in staticReason. ' : '') +
+            'Build three isolated comps, then run check-divergence and final-gate-packet.'
           : 'Build 1-3 isolated divergent comps into finalGate.directions, then run check-divergence and final-gate-packet.',
         command: 'node _tools/mira.mjs check-divergence <private-job.json>',
         requiredInputs: ['finalGate.directions (1-3 comps with distinct archetypes, skeletonPath, renderPaths, proofPath, thesis/bestFor/biggestRisk, retainedKeeps for recorded KEEP items)'],

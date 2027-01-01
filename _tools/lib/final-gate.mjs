@@ -16,11 +16,10 @@ import {
   normId,
 } from './director.mjs';
 import { isSelfReviewer, needsPolish, specificText } from './gates.mjs';
-import { checkDivergence } from './divergence.mjs';
+import { checkDivergence, hasDecisionPath, inspectRender, skeletonDigests } from './divergence.mjs';
 import { checkConceptContrasts, needsConcepts } from './concepts.mjs';
 import { verifyReceipt } from './verify.mjs';
 import { verifyPrintReceipt } from './print-verify.mjs';
-import { inspectProofPng } from './craft-polish.mjs';
 import { checkCanary } from './decoy-pool.mjs';
 
 export const MAX_POLISH_RETRIES = 2;
@@ -97,23 +96,17 @@ const PAIRED_VIEWS = {
   },
 };
 
-function inspectRender(file) {
-  try {
-    const { width, height, digest } = inspectProofPng(file);
-    return { width, height, digest: `${width}x${height}:${digest}` };
-  } catch {
-    return null;
-  }
-}
-
-function checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id, pairs) {
+function checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id, pairs, decisionPath) {
   const { description, first, second } = PAIRED_VIEWS[proofLane];
   let firstView, secondView;
   const failures = [];
   for (const file of renderPaths) {
     if (!/\.png$/i.test(file)) continue;
     const image = inspectRender(file);
-    if (!image || skeletons.has(image.digest)) continue;
+    if (!image || skeletons.has(image.digest)) {
+      if (file === decisionPath) failures.push(`Direction "${id}" needs a real render for decisionPath.`);
+      continue;
+    }
     const { width, height, digest } = image;
     const isFirst = first(width, height);
     const isSecond = second(width, height);
@@ -124,6 +117,7 @@ function checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id, pa
       continue;
     }
     seenRenders.set(digest, id);
+    if (file === decisionPath) continue;
     if (isFirst) firstView ||= file;
     if (isSecond) secondView ||= file;
   }
@@ -163,7 +157,10 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
       id: entry.id || '',
       ...(!(safeJob.workflowVersion >= 8) && { archetype: entry.archetype || '' }),
       skeletonPath: entry.skeletonPath || '',
-      renderPaths: Array.isArray(entry.renderPaths) ? structuredClone(entry.renderPaths) : [],
+      renderPaths: !Array.isArray(entry.renderPaths) ? [] : safeJob.workflowVersion >= 11
+        ? entry.renderPaths.filter(p => typeof p === 'string' && path.isAbsolute(p))
+        : structuredClone(entry.renderPaths),
+      ...(safeJob.workflowVersion >= 11 && hasDecisionPath(entry) && { decisionPath: entry.decisionPath }),
       proofPath: entry.proofPath || '',
       retainedKeeps: Array.isArray(entry.retainedKeeps) ? structuredClone(entry.retainedKeeps) : [],
       ...(!(safeJob.workflowVersion >= 8) && {
@@ -186,6 +183,9 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
       conceptReview: 'Compare each draft with actual peers at delivery size. Name its weakest visible detail. Reject generic substitutes or misleading product views. Compare each passing pair on the renders. Record {ids, distinct, evidence} in conceptContrasts. Only confirm distinct when a different idea changes what people see and do. Discard changes of name, paint or layout alone. Respect supplied constraints.' +
         (safeJob.workflowVersion >= 9 ? ' Cover the name. What makes the whole composition recognizable at both sizes? Reject novelty confined to an accent or novelty that obscures the task.' : '') +
         (safeJob.workflowVersion >= 10 ? ' Start with the smaller render. For every pass, even a sole survivor, record directions[].firstRead in your own words. Give the visible cue and its location (cue, 8+ characters), the action and expected result or takeaway (meaning, 12+), and the distinctive feature that survives both sizes (signature, 12+). If you have to guess, return the draft for repair or drop it.' : ''),
+    }),
+    ...(safeJob.workflowVersion >= 11 && needsConcepts(safeJob) && {
+      decisionCheck: 'Read the smallest opening first. Does the strongest cue point to the first action or distinction? Reject interactive work without a changed view. Predict the outcome before opening decisionPath. Record what changed or what the static comparison reveals in firstRead.meaning. In firstRead.signature name the relationship a plain list would lose. If only decoration disappears, return the draft for a new composition.',
     }),
     firewall: {
       blind: true,
@@ -333,10 +333,7 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
     judgeFailures.push('finalGate.directions must contain 1 to 3 direction slots.');
   } else {
     summary.total = rawDirs.length;
-    const skeletons = new Set(rawDirs
-      .map((slot) => typeof slot?.skeletonPath === 'string' && path.isAbsolute(slot.skeletonPath)
-        ? inspectRender(slot.skeletonPath)?.digest : undefined)
-      .filter(Boolean));
+    const skeletons = skeletonDigests(rawDirs);
     for (let i = 0; i < rawDirs.length; i++) {
       const slot = rawDirs[i];
       if (!slot || typeof slot !== 'object' || Array.isArray(slot)) {
@@ -410,7 +407,8 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
           }
           if (rc.warnings?.length) warnings.push(...rc.warnings.map((w) => `Direction "${id}": ${w}`));
         }
-        const pairFailures = checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id, viewPairs);
+        const pairFailures = checkPairedViews(renderPaths, proofLane, skeletons, seenRenders, id, viewPairs,
+          job.workflowVersion >= 11 ? slot.decisionPath : undefined);
         if (pairFailures.length) {
           allPassingHavePairedViews = false;
           (enforcePairs ? judgeFailures : warnings).push(...pairFailures);

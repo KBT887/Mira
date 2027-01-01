@@ -16,6 +16,8 @@ If the current step requires a probe, record `director.probe.path`, issue `direc
 
 For Heavy work, continue each checked idea in isolation. Give each builder only their own proposal, verified constraints and relevant facts. Make 3 real first screens or static compositions. From v9 each builder develops `concept.composition` in the real render. Carry its framing, type and space through use, owner selection, any blend and polish. Fix usability problems inside that art direction and keep legitimate familiar controls.
 
+From v11 exercise the hardest choice in every interactive draft before selection. Put the opening PNGs first in `renderPaths`, then add the changed view and set that direction’s `decisionPath` to its absolute path. Match the mobile opening dimensions (320px wide for native). Keep the framing fixed so the consequence is easy to see. For a fixed screen with no alternate state, explain why in `staticReason` (20+ characters) instead. Print artwork keeps its two existing views.
+
 **Test the idea under pressure.** Use a detail of the subject to help someone decide. Tide times can order ferry departures, explain a cancellation and appear on the boarding pass. Voice parts can organize a choir’s files and reveal a missing alto. Cover the name. Try real content through the hardest step and check the result. Record each rough’s `weakness` (10+ characters). Say who loses what and where.
 
 **Compare what changes.** In `creation.roughs` describe each draft's `entryPoint`, `sequence`, `unitOfInteraction`, `divisionOfLabour` and `commitmentPoint` (adapted from `Owl-Listener/designer-skills`). For static work use reading path, inference and memory. Describe `archetype` after seeing the work.

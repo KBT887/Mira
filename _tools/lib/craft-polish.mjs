@@ -311,13 +311,16 @@ export function buildPolishPacket(job, { directorsDir } = {}) {
     ...context,
     selectedIds,
     ...(job.workflowVersion >= 8 && chosen.length > 0 && {
-      selectedIdeas: chosen.map(({ id, concept, firstRead }) => ({
+      selectedIdeas: chosen.map(({ id, concept, firstRead, decisionPath }) => ({
         id, visualDevice: concept?.visualDevice, experience: concept?.experience,
         ...(job.workflowVersion >= 9 && { composition: concept?.composition }),
         ...(useFirstRead && { firstRead: structuredClone(firstRead) }),
+        ...(useFirstRead && job.workflowVersion >= 11 && decisionPath && { decisionPath }),
       })),
       ...(useFirstRead && {
-        clarityCheck: 'Compare the smallest view before and after against each selected firstRead. Use the existing form and type to show where to act. Put a familiar action word on its target and critical facts beside the choice. Remove a competing step or ambiguous symbol. For reading or static work, make the comparison legible in place. If repeated controls or a second diagram weaken the composition, simplify the cue and recheck both sizes.',
+        clarityCheck: job.workflowVersion >= 11
+          ? 'Compare the smallest view before and after against each selected firstRead. Make the first action or distinction unmistakable where it matters. Preserve the relationship in signature that a plain list would lose. If either fails, rework the composition. Repeat the choice and recheck both sizes.'
+          : 'Compare the smallest view before and after against each selected firstRead. Use the existing form and type to show where to act. Put a familiar action word on its target and critical facts beside the choice. Remove a competing step or ambiguous symbol. For reading or static work, make the comparison legible in place. If repeated controls or a second diagram weaken the composition, simplify the cue and recheck both sizes.',
       }),
       ...(String(job.finalGate.selection.mode).trim().toLowerCase() === 'blend' && { blendNotes: job.finalGate.selection.blendNotes }),
     }),
