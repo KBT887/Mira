@@ -185,7 +185,8 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
         (safeJob.workflowVersion >= 10 ? ' Start with the smaller render. For every pass, even a sole survivor, record directions[].firstRead in your own words. Give the visible cue and its location (cue, 8+ characters), the action and expected result or takeaway (meaning, 12+), and the distinctive feature that survives both sizes (signature, 12+). If you have to guess, return the draft for repair or drop it.' : ''),
     }),
     ...(safeJob.workflowVersion >= 11 && needsConcepts(safeJob) && {
-      decisionCheck: 'Read the smallest opening first. Does the strongest cue point to the first action or distinction? Reject interactive work without a changed view. Predict the outcome before opening decisionPath. Record what changed or what the static comparison reveals in firstRead.meaning. In firstRead.signature name the relationship a plain list would lose. If only decoration disappears, return the draft for a new composition.',
+      decisionCheck: 'Read the smallest opening first. Does the strongest cue point to the first action or distinction? Reject interactive work without a changed view. Predict the outcome before opening decisionPath. Record what changed or what the static comparison reveals in firstRead.meaning. In firstRead.signature name the relationship a plain list would lose. If only decoration disappears, return the draft for a new composition.' +
+        (safeJob.workflowVersion >= 12 ? ' In firstRead.contrast compare the leading cue with the next most visible detail (12+ characters). Set firstRead.focus to competing if the eye goes to the wrong place, decorative if removing the main device costs no understanding, or clear only if both tests pass.' : ''),
     }),
     firewall: {
       blind: true,
@@ -203,7 +204,7 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
   };
 }
 
-function checkFirstReads(gate, passing, failures) {
+function checkFirstReads(gate, passing, failures, requireFocus) {
   const key = text => normId(text).replace(/\p{N}+$/u, '');
   const prior = new Set(gate.directions.flatMap(slot => [
     slot?.thesis, slot?.bestFor, slot?.biggestRisk, slot?.concept?.composition,
@@ -214,9 +215,14 @@ function checkFirstReads(gate, passing, failures) {
   }
   // Different drafts can legitimately share a control and its outcome.
   const signatures = new Set();
+  const fields = ['cue', 'meaning', 'signature'];
+  if (requireFocus) fields.push('contrast');
   for (const { id, firstRead } of passing) {
+    if (requireFocus && firstRead?.focus !== 'clear') {
+      failures.push(`Direction "${id}" requires a clear firstRead.focus before selection.`);
+    }
     const seen = new Set();
-    for (const field of ['cue', 'meaning', 'signature']) {
+    for (const field of fields) {
       const text = firstRead?.[field];
       const value = key(text);
       if (!specificText(text, field === 'cue' ? 8 : 12) || isBoilerplateTell(text) ||
@@ -434,7 +440,7 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
 
     if (passing.length > 0) {
       if (needsConcepts(job)) checkConceptContrasts(passing, fg.conceptContrasts, judgeFailures);
-      if (job.workflowVersion >= 10 && needsConcepts(job)) checkFirstReads(fg, passing, judgeFailures);
+      if (job.workflowVersion >= 10 && needsConcepts(job)) checkFirstReads(fg, passing, judgeFailures, job.workflowVersion >= 12);
       const divRes = checkDivergence(job, { maxOverlap, directionsOverride: passing });
       pairs.push(...divRes.pairs);
       judgeFailures.push(...divRes.failures);

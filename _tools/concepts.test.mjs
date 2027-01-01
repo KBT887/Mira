@@ -69,6 +69,18 @@ function explore(t, job) {
   return job;
 }
 
+test('v12 starts at the smallest size and reopens proposals from v11', t => {
+  const job = explore(t, { ...research(), workflowVersion: 11 });
+  const before = readPacket(t, job);
+  job.workflowVersion = 12;
+  const after = readPacket(t, job);
+  assert.notEqual(after.packetId, before.packetId);
+  assert.match(after.designTest, /smallest size/);
+  assert.match(checkConcepts(job).failures.join(' '), /packetId/);
+  explore(t, job);
+  assert.deepEqual(checkConcepts(job).failures, []);
+});
+
 test('v11 starts from the deciding moment and invalidates earlier proposals', t => {
   const job = explore(t, { ...research(), workflowVersion: 10 });
   const before = readPacket(t, job);
@@ -269,8 +281,8 @@ test('a fictional shop gets brand craft checks without a predetermined identity'
   const job = JSON.parse(execCli(['init-job', prompt]).stdout);
   assert.equal(job.creation.isNewBrand, true);
   assert.equal(job.industry, 'ecommerce');
-  assert.equal(job.workflowVersion, 11);
-  assert.deepEqual(job.finalGate.directions[0].firstRead, { cue: '', meaning: '', signature: '' });
+  assert.equal(job.workflowVersion, 12);
+  assert.deepEqual(job.finalGate.directions[0].firstRead, { cue: '', meaning: '', signature: '', focus: '', contrast: '' });
   assert.deepEqual(job.finalGate.proposalReview.originality, []);
   assert.equal(job.finalGate.directions[0].concept.composition, '');
   assert.equal(job.director.probe, undefined);
@@ -551,6 +563,27 @@ test('preserve the supplied identity, keep the blind comparison, and bind the bu
   delete a.decisionPath;
   assert.deepEqual(checkFinalGate(clear).failures, []);
   assert.ok(!JSON.stringify(buildFinalGatePacket(clear)).includes(a.staticReason));
+  clear.workflowVersion = 12;
+  explore(t, clear);
+  assert.match(checkFinalGate(clear).judgeFailures.join(' '), /firstRead.focus/);
+  assert.equal(computeNextStep(clear).owner, 'independent-judge');
+  const unjudged = buildFinalGatePacket(clear);
+  assert.match(unjudged.decisionCheck, /firstRead.contrast/);
+  a.firstRead.focus = 'clear';
+  a.firstRead.contrast = a.firstRead.signature;
+  assert.match(checkFinalGate(clear).judgeFailures.join(' '), /firstRead.contrast/);
+  a.firstRead.contrast = 'The door handle leads while the smaller street name locates the venue.';
+  assert.deepEqual(checkFinalGate(clear).failures, []);
+  assert.equal(buildPolishPacket(clear).selectedIdeas[0].firstRead.contrast, a.firstRead.contrast);
+  for (const focus of ['competing', 'decorative']) {
+    a.firstRead.focus = focus;
+    assert.deepEqual(buildFinalGatePacket(clear), unjudged);
+    assert.match(checkFinalGate(clear).judgeFailures.join(' '), /firstRead.focus/);
+    const step = computeNextStep(clear);
+    assert.equal(step.owner, 'agent');
+    assert.equal(step.state, 'ANCHOR_BREAK_AND_CREATE');
+    assert.ok(step.blockers.some(reason => reason.includes(focus)));
+  }
   const conflicted = structuredClone(latest);
   conflicted.finalGate.judge = 'CRITIC';
   assert.match(checkFinalGate(conflicted).judgeFailures.join(' '), /proposal critic/);
