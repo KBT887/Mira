@@ -80,7 +80,9 @@ export function buildConceptPacket(job) {
     // Packet IDs for saved proposals depend on the exact instructions.
     ...(job.workflowVersion >= 7 && { proposalsPerWorker: 1 }),
     ...(job.workflowVersion >= 8 && {
-      designTest: job.workflowVersion >= 11
+      designTest: job.workflowVersion >= 12
+        ? 'At the smallest size draw the decision twice using only the evidence someone needs. What changes between hesitation and a confident choice, or between seeing and understanding? Build three private sketches around that difference. Try a real gesture, the material itself and a change of viewpoint. Let the subject determine proportions and placement. Keep repeated actions easy to scan. Change one choice or fact. Which mark leads now? Quiet anything that competes. Remove the main graphic and try a familiar layout. If the answer is just as easy to see, rethink the composition. Keep only the strongest idea that makes the task easier and would fail for another subject.'
+        : job.workflowVersion >= 11
         ? 'Start with the mistake a newcomer could make. What must they see together to avoid it? Privately sketch three different openings from a real gesture, the material itself and an unexpected change of scale or viewpoint. In each, make the subject do the work. Let a physical relationship determine the positions, proportions, lettering and space of the actual choices or evidence. Change one selection or fact. Can someone see the consequence in that same composition? Give each action one obvious home and show the deciding fact there. For static work make the distinction visible before the explanation. Compare each sketch with the simplest familiar alternative at the smallest size. Discard any that slow the task or lose nothing when replaced by the alternative. Cover the brand and remove decorative accents. Choose the strongest surviving silhouette. Refine the smallest details through the result.'
         : legacyDesignTest(job.workflowVersion),
     }),
