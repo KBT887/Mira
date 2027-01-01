@@ -69,6 +69,35 @@ function explore(t, job) {
   return job;
 }
 
+test('v11 starts from the deciding moment and invalidates earlier proposals', t => {
+  const job = explore(t, { ...research(), workflowVersion: 10 });
+  const before = readPacket(t, job);
+  job.workflowVersion = 11;
+  const packet = readPacket(t, job);
+  assert.notEqual(packet.packetId, before.packetId);
+  assert.match(packet.designTest, /^Start with the mistake/);
+  assert.match(packet.designTest, /Change one selection or fact/);
+  assert.match(checkConcepts(job).failures.join(' '), /packetId/);
+  explore(t, job);
+  assert.equal(checkConcepts(job).ok, true);
+});
+
+test('v11 keeps invalid decision references and static explanations out of blind packets', () => {
+  const job = { ...research(), workflowVersion: 11 };
+  const slot = job.finalGate.directions[0];
+  const secret = 'Earlier reviewer wanted the second pitch';
+  slot.staticReason = secret;
+  for (const value of [{ pitch: secret }, secret, path.resolve('not-submitted.png')]) {
+    slot.decisionPath = value;
+    assert.equal(buildFinalGatePacket(job).directions[0].decisionPath, undefined);
+  }
+  slot.decisionPath = { pitch: secret };
+  slot.renderPaths = [slot.decisionPath];
+  assert.ok(!JSON.stringify(buildFinalGatePacket(job)).includes(secret));
+  assert.match(buildFinalGatePacket(job).decisionCheck, /Reject interactive work/);
+  assert.match(buildFinalGatePacket(job).decisionCheck, /firstRead.signature/);
+});
+
 test('v9 explores multiple openings privately and carries only the selected composition to polish', t => {
   const job = research();
   job.workflowVersion = 8;
@@ -240,7 +269,7 @@ test('a fictional shop gets brand craft checks without a predetermined identity'
   const job = JSON.parse(execCli(['init-job', prompt]).stdout);
   assert.equal(job.creation.isNewBrand, true);
   assert.equal(job.industry, 'ecommerce');
-  assert.equal(job.workflowVersion, 10);
+  assert.equal(job.workflowVersion, 11);
   assert.deepEqual(job.finalGate.directions[0].firstRead, { cue: '', meaning: '', signature: '' });
   assert.deepEqual(job.finalGate.proposalReview.originality, []);
   assert.equal(job.finalGate.directions[0].concept.composition, '');
@@ -485,6 +514,43 @@ test('preserve the supplied identity, keep the blind comparison, and bind the bu
     copy.finalGate.directions[0].firstRead[field] = '   ';
     assert.match(checkFinalGate(copy).judgeFailures.join(' '), new RegExp('firstRead.' + field));
   }
+  clear.workflowVersion = 11;
+  explore(t, clear);
+  assert.match(checkFinalGate(clear).failures.join(' '), /decisionPath/);
+  assert.equal(computeNextStep(clear).owner, 'agent');
+  const change = path.join(dir, 'changed-choice.png');
+  a.decisionPath = change;
+  writePngFile(change, { width: 390, height: 844, shade: 93 });
+  assert.match(checkFinalGate(clear).failures.join(' '), /decisionPath/);
+  a.renderPaths.unshift(change);
+  assert.deepEqual(checkFinalGate(clear).failures, []);
+  assert.equal(buildFinalGatePacket(clear).directions[0].decisionPath, change);
+  assert.equal(buildPolishPacket(clear).selectedIdeas[0].decisionPath, change);
+  assert.match(buildPolishPacket(clear).clarityCheck, /plain list/);
+  const extra = writePngFile(path.join(dir, 'second-opening.png'), { width: 390, height: 844, shade: 93 });
+  a.renderPaths.push(extra);
+  assert.match(checkFinalGate(clear).failures.join(' '), /decisionPath/);
+  a.renderPaths.pop();
+  const skeleton = a.skeletonPath;
+  a.skeletonPath = writePngFile(path.join(dir, 'rough.png'), { width: 390, height: 500 });
+  a.renderPaths.unshift(a.skeletonPath);
+  assert.ok(!checkDivergence(clear).failures.some(f => f.includes('decisionPath')));
+  writePngFile(change, { width: 390, height: 500, shade: 93 });
+  assert.match(checkDivergence(clear).failures.join(' '), /decisionPath/);
+  fs.writeFileSync(change, 'invalid');
+  assert.match(checkDivergence(clear).failures.join(' '), /decisionPath/);
+  a.renderPaths.shift();
+  a.skeletonPath = skeleton;
+  for (const [width, height, shade] of [[390, 844, 60], [390, 600, 95], [1440, 900, 93]]) {
+    writePngFile(change, { width, height, shade });
+    assert.match(checkFinalGate(clear).failures.join(' '), /decisionPath/);
+  }
+  a.staticReason = 'The printed menu describes one fixed set of pairings.';
+  assert.match(checkFinalGate(clear).failures.join(' '), /decisionPath/);
+  a.renderPaths.shift();
+  delete a.decisionPath;
+  assert.deepEqual(checkFinalGate(clear).failures, []);
+  assert.ok(!JSON.stringify(buildFinalGatePacket(clear)).includes(a.staticReason));
   const conflicted = structuredClone(latest);
   conflicted.finalGate.judge = 'CRITIC';
   assert.match(checkFinalGate(conflicted).judgeFailures.join(' '), /proposal critic/);

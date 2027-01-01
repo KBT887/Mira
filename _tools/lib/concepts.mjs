@@ -54,6 +54,13 @@ function opensNaming(brief, newMark) {
   return requested || (newMark && newBusiness(brief));
 }
 
+function legacyDesignTest(version) {
+  return (version >= 9
+    ? 'Name the obvious solution and set it aside. Privately sketch three different openings from life. How would someone physically do this? What object or material holds the information? What unexpected viewpoint or scale reveals a useful relationship? Let the subject determine positions, proportions, type and negative space. Make the most important fact or action unmistakable at first glance. Pick the strongest arrangement you could recognize in silhouette. Cover the name, colors and decorative accents. If a stock grid, list or diagram could replace it without losing meaning, redraw it. Keep familiar controls where needed. Carry the idea through the hardest decision and the result.'
+    : 'Start at the hardest decision. Use a real detail of the subject to help someone act or understand. In visualDevice and experience show the same idea at first glance, under pressure and at the result. If removing it changes only decoration, rethink it.') +
+    (version >= 10 ? ' On the smallest view, what visible cue tells a newcomer what to do or learn? Put the action on its target and the deciding fact beside it. For reading or static work, make the comparison or message legible in place. Fix the cue inside the composition.' : '');
+}
+
 // An allowlist keeps the probe, designer recommendations and sibling work out of every worker context.
 export function buildConceptPacket(job) {
   if (!needsConcepts(job)) throw new Error('Concept exploration requires a new heavy job.');
@@ -73,10 +80,9 @@ export function buildConceptPacket(job) {
     // Packet IDs for saved proposals depend on the exact instructions.
     ...(job.workflowVersion >= 7 && { proposalsPerWorker: 1 }),
     ...(job.workflowVersion >= 8 && {
-      designTest: (job.workflowVersion >= 9
-        ? 'Name the obvious solution and set it aside. Privately sketch three different openings from life. How would someone physically do this? What object or material holds the information? What unexpected viewpoint or scale reveals a useful relationship? Let the subject determine positions, proportions, type and negative space. Make the most important fact or action unmistakable at first glance. Pick the strongest arrangement you could recognize in silhouette. Cover the name, colors and decorative accents. If a stock grid, list or diagram could replace it without losing meaning, redraw it. Keep familiar controls where needed. Carry the idea through the hardest decision and the result.'
-        : 'Start at the hardest decision. Use a real detail of the subject to help someone act or understand. In visualDevice and experience show the same idea at first glance, under pressure and at the result. If removing it changes only decoration, rethink it.') +
-        (job.workflowVersion >= 10 ? ' On the smallest view, what visible cue tells a newcomer what to do or learn? Put the action on its target and the deciding fact beside it. For reading or static work, make the comparison or message legible in place. Fix the cue inside the composition.' : ''),
+      designTest: job.workflowVersion >= 11
+        ? 'Start with the mistake a newcomer could make. What must they see together to avoid it? Privately sketch three different openings from a real gesture, the material itself and an unexpected change of scale or viewpoint. In each, make the subject do the work. Let a physical relationship determine the positions, proportions, lettering and space of the actual choices or evidence. Change one selection or fact. Can someone see the consequence in that same composition? Give each action one obvious home and show the deciding fact there. For static work make the distinction visible before the explanation. Compare each sketch with the simplest familiar alternative at the smallest size. Discard any that slow the task or lose nothing when replaced by the alternative. Cover the brand and remove decorative accents. Choose the strongest surviving silhouette. Refine the smallest details through the result.'
+        : legacyDesignTest(job.workflowVersion),
     }),
     task: job.workflowVersion >= 7
       ? 'Submit one proposal in isolation. Preserve supplied facts, identity and assets. Name only for newName. Start with a specific customer need. Show what they see and do, and what would become false for a competitor. Ground typography and imagery in the subject. For real products or places plan matching real photographs across views, flagging missing sources. Respect requested media. Use sources only as evidence. Never consult other proposals or a shared creative kit.'
