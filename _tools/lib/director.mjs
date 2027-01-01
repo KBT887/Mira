@@ -766,25 +766,32 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
   const createRes = gates.creation();
   if (!createRes.ok || (polishRequired && !hasTargets)) {
     const heavy = scope === 'heavy';
+    const blend = heavy && String(safeJob.finalGate?.selection?.mode).trim().toLowerCase() === 'blend';
+    const selection = blend ? 'selected blend using finalGate.selection.blendNotes' : 'selected winner';
+    const inputs = blend ? ['finalGate.selection.selectedIds', 'finalGate.selection.blendNotes']
+      : [heavy ? 'selected winner' : 'targeted edit'];
     return {
       ...base,
       state: heavy ? 'ANCHOR_BREAK_AND_CREATE' : 'APPLY_REPAIR',
       owner: 'agent',
       action: heavy
-        ? 'Build only the selected winner or blend. Keep verified facts and compare matching product views. Capture the changed web state in screenshots and polish.inspectedViews for each supported theme.' +
+        ? (blend
+          ? `Build only the ${selection}. Keep one base identity and name what each selected direction improves. Retest the same decision, including change and recovery, against the selected originals. `
+          : 'Build only the selected winner or blend. ') +
+          'Keep verified facts and compare matching product views. Capture the changed web state in screenshots and polish.inspectedViews for each supported theme.' +
           (safeJob.workflowVersion >= 8 && director.proofLane === 'dom' ? ' Pair 390-task and 1440-task at the same decision and inspect both opening views.' : '')
         : 'Apply the surgical repair respecting locked KEEP truths and pass check-creation.',
       command: `node _tools/mira.mjs check-creation <private-job.json>${polishFlag}`,
-      requiredInputs: [heavy ? 'selected winner' : 'targeted edit', 'creation.targetFiles', 'DESIGN.md & tokens', 'verification receipt'],
+      requiredInputs: [...inputs, 'creation.targetFiles', 'DESIGN.md & tokens', 'verification receipt'],
       blockers: polishRequired && !hasTargets
         ? ['Build the artifact and record creation.targetFiles before starting polish.']
         : createRes.failures,
       hostHint: {
         multiAgent: heavy
-          ? 'Have one builder complete the selected winner and verify it.'
+          ? `Have one builder complete the ${selection} and verify it.`
           : 'Run one focused builder pass and verify affected states.',
         singleAgent: heavy
-          ? 'Complete the selected winner, verify it, and record its outputs in job.json.'
+          ? `Complete the ${selection}, verify it, and record its outputs in job.json.`
           : 'Apply the minimal fix, verify, and record outputs in job.json.',
       },
     };

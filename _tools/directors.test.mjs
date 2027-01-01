@@ -381,6 +381,28 @@ test('computeNextStep walks every state and bypasses tally on tweak', (t) => {
   assert.equal(nextTweak.state, 'APPLY_REPAIR');
 });
 
+test('next carries the selected blend and owner notes into the build', (t) => {
+  const dir = makeTempDir(t, 'mira-dir-blend-');
+  const { job } = makeCompleteHeavyJob(t, dir);
+  addPairedViews(job, dir);
+  delete job.creation.targetFiles;
+  Object.assign(job.finalGate.selection, {
+    mode: ' Blend ', selectedIds: ['A', 'B'],
+    userWords: 'Blend A and B.', blendNotes: 'Keep the doorway from A and the quick booking bar from B.',
+  });
+
+  const next = computeNextStep(job, { requirePolish: true });
+  assert.equal(next.state, 'ANCHOR_BREAK_AND_CREATE');
+  assert.ok(next.requiredInputs.includes('finalGate.selection.selectedIds'));
+  assert.ok(next.requiredInputs.includes('finalGate.selection.blendNotes'));
+  for (const instruction of [next.action, next.hostHint.multiAgent, next.hostHint.singleAgent]) {
+    assert.match(instruction, /selected blend.*blendNotes/i);
+    assert.doesNotMatch(instruction, /winner/i);
+  }
+  assert.match(next.action, /one base identity.*what each selected direction improves/i);
+  assert.match(next.action, /same decision.*change.*recovery.*originals/i);
+});
+
 test('CLI director, director-packet, check-tally, next and brief integration work cleanly', (t) => {
   const dir = makeTempDir(t, 'mira-director-cli-');
 

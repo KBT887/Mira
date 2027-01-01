@@ -26,7 +26,9 @@ Strip color, custom type and photography. Compare the 3 layouts to each other an
 
 If testing variants within one direction, replay with identical data and surroundings outside the shipping build. Integrate only the chosen behavior.
 
-**Wait for [blind judging and the owner's choice](../04_review/review.md#2b-stage-6-final-slop--divergence-gate-check-final-gate).** Build only that choice. For a blend, check the borrowed interaction against the winning assets first. A detail view needs real detail. Source the missing view or flag the gap.
+**Wait for [blind judging and the owner's choice](../04_review/review.md#2b-stage-6-final-slop--divergence-gate-check-final-gate).** Build only that choice. For a blend, keep one identity, hierarchy and set of facts. Use the owner's `blendNotes` to adapt each borrowed strength to that base. Check the interaction against the winning assets first. A detail view needs real detail. Source the missing view or flag the gap.
+
+Compare the blend with its source drafts at the same size and decision. Check that the distinctive idea survives, key values are easy to compare and people can correct a choice without losing their work. For interactive work, replay an edit and recovery on the smallest supported screen. Record the result with the polish evidence.
 
 Set `creation.directionChallenge.chosenRough` to a selected rough's name. Explain `whyItWinsAgainstObjectives` (15+ characters) against the other drafts and the strongest rival. Keep a cut step, label or section if deciding gets easier and evidence survives. List at least 1 concrete simplification in `whatWasRemoved` (5+ characters).
 
