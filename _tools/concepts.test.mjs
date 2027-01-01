@@ -281,7 +281,7 @@ test('a fictional shop gets brand craft checks without a predetermined identity'
   const job = JSON.parse(execCli(['init-job', prompt]).stdout);
   assert.equal(job.creation.isNewBrand, true);
   assert.equal(job.industry, 'ecommerce');
-  assert.equal(job.workflowVersion, 12);
+  assert.equal(job.workflowVersion, 13);
   assert.deepEqual(job.finalGate.directions[0].firstRead, { cue: '', meaning: '', signature: '', focus: '', contrast: '' });
   assert.deepEqual(job.finalGate.proposalReview.originality, []);
   assert.equal(job.finalGate.directions[0].concept.composition, '');

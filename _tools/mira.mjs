@@ -311,8 +311,8 @@ if (workflowCommand) {
   const pack = buildModernReferencePack(prompt, {
     industry: flags.industry || '',
     stack: flags.stack || 'html',
-    libraryDbPath: flags['library-db'] || process.env.MIRA_DESIGN_LIBRARY_DB || '',
-    uiCatalogPath: flags['ui-catalog'] || process.env.MIRA_UI_LIBRARIES_PATH || '',
+    libraryDbPath: flags['library-db'],
+    uiCatalogPath: flags['ui-catalog'],
     openUiPath: flags['open-ui'] || process.env.MIRA_OPEN_UI_PATH || '',
     designMdPath: flags['design-md'] || process.env.MIRA_DESIGN_MD_PATH || '',
     limit: flags.limit ? Number(flags.limit) : 8,

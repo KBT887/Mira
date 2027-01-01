@@ -8,7 +8,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
+import { queryDesignLibrary } from './design-library.mjs';
+import { catalogKey, parseUiCatalogMarkdown } from './ui-catalog.mjs';
+export { parseUiCatalogMarkdown };
 import { inferIndustry, classifyBrief } from './routing.cjs';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('./ui-skills.json', import.meta.url), 'utf8'));
@@ -112,107 +115,35 @@ function extractSearchTokens(brief, industry) {
  * Queries a local SQLite curated design library (`designs` table) read-only using OR-ranked token scoring.
  */
 export function searchLocalDesignLibrary(brief, {
-  dbPath = process.env.MIRA_DESIGN_LIBRARY_DB || '',
+  dbPath,
   industry = '',
   category = '',
   preferSources = [],
   limit = 8,
 } = {}) {
-  if (!dbPath || !fs.existsSync(dbPath)) {
-    return { configured: false, dbPath: dbPath || null, totalEntries: 0, queryTokens: [], entries: [] };
-  }
+  const primary = dbPath ?? process.env.MIRA_DESIGN_LIBRARY_DB;
+  const backup = dbPath === undefined && process.env.MIRA_DESIGN_LIBRARY_BACKUP;
+  const warnings = [];
+  if (!primary) warnings.push('MIRA_DESIGN_LIBRARY_DB not set. Supply --library-db for local previews.');
   const resolvedIndustry = industry || inferIndustry(brief);
-  const tokens = extractSearchTokens(brief, resolvedIndustry);
-  const db = new DatabaseSync(dbPath, { readOnly: true });
-  try {
-    const totalRow = db.prepare('SELECT COUNT(*) AS n FROM designs').get();
-    const totalEntries = Number(totalRow?.n || 0);
-    if (!tokens.length || totalEntries === 0) {
-      return { configured: true, dbPath, totalEntries, queryTokens: tokens, entries: [] };
+  const queryTokens = extractSearchTokens(brief, resolvedIndustry);
+  for (const file of new Set([primary, backup].filter(Boolean))) {
+    if (!fs.existsSync(file)) {
+      warnings.push(`Design library missing: ${file}. Check the database path.`);
+      continue;
     }
-
-    const scoreParts = [];
-    const whereParts = [];
-    const params = [];
-    tokens.forEach((tok, idx) => {
-      const weight = idx < 4 ? 3 : 1;
-      const like = `%${tok.replace(/[\\%_]/g, '\\$&')}%`;
-      const cond = `(LOWER(COALESCE(title,'')) LIKE ? ESCAPE '\\' OR LOWER(COALESCE(description,'')) LIKE ? ESCAPE '\\' OR LOWER(COALESCE(tags,'')) LIKE ? ESCAPE '\\' OR LOWER(COALESCE(url,'')) LIKE ? ESCAPE '\\')`;
-      scoreParts.push(`(CASE WHEN ${cond} THEN ${weight} ELSE 0 END)`);
-      whereParts.push(cond);
-      params.push(like, like, like, like);
-    });
-
-    const sourceBoost = preferSources.length
-      ? ` + (CASE WHEN source IN (${preferSources.map(() => '?').join(',')}) THEN 2 ELSE 0 END)`
-      : '';
-
-    const filterClauses = [`(${whereParts.join(' OR ')})`];
-    const filterParams = [...params];
-    if (category) {
-      filterClauses.push('category = ?');
-      filterParams.push(category);
-    } else if (resolvedIndustry !== 'brand') {
-      // Avoid flooding web/app queries with static monochrome logos unless brand/logo requested
-      filterClauses.push("category != 'logo'");
+    let result;
+    try {
+      result = queryDesignLibrary(file, queryTokens, { industry: resolvedIndustry, category, preferSources, limit });
+    } catch (err) {
+      warnings.push(`Cannot read ${file} (${err.code || err.message}). Check permissions and the designs table.`);
+      continue;
     }
-
-    const sql = `
-      SELECT title, category, source, url, thumb_path, first_seen,
-             (${scoreParts.join(' + ')}${sourceBoost}) AS relevance
-      FROM designs
-      WHERE ${filterClauses.join(' AND ')}
-      ORDER BY relevance DESC, first_seen DESC
-      LIMIT ?
-    `;
-
-    const allParams = [
-      ...params,
-      ...preferSources,
-      ...filterParams,
-      Math.max(1, Math.min(limit, 30)),
-    ];
-    const rows = db.prepare(sql).all(...allParams);
-    const entries = rows.map((r) => ({
-      title: r.title,
-      category: r.category,
-      source: r.source,
-      url: r.url,
-      thumbPath: r.thumb_path || null,
-      thumbExists: Boolean(r.thumb_path && fs.existsSync(r.thumb_path)),
-      relevance: Number(r.relevance || 0),
-    }));
-    return { configured: true, dbPath, totalEntries, queryTokens: tokens, entries };
-  } finally {
-    db.close();
+    if (file !== primary) warnings.push('Using backup database. Results may be out of date.');
+    if (result.entries.some(row => !row.thumbExists)) warnings.push('Some previews are unavailable. Inspect the linked pages where permitted.');
+    return { configured: true, dbPath: file, queryTokens, ...result, warnings };
   }
-}
-
-/**
- * Parses an optional Markdown UI-libraries table (`| [site](url) | Type | Tech | Plain-HTML? | Price | Licence | ... |`).
- */
-export function parseUiCatalogMarkdown(catalogPath = process.env.MIRA_UI_LIBRARIES_PATH || '') {
-  if (!catalogPath || !fs.existsSync(catalogPath)) return [];
-  const raw = fs.readFileSync(catalogPath, 'utf8');
-  const rows = [];
-  for (const line of raw.split(/\r?\n/)) {
-    if (!line.startsWith('| [')) continue;
-    const cols = line.split('|').slice(1, -1).map((c) => c.trim());
-    if (cols.length < 6) continue;
-    const m = cols[0].match(/\[([^\]]+)\]\(([^)]+)\)/);
-    if (!m) continue;
-    rows.push({
-      name: m[1],
-      url: m[2],
-      type: cols[1],
-      tech: cols[2],
-      plainHtmlUsable: /^yes\b/i.test(cols[3]),
-      plainHtmlNote: cols[3],
-      price: cols[4],
-      license: cols[5],
-    });
-  }
-  return rows;
+  return { configured: false, dbPath: primary || null, totalEntries: 0, queryTokens: [], entries: [], warnings };
 }
 
 export function buildMobbinAndGalleryPlan(brief, { industry = '', mode = '' } = {}) {
@@ -244,18 +175,46 @@ export function buildMobbinAndGalleryPlan(brief, { industry = '', mode = '' } = 
   };
 }
 
+const embeddedPath = fileURLToPath(new URL('./ui-catalog.md', import.meta.url));
+
+function externalCatalogPaths() {
+  // Older readers use a single file, which may be the bundled directory itself.
+  return [process.env.MIRA_UI_LIBRARIES_PATH, process.env.MIRA_UI_LIBRARIES_EXTRA_PATHS]
+    .join(';').split(';').map(file => file.trim())
+    .filter(file => file && path.relative(embeddedPath, file) !== '').join(';');
+}
+
 export function selectUiLibraries({
+  brief = '',
   stack = 'html',
-  uiCatalogPath = process.env.MIRA_UI_LIBRARIES_PATH || '',
+  uiCatalogPath = externalCatalogPaths(),
 } = {}) {
-  const normalizedStack = String(stack || 'html').toLowerCase().includes('react') ? 'react' : 'html';
-  const catalogEntries = parseUiCatalogMarkdown(uiCatalogPath);
-  const matchedCatalog = catalogEntries
-    .filter((item) => {
-      if (normalizedStack === 'react') return /component|effect|icon|logo|shader/i.test(item.type);
-      return item.plainHtmlUsable || /port by hand|reactbits|bencho|transitions|neaticons|svgl/i.test(`${item.name} ${item.plainHtmlNote}`);
-    })
-    .slice(0, 10);
+  const normalizedStack = /react|next\.?js/i.test(stack) ? 'react' : 'html';
+  const warnings = [];
+  const embedded = parseUiCatalogMarkdown(embeddedPath, warnings);
+  if (!uiCatalogPath) warnings.push('External MIRA_UI_LIBRARIES_PATH not set. Using bundled sites.');
+  const external = parseUiCatalogMarkdown(uiCatalogPath, warnings);
+  const sites = new Map(embedded.map(row => [catalogKey(row.url), row]));
+  for (const row of external) {
+    const key = catalogKey(row.url);
+    if (!sites.has(key)) sites.set(key, row);
+  }
+  const directory = [...sites.values()];
+  const terms = text => [...wordSet(text)].filter(word => searchable(word) && !STOP.has(word));
+  const words = terms(brief);
+  const score = row => {
+    const labels = terms(`${row.name} ${row.type} ${row.tech}`);
+    // Break ties in favour of adjacent terms such as "live charts".
+    const phrase = words.some((word, i) => i > 0 && labels.includes(word) &&
+      labels[labels.indexOf(word) - 1] === words[i - 1]);
+    return labels.filter(word => words.includes(word)).length + (phrase ? 0.5 : 0);
+  };
+  const usable = row => {
+    if (/gallery|galleries|inspiration|showcase|template|prompt|reference only/i.test(`${row.type} ${row.tech} ${row.license}`)) return false;
+    return row.plainHtmlUsable || (normalizedStack === 'react' && /\breact\b/i.test(row.tech));
+  };
+  const ranked = directory.map(row => ({ row, score: score(row), compatible: usable(row) }))
+    .sort((a, b) => b.score - a.score);
 
   return {
     stack: normalizedStack,
@@ -263,9 +222,13 @@ export function selectUiLibraries({
       ? 'Plain HTML/CSS/JS stack: never add React solely for UI effects. Use plain-CSS/JS libraries (transitions.dev, GSAP, lucian-uxui, neaticons/svgl) or cleanly rebuild MIT/Commons-Clause micro-interactions in lean CSS/JS.'
       : 'React stack: prefer shadcn MCP + @react-bits, base-ui, motion, NumberFlow, Sonner, cmdk, and vetted MIT/client-licensed blocks.',
     recommended: BUILTIN_UI_LIBRARIES[normalizedStack],
-    catalogSource: catalogEntries.length ? uiCatalogPath : null,
-    catalogTotal: catalogEntries.length,
-    catalogMatches: matchedCatalog,
+    warnings,
+    catalogSource: external.length ? uiCatalogPath : null,
+    catalogTotal: external.length,
+    embeddedTotal: embedded.length,
+    directory,
+    catalogMatches: ranked.filter(item => item.compatible).slice(0, 10).map(item => item.row),
+    inspiration: ranked.filter(item => !item.compatible && item.score > 0).slice(0, 10).map(item => item.row),
   };
 }
 
@@ -282,17 +245,30 @@ export function searchInteractionReferences(brief, {
   limit = 6,
 } = {}) {
   const indexFile = openUiPath ? path.join(openUiPath, 'guides', 'index.json') : '';
-  if (!indexFile || !fs.existsSync(indexFile)) return { configured: false, openUiPath: openUiPath || null, totalEntries: 0, entries: [] };
+  const unavailable = reason => ({
+    configured: false, openUiPath: openUiPath || null, totalEntries: 0, entries: [],
+    warnings: [`MIRA_OPEN_UI_PATH ${reason}. Point it at an open-ui clone with guides/index.json.`],
+  });
+  if (!indexFile) return unavailable('not set');
+  let entries;
+  try {
+    entries = JSON.parse(fs.readFileSync(indexFile, 'utf8'))?.entries;
+  } catch (err) {
+    return unavailable(err.code === 'ENOENT' ? 'index missing' : 'index unreadable or malformed');
+  }
+  if (!entries || typeof entries !== 'object' || Array.isArray(entries)) return unavailable('index malformed');
   const tokens = [...new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).filter(searchable).map((t) => t.replace(/s$/, '')))];
   const explicit = wordSet(brief);
   if (!/\b(home screen|home page|google home)\b/i.test(brief)) explicit.delete('home');
   // The whole expansion can contribute at most two points per token.
   const directWeight = 2 * tokens.length + 1;
-  const { entries = {} } = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
+  let usable = 0;
   const scored = [];
   for (const [code, rel] of Object.entries(entries)) {
     let text;
     try { text = fs.readFileSync(path.join(openUiPath, rel), 'utf8'); } catch { continue; }
+    if (!text.trim()) continue;
+    usable++;
     const title = (text.match(/^# (.+)$/m) || [])[1] || code;
     const anatomy = (text.match(/## Interaction anatomy([\s\S]*?)(?:\n## |$)/) || [])[1] || '';
     const titleWords = wordSet(title);
@@ -305,9 +281,11 @@ export function searchInteractionReferences(brief, {
     const rec = (text.match(/\[Play recording\]\(\.\.\/\.\.\/\.\.\/([^)]+)\)/) || [])[1];
     scored.push({ code, title, score, guide: path.join(openUiPath, rel), recording: rec ? `https://github.com/21ar/open-ui/blob/main/${rec}` : null });
   }
+  if (!usable) return unavailable('has no usable guides');
   scored.sort((a, b) => b.score - a.score || a.code.localeCompare(b.code));
   return {
     configured: true,
+    warnings: [],
     openUiPath,
     totalEntries: Object.keys(entries).length,
     queryTokens: tokens,
@@ -349,7 +327,15 @@ export function searchBrandDesignSystems(brief, {
   limit = 4,
 } = {}) {
   const readme = designMdPath ? path.join(designMdPath, 'README.md') : '';
-  const configured = Boolean(readme && fs.existsSync(readme));
+  const warnings = [];
+  let local = '';
+  if (!readme) warnings.push('MIRA_DESIGN_MD_PATH not set. Using bundled brands.');
+  else {
+    try { local = fs.readFileSync(readme, 'utf8'); }
+    catch (err) {
+      warnings.push(`MIRA_DESIGN_MD_PATH README.md ${err.code === 'ENOENT' ? 'missing' : 'unreadable'}. Check the clone path.`);
+    }
+  }
   const tokens = new Set(extractSearchTokens(brief, industry || inferIndustry(brief)).flatMap((t) => t.split('-')).map((t) => t.replace(/s$/, '')));
   const explicit = wordSet(brief);
   const words = String(brief).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
@@ -363,13 +349,16 @@ export function searchBrandDesignSystems(brief, {
   const rows = [];
   let total = 0;
   const brands = new Map();
-  const local = configured ? fs.readFileSync(readme, 'utf8') : '';
   for (const [, name, slug, note] of local.matchAll(/^- \[\*\*(.+?)\*\*\]\(https:\/\/getdesign\.md\/([^/)]+)\/design-md\) - (.+)$/gm)) {
     const file = path.join(designMdPath, 'design-md', slug, 'DESIGN.md');
-    if (!fs.existsSync(file)) continue;
+    try {
+      const stat = fs.statSync(file);
+      if (!stat.isFile() || !stat.size) continue;
+    } catch { continue; }
     brands.set(slug, { name, file, note });
     total += 1;
   }
+  if (!warnings.length && !total) warnings.push('MIRA_DESIGN_MD_PATH README.md malformed or no usable DESIGN.md files. Refresh the clone.');
   for (const [slug, [name, sourceUrl]] of Object.entries(catalog.designs)) {
     brands.set(slug, { name, note: '', ...brands.get(slug), sourceUrl });
   }
@@ -382,7 +371,8 @@ export function searchBrandDesignSystems(brief, {
   }
   rows.sort((a, b) => b.score - a.score || a.brand.localeCompare(b.brand));
   return {
-    configured,
+    configured: total > 0,
+    warnings,
     designMdPath: designMdPath || null,
     totalEntries: total,
     entries: rows.slice(0, limit),
@@ -393,8 +383,8 @@ export function searchBrandDesignSystems(brief, {
 export function buildModernReferencePack(brief, {
   industry = '',
   stack = 'html',
-  libraryDbPath = process.env.MIRA_DESIGN_LIBRARY_DB || '',
-  uiCatalogPath = process.env.MIRA_UI_LIBRARIES_PATH || '',
+  libraryDbPath,
+  uiCatalogPath,
   openUiPath = process.env.MIRA_OPEN_UI_PATH || '',
   designMdPath = process.env.MIRA_DESIGN_MD_PATH || '',
   limit = 8,
@@ -411,7 +401,7 @@ export function buildModernReferencePack(brief, {
     limit,
   });
   const mobbinAndGalleries = buildMobbinAndGalleryPlan(brief, { industry: resolvedIndustry, mode: plan.mode });
-  const uiLibraries = selectUiLibraries({ stack, uiCatalogPath });
+  const uiLibraries = selectUiLibraries({ brief, stack, uiCatalogPath });
   const wantsVintage = /\b(vintage|antique|retro|victorian|historical|19th|woodcut|letterpress|print revival)\b/i.test(brief);
 
   return {
