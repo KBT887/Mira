@@ -688,6 +688,7 @@ export function computeNextStep(job, { evidenceDir, requirePolish, directorsDir 
         state: 'FINAL_GATE',
         owner: 'independent-judge',
         action: 'Judge the real drafts blind with final-gate-packet. Reject mismatched or unconvincing product imagery.'
+          + (safeJob.workflowVersion >= 10 ? ' Record firstRead for each passing direction, even if only one survives.' : '')
           + (polishRequired ? ` Inspect paired source PNGs for each comp (${views}).` : ''),
         command: `node _tools/mira.mjs check-final-gate <private-job.json>${pairedFlag}`,
         requiredInputs: ['final-gate-packet JSON', 'Paired renders and proof for each direction. Return independent verdicts and visible differences. Keep the pitch for the owner.'],
