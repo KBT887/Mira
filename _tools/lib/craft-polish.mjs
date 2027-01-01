@@ -7,7 +7,7 @@ import path from 'node:path';
 import { sha256Buffer } from './verify.mjs';
 import zlib from 'node:zlib';
 import { PNG_SIGNATURE, PNG_CHANNELS, unfilterPng } from './png.mjs';
-import { packetContext, routeJob, isBoilerplateTell, normId } from './director.mjs';
+import { packetContext, routeJob, isBoilerplateTell, normId, resolveScope } from './director.mjs';
 import { DIRECTORS } from './routing.cjs';
 import { assertOutsideRepo } from './decoy-pool.mjs';
 
@@ -300,6 +300,7 @@ export function buildPolishPacket(job, { directorsDir } = {}) {
   const recorded = job.creation?.polish?.beforeRenderPaths;
   const slots = Array.isArray(job.finalGate?.directions) ? job.finalGate.directions : [];
   const chosen = slots.filter(slot => slot && selectedSlot(selectedIds, slot));
+  const useFirstRead = job.workflowVersion >= 10 && resolveScope(job) === 'heavy';
   const beforeRenderPaths = Array.isArray(recorded) && recorded.length
     ? [...recorded] : chosen.flatMap(slot => Array.isArray(slot.renderPaths) ? slot.renderPaths : []);
   const context = packetContext(job, directorsDir);
@@ -310,10 +311,14 @@ export function buildPolishPacket(job, { directorsDir } = {}) {
     ...context,
     selectedIds,
     ...(job.workflowVersion >= 8 && chosen.length > 0 && {
-      selectedIdeas: chosen.map(({ id, concept }) => ({
+      selectedIdeas: chosen.map(({ id, concept, firstRead }) => ({
         id, visualDevice: concept?.visualDevice, experience: concept?.experience,
         ...(job.workflowVersion >= 9 && { composition: concept?.composition }),
+        ...(useFirstRead && { firstRead: structuredClone(firstRead) }),
       })),
+      ...(useFirstRead && {
+        clarityCheck: 'Compare the smallest view before and after against each selected firstRead. Put a familiar action word on its target, keep critical facts beside the choice and remove a competing step or ambiguous symbol. For reading or static work, make the message legible in place. If clarity costs the defining feature, fix the cue inside the original composition. Recheck both sizes.',
+      }),
       ...(String(job.finalGate.selection.mode).trim().toLowerCase() === 'blend' && { blendNotes: job.finalGate.selection.blendNotes }),
     }),
     beforeRenderPaths,

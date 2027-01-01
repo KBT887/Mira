@@ -15,7 +15,7 @@ import {
   isBoilerplateTell,
   normId,
 } from './director.mjs';
-import { isSelfReviewer, needsPolish } from './gates.mjs';
+import { isSelfReviewer, needsPolish, specificText } from './gates.mjs';
 import { checkDivergence } from './divergence.mjs';
 import { checkConceptContrasts, needsConcepts } from './concepts.mjs';
 import { verifyReceipt } from './verify.mjs';
@@ -184,7 +184,8 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
     ],
     ...(needsConcepts(safeJob) && {
       conceptReview: 'Compare each draft with actual peers at delivery size. Name its weakest visible detail. Reject generic substitutes or misleading product views. Compare each passing pair on the renders. Record {ids, distinct, evidence} in conceptContrasts. Only confirm distinct when a different idea changes what people see and do. Discard changes of name, paint or layout alone. Respect supplied constraints.' +
-        (safeJob.workflowVersion >= 9 ? ' Cover the name. What makes the whole composition recognizable at both sizes? Reject novelty confined to an accent or novelty that obscures the task.' : ''),
+        (safeJob.workflowVersion >= 9 ? ' Cover the name. What makes the whole composition recognizable at both sizes? Reject novelty confined to an accent or novelty that obscures the task.' : '') +
+        (safeJob.workflowVersion >= 10 ? ' Start with the smaller render. For every pass, even a sole survivor, record directions[].firstRead in your own words. Give the visible cue and its location (cue, 8+ characters), the action and expected result or takeaway (meaning, 12+), and the distinctive feature that survives both sizes (signature, 12+). If you have to guess, return the draft for repair or drop it.' : ''),
     }),
     firewall: {
       blind: true,
@@ -200,6 +201,32 @@ export function buildFinalGatePacket(job, { directorsDir = DIRECTORS_DIR } = {})
       ],
     },
   };
+}
+
+function checkFirstReads(gate, passing, failures) {
+  const key = text => normId(text).replace(/\p{N}+$/u, '');
+  const prior = new Set(gate.directions.flatMap(slot => [
+    slot?.thesis, slot?.bestFor, slot?.biggestRisk, slot?.concept?.composition,
+    slot?.concept?.visualDevice, slot?.concept?.experience, slot?.concept?.paletteOrigin,
+  ]).map(key));
+  for (const rows of [gate.proposalReview?.originality, gate.proposalReview?.pairs, gate.conceptContrasts]) {
+    if (Array.isArray(rows)) for (const row of rows) prior.add(key(row?.evidence));
+  }
+  // Different drafts can legitimately share a control and its outcome.
+  const signatures = new Set();
+  for (const { id, firstRead } of passing) {
+    const seen = new Set();
+    for (const field of ['cue', 'meaning', 'signature']) {
+      const text = firstRead?.[field];
+      const value = key(text);
+      if (!specificText(text, field === 'cue' ? 8 : 12) || isBoilerplateTell(text) ||
+          prior.has(value) || seen.has(value) || (field === 'signature' && signatures.has(value))) {
+        failures.push(`Direction "${id}" needs an independent firstRead.${field} from the paired renders.`);
+      }
+      seen.add(value);
+    }
+    signatures.add(key(firstRead?.signature));
+  }
 }
 
 /**
@@ -409,6 +436,7 @@ export function checkFinalGate(job, { requireSelection = false, requirePairedVie
 
     if (passing.length > 0) {
       if (needsConcepts(job)) checkConceptContrasts(passing, fg.conceptContrasts, judgeFailures);
+      if (job.workflowVersion >= 10 && needsConcepts(job)) checkFirstReads(fg, passing, judgeFailures);
       const divRes = checkDivergence(job, { maxOverlap, directionsOverride: passing });
       pairs.push(...divRes.pairs);
       judgeFailures.push(...divRes.failures);
